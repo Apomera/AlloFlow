@@ -295,7 +295,7 @@ async function turnstileRefusal(request, env, payload) {
       return { status: 403, error: 'turnstile-failed' };
     }
     const rawVerify = await readBoundedResponseText(resp, 64 * 1024);
-    const data = JSON.parse(rawVerify);
+    const data = parseJsonSafe(rawVerify);
     if (!data || data.success !== true) return { status: 403, error: 'turnstile-failed' };
   } catch (_) {
     return { status: 403, error: 'turnstile-unavailable' };
@@ -1389,7 +1389,9 @@ async function handlePdList(request, env, url) {
 // never bypass that gate. Shallow validation + a light structural sanity check +
 // defense-in-depth PII scan only; the gate of record is Tier-2 CI (check_stem_render,
 // check_tool_contract, check_free_vars, golden) re-run on the submitted file.
-const PLUGIN_LICENSES = new Set(['CC-BY-SA-4.0', 'CC-BY-4.0', 'CC0', 'MIT', 'Apache-2.0']);
+// Executable .js plugins are software (not worksheets/OER text), so only OSI
+// software licenses compatible with AlloFlow's AGPL-3.0-or-later are accepted.
+const PLUGIN_LICENSES = new Set(['AGPL-3.0-or-later', 'GPL-3.0-or-later', 'MIT', 'Apache-2.0', 'BSD-3-Clause']);
 
 function validatePlugin(p) {
   if (!p || typeof p !== 'object') return 'Body must be a JSON object.';
@@ -1467,7 +1469,7 @@ async function handlePluginSubmit(request, env, intake) {
       icon: (pl.icon || '').slice(0, 60),
       target: pl.target,
       author: (m.author || '').slice(0, 80),
-      license: m.license || 'CC-BY-SA-4.0',
+      license: m.license || 'AGPL-3.0-or-later',
       subject: (m.subject || '').slice(0, 60),
       grade_band: (m.grade_band || '').slice(0, 20),
     },
@@ -1855,7 +1857,7 @@ function pdReviewedKeyConfig(env) {
   }
   if (env.PD_ISSUER_PUBLIC_KEYS_JSON != null && String(env.PD_ISSUER_PUBLIC_KEYS_JSON).trim() !== '') {
     let historical;
-    try { historical = JSON.parse(String(env.PD_ISSUER_PUBLIC_KEYS_JSON)); }
+    try { historical = parseJsonSafe(String(env.PD_ISSUER_PUBLIC_KEYS_JSON)); }
     catch (_) { return { ok: false, error: 'PD_ISSUER_PUBLIC_KEYS_JSON is invalid JSON.' }; }
     if (!Array.isArray(historical) || historical.length > 9) return { ok: false, error: 'PD_ISSUER_PUBLIC_KEYS_JSON must contain at most nine historical keys.' };
     for (let i = 0; i < historical.length; i++) {
@@ -2009,7 +2011,7 @@ async function pdReadIssuanceLedger(bucket, key) {
     if (typeof object.text !== 'function') return { state: 'corrupt' };
     raw = await object.text();
   } catch (_) { return { state: 'unavailable' }; }
-  try { return { state: 'found', record: JSON.parse(raw) }; }
+  try { return { state: 'found', record: parseJsonSafe(raw) }; }
   catch (_) { return { state: 'corrupt' }; }
 }
 
@@ -2343,10 +2345,13 @@ function sourceMetadataSafeUrl(value) {
       rawHost === 'localhost' ||
       rawHost.endsWith('.localhost') ||
       rawHost.endsWith('.local') ||
+      rawHost.endsWith('.localdomain') ||
       rawHost.endsWith('.internal') ||
-      rawHost.endsWith('.home.arpa') ||
+      rawHost.endsWith('.arpa') ||
       rawHost === 'metadata.google' ||
-      rawHost.endsWith('.metadata.google')
+      rawHost.endsWith('.metadata.google') ||
+      rawHost === 'metadata.goog' ||
+      rawHost.endsWith('.metadata.goog')
     ) return '';
     // Block IPv6 0000::/16 (::, ::1, ::/96 IPv4-compatible, ::ffff:0:0/96 IPv4-mapped), discard (100::/64), doc (2001:db8::/32, 3fff::/20), 6to4 (2002::/16), IETF special (2001::/23), SRv6 (5f00::/16), ULA (fc00::/7), link-local (fe80::/10), site-local (fec0::/10), multicast (ff00::/8), NAT64 (64:ff9b::/96).
     if (rawHost.includes(':')) {
@@ -2649,14 +2654,10 @@ async function handleSourceMetadata(request, env, url) {
   return jsonResponse(payload);
 }
 
-async function searchClientKey(request, scope = 'search') {
-  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const cleanIp = String(ip).split(',')[0].trim();
-  const data = new TextEncoder().encode('alloflow-search-rate:' + cleanIp);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+async function searchClientKey(request, env, scope = 'search') {
+  const hashed = await hmacDailyIp(request, env);
   const prefix = scope === 'metadata' ? 'metadatarate' : 'searchrate';
-  return `${prefix}:${hex.slice(0, 32)}`;
+  return `${prefix}:${hashed.slice(0, 32)}`;
 }
 
 // Fixed-window counters in the SEARCH_RATE KV namespace. Approximate by
@@ -2666,7 +2667,7 @@ async function searchClientKey(request, scope = 'search') {
 //
 // Returns null when the request may proceed, or a reason string to refuse with.
 async function searchBudgetRefusal(request, env, options = {}) {
-  if (!env.SEARCH_RATE) return null; // namespace not bound — fail open; cache still applies
+  if (!env.SEARCH_RATE) return options.failClosedOnError ? 'rate-limited' : null; // fail closed when caller requires budget enforcement
 
   const scope = options.scope === 'metadata' ? 'metadata' : 'search';
   const perMinute = scope === 'metadata'
@@ -2680,7 +2681,7 @@ async function searchBudgetRefusal(request, env, options = {}) {
       : searchLimit(env, 'DAILY_BUDGET', SEARCH_DEFAULTS.dailyBudget))
     : searchLimit(env, 'DAILY_BUDGET', SEARCH_DEFAULTS.dailyBudget);
 
-  const clientKey = await searchClientKey(request, scope);
+  const clientKey = await searchClientKey(request, env, scope);
   const minuteKey = `${clientKey}:${Math.floor(Date.now() / 60000)}`;
   const dayPrefix = scope === 'metadata' ? 'metadataday' : 'searchday';
   const dayKey = `${dayPrefix}:${new Date().toISOString().slice(0, 10)}`;
@@ -2811,7 +2812,7 @@ async function handleSearch(request, env, url) {
   let data;
   try {
     const rawSearchText = await readBoundedResponseText(upstream, 512 * 1024);
-    data = JSON.parse(rawSearchText);
+    data = parseJsonSafe(rawSearchText);
   } catch (_) {
     return jsonResponse({ ok: false, error: 'search-provider-bad-json' }, 502);
   }
@@ -2873,14 +2874,20 @@ export default {
 
     const ADMIN_ROUTES = new Set(['/bugs', '/bug-inbox', '/bug-review', '/packets-feedback-inbox', '/pdSubmissions', '/pluginSubmissions', '/issuePd']);
     if (request.method === 'OPTIONS') {
+      const preflightSecurity = {
+        ...BUG_RESPONSE_HEADERS,
+        'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+        'X-Frame-Options': 'DENY',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+      };
       if (ADMIN_ROUTES.has(url.pathname)) {
-        return new Response(null, { status: 204, headers: { ...BUG_RESPONSE_HEADERS, 'Cross-Origin-Resource-Policy': 'same-origin' } });
+        return new Response(null, { status: 204, headers: { ...preflightSecurity, 'Cross-Origin-Resource-Policy': 'same-origin' } });
       }
       if (url.pathname === '/packetsFeedback') {
         // The public page only POSTs JSON; the token-gated GET reader stays same-origin.
-        return new Response(null, { status: 204, headers: { ...corsHeaders, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', ...BUG_RESPONSE_HEADERS } });
+        return new Response(null, { status: 204, headers: { ...corsHeaders, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', ...preflightSecurity } });
       }
-      return new Response(null, { status: 204, headers: { ...corsHeaders, ...(url.pathname === '/submitBug' ? BUG_RESPONSE_HEADERS : {}) } });
+      return new Response(null, { status: 204, headers: { ...corsHeaders, ...preflightSecurity } });
     }
 
     if (request.method === 'GET' && url.pathname === '/healthz') {

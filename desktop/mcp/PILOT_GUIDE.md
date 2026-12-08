@@ -1,11 +1,11 @@
 # AlloFlow Remediation MCP: supervised pilot guide
 
-_For colleagues evaluating the connector for Title II document work. Prepared 2026-09-04; updated 2026-10-25 for connector v0.11.3._
+_For colleagues evaluating the connector for Title II document work. Prepared 2026-09-04; updated 2026-12-07 for connector v0.13.0._
 
 This is a **supervised pilot**, not a certified compliance tool. The connector runs machine-verifiable
-checks (veraPDF for PDF/UA-1, EPUBCheck and DAISY Ace for EPUB, axe-core and IBM Equal Access for
-HTML) and reports exactly what each check covered. It does not certify WCAG 2.1 AA, PDF/UA or ADA
-Title II conformance. A human still reviews every document before it is published.
+checks (veraPDF for PDF/UA-1 and opt-in PDF/UA-2, EPUBCheck and DAISY Ace for EPUB, axe-core and IBM
+Equal Access for HTML) and reports exactly what each check covered. It does not certify WCAG 2.1 AA,
+PDF/UA or ADA Title II conformance. A human still reviews every document before it is published.
 
 ## Setup (about 15 minutes)
 
@@ -39,7 +39,7 @@ or documents you are already authorized to process with that provider. **No stud
   (Audit-only triage of a folder, `pdf_batch_audit_start`, needs a Gemini key.)
 - "Remediate C:\pilot\inputs\notice.pdf using the keyless agent bridge with thorough effort. Before
   starting, tell me what document content will enter this conversation. Write outputs to C:\pilot\out."
-- "Validate the tagged PDF you produced for PDF/UA-1 and show me the validator's failed rules."
+- "Validate the tagged PDF you produced for PDF/UA-1 (or pass `profile: "ua2"` for PDF/UA-2) and show me the validator's failed rules."
 - "Export the accessible HTML to EPUB and report the EPUBCheck and Ace results, including the raw
   report paths."
 - "Narrate the accessible HTML in accessible mode with a synchronized read-along EPUB."
@@ -84,8 +84,9 @@ issue is triaged so the run can be resumed or re-inspected.
 
 ## Scope of the automated checks
 
-- **PDF/UA-1 (veraPDF):** structure and tagging rules in ISO 14289-1. Not reading order quality,
-  not alt-text quality.
+- **PDF/UA-1 / PDF/UA-2 (veraPDF):** structure and tagging rules in ISO 14289-1 (default) or opt-in
+  ISO 14289-2 (`pdfua_part: 2`, with PDF 2.0 MathML `/AF` and `/SD` structure destinations). Not
+  reading order quality, not alt-text quality.
 - **EPUBCheck 5.3.0:** EPUB 3.3 package and content validity.
 - **Ace 1.4.6:** EPUB accessibility metadata and axe rules on the content documents.
 - **axe-core and IBM Equal Access:** automatable WCAG rules on HTML. Roughly a third to a half of

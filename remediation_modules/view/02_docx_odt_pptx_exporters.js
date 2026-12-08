@@ -100,6 +100,44 @@ function _htmlToStructuredText(html, markdown) {
       const idx = _cleanSp(_walkMath(ch[1]));
       return (b && idx) ? 'root(' + idx + ', ' + b + ')' : _cleanSp(b);
     }
+    if (t === 'mfenced') {
+      const open = node.getAttribute('open') != null ? node.getAttribute('open') : '(';
+      const close = node.getAttribute('close') != null ? node.getAttribute('close') : ')';
+      const sep = node.getAttribute('separators') != null ? (node.getAttribute('separators')[0] || ',') : ',';
+      return open + ch.map((c) => _cleanSp(_walkMath(c))).join(sep + ' ') + close;
+    }
+    if (t === 'munder' && ch.length >= 2) {
+      return _cleanSp(_walkMath(ch[0])) + '_(' + _cleanSp(_walkMath(ch[1])) + ')';
+    }
+    if (t === 'mover' && ch.length >= 2) {
+      return _cleanSp(_walkMath(ch[0])) + '^(' + _cleanSp(_walkMath(ch[1])) + ')';
+    }
+    if (t === 'munderover' && ch.length >= 3) {
+      return _cleanSp(_walkMath(ch[0])) + '_(' + _cleanSp(_walkMath(ch[1])) + ')^(' + _cleanSp(_walkMath(ch[2])) + ')';
+    }
+    if (t === 'mtable') {
+      const rows = ch.filter((c) => { const ct = String(c.localName || c.tagName || '').toLowerCase(); return ct === 'mtr' || ct === 'mlabeledtr'; });
+      return '[' + rows.map((r) => Array.from(r.children || []).filter((c) => String(c.localName || c.tagName || '').toLowerCase() === 'mtd').map((c) => _cleanSp(_walkMath(c))).join(', ')).join('; ') + ']';
+    }
+    if (t === 'mphantom') return '';
+    if (t === 'menclose') {
+      const notation = String(node.getAttribute('notation') || '').toLowerCase();
+      const inner = _cleanSp(Array.from(node.childNodes || []).map(_walkMath).join(''));
+      return notation.includes('radical') && inner ? ('sqrt(' + inner + ')') : inner;
+    }
+    if (t === 'mmultiscripts' && ch.length >= 1) {
+      const base = _cleanSp(_walkMath(ch[0]));
+      const preIdx = ch.findIndex((c, idx) => idx > 0 && String(c.localName || c.tagName || '').toLowerCase() === 'mprescripts');
+      const readPair = (a, b) => {
+        const sub = (a && String(a.localName || a.tagName || '').toLowerCase() !== 'none') ? _cleanSp(_walkMath(a)) : '';
+        const sup = (b && String(b.localName || b.tagName || '').toLowerCase() !== 'none') ? _cleanSp(_walkMath(b)) : '';
+        return (sub ? '_' + _mathScript(sub) : '') + (sup ? '^' + _mathScript(sup) : '');
+      };
+      const preStr = preIdx !== -1 ? readPair(ch[preIdx + 1], ch[preIdx + 2]) : '';
+      const postSlice = preIdx === -1 ? ch.slice(1) : ch.slice(1, preIdx);
+      const postStr = postSlice.length ? readPair(postSlice[0], postSlice[1]) : '';
+      return preStr + _mathAtom(base) + postStr;
+    }
     return Array.from(node.childNodes || []).map(_walkMath).join('');
   };
   doc.querySelectorAll('math').forEach((mathEl) => {
@@ -162,6 +200,7 @@ function _htmlToStructuredText(html, markdown) {
     if (markdown && (tag === 'em' || tag === 'i')) text = '*' + text + '*';
     if (markdown && tag === 'code') text = mdTick + text.split(mdTick).join('\\' + mdTick) + mdTick;
     if (markdown && (tag === 'del' || tag === 's')) text = '~~' + text + '~~';
+    if (markdown && tag === 'mark') text = '==' + text + '==';
     return text;
   };
   const emitTable = (table) => {
@@ -201,7 +240,16 @@ function _htmlToStructuredText(html, markdown) {
     if (tag === 'script' || tag === 'style' || tag === 'title') return;
     if (/^h[1-6]$/.test(tag)) lines.push((markdown ? '#'.repeat(Number(tag[1])) + ' ' : '') + clean(inline(child)), '');
     else if (tag === 'p') lines.push(clean(inline(child)), '');
-    else if (tag === 'blockquote') lines.push((markdown ? '> ' : '') + clean(inline(child)), '');
+    else if (tag === 'blockquote') {
+      const bqBlocks = Array.from(child.children || []).filter((el) => /^(P|DIV|BLOCKQUOTE|PRE|LI|H[1-6])$/i.test(el.tagName || ''));
+      if (bqBlocks.length) {
+        const bqLines = bqBlocks.map((el) => clean(inline(el))).filter(Boolean);
+        if (bqLines.length) lines.push(...bqLines.map((l) => (markdown ? '> ' : '') + l), '');
+      } else {
+        const bqSingle = clean(inline(child));
+        if (bqSingle) lines.push((markdown ? '> ' : '') + bqSingle, '');
+      }
+    }
     else if (tag === 'figcaption') lines.push((markdown ? '*' : '') + clean(inline(child)) + (markdown ? '*' : ''), '');
     else if (tag === 'summary') lines.push((markdown ? '**' : '') + clean(inline(child)) + (markdown ? '**' : ''), '');
     else if (tag === 'dt') lines.push((markdown ? '**' : '') + clean(inline(child)) + (markdown ? '**' : ''));
@@ -209,7 +257,24 @@ function _htmlToStructuredText(html, markdown) {
     else if (tag === 'ul' || tag === 'ol') emitList(child, depth || 0);
     else if (tag === 'table') emitTable(child);
     else if (tag === 'img') { const value = clean(inline(child)); if (value) lines.push(value, ''); }
-    else if (tag === 'pre') { const value = String(child.textContent || '').replace(/^\s+|\s+$/g, ''); if (value) lines.push(markdown ? mdTick.repeat(3) + 'text\n' + value + '\n' + mdTick.repeat(3) : value, ''); }
+    else if (tag === 'pre') {
+      const value = String(child.textContent || '').replace(/^(?:[ \t]*\r?\n)+|(?:\r?\n[ \t]*)+$/g, '');
+      if (value.trim()) {
+        if (markdown) {
+          const codeEl = child.querySelector && child.querySelector('code');
+          const cls = String((codeEl && codeEl.getAttribute && codeEl.getAttribute('class')) || (child.getAttribute && child.getAttribute('class')) || '');
+          const langMatch = cls.match(/\b(?:language|lang)-([a-z0-9_+#.-]{1,24})\b/i);
+          const fenceLang = langMatch ? langMatch[1].toLowerCase() : 'text';
+          let maxTicks = 2;
+          const tickRuns = value.match(/`+/g);
+          if (tickRuns) for (let ti = 0; ti < tickRuns.length; ti++) if (tickRuns[ti].length > maxTicks) maxTicks = tickRuns[ti].length;
+          const fence = mdTick.repeat(maxTicks + 1);
+          lines.push(fence + fenceLang + '\n' + value + '\n' + fence, '');
+        } else {
+          lines.push(value, '');
+        }
+      }
+    }
     else if (tag === 'hr') lines.push(markdown ? '---' : '----------', '');
     else if (tag === 'details' && child.classList.contains('allo-math-source')) return;
     else {
@@ -405,6 +470,25 @@ function _htmlToDocxSpec(html) {
         const idx = _cleanSp(walkMath(ch[1]));
         return (b && idx) ? 'root(' + idx + ', ' + b + ')' : b;
       }
+      if (t === 'mphantom') return '';
+      if (t === 'menclose') {
+        const notation = String(node.getAttribute('notation') || '').toLowerCase();
+        const inner = _cleanSp(Array.from(node.childNodes || []).map(walkMath).join(''));
+        return notation.includes('radical') && inner ? ('sqrt(' + inner + ')') : inner;
+      }
+      if (t === 'mmultiscripts' && ch.length >= 1) {
+        const base = _cleanSp(walkMath(ch[0]));
+        const preIdx = ch.findIndex((c, idx) => idx > 0 && String(c.localName || c.tagName || '').toLowerCase() === 'mprescripts');
+        const readPair = (a, b) => {
+          const sub = (a && String(a.localName || a.tagName || '').toLowerCase() !== 'none') ? _cleanSp(walkMath(a)) : '';
+          const sup = (b && String(b.localName || b.tagName || '').toLowerCase() !== 'none') ? _cleanSp(walkMath(b)) : '';
+          return (sub ? '_' + _mathScript(sub) : '') + (sup ? '^' + _mathScript(sup) : '');
+        };
+        const preStr = preIdx !== -1 ? readPair(ch[preIdx + 1], ch[preIdx + 2]) : '';
+        const postSlice = preIdx === -1 ? ch.slice(1) : ch.slice(1, preIdx);
+        const postStr = postSlice.length ? readPair(postSlice[0], postSlice[1]) : '';
+        return preStr + _mathAtom(base) + postStr;
+      }
       return Array.from(node.childNodes || []).map(walkMath).join('');
     };
     return _cleanSp(walkMath(mathEl)) || _cleanSp(mathEl.getAttribute('data-allo-latex') || '');
@@ -534,7 +618,7 @@ function _htmlToDocxSpec(html) {
     return out;
   };
   const _runsText = (runs) => runs.map((r) => r.text || '').join('').trim();
-  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}), ...(opts && opts.quote ? { quote: true } : {}), ...(opts && opts.caption ? { caption: true } : {}) }); counts.paragraphs++; } };
+  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}), ...(opts && opts.quote ? { quote: true } : {}), ...(opts && opts.caption ? { caption: true } : {}), ...(opts && opts.codeBlock ? { codeBlock: true } : {}) }); counts.paragraphs++; } };
   const pushMixedParagraph = (el, opts) => {
     let pending = [];
     const flush = () => { if (pending.length) { pushParagraph(inlineRuns({ childNodes: pending }, {}), opts); pending = []; } };
@@ -722,7 +806,7 @@ function _htmlToDocxSpec(html) {
           if (idx > 0) preRuns.push({ br: true });
           preRuns.push({ text: line || ' ', code: true });
         });
-        pushParagraph(preRuns, { centered: !!_inTitlePage });
+        pushParagraph(preRuns, { centered: !!_inTitlePage, codeBlock: true });
         continue;
       }
       if (tag === 'P' || tag === 'BLOCKQUOTE' || tag === 'DT' || tag === 'DD' || tag === 'FIGCAPTION' || tag === 'CAPTION') {
@@ -949,6 +1033,12 @@ function _odtRuns(runs, footnotes) {
       : (r.latex ? String(r.latex) : (r.mathml ? String(r.mathml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null));
     if (typeof _rawText !== 'string') return '';
     let t = _expXmlEsc(_rawText);
+    if (r.code) {
+      t = t
+        .replace(/\t/g, '<text:tab/>')
+        .replace(/^ +/, (m) => '<text:s' + (m.length > 1 ? (' text:c="' + m.length + '"') : '') + '/>')
+        .replace(/ {2,}/g, (m) => ' <text:s' + (m.length > 2 ? (' text:c="' + (m.length - 1) + '"') : '') + '/>');
+    }
     if (r.sub) t = '<text:span text:style-name="T_Sub">' + t + '</text:span>';
     if (r.sup) t = '<text:span text:style-name="T_Sup">' + t + '</text:span>';
     if (r.code) t = '<text:span text:style-name="T_Code">' + t + '</text:span>';
@@ -1128,8 +1218,20 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   const _odtBrand = (opts && opts.brand && !opts.academic && typeof opts.brand === 'object') ? opts.brand : null;
   const _odtBrandHdr = _odtBrand ? String(_odtBrand.headerText || _odtBrand.name || '').trim() : '';
   const _odtBrandFtr = _odtBrand ? String(_odtBrand.footerText || '').trim() : '';
-  if (_odtBrandHdr) {
-    body.push('<text:p text:style-name="' + (_isRtl ? 'P_TableHeader_RTL' : 'P_TableHeader') + '">' + _expXmlEsc(_odtBrandHdr) + '</text:p>');
+  const _odtBrandLogoAsset = (_odtBrand && typeof _odtBrand.logoDataUrl === 'string') ? imageBySrc.get(_odtBrand.logoDataUrl) : null;
+  if (_odtBrandHdr || _odtBrandLogoAsset) {
+    let _brandLogoXml = '';
+    if (_odtBrandLogoAsset) {
+      const _lr = (_odtBrandLogoAsset.width > 0 && _odtBrandLogoAsset.height > 0) ? (_odtBrandLogoAsset.width / _odtBrandLogoAsset.height) : 1;
+      let _lh = 0.42;
+      let _lw = _lh * _lr;
+      if (_lw > 1.6) { _lw = 1.6; _lh = Math.max(0.18, _lw / _lr); }
+      const _logoAlt = _expXmlEsc(String(_odtBrand.logoAlt || _odtBrand.name || 'School logo'));
+      _brandLogoXml = '<draw:frame draw:name="BrandLogo" text:anchor-type="as-char" svg:width="' + _lw.toFixed(3) + 'in" svg:height="' + _lh.toFixed(3) + 'in" draw:z-index="0">'
+        + '<draw:image xlink:href="' + _expXmlEsc(_odtBrandLogoAsset.path) + '" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>'
+        + '<svg:title>' + _logoAlt + '</svg:title><svg:desc>' + _logoAlt + '</svg:desc></draw:frame>';
+    }
+    body.push('<text:p text:style-name="' + (_isRtl ? 'P_TableHeader_RTL' : 'P_TableHeader') + '">' + _brandLogoXml + (_brandLogoXml && _odtBrandHdr ? ' ' : '') + (_odtBrandHdr ? _expXmlEsc(_odtBrandHdr) : '') + '</text:p>');
   }
   try {
   for (const b of (spec.blocks || [])) {
@@ -1138,7 +1240,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
       const _hStyle = _isRtl ? ('Heading_20_' + lvl + '_RTL') : ('Heading_20_' + lvl);
       body.push('<text:h text:style-name="' + _hStyle + '" text:outline-level="' + lvl + '">' + _odtRuns(b.runs, spec.footnotes) + '</text:h>');
     } else if (b.type === 'paragraph') {
-      const _paraStyleName = b.quote ? (_isRtl ? 'P_Quote_RTL' : 'P_Quote') : (b.indented ? _pIndentStyle : _pStyle);
+      const _paraStyleName = b.codeBlock ? 'P_Code' : (b.quote ? (_isRtl ? 'P_Quote_RTL' : 'P_Quote') : (b.caption ? (_isRtl ? 'P_Caption_RTL' : 'P_Caption') : (b.indented ? _pIndentStyle : _pStyle)));
       body.push('<text:p text:style-name="' + _paraStyleName + '">' + _odtRuns(b.runs, spec.footnotes) + '</text:p>');
     } else if (b.type === 'hr') {
       body.push('<text:p text:style-name="P_Hr"/>');
@@ -1258,8 +1360,10 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     '<style:style style:name="P_TableHeader" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style>' +
     '<style:style style:name="P_Indent" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.5in"/></style:style>' +
     '<style:style style:name="P_Quote" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.4in" fo:padding-left="0.12in" fo:border-left="2.5pt solid #6366F1" fo:margin-top="0.06in" fo:margin-bottom="0.06in"/></style:style>' +
+    '<style:style style:name="P_Code" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:background-color="#F8FAFC" fo:border="0.75pt solid #CBD5E1" fo:padding="0.08in" fo:margin-top="0.06in" fo:margin-bottom="0.06in" style:writing-mode="lr-tb"/><style:text-properties style:font-name="Liberation Mono" fo:font-size="10pt"/></style:style>' +
+    '<style:style style:name="P_Caption" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.04in" fo:margin-bottom="0.08in"/><style:text-properties fo:font-style="italic" fo:font-size="10.5pt" fo:color="#475569"/></style:style>' +
     '<style:style style:name="P_Hr" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:border-bottom="0.75pt solid #CBD5E1" fo:margin-top="0.08in" fo:margin-bottom="0.08in"/></style:style>' +
-    (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Quote_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.4in" fo:padding-right="0.12in" fo:border-right="2.5pt solid #6366F1" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' : '') +
+    (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Quote_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.4in" fo:padding-right="0.12in" fo:border-right="2.5pt solid #6366F1" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Caption_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-top="0.04in" fo:margin-bottom="0.08in" style:writing-mode="rl-tb" fo:text-align="end"/><style:text-properties fo:font-style="italic" fo:font-size="10.5pt" fo:color="#475569"/></style:style>' : '') +
     _odtRtlStyles +
     '<style:style style:name="TableCell" style:family="table-cell"><style:table-cell-properties fo:border="0.75pt solid #94A3B8" fo:padding="0.06in"/></style:style>' +
     '<style:style style:name="TableHeaderCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#E2E8F0" fo:border="0.75pt solid #64748B" fo:padding="0.06in"/></style:style>' +
@@ -1279,6 +1383,14 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
 function _htmlToOdtPackageParts(html, opts) {
   const spec = _htmlToDocxSpec(html, opts);
   const images = [], seen = new Map();
+  if (opts && opts.brand && !opts.academic && typeof opts.brand.logoDataUrl === 'string' && !seen.has(opts.brand.logoDataUrl)) {
+    const bInfo = _dataImageInfo(opts.brand.logoDataUrl);
+    if (bInfo) {
+      const bAsset = { src: opts.brand.logoDataUrl, path: 'Pictures/brand-logo.' + bInfo.ext, mime: bInfo.mime, base64: bInfo.base64, width: bInfo.width, height: bInfo.height, isBrandLogo: true };
+      images.push(bAsset);
+      seen.set(opts.brand.logoDataUrl, bAsset);
+    }
+  }
   for (const block of (spec.blocks || [])) {
     if (block.type !== 'image' || !block.src || seen.has(block.src)) continue;
     const info = _dataImageInfo(block.src);

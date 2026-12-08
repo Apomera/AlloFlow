@@ -5548,6 +5548,18 @@
       });
     }
 
+    // 2026-12-07: Response to teaching (Dynamic practice files): one line per taught sound, as on the results page.
+    var handoutTeaching = teachingLineList(m.teaching || primaryFocus.teaching);
+    if (handoutTeaching.length) {
+      body.push(sectionHeadXml('Response to teaching', 'What the practice file taught, and how the follow-up items went.', d, false));
+      handoutTeaching.forEach(function (line) {
+        body.push(pXml([
+          rXml('•  ', { bold: true, sz: d.bodyHp }),
+          rXml(line, { sz: d.bodyHp })
+        ], { before: 20, after: 30, indentLeft: 260, hanging: 180 }));
+      });
+    }
+
     // Learning Goals
     if (goals.length) {
       body.push(sectionHeadXml('Learning Goals', 'Current progress targets and next milestones.', d, false));
@@ -5587,6 +5599,13 @@
     body.push(creditsFooterXml(resolveCredits(m, o), d));
     var filename = ensureDocxFilename(o.filename, slug(studentName, 'student') + '-conference-handout');
     return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  // 2026-12-07: the "Response to teaching" lines of a report model: plain text, at most 16 lines of 400 characters.
+  function teachingLineList(value) {
+    return (Array.isArray(value) ? value : []).map(function (line) {
+      return (typeof line === 'string' ? line : '').replace(/\s+/g, ' ').trim().slice(0, 400);
+    }).filter(Boolean).slice(0, 16);
   }
 
   var RTI_ALERT_DISPLAY = {
@@ -6235,6 +6254,16 @@
             rXml('Notes:  ', { bold: true, sz: d.smallHp }),
             rXml(String(sf.notes).trim(), { sz: d.smallHp })
           ], { before: 15, after: 20 }));
+        }
+
+        // 2026-12-07: the "Response to teaching" lines of the results page (one per taught sound, the sounds missed
+        // but not taught, the saved adult observation), as plain text lines.
+        var sfTeaching = teachingLineList(sf.teaching);
+        if (sfTeaching.length) {
+          cardParas.push(pXml([rXml('Response to teaching:', { bold: true, sz: d.smallHp })], { before: 25, after: 15, keepNext: true }));
+          sfTeaching.forEach(function (line) {
+            cardParas.push(pXml([rXml('•  ' + line, { sz: d.smallHp })], { before: 5, after: 15, indentLeft: 240, hanging: 180 }));
+          });
         }
 
         if (sf.windowMovement && sf.windowMovement.firstWindowTier != null && sf.windowMovement.latestWindowTier != null) {

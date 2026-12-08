@@ -21920,7 +21920,7 @@ var VISUAL_ANCHORS = [
       };
       var celebrate = typeof ctx.celebrate === 'function' ? ctx.celebrate : function() {};
       var callGemini = ctx.callGemini;
-      var _minAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn); } catch (_) {} return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true; })(callGemini);
+      var _minAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false; if (typeof window !== 'undefined') { if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return !!window.SelHub.isAiUsable('text', fn); if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false; var qm = window.__alloQrStudentMode; if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false; var mp = window.ALLOFLOW_MANAGED_AI_POLICY; if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false; var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy); if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false; if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false; } return true; } catch (_) { return false; } })(callGemini);
       var callTTS = ctx.callTTS;
       var band = ctx.gradeBand || 'elementary';
 
@@ -23844,6 +23844,31 @@ var VISUAL_ANCHORS = [
                   }),
                   h('button', { type: 'button',
                     onClick: function() {
+                      var curRainText = String(techRainInputs[techRainStep] || '');
+                      try {
+                        var rainClean = curRainText.normalize('NFKC').replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+                        if (rainClean) {
+                          var rainHit = null;
+                          var rainOnFlag = (ctx && typeof ctx.onSafetyFlag === 'function') ? ctx.onSafetyFlag : null;
+                          if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+                            var rSr = window.SelHub.safeRehearseCheck(rainClean, { toolId: 'mindfulness_rain', onSafetyFlag: rainOnFlag });
+                            if (rSr && (rSr.action === 'block' || rSr.action === 'crisis' || rSr.safe === false || rSr.tier >= 3 || rSr.blocked === true)) rainHit = rSr;
+                          }
+                          if (!rainHit && typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+                            var rSc = window.SelHub.scanForCrisis(rainClean);
+                            if (rSc && (rSc.triggered || rSc.tier >= 3 || rSc.crisis === true || rSc.flagged === true)) rainHit = rSc;
+                          }
+                          if (!rainHit && (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|hurt\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*)\b/i.test(rainClean) || /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(rainClean) || /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them))\b/i.test(rainClean))) {
+                            rainHit = { category: 'self_harm', severity: 'critical' };
+                          }
+                          if (rainHit) {
+                            if (rainOnFlag) { try { rainOnFlag({ tool: 'mindfulness', source: 'mindfulness_rain', category: rainHit.category || 'self_harm', severity: 'critical', context: rainClean.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+                            if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') { try { window.SelHub.showCrisisModal({ toolName: 'Mindfulness RAIN', contentSnippet: rainClean.slice(0, 200) }); } catch (_) {} }
+                            if (addToast) addToast('Your safety matters right now. Please talk with a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency.', 'warning');
+                            return;
+                          }
+                        }
+                      } catch (_) {}
                       var next = techRainStep + 1;
                       upd('techRainStep', next);
                       if (soundEnabled) sfxChime();
@@ -26269,7 +26294,7 @@ if (activeTab === 'gratitude_lib') {
         } catch (_) {}
         if (typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _minCopy = function() {
         var body = _minBuildSummary();

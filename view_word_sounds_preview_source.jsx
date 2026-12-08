@@ -11,6 +11,8 @@ function _wsIsGlobalMuted() {
 function _wsIsTtsProviderOff() {
   if (typeof window === 'undefined') return false;
   try {
+    if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
+    if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
     var cfg = JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) {
       return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
     });
@@ -77,18 +79,24 @@ function _wsHardAiBlocked(t) {
   try {
     if (window.__alloStudentAiDisabled === true) return true;
     if (window.__alloAiSecretsLocked === true) return true;
-    if (window.__alloQrStudentMode === true) return true;
     if (window.__alloOfflineOnly === true) return true;
+    if (window._alloQrBlocked === true) return true;
+    if (window.hideStudentAiFeatures === true) return true;
+    var qr = window.__alloQrStudentMode;
+    if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return true;
     var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
-    if (mp && typeof mp === 'object') {
-      if (mp.disabled === true || mp.allowAi === false) return true;
-      if (Array.isArray(mp.allowedBackends) && mp.allowedBackends.length === 0) return true;
+    if (mp != null) {
+      // Managed AI v1 prohibits all non-text AI including cloud TTS, as well as disabled/empty policies.
+      return true;
     }
-    var sp = window.AlloModules && window.AlloModules.StudentPolicy;
+    var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
     if (sp && typeof sp === 'object') {
-      if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false) return true;
+      if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return true;
+      if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return true;
       if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return true;
+      if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('tts') === false) return true;
     }
+    if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('tts')) return true;
     if (typeof window.__alloAiSetupDoorway === 'function') {
       var door = window.__alloAiSetupDoorway('tts', t);
       if (door && door.disabled) return true;
@@ -474,7 +482,7 @@ function WordSoundsPreviewView(props) {
         utter.onerror = clearSpeech;
         previewSpeechTimerRef.current = setTimeout(clearSpeech, 12000);
         setSpeakingWordIdx(idx);
-        window.speechSynthesis.speak(utter);
+        (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utter);
       }
     } catch (_) {
       clearSpeech();
@@ -589,7 +597,12 @@ function WordSoundsPreviewView(props) {
       };
       var html = buildFn(wsInput, { pictures: true, answerKey: true, hints: true });
       if (!html || typeof html !== 'string') throw new Error('Empty worksheet');
-      var slug = String(wsTitle || 'word-sounds').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'word-sounds';
+      var rawWsTitle = String(wsTitle || '').trim();
+      var slug = '';
+      try { slug = rawWsTitle.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
+      catch (_) { slug = rawWsTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
+      if (!slug && rawWsTitle) { var _wsh = 2166136261 >>> 0; for (var _wsi = 0; _wsi < rawWsTitle.length; _wsi++) { _wsh ^= rawWsTitle.charCodeAt(_wsi); _wsh = Math.imul(_wsh, 16777619) >>> 0; } slug = 'word-sounds-' + ('00000000' + _wsh.toString(16)).slice(-8); }
+      slug = slug || 'word-sounds';
       var fname = slug + '-activity-worksheet.html';
       if (typeof window !== 'undefined' && typeof window.Blob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function' && typeof document !== 'undefined' && document.body) {
         var blob = new window.Blob([html], { type: 'text/html;charset=utf-8' });

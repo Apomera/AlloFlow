@@ -435,7 +435,8 @@ describe('Wave 13 Track C — Pipeline extraction, verification, Stage 7 fonts, 
       expect(nav).toContain('Índice');
       expect(nav).toContain('Puntos de referencia');
       expect(nav).toContain('epub:type="landmarks"');
-      expect(nav).toContain('role="doc-landmarks"');
+      expect(nav).toContain('role="navigation"');
+      expect(nav).not.toContain('role="doc-landmarks"');
       expect(pkg.files['OEBPS/chapter-1.xhtml']).toBeTruthy();
       expect(pkg.files['OEBPS/chapter-2.xhtml']).toBeTruthy();
       const opf = String(pkg.files['OEBPS/content.opf'] || '');

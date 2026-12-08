@@ -162,8 +162,13 @@ describe('Wave 70 — Literacy CBM UDL Print Defaults Sync & Closed-Loop Follow-
     fuBtn.click();
     expect(redirected).toHaveLength(1);
     expect(redirected[0].href).toBe('packets-read-along.html');
-    expect(redirected[0].draft.kind).toBe('read_along');
-    expect(redirected[0].draft.text).toContain('I see the dog.');
+    // 2026-12-07: the ORF follow-up draft is now kind 'cbm_orf' (packets-literacy-cbm.js; wave 152 pins the same value).
+    expect(redirected[0].draft.kind).toBe('cbm_orf');
+    // 2026-12-07: the page now takes Form B from the shared defaults seeded above (2026-12-06; wave 151 pins it), so
+    // the passage handed over is kindergarten Form B, not Form A ("I see the dog.").
+    expect(d.getElementById('f-lit-form').value).toBe('B');
+    expect(redirected[0].draft.text).toContain('Look at the snow falling down.');
+    expect(redirected[0].draft.text).not.toContain('I see the dog.');
     expect(redirected[0].draft.studentCodes).toEqual(['AmberFox2']);
 
     // Switch to NWF -> Word Sounds

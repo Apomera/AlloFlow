@@ -437,8 +437,63 @@
     help_repeat: 'Repeat help',
     help_right_no_help: 'Right with no help',
     help_check_recorded: "Let's try the next one",
+    help_check_last: 'That was the last one.',
+    help_check_got_it: 'Got it.',
     help_check_done: 'All done. Save your results file to hand back to your teacher.',
     help_records_note: 'The results record each answer, tries, active time, supports used, and how much help each item needed.',
+  };
+
+  // Distinct teaching-moment labels (travel ONLY when lesson.teach is set; never in Check mode).
+  var TEACH_LABELS = {
+    teach_heading: "Let's learn this sound.",
+    teach_step_watch: '1. Watch',
+    teach_step_say: '2. Say it with me',
+    teach_step_turn: '3. Your turn',
+    teach_contrast_note: 'Listen closely to both sounds.',
+    teach_contrast_letters: 'You picked {picked}. Listen to {target}.',
+    teach_like_word: 'Like {word}.',
+    teach_say_note: 'Say the sound along with the voice. Nothing here is scored.',
+    teach_turn_note: 'Say the sound on your own, or tap the sound we just learned. This is practice, not scored.',
+    teach_turn_right: 'Nice! You heard the sound we learned.',
+    teach_turn_again: 'Listen once more, then try on your own.',
+    teach_replay: 'Play again',
+    teach_hear_sound: 'Hear the sound',
+    teach_to_say: 'Next: Say it with me',
+    teach_to_turn: 'Next: Your turn',
+    teach_return: 'Now show me on your own',
+    teach_return_announced: 'Now show me on your own.',
+    teach_made_up_note: 'Made-up word',
+    teach_progress_taught: 'Learned a sound here',
+    // 2026-12-07: the short reminder (a sound missed a second time), the follow-up questions' own heading,
+    // and the teacher's per-sound line under "Show my teacher".
+    teach_again_heading: "Let's hear that sound again.",
+    // 2026-12-07 (round 3): a miss in Blend Sounds or Break it Down teaches the whole word, not one sound.
+    teach_heading_blend: "Let's put the sounds together.",
+    teach_heading_segment: "Let's break the word into its sounds.",
+    teach_again_blend: "Let's hear the sounds and the word again.",
+    teach_again_segment: "Let's hear the word and its sounds again.",
+    teach_blend_watch: 'Listen to each sound. Then hear them put together.',
+    teach_segment_watch: 'Listen to the word. Then hear each sound.',
+    teach_blend_say: 'Say each sound with the voice, then say the word. Nothing here is scored.',
+    teach_segment_say: 'Say the word with the voice, then each sound. Nothing here is scored.',
+    teach_blend_turn: 'Hear the sounds, then tap the word they make. This is practice, not scored.',
+    teach_blend_turn_oral: 'Hear the sounds, then say the word out loud. This is practice, not scored.',
+    teach_segment_turn: 'Hear the word, then say each sound out loud. This is practice, not scored.',
+    teach_blend_right: 'Nice! Those sounds make that word.',
+    teach_hear_sounds: 'Hear the sounds',
+    teach_hear_word: 'Hear the word',
+    teach_word_n: 'Word {n}',
+    teach_choose_word_n: 'Choose word {n}',
+    teach_word_boxes: 'One box for each sound in the word',
+    teach_round_of: 'Sound {n} of {total}',
+    teach_next_sound: 'Next sound',
+    teach_start_check: 'Start the quick check',
+    quick_check_of: 'Quick check: {n} of {total}',
+    confer_teach_lead: 'Response to teaching (follow-up questions right alone):',
+    confer_teach_sound: '{sound} {right} of {total}',
+    confer_teach_none: '{sound} taught, no follow-up question',
+    confer_teach_from: 'missed in {from}, checked with {with}',
+    confer_teach_adult: 'Teach with an adult: {list}. The file taught this twice and it was missed again.',
   };
 
   function str(value) { return value == null ? '' : String(value); }
@@ -520,6 +575,12 @@
     var list = Array.isArray(r.items) ? r.items : [];
     var hasHelp = list.some(function (it) { return it && (it.helpMode != null || it.helpLevel != null); }) || !!text(packet.helpMode) || !!text(packet.phase);
     if (hasHelp) header.push('help_mode', 'help_level', 'steps_seen', 'modeled_first', 'sound_source', 'phase');
+    var hasDynamicParts = list.some(function (it) { return it && (it.part || it.teach || it.taughtSound || it.transferType); });
+    if (hasDynamicParts) header.push('part', 'taught_sound', 'picked_sound', 'teach_supports', 'transfer_type', 'items_after_teaching');
+    // 2026-12-07: three more cells when any row says how a sound was taught (full, short, or left for an adult), which
+    // activity a follow-up item came from, or which sound a missed first-pass item was for. Files without them are unchanged.
+    var hasTeachDetail = list.some(function (it) { return it && (it.teachKind || it.taughtFrom || it.missedSound); });
+    if (hasTeachDetail) header.push('teach_kind', 'taught_from', 'missed_sound');
     var summary = { itemsGiven: 0, attempted: 0, correct: 0, firstTry: 0, accuracyPct: 0, byActivity: [] };
     var by = {};
     // 2026-11-17: the recall times of the facts that were right at the first try from memory (item.recallMs).
@@ -527,7 +588,7 @@
     var rows = list.map(function (it, i) {
       it = it && typeof it === 'object' ? it : {};
       var activity = text(it.activity);
-      var practice = !!it.practice || activity === 'letter_tracing';
+      var practice = !!it.practice || activity === 'letter_tracing' || it.part === 'teaching';
       var a = by['a:' + activity];
       if (!a) { a = by['a:' + activity] = { activity: activity, items: 0, correct: 0, firstTry: 0 }; summary.byActivity.push(a); }
       if (!practice) {
@@ -538,13 +599,19 @@
         if (it.firstTry && it.recallMs != null && isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0) recall.push(Math.round(Number(it.recallMs)));
       }
       var supports = it.supports && typeof it.supports === 'object' ? Object.keys(it.supports).map(function (k) { return k + ':' + text(it.supports[k]); }).join(';') : '';
+      var teachObj = it.teach && typeof it.teach === 'object' ? it.teach : null;
+      var taughtSound = text(it.taughtSound || (teachObj && teachObj.sound));
+      var pickedSound = text(it.pickedSound || (teachObj && teachObj.picked));
+      var teachSupports = Array.isArray(it.supportsUsed) ? it.supportsUsed.join('>') : (teachObj && Array.isArray(teachObj.supports) ? teachObj.supports.join('>') : '');
       return ['alloflow-packet-result/1', session, text(packet.id), text(packet.version), text(packet.form), text(packet.mode), learner,
-        text(r.startedLocal), text(r.finishedLocal), seconds, Number(it.n) || i + 1, text(it.itemId), activity, text(titles[activity]),
+        text(r.startedLocal), text(r.finishedLocal), seconds, Number(it.n) || i + 1, text(it.itemId), activity, Object.prototype.hasOwnProperty.call(titles, activity) ? text(titles[activity]) : '',
         practice ? 0 : 1, text(it.word), text(it.target), (Array.isArray(it.responses) ? it.responses : []).map(text).join(' | '),
         it.correct ? 1 : 0, it.firstTry ? 1 : 0, Number(it.attempts) || 0, Math.max(0, Math.round(Number(it.ms) || 0)), supports, text(it.flag)]
         .concat(probe ? [count(it.digitsCorrect), count(it.digitsPossible)] : [])
         .concat(hasHelp ? [text(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : count(it.helpLevel),
-          Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, text(it.soundSource), text(it.phase || packet.phase || r.phase)] : []);
+          Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, text(it.soundSource), text(it.phase || packet.phase || r.phase)] : [])
+        .concat(hasDynamicParts ? [text(it.part), taughtSound, pickedSound, teachSupports, text(it.transferType), count(it.itemsAfterTeaching)] : [])
+        .concat(hasTeachDetail ? [text(it.teachKind), text(it.taughtFrom), text(it.missedSound)] : []);
     });
     // Empty when nothing is scored (a read-along, Letter Trace alone): 0 would read as a result.
     summary.accuracyPct = summary.itemsGiven ? Math.round(summary.correct / summary.itemsGiven * 100) : '';
@@ -756,8 +823,13 @@
                 : ctx.fmt(ctx.L.isolation_missed_no_letters, { position: position }),
             });
             if (outcome !== 'correct') {
-              box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
-              if (outcome === 'retry' && !ctx.noFocus) {
+              var hlCheck = !!(ctx.helpPlan && ctx.helpPlan.mode === 'check');
+              var otherEnabled = cards.filter(function (c) { return c.choose !== choose && c.choose.getAttribute('aria-disabled') !== 'true'; }).length;
+              if (!hlCheck && (outcome !== 'retry' || otherEnabled >= 2)) {
+                box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+              }
+              var teachHidden = !!(ctx.root && ((ctx.root.closest && ctx.root.closest('[aria-hidden="true"]')) || (ctx.root.ownerDocument && ctx.root.ownerDocument.querySelector && ctx.root.ownerDocument.querySelector('[data-teach-panel="1"]'))));
+              if (outcome === 'retry' && !ctx.noFocus && !teachHidden) {
                 var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
                 if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
               }
@@ -767,10 +839,17 @@
         cards.push({ box: box, choose: choose, label: choice.label });
         list.appendChild(box);
       });
+      if (item.transferType === 'made-up') {
+        ctx.root.appendChild(ctx.el('p', { class: 'muted', 'data-made-up-tag': '1', style: 'margin:0 0 6px;font-weight:700', text: ctx.L.teach_made_up_note || 'Made-up word' }));
+      }
       ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.fmt(ctx.L.isolation_question, { position: position }) }));
       ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
         ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: ctx.L.hear_question }),
-        ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: ctx.L.hear_word }),
+        ctx.el('button', { type: 'button', on: { click: function () {
+          ctx.support('wordReplays');
+          if (item.wordAudio) ctx.play(item.wordAudio);
+          else if (Array.isArray(item.wordSequence) && item.wordSequence.length) ctx.playAll(item.wordSequence);
+        } }, text: ctx.L.hear_word }),
       ]));
       // Hear all (ctx.hearAll): each sound in turn, marked with its number.
       var hear = typeof ctx.hearAll === 'function' ? ctx.hearAll({ list: function () { return cards.map(function (c, i) { return { box: c.box, say: function () { return ctx.play(item.choices[i].audio); } }; }); } }) : null;
@@ -863,12 +942,14 @@
       function normalizePlan(plan) {
         if (!plan || typeof plan !== 'object') return null;
         var mode = String(plan.mode || '').toLowerCase();
-        var ladderChoice = plan.ladder === 'short' ? 'short' : (plan.ladder === 'none' ? 'none' : 'full');
+        var ladderChoice = (plan.ladder === 'short' || plan.shortLadder === true) ? 'short' : (plan.ladder === 'none' ? 'none' : 'full');
         if (mode === 'practice') {
           return { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladderChoice === 'short' ? 'short' : 'full' };
         }
         if (mode === 'dynamic') {
-          return { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladderChoice === 'short' ? 'short' : 'full' };
+          var out = { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladderChoice === 'short' ? 'short' : 'full' };
+          if (String(plan.format || '').toLowerCase() === 'sandwich') out.format = 'sandwich';
+          return out;
         }
         if (mode === 'check') {
           return { mode: 'check', before: false, afterMiss: false, afterItem: false, ladder: 'none' };
@@ -1047,6 +1128,366 @@
           .sort(function (a, b) { return (b.times - a.times) || (a.sound < b.sound ? -1 : 1); });
       }
 
+      var TEACH_BEATS = Object.freeze(['watch', 'say', 'turn']);
+
+      // Curated, phonotactically legal CVC/VC/CV made-up words for all 46 core sound labels.
+      // Verified against CMUdict and word_sounds_wordlist_en.js (zero real-word or spoken-homophone
+      // collisions, screened for kid-safe forms). Audio can come from a pre-generated, ear-checked
+      // nonword bank or fall back to the packet's recorded single-sound clips (never live TTS).
+      var TRANSFER_NONWORDS = Object.freeze({
+        a: Object.freeze({ word: 'zav', phonemes: Object.freeze(['z', 'a', 'v']), at: 1 }),
+        e: Object.freeze({ word: 'mep', phonemes: Object.freeze(['m', 'e', 'p']), at: 1 }),
+        i: Object.freeze({ word: 'mip', phonemes: Object.freeze(['m', 'i', 'p']), at: 1 }),
+        o: Object.freeze({ word: 'vob', phonemes: Object.freeze(['v', 'o', 'b']), at: 1 }),
+        u: Object.freeze({ word: 'mub', phonemes: Object.freeze(['m', 'u', 'b']), at: 1 }),
+        ay: Object.freeze({ word: 'zape', phonemes: Object.freeze(['z', 'ay', 'p']), at: 1 }),
+        ee: Object.freeze({ word: 'feep', phonemes: Object.freeze(['f', 'ee', 'p']), at: 1 }),
+        ie: Object.freeze({ word: 'fime', phonemes: Object.freeze(['f', 'ie', 'm']), at: 1 }),
+        oa: Object.freeze({ word: 'vobe', phonemes: Object.freeze(['v', 'oa', 'b']), at: 1 }),
+        oo: Object.freeze({ word: 'zood', phonemes: Object.freeze(['z', 'oo', 'd']), at: 1 }),
+        oo_short: Object.freeze({ word: 'vull', phonemes: Object.freeze(['v', 'oo_short', 'l']), at: 1 }),
+        oy: Object.freeze({ word: 'zoyb', phonemes: Object.freeze(['z', 'oy', 'b']), at: 1 }),
+        ow: Object.freeze({ word: 'mowp', phonemes: Object.freeze(['m', 'ow', 'p']), at: 1 }),
+        aw: Object.freeze({ word: 'mawp', phonemes: Object.freeze(['m', 'aw', 'p']), at: 1 }),
+        ar: Object.freeze({ word: 'zarb', phonemes: Object.freeze(['z', 'ar', 'b']), at: 1 }),
+        or: Object.freeze({ word: 'vorp', phonemes: Object.freeze(['v', 'or', 'p']), at: 1 }),
+        er: Object.freeze({ word: 'merb', phonemes: Object.freeze(['m', 'er', 'b']), at: 1 }),
+        ir: Object.freeze({ word: 'zirb', phonemes: Object.freeze(['z', 'ir', 'b']), at: 1 }),
+        ur: Object.freeze({ word: 'vurp', phonemes: Object.freeze(['v', 'ur', 'p']), at: 1 }),
+        air: Object.freeze({ word: 'mairb', phonemes: Object.freeze(['m', 'air', 'b']), at: 1 }),
+        ear: Object.freeze({ word: 'mearp', phonemes: Object.freeze(['m', 'ear', 'p']), at: 1 }),
+        schwa: Object.freeze({ word: 'meba', phonemes: Object.freeze(['m', 'e', 'b', 'schwa']), at: 3 }),
+        b: Object.freeze({ word: 'bep', phonemes: Object.freeze(['b', 'e', 'p']), at: 0 }),
+        ch: Object.freeze({ word: 'chib', phonemes: Object.freeze(['ch', 'i', 'b']), at: 0 }),
+        d: Object.freeze({ word: 'dep', phonemes: Object.freeze(['d', 'e', 'p']), at: 0 }),
+        dh: Object.freeze({ word: 'theb', phonemes: Object.freeze(['dh', 'e', 'b']), at: 0 }),
+        f: Object.freeze({ word: 'fep', phonemes: Object.freeze(['f', 'e', 'p']), at: 0 }),
+        g: Object.freeze({ word: 'gep', phonemes: Object.freeze(['g', 'e', 'p']), at: 0 }),
+        h: Object.freeze({ word: 'hif', phonemes: Object.freeze(['h', 'i', 'f']), at: 0 }),
+        j: Object.freeze({ word: 'jep', phonemes: Object.freeze(['j', 'e', 'p']), at: 0 }),
+        k: Object.freeze({ word: 'kiv', phonemes: Object.freeze(['k', 'i', 'v']), at: 0 }),
+        l: Object.freeze({ word: 'lep', phonemes: Object.freeze(['l', 'e', 'p']), at: 0 }),
+        m: Object.freeze({ word: 'mef', phonemes: Object.freeze(['m', 'e', 'f']), at: 0 }),
+        n: Object.freeze({ word: 'niv', phonemes: Object.freeze(['n', 'i', 'v']), at: 0 }),
+        ng: Object.freeze({ word: 'vung', phonemes: Object.freeze(['v', 'u', 'ng']), at: 2 }),
+        p: Object.freeze({ word: 'piv', phonemes: Object.freeze(['p', 'i', 'v']), at: 0 }),
+        r: Object.freeze({ word: 'ruv', phonemes: Object.freeze(['r', 'u', 'v']), at: 0 }),
+        s: Object.freeze({ word: 'seb', phonemes: Object.freeze(['s', 'e', 'b']), at: 0 }),
+        sh: Object.freeze({ word: 'shib', phonemes: Object.freeze(['sh', 'i', 'b']), at: 0 }),
+        t: Object.freeze({ word: 'tiv', phonemes: Object.freeze(['t', 'i', 'v']), at: 0 }),
+        th: Object.freeze({ word: 'thib', phonemes: Object.freeze(['th', 'i', 'b']), at: 0 }),
+        v: Object.freeze({ word: 'vep', phonemes: Object.freeze(['v', 'e', 'p']), at: 0 }),
+        w: Object.freeze({ word: 'wep', phonemes: Object.freeze(['w', 'e', 'p']), at: 0 }),
+        y: Object.freeze({ word: 'yiv', phonemes: Object.freeze(['y', 'i', 'v']), at: 0 }),
+        z: Object.freeze({ word: 'ziv', phonemes: Object.freeze(['z', 'i', 'v']), at: 0 }),
+        zh: Object.freeze({ word: 'mezha', phonemes: Object.freeze(['m', 'e', 'zh', 'schwa']), at: 2 }),
+      });
+
+      function transferNonword(sound) {
+        var k = String(sound == null ? '' : sound).trim().toLowerCase();
+        if (!k || !Object.prototype.hasOwnProperty.call(TRANSFER_NONWORDS, k)) return null;
+        var row = TRANSFER_NONWORDS[k];
+        return { word: row.word, phonemes: row.phonemes.slice(), at: row.at };
+      }
+
+      function positionBucket(index, length) {
+        var len = Number(length) || 0;
+        var idx = Number(index);
+        if (!Number.isInteger(idx) || idx < 0 || len <= 0) return 'first';
+        if (idx === 0) return 'first';
+        if (idx >= len - 1) return 'last';
+        return 'middle';
+      }
+
+      // Error-matched support menu (Rank 5, deterministic, zero AI):
+      // Matches the missed sound / error pattern to a specific articulatory or visual scaffold.
+      var VOICING_PAIRS = Object.freeze({
+        b: 'p', p: 'b', d: 't', t: 'd', f: 'v', v: 'f', g: 'k', k: 'g',
+        s: 'z', z: 's', th: 'dh', dh: 'th', sh: 'zh', zh: 'sh', ch: 'j', j: 'ch',
+      });
+      var LAX_VOWELS = Object.freeze({ a: 1, e: 1, i: 1, o: 1, u: 1, oo_short: 1, schwa: 1 });
+      var CONTINUOUS_SOUNDS = Object.freeze({
+        ay: 1, ee: 1, ie: 1, oa: 1, oo: 1, oy: 1, ow: 1, aw: 1,
+        ar: 1, or: 1, er: 1, ir: 1, ur: 1, air: 1, ear: 1,
+        f: 1, l: 1, m: 1, n: 1, ng: 1, r: 1, s: 1, sh: 1, th: 1, dh: 1, v: 1, z: 1, zh: 1,
+      });
+      var VOWEL_SOUNDS = Object.freeze({
+        a: 1, e: 1, i: 1, o: 1, u: 1, ay: 1, ee: 1, ie: 1, oa: 1, oo: 1, oo_short: 1, oy: 1, ow: 1, aw: 1,
+        ar: 1, or: 1, er: 1, ir: 1, ur: 1, air: 1, ear: 1, schwa: 1,
+      });
+
+      function errorMatchedSupport(activityId, item, targetSound, pickedSound) {
+        var act = String(activityId || '').trim().toLowerCase();
+        var sound = String(targetSound || '').trim().toLowerCase();
+        var picked = String(pickedSound || '').trim().toLowerCase();
+        var ids = [];
+        var cues = [];
+        var highlightIndex = null;
+        var allBoxes = false;
+        var boxCount = 0;
+        if (!sound) return { ids: ids, cues: cues, highlightIndex: null, allBoxes: false, boxCount: 0 };
+        if (picked && Object.prototype.hasOwnProperty.call(VOICING_PAIRS, sound) && VOICING_PAIRS[sound] === picked) {
+          ids.push('throat_buzz');
+          cues.push('Put two fingers gently on your throat. Feel whether your voice buzzes or stays quiet.');
+        } else if (picked && Object.prototype.hasOwnProperty.call(VOWEL_SOUNDS, sound) && Object.prototype.hasOwnProperty.call(VOWEL_SOUNDS, picked) && sound !== picked) {
+          ids.push('mouth_contrast');
+          cues.push('Watch how wide or round your mouth opens for this vowel sound.');
+        } else if (Object.prototype.hasOwnProperty.call(LAX_VOWELS, sound)) {
+          ids.push('short_vowel');
+          // 2026-12-07: "don't add 'uh' at the end" is advice for stop consonants, not vowels.
+          cues.push('This is a short vowel. Say it clearly.');
+        } else if (Object.prototype.hasOwnProperty.call(CONTINUOUS_SOUNDS, sound)) {
+          ids.push('stretch_sound');
+          cues.push('Hold this sound out smoothly. Stretch it without stopping.');
+        }
+        var it = item && typeof item === 'object' ? item : null;
+        if (it && (act === 'isolation' || act === 'segmentation')) {
+          var ph = Array.isArray(it.phonemes) ? it.phonemes : (Array.isArray(it.sounds) ? it.sounds : []);
+          boxCount = ph.length;
+          if (act === 'isolation' && Number.isInteger(it.position) && boxCount >= 2) {
+            highlightIndex = it.position;
+            var posWord = it.positionName === 'last' ? 'last' : (it.positionName === 'middle' ? 'middle' : (it.position === 0 ? 'first' : ('#' + (it.position + 1))));
+            ids.push('box_highlight');
+            cues.push('Listen closely to the ' + posWord + ' sound spot in the word.');
+          } else if (act === 'segmentation' && boxCount >= 2) {
+            allBoxes = true;
+            ids.push('box_highlight');
+            cues.push('Tap one box for each sound in order.');
+          }
+        }
+        return { ids: ids, cues: cues, highlightIndex: highlightIndex, allBoxes: allBoxes, boxCount: boxCount };
+      }
+
+      // Deterministic selector for Test-teach-retest (sandwich) format: pick the top 1-2 missed
+      // teachable sounds (most misses first, tie-broken by earliest appearance).
+      function topMissedSounds(records, limit) {
+        var cap = Number(limit) > 0 ? Math.floor(Number(limit)) : 2;
+        var by = Object.create(null);
+        var order = [];
+        (Array.isArray(records) ? records : []).forEach(function (rec, idx) {
+          if (!rec || rec.correct === true) return;
+          var mt = rec.missedTarget;
+          var s = mt && mt.sound ? String(mt.sound).trim().toLowerCase() : '';
+          if (!s) return;
+          if (!by[s]) {
+            by[s] = {
+              sound: s,
+              picked: mt.picked || null,
+              at: mt.at != null ? mt.at : null,
+              word: mt.word || rec.word || '',
+              phonemes: Array.isArray(mt.phonemes) ? mt.phonemes.slice() : [],
+              positionName: mt.positionName || '',
+              itemId: mt.itemId || rec.itemId || '',
+              itemIndex: idx,
+              count: 0,
+              firstIdx: idx,
+              activity: mt.activity || rec.activity || '',
+              item: rec._item || null,
+            };
+            order.push(s);
+          }
+          by[s].count++;
+          if (!by[s].picked && mt.picked) by[s].picked = mt.picked;
+        });
+        return order.map(function (s) { return by[s]; })
+          .sort(function (a, b) { return (b.count - a.count) || (a.firstIdx - b.firstIdx); })
+          .slice(0, cap);
+      }
+
+      // 2026-12-07 (round 3): a miss in Blend Sounds or Break it Down is a miss at the whole-word skill. The teaching
+      // then models the whole word with the clips the item already has (Blend Sounds: each sound, then the word;
+      // Break it Down: the word, then each sound). Returns null when the item cannot be modelled (another activity,
+      // one sound, a clip missing), and the one-sound teaching is used as before.
+      //   item (blending):     { phonemes: [labels], sounds: [clips], wordAudio, choices: [{ text, audio }] }
+      //   item (segmentation): { sounds: [labels], answerAudio: [word clip, ...sound clips], wordAudio }
+      //   response: for Blend Sounds, the word that was picked (gives the two-word practice in "Your turn").
+      function wordModelFor(activityId, item, response) {
+        var act = String(activityId || '');
+        var it = item && typeof item === 'object' ? item : null;
+        if (!it || (act !== 'blending' && act !== 'segmentation')) return null;
+        var low = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); };
+        var labels, clips;
+        if (act === 'blending') {
+          labels = Array.isArray(it.phonemes) ? it.phonemes.map(low) : [];
+          clips = Array.isArray(it.sounds) ? it.sounds.slice() : [];
+        } else {
+          labels = (Array.isArray(it.sounds) && it.sounds.length ? it.sounds : (Array.isArray(it.phonemes) ? it.phonemes : [])).map(low);
+          clips = Array.isArray(it.answerAudio) && it.answerAudio.length > 1 ? it.answerAudio.slice(1) : [];
+        }
+        var wordClip = it.wordAudio || (Array.isArray(it.answerAudio) ? it.answerAudio[0] : null) || null;
+        if (labels.length < 2 || clips.length !== labels.length || !wordClip) return null;
+        for (var i = 0; i < clips.length; i++) if (!clips[i] || typeof clips[i] !== 'string' || !labels[i]) return null;
+        var out = {
+          kind: act === 'blending' ? 'blend' : 'segment',
+          labels: labels,
+          clips: clips,
+          wordClip: wordClip,
+          word: String(it.word || (act === 'blending' ? it.target : '') || ''),
+          pickedWord: null,
+          pickedClip: null,
+        };
+        if (act === 'blending' && response != null && Array.isArray(it.choices)) {
+          var resp = low(response), right = low(it.target || it.word);
+          for (var c = 0; c < it.choices.length; c++) {
+            var ch = it.choices[c];
+            if (ch && low(ch.text) === resp && resp && resp !== right && ch.audio) { out.pickedWord = String(ch.text); out.pickedClip = ch.audio; break; }
+          }
+        }
+        return out;
+      }
+
+      // Deterministic 3-beat teaching plan (Watch -> Say it with me -> Your turn) using pre-generated
+      // offline audio clips only. Missing clips are skipped cleanly (never live TTS).
+      function teachSequenceFor(target, teachData, opts) {
+        if (!target || !target.sound || !teachData || !teachData.sounds) return null;
+        var sound = String(target.sound).trim().toLowerCase();
+        var entry = Object.prototype.hasOwnProperty.call(teachData.sounds, sound) ? teachData.sounds[sound] : null;
+        if (!entry) return null;
+        var picked = target.picked ? String(target.picked).trim().toLowerCase() : null;
+        var pickedEntry = picked && Object.prototype.hasOwnProperty.call(teachData.sounds, picked) ? teachData.sounds[picked] : null;
+        var confMap = {};
+        if (Array.isArray(entry.confusions)) confMap[sound] = entry.confusions;
+        // Rank 7: Optional affirming home-language sound bridge (when enabled by teacher in maker).
+        var l1Data = teachData.l1Bridge && teachData.l1Bridge.sounds && Object.prototype.hasOwnProperty.call(teachData.l1Bridge.sounds, sound)
+          ? teachData.l1Bridge.sounds[sound] : null;
+        var l1Bridge = l1Data ? {
+          lang: String(teachData.l1Bridge.lang || ''),
+          name: String(teachData.l1Bridge.name || ''),
+          partner: l1Data.partner ? String(l1Data.partner).trim().toLowerCase() : null,
+          note: String(l1Data.note || ''),
+        } : null;
+        var l1PartnerContrast = !!(l1Bridge && l1Bridge.partner && picked === l1Bridge.partner);
+        var contrast = !!(picked && pickedEntry && pickedEntry.soundClip && (shouldContrast(sound, picked, confMap) || l1PartnerContrast));
+        var frame = teachData.frame || {};
+        var supports = [];
+        var addSup = function (id) { if (id && supports.indexOf(id) < 0) supports.push(id); };
+        var watchAudio = [];
+        if (frame.learnSound) watchAudio.push(frame.learnSound);
+        if (contrast) {
+          addSup('contrast_pair');
+          if (frame.picked) watchAudio.push(frame.picked);
+          if (pickedEntry.soundClip) watchAudio.push(pickedEntry.soundClip);
+          if (frame.listen) watchAudio.push(frame.listen);
+        }
+        var errSup = errorMatchedSupport(opts && opts.activity, opts && opts.item, sound, picked);
+        errSup.ids.forEach(addSup);
+        if (l1Bridge) addSup('l1_bridge');
+        if (entry.soundClip) watchAudio.push(entry.soundClip);
+        if (entry.say) {
+          addSup('mouth_tip');
+          if (entry.sayClip) watchAudio.push(entry.sayClip);
+        }
+        if (entry.key) {
+          addSup('key_word');
+          if (frame.like && entry.keyClip) watchAudio.push(frame.like, entry.keyClip);
+          else if (entry.keyClip) watchAudio.push(entry.keyClip);
+        }
+        var sayAudio = [];
+        addSup('say_with_me');
+        if (frame.sayWithMe) sayAudio.push(frame.sayWithMe);
+        if (entry.soundClip) sayAudio.push(entry.soundClip);
+        var turnAudio = [];
+        addSup('your_turn');
+        if (frame.yourTurn) turnAudio.push(frame.yourTurn);
+        // The short reminder (second time the same sound is missed): the sound, then its key word.
+        var reminderAudio = [];
+        if (entry.soundClip) reminderAudio.push(entry.soundClip);
+        if (entry.keyClip) { if (frame.like) reminderAudio.push(frame.like); reminderAudio.push(entry.keyClip); }
+        if (entry.soundClip && entry.keyClip) reminderAudio.push(entry.soundClip);
+        // Optional 2-choice teaching check distractor: prefer picked sound, else L1 partner, else first usual confusion with a clip.
+        var distractor = null;
+        if (pickedEntry && pickedEntry.soundClip && picked !== sound) {
+          distractor = { label: picked, clip: pickedEntry.soundClip };
+        } else if (l1Bridge && l1Bridge.partner && l1Bridge.partner !== sound && Object.prototype.hasOwnProperty.call(teachData.sounds, l1Bridge.partner) && teachData.sounds[l1Bridge.partner].soundClip) {
+          distractor = { label: l1Bridge.partner, clip: teachData.sounds[l1Bridge.partner].soundClip };
+        } else if (Array.isArray(entry.confusions)) {
+          for (var ci = 0; ci < entry.confusions.length; ci++) {
+            var cLbl = entry.confusions[ci];
+            var cEnt = Object.prototype.hasOwnProperty.call(teachData.sounds, cLbl) ? teachData.sounds[cLbl] : null;
+            if (cLbl !== sound && cEnt && cEnt.soundClip) { distractor = { label: cLbl, clip: cEnt.soundClip }; break; }
+          }
+        }
+        var beats = [
+          { id: 'watch', audio: watchAudio },
+          { id: 'say', audio: sayAudio },
+          { id: 'turn', audio: turnAudio },
+        ];
+        var operation = wordModelFor(opts && opts.activity, opts && opts.item, opts && opts.response);
+        if (operation) {
+          // boxAt runs beside audio: the box to light for that clip (a number), 'word' for the whole word, null for a
+          // spoken line. The same clip can stand for two boxes (pop), so the boxes cannot be found from the clips.
+          var model = operation.kind === 'blend'
+            ? { audio: operation.clips.concat([operation.wordClip]), boxAt: operation.clips.map(function (_, bi) { return bi; }).concat(['word']) }
+            : { audio: [operation.wordClip].concat(operation.clips), boxAt: ['word'].concat(operation.clips.map(function (_, bi) { return bi; })) };
+          var withLead = function (lead) {
+            var kept = lead.filter(Boolean);
+            return { audio: kept.concat(model.audio), boxAt: kept.map(function () { return null; }).concat(model.boxAt) };
+          };
+          var lead = [];
+          supports = [];
+          if (contrast) { addSup('contrast_pair'); lead.push(frame.picked, pickedEntry.soundClip); }
+          lead.push(frame.listen);
+          addSup('word_model');
+          addSup('say_with_me');
+          addSup('your_turn');
+          var w = withLead(lead), s = withLead([frame.sayWithMe]);
+          // "Your turn" gives only what the question gives: the sounds (Blend Sounds) or the word (Break it Down).
+          var turnLead = [frame.yourTurn].filter(Boolean);
+          var turnGiven = operation.kind === 'blend' ? operation.clips.slice() : [operation.wordClip];
+          beats = [
+            { id: 'watch', audio: w.audio, boxAt: w.boxAt },
+            { id: 'say', audio: s.audio, boxAt: s.boxAt },
+            { id: 'turn', audio: turnLead.concat(turnGiven),
+              boxAt: turnLead.map(function () { return null; }).concat(operation.kind === 'blend' ? operation.clips.map(function (_, bi) { return bi; }) : ['word']) },
+          ];
+          operation.modelAudio = model.audio.slice();
+          operation.modelBoxAt = model.boxAt.slice();
+          operation.givenAudio = turnGiven;
+          reminderAudio = model.audio.slice();
+        }
+        var seqOut = {
+          sound: sound,
+          picked: picked || null,
+          at: Number.isInteger(target.at) ? target.at : null,
+          contrast: contrast,
+          sayText: String(entry.say || ''),
+          keyWord: String(entry.key || ''),
+          soundClip: entry.soundClip || null,
+          pickedClip: pickedEntry ? (pickedEntry.soundClip || null) : null,
+          returnClip: frame.showMe || null,
+          distractor: distractor,
+          errorCues: errSup.cues,
+          highlightIndex: errSup.highlightIndex,
+          allBoxes: !!errSup.allBoxes,
+          boxCount: errSup.boxCount,
+          l1Bridge: l1Bridge,
+          supports: supports,
+          reminderAudio: reminderAudio,
+          beats: beats,
+        };
+        if (operation) seqOut.operation = operation;
+        return seqOut;
+      }
+
+      // How many items after teaching a sound until the first right-with-no-help answer on that sound.
+      // Returns a positive integer (>= 1), or null if not yet answered right alone.
+      function transferSpeed(records, taughtSound) {
+        var want = String(taughtSound == null ? '' : taughtSound).trim().toLowerCase();
+        if (!want || !Array.isArray(records)) return null;
+        var best = null;
+        for (var i = 0; i < records.length; i++) {
+          var r = records[i];
+          if (!r || r.part !== 'transfer') continue;
+          if (String(r.taughtSound || '').trim().toLowerCase() !== want) continue;
+          var noHelp = r.correct === true && (r.helpLevel === 0 || (r.helpLevel == null && r.firstTry === true));
+          if (!noHelp) continue;
+          var dist = Number(r.itemsAfterTeaching);
+          if (!isFinite(dist) || dist < 1) dist = i + 1;
+          if (best === null || dist < best) best = Math.floor(dist);
+        }
+        return best;
+      }
+
       function helpLevelLabel(level) {
         return Object.prototype.hasOwnProperty.call(LEVEL_TEACHER_LABELS, level) ? LEVEL_TEACHER_LABELS[level] : '';
       }
@@ -1060,6 +1501,8 @@
         LEVEL_TEACHER_LABELS: LEVEL_TEACHER_LABELS,
         LADDER_ACTIVITIES: LADDER_ACTIVITIES,
         PRESETS: PRESETS,
+        TEACH_BEATS: TEACH_BEATS,
+        TRANSFER_NONWORDS: TRANSFER_NONWORDS,
         supportsLadder: supportsLadder,
         normalizePlan: normalizePlan,
         stepsFor: stepsFor,
@@ -1072,6 +1515,13 @@
         teachTarget: teachTarget,
         shouldContrast: shouldContrast,
         soundsToWorkOn: soundsToWorkOn,
+        transferNonword: transferNonword,
+        positionBucket: positionBucket,
+        errorMatchedSupport: errorMatchedSupport,
+        topMissedSounds: topMissedSounds,
+        teachSequenceFor: teachSequenceFor,
+        wordModelFor: wordModelFor,
+        transferSpeed: transferSpeed,
       };
 
       if (root) root.AlloPacketHelpLadder = api;
@@ -1081,6 +1531,122 @@
   };
   var HELP_LADDER = HELP_LADDER_FACTORY();
   // END GENERATED HELP LADDER
+  // BEGIN GENERATED SOUND TEACH LINES (dev-tools/build_word_sounds_take_home.cjs)
+  var SOUND_TEACH_LINES = (function () {
+    var module = { exports: {} };
+    // Student lines for teaching one sound after an error in Packets (Practice and Dynamic check).
+    // One short line per core sound label (the 46 labels of word_sounds_phonemes_en.js), saying how
+    // to make the sound, a key word that has it, and the sounds it is most often confused with.
+    // Runs without AI. No accounts. No network. Exposes window.AlloSoundTeachLines / module.exports.
+    //
+    // The lines are first drafts written from the tips in phoneme_bank_data.js (PHONEME_GUIDE),
+    // reworded for students and for being spoken aloud. A teacher or speech-language pathologist
+    // should read them before they are recorded or voiced.
+    //
+    // Audio: every line in SAY, every KEY word and every FRAME line is meant to be pre-generated once
+    // (Kokoro) and checked by ear, then carried in the packet like other clips. The sound itself always
+    // comes from the recorded single-sound clip, never from text-to-speech.
+    (function (root) {
+      'use strict';
+
+      // label -> { say, key }. "say" is spoken right after the sound plays once.
+      var LINES = Object.freeze({
+        a: { say: 'Open your mouth wide.', key: 'apple' },
+        e: { say: 'Open your mouth a little and smile a bit.', key: 'egg' },
+        i: { say: 'Smile a little and keep it short.', key: 'igloo' },
+        o: { say: 'Open your mouth tall and round.', key: 'octopus' },
+        u: { say: 'Relax your mouth and make a short, low sound.', key: 'up' },
+        ay: { say: 'Say the name of the letter A.', key: 'cake' },
+        ee: { say: 'Smile wide and say the name of the letter E.', key: 'tree' },
+        ie: { say: 'Say the name of the letter I.', key: 'kite' },
+        oa: { say: 'Round your lips and say the name of the letter O.', key: 'boat' },
+        oo: { say: 'Push your lips out, small and round.', key: 'moon' },
+        oo_short: { say: 'Round your lips a little and keep it short.', key: 'book' },
+        oy: { say: 'Start with aw, then slide to ee.', key: 'boy' },
+        ow: { say: 'Open wide, then close your lips round, like you bumped your toe.', key: 'cow' },
+        aw: { say: 'Drop your jaw and open your mouth long.', key: 'saw' },
+        ar: { say: 'Open wide, then pull your tongue back for the r.', key: 'car' },
+        or: { say: 'Round your lips, then pull your tongue back for the r.', key: 'corn' },
+        er: { say: 'Pull your tongue back and make a little growl.', key: 'her' },
+        ir: { say: 'Pull your tongue back and make a little growl.', key: 'bird' },
+        ur: { say: 'Pull your tongue back and make a little growl.', key: 'turn' },
+        air: { say: 'Start with eh, then pull your tongue back for the r.', key: 'chair' },
+        ear: { say: 'Start with ee, then pull your tongue back for the r.', key: 'ear' },
+        schwa: { say: 'Relax everything and say a tiny uh.', key: 'sofa' },
+        b: { say: 'Lips together, then pop them open. Turn your voice on.', key: 'ball' },
+        ch: { say: 'Lips forward, then a quick push of air.', key: 'chip' },
+        d: { say: 'Tap your tongue behind your top teeth. Turn your voice on.', key: 'dog' },
+        dh: { say: 'Tongue between your teeth. Turn your voice on so it buzzes.', key: 'this' },
+        f: { say: 'Top teeth on your bottom lip. Blow air.', key: 'fish' },
+        g: { say: 'Lift the back of your tongue. Turn your voice on.', key: 'gum' },
+        h: { say: 'Open your mouth and breathe out, like fogging a window.', key: 'hat' },
+        j: { say: 'Lips forward, then a quick push. Turn your voice on.', key: 'jam' },
+        k: { say: 'Lift the back of your tongue, then a puff of air. No voice.', key: 'kite' },
+        l: { say: 'Put the tip of your tongue up behind your top teeth.', key: 'leg' },
+        m: { say: 'Lips together and hum.', key: 'map' },
+        n: { say: 'Tongue up behind your top teeth. Hum through your nose.', key: 'net' },
+        ng: { say: 'Lift the back of your tongue. Hum through your nose.', key: 'ring' },
+        p: { say: 'Lips together, then pop them open with a puff of air.', key: 'pig' },
+        r: { say: 'Round your lips a little and pull your tongue back.', key: 'red' },
+        s: { say: 'Teeth close together. Hiss like a snake.', key: 'sun' },
+        sh: { say: 'Lips forward. Make a quiet sound, like you are shushing.', key: 'ship' },
+        t: { say: 'Tap your tongue behind your top teeth. A puff of air, no voice.', key: 'top' },
+        th: { say: 'Tongue between your teeth. Blow air, no voice.', key: 'thumb' },
+        v: { say: 'Top teeth on your bottom lip. Turn your voice on so it buzzes.', key: 'van' },
+        w: { say: 'Make your lips small and round, then open them.', key: 'web' },
+        y: { say: 'Smile and push the middle of your tongue up.', key: 'yes' },
+        z: { say: 'Teeth close together. Buzz like a bee.', key: 'zoo' },
+        zh: { say: 'Lips forward like shushing, and turn your voice on.', key: 'treasure' },
+      });
+
+      // label -> labels it is most often confused with. Taken from PHONEME_GUIDE.confusesWith
+      // (bank keys mapped to core labels), made two-way, plus the short-vowel pairs that are
+      // commonly confused (e/i, a/e, o/u). Used only to decide whether to contrast two sounds.
+      var CONFUSIONS = (function () {
+        var pairs = [
+          ['a', 'ay'], ['e', 'ee'], ['i', 'ie'], ['o', 'oa'], ['u', 'oo'], ['oo', 'oo_short'],
+          ['schwa', 'u'], ['aw', 'o'], ['ow', 'oa'], ['ar', 'or'], ['er', 'ir'], ['er', 'ur'], ['ir', 'ur'],
+          ['air', 'ar'], ['ear', 'er'], ['sh', 'ch'], ['th', 'dh'], ['ng', 'n'], ['zh', 'sh'],
+          ['b', 'p'], ['d', 't'], ['f', 'v'], ['g', 'k'], ['j', 'ch'], ['l', 'r'], ['m', 'n'],
+          ['r', 'w'], ['s', 'z'], ['th', 'f'], ['oy', 'ow'], ['h', 'f'], ['y', 'w'],
+          ['e', 'i'], ['a', 'e'], ['o', 'u'],
+        ];
+        var out = {};
+        pairs.forEach(function (p) {
+          (out[p[0]] = out[p[0]] || []).push(p[1]);
+          (out[p[1]] = out[p[1]] || []).push(p[0]);
+        });
+        Object.keys(out).forEach(function (k) { out[k] = Object.freeze(out[k].sort()); });
+        return Object.freeze(out);
+      })();
+
+      // Fixed lines, said around the sound and the tip (and pre-generated with the rest).
+      var FRAME = Object.freeze({
+        learnSound: "Let's learn this sound.",
+        picked: 'You picked',
+        listen: 'Listen.',
+        like: 'like',
+        sayWithMe: 'Say it with me.',
+        yourTurn: 'Your turn.',
+        showMe: 'Now show me on your own.',
+      });
+
+      // Every text to pre-generate as audio, once each, in a stable order.
+      function audioTexts() {
+        var seen = Object.create(null), list = [];
+        var add = function (t) { if (t && !seen[t]) { seen[t] = true; list.push(t); } };
+        Object.keys(FRAME).forEach(function (k) { add(FRAME[k]); });
+        Object.keys(LINES).forEach(function (k) { add(LINES[k].say); add(LINES[k].key); });
+        return list;
+      }
+
+      var api = { LINES: LINES, CONFUSIONS: CONFUSIONS, FRAME: FRAME, audioTexts: audioTexts };
+      if (root) root.AlloSoundTeachLines = api;
+      if (typeof module !== 'undefined' && module.exports) module.exports = api;
+    })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+    return module.exports;
+  })();
+  // END GENERATED SOUND TEACH LINES
   // BEGIN GENERATED ADAPTERS (dev-tools/build_word_sounds_take_home.cjs)
   ADAPTERS["blending"] = (function () {
     var module = { exports: {} };
@@ -1151,7 +1717,15 @@
             missing.push(isTarget ? 'word' : 'word:' + text.trim().toLowerCase());
           }
           if (isTarget) answerClip = clip;
-          return { text: text, audio: clip };
+          var choiceObj = { text: text, audio: clip };
+          if (isTarget) {
+            choiceObj.phonemes = labels.slice();
+          } else if (env.core && typeof env.core.dictionarySounds === 'function') {
+            var entry = env.core.dictionarySounds(text);
+            var cp = entry && Array.isArray(entry.sounds) ? entry.sounds.map(function (p) { return env.label(p); }).filter(Boolean) : [];
+            if (cp.length) choiceObj.phonemes = cp;
+          }
+          return choiceObj;
         });
         if (missing.length) return { missing: missing };
         return { item: { target: word, phonemes: labels, instruction: instruction, question: question, sounds: sounds, choices: choices,
@@ -1262,9 +1836,13 @@
                 correctText: ctx.L.blending_correct,
                 missedText: ctx.showLetters ? ctx.fmt(ctx.L.blending_missed, { word: item.target }) : ctx.L.blending_missed_no_letters,
               });
-              if (outcome !== 'correct') {
-                box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
-                if (outcome === 'retry' && !ctx.noFocus) {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+                var otherEnabled = cards.filter(function (c) { return c.choose !== choose && c.choose.getAttribute('aria-disabled') !== 'true'; }).length;
+                if (outcome !== 'retry' || otherEnabled >= 2) {
+                  box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+                }
+                var teachHidden = !!(ctx.root && ((ctx.root.closest && ctx.root.closest('[aria-hidden="true"]')) || (ctx.root.ownerDocument && ctx.root.ownerDocument.querySelector && ctx.root.ownerDocument.querySelector('[data-teach-panel="1"]'))));
+                if (outcome === 'retry' && !ctx.noFocus && !teachHidden) {
                   var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
                   if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
                 }
@@ -1410,9 +1988,13 @@
                 correctText: ctx.fmt(ctx.L.counting_correct, { count: countText(item.target) }),
                 missedText: ctx.fmt(ctx.L.counting_missed, { count: countText(item.target) }),
               });
-              if (outcome !== 'correct') {
-                box.classList.add('tried'); button.setAttribute('aria-disabled', 'true');
-                if (outcome === 'retry' && !ctx.noFocus) {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+                var otherEnabled = cards.filter(function (c) { return c.button !== button && c.button.getAttribute('aria-disabled') !== 'true'; }).length;
+                if (outcome !== 'retry' || otherEnabled >= 2) {
+                  box.classList.add('tried'); button.setAttribute('aria-disabled', 'true');
+                }
+                var teachHidden = !!(ctx.root && ((ctx.root.closest && ctx.root.closest('[aria-hidden="true"]')) || (ctx.root.ownerDocument && ctx.root.ownerDocument.querySelector && ctx.root.ownerDocument.querySelector('[data-teach-panel="1"]'))));
+                if (outcome === 'retry' && !ctx.noFocus && !teachHidden) {
                   var nx = cards.filter(function (c) { return c.button.getAttribute('aria-disabled') !== 'true'; })[0];
                   if (nx && nx.button && typeof nx.button.focus === 'function') { try { nx.button.focus({ preventScroll: true }); } catch (_) { try { nx.button.focus(); } catch (_) {} } }
                 }
@@ -2401,7 +2983,13 @@
         }
         showPart();
         return {
-          stop: stopDemo,
+          stop: function (unmount) {
+            stopDemo();
+            if (unmount !== false || !ctx.root.isConnected) {
+              if (themeObs) { try { themeObs.disconnect(); } catch (_) {} themeObs = null; }
+              if (schemeMq && schemeMq.removeEventListener) { try { schemeMq.removeEventListener('change', onTheme); } catch (_) {} schemeMq = null; }
+            }
+          },
           reveal: function () { stopDemo(); [done, stepBtn, undo, clear, skipLower, skip, demoBtn].forEach(function (b) { b.setAttribute('aria-disabled', 'true'); }); if (undo) undo.disabled = true; },
         };
       },
@@ -2484,18 +3072,27 @@
           return clip;
         });
         if (!instruction.length) missing.push('question');
+        var answerEntry = core && typeof core.dictionarySounds === 'function' ? core.dictionarySounds(answer) : null;
+        var targetPhonemes = answerEntry && Array.isArray(answerEntry.sounds) ? answerEntry.sounds.map(function (p) { return env.label(p); }).filter(Boolean) : [];
         var answerAudio = null;
         var choices = options.map(function (text) {
           var clip = env.wordClip(text);
           if (!clip) missing.push('word:' + String(text).trim().toLowerCase());
-          if (String(text).toLowerCase() === answer.toLowerCase()) answerAudio = clip;
-          return { text: String(text), audio: clip };
+          var isAnswer = String(text).toLowerCase() === answer.toLowerCase();
+          if (isAnswer) answerAudio = clip;
+          var choiceObj = { text: String(text), audio: clip };
+          if (isAnswer && targetPhonemes.length) {
+            choiceObj.phonemes = targetPhonemes.slice();
+          } else if (core && typeof core.dictionarySounds === 'function') {
+            var cEntry = core.dictionarySounds(text);
+            var cp = cEntry && Array.isArray(cEntry.sounds) ? cEntry.sounds.map(function (p) { return env.label(p); }).filter(Boolean) : [];
+            if (cp.length) choiceObj.phonemes = cp;
+          }
+          return choiceObj;
         });
         if (missing.length) return { missing: missing };
         var phonemes = (Array.isArray(w.phonemes) ? w.phonemes : []).map(function (p) { return env.label(p); }).filter(Boolean);
         var phonemeClips = phonemes.map(function (lbl) { return env.phonemeClip(lbl) || null; });
-        var answerEntry = core && typeof core.dictionarySounds === 'function' ? core.dictionarySounds(answer) : null;
-        var targetPhonemes = answerEntry && Array.isArray(answerEntry.sounds) ? answerEntry.sounds.slice() : [];
         var changeIndex = 0;
         for (var ci = 0; ci < phonemes.length; ci++) {
           if (targetPhonemes[ci] !== phonemes[ci]) { changeIndex = ci; break; }
@@ -2612,9 +3209,13 @@
                 correctText: ctx.L.manipulation_correct,
                 missedText: ctx.showLetters ? ctx.fmt(ctx.L.manipulation_missed, { word: item.target }) : ctx.L.manipulation_missed_no_letters,
               });
-              if (outcome !== 'correct') {
-                box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
-                if (outcome === 'retry' && !ctx.noFocus) {
+              if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+                var otherEnabled = cards.filter(function (c) { return c.choose !== choose && c.choose.getAttribute('aria-disabled') !== 'true'; }).length;
+                if (outcome !== 'retry' || otherEnabled >= 2) {
+                  box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+                }
+                var teachHidden = !!(ctx.root && ((ctx.root.closest && ctx.root.closest('[aria-hidden="true"]')) || (ctx.root.ownerDocument && ctx.root.ownerDocument.querySelector && ctx.root.ownerDocument.querySelector('[data-teach-panel="1"]'))));
+                if (outcome === 'retry' && !ctx.noFocus && !teachHidden) {
                   var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
                   if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
                 }
@@ -3751,11 +4352,11 @@
         var raw = board && Array.isArray(board.options) ? board.options.map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean) : [];
         // The player's gate (13137-13147).
         if (!story || !parts.some(function (p) { return p && !p.text; }) || raw.length < 2) return { missing: ['board'] };
-        var options = [], seen = {};
+        var options = [], seen = Object.create(null);
         // One choice for each key, the same key render() grades with (2026-11-13, answer audit): "ice  cream" beside
         // "ice cream" showed two choices that look the same, one of them graded wrong. The word's own spelling is kept.
         var keyOf = function (s) { var t = String(s == null ? '' : s); try { t = t.normalize('NFC'); } catch (_) {} return t.toLowerCase().trim().replace(/\s+/g, ' '); };
-        var at = {};
+        var at = Object.create(null);
         raw.forEach(function (o) {
           var k = keyOf(o);
           if (!seen[k]) { seen[k] = true; at[k] = options.length; options.push(o); }
@@ -4036,7 +4637,7 @@
         var raw = board && Array.isArray(board.options) ? board.options.map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean) : [];
         if (typeof text !== 'string' || !text.trim() || raw.length < 2) return { missing: ['board'] };
         // One choice per spelling (word_sounds_module.js:6378-6385).
-        var distinct = {}, options = [];
+        var distinct = Object.create(null), options = [];
         // One choice for each recording key. For the answer's key the word's own spelling is kept (2026-11-13, answer audit):
         // the first spelling was kept before, so a distractor written "ice  cream" stood for the answer and no choice was right.
         var answerKey = core.packAudioKey(word.normalize('NFC'));
@@ -4697,6 +5298,19 @@
           });
           checkBtn.setAttribute('aria-disabled', locked() || !full ? 'true' : 'false');
           if (locked()) clearBtn.setAttribute('aria-disabled', 'true');
+          // 2026-12-07: once the answer is shown, the boxes stay green through any later redraw (the redraw after
+          // Check used to paint over them).
+          if (revealed) paintRevealed();
+        };
+        var revealed = false;
+        var paintRevealed = function () {
+          boxEls.forEach(function (btn) {
+            btn.removeAttribute('data-seg-c');
+            btn.style.borderColor = 'var(--ok)';
+            btn.style.background = 'var(--ok-bg)';
+            btn.style.color = 'var(--ok)';
+            btn.style.boxShadow = '';
+          });
         };
         var nextFocus = function () {
           if (boxes.indexOf(null) < 0) return checkBtn;
@@ -4774,8 +5388,9 @@
             missedText: ctx.showLetters ? ctx.fmt(L.segmentation_missed, { sounds: item.sounds.map(said).join(' ') })
               : L.segmentation_missed_no_letters,
           });
-          // A first miss keeps the boxes and marks the wrong ones (:19348-19350).
+          // A first miss keeps the boxes and marks the wrong ones (:19348-19350); Check/done redraws cleanly so locked() disables every control.
           if (outcome === 'retry') { errors = bad; draw(); }
+          else { errors = []; picked = null; pickedFrom = -1; draw(); }
         };
 
         if (typeof ctx.keys === 'function') {
@@ -4876,14 +5491,8 @@
                 boxes[i] = hit;
               }
             }
+            revealed = true;
             draw();
-            boxEls.forEach(function (btn) {
-              btn.removeAttribute('data-seg-c');
-              btn.style.borderColor = 'var(--ok)';
-              btn.style.background = 'var(--ok-bg)';
-              btn.style.color = 'var(--ok)';
-              btn.style.boxShadow = '';
-            });
           },
         };
       },
@@ -5354,7 +5963,7 @@
       // Shared find-all board (identical in word_families.js). The label prefix
       // comes from the item id the shell assigns ("<activity>-<n>").
       render: function (item, ctx) {
-        var P = String(item.id || '').replace(/-\d+(?:-again)?$/, '') + '_';
+        var P = item.mode === 'rime' ? 'word_families_' : 'sound_sort_';
         var T = function (key, params) { return ctx.fmt(ctx.L[P + key] || '', params); };
         var doc = ctx.root.ownerDocument;
         var win = doc.defaultView;
@@ -6258,7 +6867,7 @@
         update();
         if (!ctx.isDone()) hear(ctx.skipDirections ? [item.wordAudio] : [item.promptAudio, item.wordAudio], true);
         return {
-          stop: function () { token++; busy = false; },
+          stop: function (unmount) { token++; busy = false; if (unmount === false && ctx.root.isConnected) update(); },
           replay: function () { if (!ctx.isDone()) hear([item.promptAudio, item.wordAudio], true); },
           reveal: function () {
             token++;
@@ -6403,7 +7012,7 @@
       // Shared find-all board (identical in sound_sort.js). The label prefix
       // comes from the item id the shell assigns ("<activity>-<n>").
       render: function (item, ctx) {
-        var P = String(item.id || '').replace(/-\d+(?:-again)?$/, '') + '_';
+        var P = item.mode === 'rime' ? 'word_families_' : 'sound_sort_';
         var T = function (key, params) { return ctx.fmt(ctx.L[P + key] || '', params); };
         var doc = ctx.root.ownerDocument;
         var win = doc.defaultView;
@@ -6749,11 +7358,13 @@
             var to = Number(boxNode.getAttribute('data-ws-box'));
             if (d.from === 'tray') {
               picked = null; pickedFrom = -1; boxes[to] = d.ti; lastSubmitted = null;
+              matchedBoxes = matchedBoxes.filter(function (x) { return x !== to; });
               draw();
               ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(d.ti), n: to + 1 }));
             } else if (to !== d.bi) {
               var other = boxes[to];
               boxes[to] = d.ti; boxes[d.bi] = other; picked = null; pickedFrom = -1; lastSubmitted = null;
+              matchedBoxes = matchedBoxes.filter(function (x) { return x !== to && x !== d.bi; });
               draw();
               ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(d.ti), n: to + 1 }));
             } else {
@@ -6761,6 +7372,7 @@
             }
           } else if (trayNode && d.from === 'box') {
             boxes[d.bi] = null; picked = null; pickedFrom = -1; lastSubmitted = null;
+            matchedBoxes = matchedBoxes.filter(function (x) { return x !== d.bi; });
             draw();
             ctx.announce(ctx.fmt(L.word_scramble_removed, { letter: up(d.ti), n: d.bi + 1 }));
           } else {
@@ -6901,7 +7513,7 @@
           }
           var ti = picked;
           picked = null; pickedFrom = -1;
-          boxes[bi] = ti; lastSubmitted = null;
+          boxes[bi] = ti; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== bi; });
           draw();
           ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(ti), n: bi + 1 }));
           if (byKey(e)) nextFocus().focus();
@@ -6955,7 +7567,7 @@
             if (k === 'Backspace') {
               if (picked != null && pickedFrom >= 0) {
                 var selOut = boxes[pickedFrom], selBi = pickedFrom;
-                boxes[selBi] = null; picked = null; pickedFrom = -1; lastSubmitted = null;
+                boxes[selBi] = null; picked = null; pickedFrom = -1; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== selBi; });
                 draw();
                 ctx.announce(ctx.fmt(L.word_scramble_removed, { letter: up(selOut), n: selBi + 1 }));
                 return true;
@@ -6963,7 +7575,7 @@
               for (var bi = n - 1; bi >= 0; bi--) {
                 if (boxes[bi] != null) {
                   var out = boxes[bi];
-                  boxes[bi] = null; picked = null; pickedFrom = -1; lastSubmitted = null;
+                  boxes[bi] = null; picked = null; pickedFrom = -1; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== bi; });
                   draw();
                   ctx.announce(ctx.fmt(L.word_scramble_removed, { letter: up(out), n: bi + 1 }));
                   return true;
@@ -6985,7 +7597,7 @@
               if (emptyAt < 0) return false;
               for (var ti = 0; ti < item.letters.length; ti++) {
                 if (item.letters[ti] === lc && boxes.indexOf(ti) < 0) {
-                  picked = null; pickedFrom = -1; boxes[emptyAt] = ti; lastSubmitted = null;
+                  picked = null; pickedFrom = -1; boxes[emptyAt] = ti; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== emptyAt; });
                   draw();
                   ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(ti), n: emptyAt + 1 }));
                   return true;
@@ -7169,6 +7781,47 @@
             : phase === 'type' ? (ctx.attempts() > 0 ? L.math_ccc_again : L.math_ccc_type) : '';
           input.setAttribute('aria-label', phase === 'copy' ? ctx.fmt(L.math_ccc_copy_label, { fact: fact, answer: answer }) : ctx.fmt(L.math_ccc_label, { fact: fact }));
         };
+        // 2026-12-07: every try is used and the answer shows. Teach this fact: the fact and its answer, one line
+        // counted from its own numbers, a dot picture when the numbers are small, and one fact that goes with it
+        // (only when the builder found it is not a card of this file). Practice only: a check has no
+        // ctx.teachFact. Nothing is scored here; the result notes that the card was shown (taughtFact).
+        var teachCard = function () {
+          var t = typeof ctx.teachFact === 'function' ? ctx.teachFact() : null;
+          if (!t || ctx.root.querySelector('[data-math-teach]')) return;
+          var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
+          var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
+          if (!whole(a) || !whole(b) || !whole(n)) return;
+          var title = L.math_teach_title || "Let's look at this one";
+          var line = op === 'add' ? (L.math_teach_add || '{a} and {b} more make {answer}.')
+            : op === 'sub' ? (L.math_teach_sub || 'Start with {a}. Take away {b}. That leaves {answer}.')
+            : op === 'mul' ? (L.math_teach_mul || 'Rows: {a}. In each row: {b}. In all: {answer}.')
+            : op === 'div' ? (L.math_teach_div || 'Put {a} in rows of {b}. Count the rows: {answer}.') : '';
+          line = line ? ctx.fmt(line, { a: a, b: b, answer: n }) : '';
+          // The picture: rows of dots. 'a' is a filled dot, 'b' an open dot, 'x' a dot that is taken away.
+          var rows = [];
+          var fill = function (count, kind) { for (var i = 0; i < count; i++) { if (!rows.length || rows[rows.length - 1].length >= 10) rows.push([]); rows[rows.length - 1].push(kind); } };
+          if (op === 'add' && a <= 20 && b <= 20 && a + b >= 1) { fill(a, 'a'); rows.push([]); fill(b, 'b'); }
+          else if (op === 'sub' && a >= 1 && a <= 20 && b <= a) { fill(a - b, 'a'); fill(b, 'x'); }
+          else if (op === 'mul' && a >= 1 && a <= 10 && b >= 1 && b <= 10) { for (var r = 0; r < a; r++) { rows.push([]); fill(b, 'a'); } }
+          else if (op === 'div' && a >= 1 && b >= 1 && b <= 10 && n >= 1 && n <= 10 && n * b === a) { for (var q = 0; q < n; q++) { rows.push([]); fill(b, 'a'); } }
+          rows = rows.filter(function (row) { return row.length > 0; });
+          var dot = function (kind) {
+            return ctx.el('span', { 'data-dot': kind, style: 'display:inline-block;box-sizing:border-box;width:16px;height:16px;margin:2px;border-radius:50%;border:2px solid var(--ink);'
+              + (kind === 'a' ? 'background:var(--ink)' : kind === 'b' ? 'background:transparent' : 'background:transparent;border-style:dashed;opacity:.6') });
+          };
+          var picture = rows.length ? ctx.el('div', { 'data-math-teach-model': '', 'aria-hidden': 'true', style: 'margin:8px 0;line-height:0' },
+            rows.map(function (row) { return ctx.el('div', { 'data-dot-row': '', style: 'white-space:nowrap' }, row.map(dot)); })) : null;
+          var also = t.also && t.also.word && t.also.answer != null ? ctx.fmt(L.math_teach_also || 'This goes with it: {fact} = {answer}.', { fact: String(t.also.word), answer: String(t.also.answer) }) : '';
+          ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', role: 'group', 'aria-label': title, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:left' }, [
+            ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
+            ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.6rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
+            picture,
+            line ? ctx.el('p', { 'data-math-teach-line': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: line }) : null,
+            also ? ctx.el('p', { 'data-math-teach-also': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: also }) : null,
+          ]));
+          if (typeof ctx.support === 'function') ctx.support('taughtFact');
+          if (typeof ctx.announce === 'function') ctx.announce(title + '. ' + fact + ' = ' + answer + '. ' + line + (also ? ' ' + also : ''));
+        };
         var submit = function () {
           if (ctx.isDone()) return;
           var v = String(input.value || '');
@@ -7206,7 +7859,7 @@
             set('');
             draw();
             focusPad();
-          }
+          } else if (result === 'missed') teachCard();
         };
         set('');
         draw();
@@ -7488,6 +8141,47 @@
             : phase === 'type' ? (ctx.attempts() > 0 ? L.math_rehearsal_again : L.math_rehearsal_type) : '';
           input.setAttribute('aria-label', phase === 'copy' ? ctx.fmt(L.math_rehearsal_copy_label, { fact: fact, answer: answer }) : ctx.fmt(L.math_rehearsal_label, { fact: fact }));
         };
+        // 2026-12-07: every try is used and the answer shows. Teach this fact: the fact and its answer, one line
+        // counted from its own numbers, a dot picture when the numbers are small, and one fact that goes with it
+        // (only when the builder found it is not a card of this file). Practice only: a check has no
+        // ctx.teachFact. Nothing is scored here; the result notes that the card was shown (taughtFact).
+        var teachCard = function () {
+          var t = typeof ctx.teachFact === 'function' ? ctx.teachFact() : null;
+          if (!t || ctx.root.querySelector('[data-math-teach]')) return;
+          var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
+          var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
+          if (!whole(a) || !whole(b) || !whole(n)) return;
+          var title = L.math_teach_title || "Let's look at this one";
+          var line = op === 'add' ? (L.math_teach_add || '{a} and {b} more make {answer}.')
+            : op === 'sub' ? (L.math_teach_sub || 'Start with {a}. Take away {b}. That leaves {answer}.')
+            : op === 'mul' ? (L.math_teach_mul || 'Rows: {a}. In each row: {b}. In all: {answer}.')
+            : op === 'div' ? (L.math_teach_div || 'Put {a} in rows of {b}. Count the rows: {answer}.') : '';
+          line = line ? ctx.fmt(line, { a: a, b: b, answer: n }) : '';
+          // The picture: rows of dots. 'a' is a filled dot, 'b' an open dot, 'x' a dot that is taken away.
+          var rows = [];
+          var fill = function (count, kind) { for (var i = 0; i < count; i++) { if (!rows.length || rows[rows.length - 1].length >= 10) rows.push([]); rows[rows.length - 1].push(kind); } };
+          if (op === 'add' && a <= 20 && b <= 20 && a + b >= 1) { fill(a, 'a'); rows.push([]); fill(b, 'b'); }
+          else if (op === 'sub' && a >= 1 && a <= 20 && b <= a) { fill(a - b, 'a'); fill(b, 'x'); }
+          else if (op === 'mul' && a >= 1 && a <= 10 && b >= 1 && b <= 10) { for (var r = 0; r < a; r++) { rows.push([]); fill(b, 'a'); } }
+          else if (op === 'div' && a >= 1 && b >= 1 && b <= 10 && n >= 1 && n <= 10 && n * b === a) { for (var q = 0; q < n; q++) { rows.push([]); fill(b, 'a'); } }
+          rows = rows.filter(function (row) { return row.length > 0; });
+          var dot = function (kind) {
+            return ctx.el('span', { 'data-dot': kind, style: 'display:inline-block;box-sizing:border-box;width:16px;height:16px;margin:2px;border-radius:50%;border:2px solid var(--ink);'
+              + (kind === 'a' ? 'background:var(--ink)' : kind === 'b' ? 'background:transparent' : 'background:transparent;border-style:dashed;opacity:.6') });
+          };
+          var picture = rows.length ? ctx.el('div', { 'data-math-teach-model': '', 'aria-hidden': 'true', style: 'margin:8px 0;line-height:0' },
+            rows.map(function (row) { return ctx.el('div', { 'data-dot-row': '', style: 'white-space:nowrap' }, row.map(dot)); })) : null;
+          var also = t.also && t.also.word && t.also.answer != null ? ctx.fmt(L.math_teach_also || 'This goes with it: {fact} = {answer}.', { fact: String(t.also.word), answer: String(t.also.answer) }) : '';
+          ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', role: 'group', 'aria-label': title, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:left' }, [
+            ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
+            ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.6rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
+            picture,
+            line ? ctx.el('p', { 'data-math-teach-line': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: line }) : null,
+            also ? ctx.el('p', { 'data-math-teach-also': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: also }) : null,
+          ]));
+          if (typeof ctx.support === 'function') ctx.support('taughtFact');
+          if (typeof ctx.announce === 'function') ctx.announce(title + '. ' + fact + ' = ' + answer + '. ' + line + (also ? ' ' + also : ''));
+        };
         var submit = function () {
           if (ctx.isDone()) return;
           var v = String(input.value || '');
@@ -7525,7 +8219,7 @@
             set('');
             draw();
             focusPad();
-          }
+          } else if (result === 'missed') teachCard();
         };
         set('');
         draw();
@@ -8162,8 +8856,12 @@
           });
           return map;
         };
+        var makeWordRe = function () {
+          try { return new RegExp("[\\p{L}\\p{M}\\u00b7]+(?:['\\u2019][\\p{L}\\p{M}\\u00b7]+)*", 'gu'); }
+          catch (_) { return /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g; }
+        };
         var wordWeights = function (sentence) {
-          var re = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, m, list = [];
+          var re = makeWordRe(), m, list = [];
           while ((m = re.exec(sentence))) {
             var clean = m[0].replace(/\u00b7/g, ''), tail = sentence.slice(m.index + m[0].length, m.index + m[0].length + 2);
             var bonus = /[.!?]/.test(tail) ? 6 : /[,;:]/.test(tail) ? 3 : /-/.test(tail) ? 2 : 0;
@@ -8201,15 +8899,15 @@
           var sylTokens = null;
           if (tapMode === 'sounds' && row.syl) {
             sylTokens = [];
-            var sre = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, sm;
+            var sre = makeWordRe(), sm;
             while ((sm = sre.exec(row.syl))) sylTokens.push(sm[0]);
           }
           n.textContent = '';
-          var re = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, m, last = 0, wi = 0;
+          var re = makeWordRe(), m, last = 0, wi = 0;
           var lineTokens = null, phraseAt = null;
           if (showDef && gloss) {
             lineTokens = [];
-            var preRe = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, pm;
+            var preRe = makeWordRe(), pm;
             while ((pm = preRe.exec(shown))) lineTokens.push(pm[0].replace(/\u00b7/g, '').toLowerCase());
             phraseAt = {};
             for (var pi = 0; pi < lineTokens.length; pi++) {
@@ -8793,9 +9491,10 @@
           if (readWithSupports) use('readWithSupports');
         });
         boldButton.addEventListener('click', function () { showBold = !showBold; remember('bold', 'bold', showBold); press(boldButton, showBold); if (showBold) use('boldStart'); paint(); });
+        var boldObs = null;
         if (win.MutationObserver && top) {
-          var boldObs = new win.MutationObserver(function () {
-            if (!ctx.root.isConnected) { boldObs.disconnect(); return; }
+          boldObs = new win.MutationObserver(function () {
+            if (!ctx.root.isConnected) { boldObs.disconnect(); boldObs = null; return; }
             var extBold = top.getAttribute('data-lt-bold') === '1';
             if (extBold !== showBold) { showBold = extBold; press(boldButton, showBold); paint(); }
           });
@@ -9076,7 +9775,7 @@
           var keepNote = typeof ctx.checkNote === 'function';
           var helpPlan = ctx.helpPlan && typeof ctx.helpPlan === 'object' ? ctx.helpPlan : null;
           var isCheckMode = !!(helpPlan && helpPlan.mode === 'check');
-          var useLadder = !!(helpPlan && !isCheckMode && helpPlan.afterMiss !== false);
+          var useLadder = !!(helpPlan && !isCheckMode && helpPlan.afterMiss !== false && helpPlan.ladder !== 'none');
           var lineOffset = Math.max(0, Math.floor(Number(item.lineOffset) || 0));
           var COMP_LEVELS = { again: 1, look_back: 2, fewer_choices: 3, show_me: 4 };
           var COMP_LABELS = { again: 'Listen again', look_back: 'Look back', fewer_choices: 'Fewer choices', show_me: 'Show me' };
@@ -9113,14 +9812,16 @@
             if (localHits.length && nodes[localHits[0]] && typeof nodes[localHits[0]].scrollIntoView === 'function' && !reducedMotion()) {
               try { nodes[localHits[0]].scrollIntoView({ block: 'center' }); } catch (_) {}
             }
-            if (andPlay && localHits.length) {
+            if (andPlay && localHits.length && !guardMic()) {
+              halt(false);
+              var mineEv = run;
               var playEvAt = function (pos) {
-                if (pos >= localHits.length) return;
+                if (mineEv !== run || !ctx.root.isConnected || pos >= localHits.length) return;
                 var li = localHits[pos];
                 var row = item.lines[li];
                 if (row && row.audio && typeof ctx.play === 'function') {
                   var p = ctx.play(row.audio, 0, null, 0);
-                  if (p && typeof p.then === 'function') p.then(function () { playEvAt(pos + 1); }, function () {});
+                  if (p && typeof p.then === 'function') p.then(function (ok) { if (mineEv === run && ok !== false && ctx.root.isConnected) playEvAt(pos + 1); }, function () {});
                 } else if (hasDevVoice && row && row.text) {
                   devVoice.speak(row.text);
                 }
@@ -9140,7 +9841,7 @@
           };
           var ladderStepsFor = function (q) {
             if (!useLadder) return [];
-            if (helpPlan && helpPlan.shortLadder) return ['again', 'show_me'];
+            if (helpPlan && (helpPlan.shortLadder || helpPlan.ladder === 'short')) return ['again', 'show_me'];
             if (q.kind === 'tf') return ['again', 'look_back', 'show_me'];
             return ['again', 'look_back', 'fewer_choices', 'show_me'];
           };
@@ -9190,7 +9891,7 @@
                   if (!keep) b.setAttribute('data-dimmed', '1');
                 });
               };
-              var runHelpStep = function (stepId) {
+              var runHelpStep = function (stepId, silent) {
                 lastHelpStep = stepId;
                 helpBox.hidden = false;
                 helpBox.setAttribute('data-help-step', stepId);
@@ -9200,9 +9901,9 @@
                 var evTexts = [];
                 if (stepId === 'again') {
                   msg = L.read_along_checks_again || 'Listen again.';
-                  speakPrompt(q);
+                  if (!silent) speakPrompt(q);
                 } else if (stepId === 'look_back') {
-                  evTexts = highlightEvidence(q.evidence, true);
+                  evTexts = highlightEvidence(q.evidence, !silent);
                   msg = evTexts.length ? (L.read_along_checks_look_back || 'Look back at the highlighted sentence.') : 'Look back at the passage to check your answer.';
                 } else if (stepId === 'fewer_choices') {
                   applyFewerChoices();
@@ -9221,9 +9922,9 @@
                   helpBox.appendChild(ctx.el('p', { class: 'muted', style: 'margin:4px 0 0', 'data-evidence-quote': '', text: '"' + evTexts.join(' ') + '"' }));
                 }
                 var repBtn = B({ class: 'btn-small', style: 'margin-top:6px', 'data-check-repeat-help': qid, text: L.read_along_checks_repeat_help || 'Repeat help' });
-                repBtn.addEventListener('click', function () { runHelpStep(stepId); });
+                repBtn.addEventListener('click', function () { runHelpStep(stepId, false); });
                 helpBox.appendChild(ctx.el('div', { class: 'row' }, [repBtn]));
-                if (typeof ctx.announce === 'function') ctx.announce(label + '. ' + msg);
+                if (!silent && typeof ctx.announce === 'function') ctx.announce(label + '. ' + msg);
               };
               var showPick = function (ci, fromClick) {
                 optBtns.forEach(function (b, bi) { b.setAttribute('aria-pressed', String(bi === ci)); });
@@ -9275,8 +9976,8 @@
               card.appendChild(fb);
               card.appendChild(helpBox);
               if (kept && typeof kept.c === 'number' && kept.c >= 0 && kept.c < optBtns.length) {
-                showPick(kept.c, false);
-                if (lastHelpStep && useLadder) runHelpStep(lastHelpStep);
+                var revRes = showPick(kept.c, false);
+                if (lastHelpStep && useLadder && (!revRes || !revRes.ok)) runHelpStep(lastHelpStep, true);
               }
             } else if (q.kind === 'order' && Array.isArray(q.events)) {
               var orderState = (kept && Array.isArray(kept.o) && kept.o.length === q.events.length) ? kept.o.slice() : initialOrderFor(q);
@@ -9353,7 +10054,8 @@
               orderCheckBtn.addEventListener('click', function () {
                 if (orderLocked) return;
                 orderPicks++;
-                var ok = orderState.every(function (v, idx) { return v === idx; });
+                var submittedOrder = orderState.slice();
+                var ok = submittedOrder.every(function (v, idx) { return v === idx; });
                 var hl = ok ? (orderStepsSeen.length ? (COMP_LEVELS[orderStepsSeen[orderStepsSeen.length - 1]] || 0) : 0) : 5;
                 if (isCheckMode) {
                   orderLocked = true;
@@ -9370,7 +10072,7 @@
                   orderFb.setAttribute('data-ok', ok ? '1' : '0');
                 }
                 if (keepNote) {
-                  var payload = { o: orderState.slice(), n: orderPicks, ok: ok };
+                  var payload = { o: submittedOrder, n: orderPicks, ok: ok };
                   if (helpPlan) { payload.hl = hl; payload.ss = orderStepsSeen.slice(); payload.hm = helpPlan.mode; }
                   ctx.checkNote(qid, payload);
                 }
@@ -9384,7 +10086,7 @@
               if (kept && Array.isArray(kept.o)) {
                 if (isCheckMode) orderFb.textContent = L.read_along_checks_saved || 'Answer saved.';
                 else {
-                  var wasOk = kept.o.every(function (v, idx) { return v === idx; });
+                  var wasOk = typeof kept.ok === 'boolean' ? kept.ok : kept.o.every(function (v, idx) { return v === idx; });
                   orderFb.textContent = wasOk ? (L.read_along_checks_right || 'Nice work!') : (L.read_along_checks_retry || 'Try another order.');
                   orderFb.setAttribute('data-ok', wasOk ? '1' : '0');
                 }
@@ -9713,6 +10415,7 @@
             drawStage();
           };
           var onKey = function (e) {
+            if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
             if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
             if (e.target === rsvpProg) {
@@ -10070,6 +10773,7 @@
             announceCrawl(flatView ? 'Flat view' : '3D tilt view');
           };
           var onKey = function (e) {
+            if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
             if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
             if (e.target === crawlProg) {
@@ -10239,10 +10943,14 @@
         var handle = {
           allowRevisit: true,
           reveal: function () { halt(false); },
-          stop: function () {
-            if (devVoice && typeof devVoice.unwatch === 'function') devVoice.unwatch();
-            halt(false, true);
-            if (printAll && win.removeEventListener) win.removeEventListener('beforeprint', renderPrintAll);
+          stop: function (unmount) {
+            var leave = unmount !== false || !ctx.root.isConnected;
+            halt(false, leave);
+            if (leave) {
+              if (devVoice && typeof devVoice.unwatch === 'function') devVoice.unwatch();
+              if (boldObs) { try { boldObs.disconnect(); } catch (_) {} boldObs = null; }
+              if (printAll && win.removeEventListener) win.removeEventListener('beforeprint', renderPrintAll);
+            }
           },
         };
         if (hasAudio) {
@@ -10315,7 +11023,7 @@
         var dots = Number.isInteger(dotsNum) && dotsNum >= 1 && dotsNum <= 9 ? dotsNum : 0;
         var rawChoices = Array.isArray(p.choices) ? p.choices : [answer];
         var choices = [];
-        var seen = {};
+        var seen = Object.create(null);
         for (var i = 0; i < rawChoices.length && choices.length < 6; i++) {
           var c = String(rawChoices[i] == null ? '' : rawChoices[i]).replace(/\s+/g, ' ').trim();
           var k = c.toLowerCase();
@@ -10336,7 +11044,7 @@
         var flankerCenter = Number.isInteger(Number(p.flankerCenter)) && Number(p.flankerCenter) >= 0 && Number(p.flankerCenter) < word.length ? Number(p.flankerCenter) : -1;
         var stroopInk = typeof p.stroopInk === 'string' && /^#[0-9a-f]{6}$/i.test(p.stroopInk.trim()) ? p.stroopInk.trim() : '';
         var allowedShapes = { '●': 1, '▲': 1, '■': 1, '★': 1 };
-        var stroopShape = typeof p.stroopShape === 'string' && allowedShapes[p.stroopShape.trim()] ? p.stroopShape.trim() : '';
+        var stroopShape = typeof p.stroopShape === 'string' && Object.prototype.hasOwnProperty.call(allowedShapes, p.stroopShape.trim()) ? p.stroopShape.trim() : '';
         var sizePair = null;
         if (p.sizePair && typeof p.sizePair === 'object') {
           var spL = String(p.sizePair.left == null ? '' : p.sizePair.left).replace(/\s+/g, ' ').trim().slice(0, 8);
@@ -10378,7 +11086,7 @@
         var isLockOn = item.control === 'lockon';
         var aimLane = isLockOn ? (item.lane === 1 ? 0 : 1) : item.lane;
         var lockedOn = !isLockOn;
-        var tried = {};
+        var tried = Object.create(null);
         var outcome = null;
 
         var imgSrc = item.image ? ctx.image(item.image) : null;
@@ -11403,6 +12111,261 @@
     var feedback = { correct: [], retry: null };
     FEEDBACK_CORRECT.forEach(function (k) { var c = env.bankClip('instructions', k); if (c) feedback.correct.push(c); });
     feedback.retry = env.bankClip('instructions', FEEDBACK_RETRY);
+    var normHelpPlan = HELP_LADDER && typeof HELP_LADDER.normalizePlan === 'function' ? HELP_LADDER.normalizePlan(opts.helpPlan) : null;
+    // Teaching lines & offline clips (only for non-check help-ladder lessons with teachable sound activities).
+    var teachData = null;
+    var transferPool = null;
+    var teachableBlock = blocks.some(function (b) { return /^(isolation|segmentation|blending|manipulation)$/.test(b.activity); });
+    var canTeach = !!(normHelpPlan && normHelpPlan.mode !== 'check' && normHelpPlan.afterMiss && teachableBlock);
+    if (!canTeach) {
+      blocks.forEach(function (b) {
+        if (b.activity !== 'blending' && b.activity !== 'manipulation') return;
+        (b.items || []).forEach(function (it) {
+          (it.choices || []).forEach(function (c) {
+            if (c && typeof c === 'object' && Object.prototype.hasOwnProperty.call(c, 'phonemes')) delete c.phonemes;
+          });
+        });
+      });
+    }
+    if (canTeach) {
+      var teachLines = opts.teachLines || SOUND_TEACH_LINES;
+      var teachBank = banks.teach && typeof banks.teach === 'object' ? (banks.teach.clips || banks.teach) : null;
+      var teachClip = function (text) {
+        if (!text) return null;
+        return addAudio((teachBank ? bankUri(teachBank, text) : null) || packUri(text));
+      };
+      if (teachLines && teachLines.LINES) {
+        var neededSounds = Object.create(null);
+        var addSound = function (s) {
+          var k = str(s).trim().toLowerCase();
+          if (k && Object.prototype.hasOwnProperty.call(teachLines.LINES, k)) neededSounds[k] = true;
+        };
+        blocks.forEach(function (b) {
+          if (!/^(isolation|segmentation|blending|manipulation)$/.test(b.activity)) return;
+          b.items.forEach(function (it) {
+            if (b.activity === 'isolation') {
+              addSound(it.target);
+              (it.choices || []).forEach(function (c) { addSound(c && c.label); });
+            }
+            (it.phonemes || []).forEach(addSound);
+            (it.targetPhonemes || []).forEach(addSound);
+            (it.sounds || []).forEach(addSound);
+            (it.choices || []).forEach(function (c) { if (c && Array.isArray(c.phonemes)) c.phonemes.forEach(addSound); });
+          });
+        });
+        // Include usual confusion partners so contrast pairs and beat-3 checks always have clips offline.
+        var baseSoundKeys = Object.keys(neededSounds);
+        var confusions = teachLines.CONFUSIONS || {};
+        baseSoundKeys.forEach(function (k) {
+          (confusions[k] || []).forEach(addSound);
+        });
+        var frameObj = {};
+        if (teachLines.FRAME) {
+          Object.keys(teachLines.FRAME).forEach(function (fk) {
+            var cid = teachClip(teachLines.FRAME[fk]);
+            if (cid) frameObj[fk] = cid;
+          });
+        }
+        var soundsObj = {};
+        Object.keys(neededSounds).sort().forEach(function (k) {
+          var line = teachLines.LINES[k];
+          if (!line) return;
+          var soundClip = env.phonemeClip(k);
+          var sayClip = teachClip(line.say);
+          var keyClip = teachClip(line.key) || env.wordClip(line.key);
+          var row = { say: line.say, key: line.key };
+          if (soundClip) row.soundClip = soundClip;
+          if (sayClip) row.sayClip = sayClip;
+          if (keyClip) row.keyClip = keyClip;
+          if (Array.isArray(confusions[k]) && confusions[k].length) row.confusions = confusions[k].slice();
+          soundsObj[k] = row;
+        });
+        if (Object.keys(soundsObj).length) {
+          teachData = { frame: frameObj, sounds: soundsObj };
+          if (opts.l1Bridge && typeof opts.l1Bridge === 'object' && opts.l1Bridge.sounds && typeof opts.l1Bridge.sounds === 'object') {
+            var matchedL1 = {};
+            Object.keys(soundsObj).forEach(function (k) {
+              var b = Object.prototype.hasOwnProperty.call(opts.l1Bridge.sounds, k) ? opts.l1Bridge.sounds[k] : null;
+              if (b && typeof b === 'object' && b.note) {
+                matchedL1[k] = { partner: b.partner ? str(b.partner).trim().toLowerCase() : null, note: str(b.note).trim().slice(0, 220) };
+                var partnerKey = matchedL1[k].partner;
+                if (partnerKey && !Object.prototype.hasOwnProperty.call(soundsObj, partnerKey) && Object.prototype.hasOwnProperty.call(teachLines.LINES, partnerKey)) {
+                  var pl = teachLines.LINES[partnerKey];
+                  var pClip = env.phonemeClip(partnerKey);
+                  if (pClip) soundsObj[partnerKey] = { say: pl.say, key: pl.key, soundClip: pClip };
+                }
+              }
+            });
+            if (Object.keys(matchedL1).length) {
+              teachData.l1Bridge = { lang: str(opts.l1Bridge.lang).trim().slice(0, 12), name: str(opts.l1Bridge.name).trim().slice(0, 40), sounds: matchedL1 };
+            }
+          }
+        }
+      }
+      // Optional pre-built transfer candidates (near, farther, made-up) per sound, supplied by builder or caller.
+      if (opts.transferCandidates && typeof opts.transferCandidates === 'object') {
+        var tp = {};
+        var promptForPos = function (pos, len) {
+          var named = pos > 0 && len > 1 && pos === len - 1 ? 'last' : (pos === 1 && len === 3 ? 'middle' : '');
+          var pClip = named ? env.bankClip('isolation', named) : null;
+          if (pClip) return { clip: pClip, positionName: named };
+          return { clip: env.bankClip('isolation', ORDINAL_KEYS[pos] || '1st'), positionName: '' };
+        };
+        var buildTransferIsolation = function (cand, sound, tType) {
+          if (!cand || !cand.word || !Array.isArray(cand.phonemes) || !cand.phonemes.length) return null;
+          var pos = Number.isInteger(cand.position) && cand.position >= 0 && cand.position < cand.phonemes.length ? cand.position : cand.phonemes.indexOf(sound);
+          if (pos < 0) return null;
+          var pr = promptForPos(pos, cand.phonemes.length);
+          if (!pr.clip) return null;
+          var targetClip = env.phonemeClip(sound);
+          if (!targetClip) return null;
+          var distractorLabels = [];
+          var confList = (teachLines && teachLines.CONFUSIONS && Object.prototype.hasOwnProperty.call(teachLines.CONFUSIONS, sound) && Array.isArray(teachLines.CONFUSIONS[sound])) ? teachLines.CONFUSIONS[sound] : [];
+          confList.concat(['m', 's', 't', 'f', 'p', 'a', 'i', 'o']).forEach(function (dl) {
+            if (distractorLabels.length >= 2 || dl === sound || distractorLabels.indexOf(dl) >= 0) return;
+            if (env.phonemeClip(dl)) distractorLabels.push(dl);
+          });
+          if (!distractorLabels.length) return null;
+          var choiceLabels = [sound].concat(distractorLabels);
+          // Deterministic order by word hash so the answer is not always choice 1.
+          var h = parseInt(hashText(cand.word + '|' + sound + '|' + tType), 16) >>> 0;
+          for (var ci = choiceLabels.length - 1; ci > 0; ci--) {
+            h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+            var cj = h % (ci + 1);
+            var tmp = choiceLabels[ci]; choiceLabels[ci] = choiceLabels[cj]; choiceLabels[cj] = tmp;
+          }
+          var tChoices = choiceLabels.map(function (lbl) { return { label: lbl, audio: env.phonemeClip(lbl) }; });
+          var pClips = cand.phonemes.map(function (p) { return env.phonemeClip(p) || null; });
+          var wordClip = tType === 'made-up'
+            ? (banks.nonwords ? addAudio(bankUri(banks.nonwords, core.packAudioKey(cand.word))) : null)
+            : env.wordClip(cand.word);
+          if (tType !== 'made-up' && !wordClip) return null;
+          if (tType === 'made-up' && !wordClip && pClips.some(function (c) { return !c; })) return null;
+          var introAudio = wordClip ? [pr.clip, wordClip] : [pr.clip].concat(pClips);
+          var out = {
+            id: 'tr-' + sound + '-' + tType + '-' + cand.word,
+            word: cand.word,
+            position: pos,
+            target: sound,
+            wordAudio: wordClip || null,
+            promptAudio: pr.clip,
+            choices: tChoices,
+            introAudio: introAudio,
+            answerAudio: (wordClip ? [wordClip] : pClips).concat([targetClip]),
+            phonemes: cand.phonemes.slice(),
+            phonemeClips: pClips,
+            soundSource: 'dictionary',
+            part: 'transfer',
+            taughtSound: sound,
+            transferType: tType,
+          };
+          if (!wordClip && tType === 'made-up') {
+            out.wordSequence = pClips.slice();
+            out.transferAudio = 'phonemes';
+          } else if (tType === 'made-up') {
+            out.transferAudio = 'recorded';
+          }
+          if (pr.positionName) out.positionName = pr.positionName;
+          return { activity: 'isolation', item: out, transfer: true, taughtSound: sound, transferType: tType };
+        };
+        Object.keys(opts.transferCandidates).forEach(function (sound) {
+          var spec = opts.transferCandidates[sound];
+          if (!spec || typeof spec !== 'object') return;
+          var list = [];
+          if (spec.near) { var nearIt = buildTransferIsolation(spec.near, sound, 'near'); if (nearIt) list.push(nearIt); }
+          if (spec.farther) { var farIt = buildTransferIsolation(spec.farther, sound, 'farther'); if (farIt) list.push(farIt); }
+          if (spec.nonword) { var nwIt = buildTransferIsolation(spec.nonword, sound, 'made-up'); if (nwIt) list.push(nwIt); }
+          if (list.length) tp[sound] = list;
+        });
+        // 2026-12-07 (round 3): follow-up questions in the activity where the sound was missed. A miss in Blend
+        // Sounds or Break it Down used to be followed up with Find Sounds questions, which check the sound but not
+        // the skill that was missed. These use the same close and different words, and only recordings the file
+        // already carries (the word, its sounds, and for Blend Sounds two other words already in the file), so the
+        // file grows by text only. Two questions per sound; no made-up word (a made-up word beside real words in
+        // Blend Sounds gives itself away). Marked forActivity; the Find Sounds questions stay as the fallback.
+        var hasBlockOf = function (id) { return blocks.some(function (b) { return b.activity === id; }) && adapters[id] && typeof adapters[id].prepare === 'function'; };
+        var lowAll = function (list) { return (Array.isArray(list) ? list : []).map(function (p) { return str(p).trim().toLowerCase(); }); };
+        var shuffledBy = function (list, seedText) {
+          var out = list.slice(), hs = parseInt(hashText(seedText), 16) >>> 0;
+          for (var si = out.length - 1; si > 0; si--) {
+            hs = (Math.imul(hs, 1103515245) + 12345) >>> 0;
+            var sj = hs % (si + 1), st = out[si]; out[si] = out[sj]; out[sj] = st;
+          }
+          return out;
+        };
+        // Words whose recording is already in the file, with their sounds: Blend Sounds choices and follow-up words.
+        var inFileWords = Object.create(null);
+        var noteWord = function (text, phonemes) {
+          var wk = str(text).trim().toLowerCase(), ph = lowAll(phonemes);
+          if (wk && ph.length >= 2 && !inFileWords[wk]) inFileWords[wk] = { text: str(text).trim(), phonemes: ph };
+        };
+        blocks.forEach(function (b) {
+          if (b.activity !== 'blending') return;
+          b.items.forEach(function (it) { (it.choices || []).forEach(function (c) { if (c && c.audio) noteWord(c.text, c.phonemes); }); });
+        });
+        Object.keys(tp).forEach(function (s) {
+          tp[s].forEach(function (e) { if (e && e.transferType !== 'made-up' && e.item && e.item.wordAudio) noteWord(e.item.word, e.item.phonemes); });
+        });
+        var followItem = function (activity, cand, sound, tType, made, suffix) {
+          if (!made || !made.item) return null;
+          var item = Object.assign({ id: 'tr-' + sound + '-' + tType + '-' + cand.word + '-' + suffix, word: cand.word }, made.item,
+            { soundSource: 'dictionary', part: 'transfer', taughtSound: sound, transferType: tType });
+          return { activity: activity, item: item, transfer: true, taughtSound: sound, transferType: tType, forActivity: activity };
+        };
+        var buildTransferBlending = function (cand, sound, tType) {
+          if (!cand || !cand.word || !Array.isArray(cand.phonemes) || cand.phonemes.length < 2) return null;
+          var wordKey = str(cand.word).trim().toLowerCase(), want = lowAll(cand.phonemes);
+          if (!inFileWords[wordKey]) return null;
+          var at = Number.isInteger(cand.position) && want[cand.position] === sound ? cand.position : want.indexOf(sound);
+          // The other choices: the words that sound most like this one (sounds shared in the same places, counted
+          // from the start or from the end, so rhymes count), as the packet's own Blend Sounds choices are; a word
+          // without the taught sound in its place is preferred among equals (picking it shows that sound was missed).
+          var ranked = Object.keys(inFileWords).filter(function (wk) { return wk !== wordKey && inFileWords[wk].phonemes.join(' ') !== want.join(' '); })
+            .map(function (wk) {
+              var ph = inFileWords[wk].phonemes, fromStart = 0, fromEnd = 0, span = Math.min(ph.length, want.length);
+              for (var pi = 0; pi < span; pi++) {
+                if (ph[pi] === want[pi]) fromStart++;
+                if (ph[ph.length - 1 - pi] === want[want.length - 1 - pi]) fromEnd++;
+              }
+              var gap = Math.abs(ph.length - want.length);
+              return { text: inFileWords[wk].text, key: wk, misses: at >= 0 && ph[at] !== sound ? 1 : 0, score: Math.max(fromStart, fromEnd) * 2 - gap };
+            })
+            .sort(function (a, b) { return (b.score - a.score) || (b.misses - a.misses) || (a.key < b.key ? -1 : 1); });
+          if (ranked.length < 2) return null;
+          var options = shuffledBy([cand.word, ranked[0].text, ranked[1].text], cand.word + '|' + sound + '|' + tType + '|blend');
+          var made;
+          try { made = adapters.blending.prepare({ phonemes: cand.phonemes.slice(), activityItems: { blending: { options: options, answer: cand.word } } }, Object.assign({ word: cand.word }, env)); } catch (_) { made = null; }
+          // Every choice needs its sounds: a miss here is taught from the first sound that differs.
+          if (made && made.item && !(made.item.choices || []).every(function (c) { return c && c.audio && Array.isArray(c.phonemes) && c.phonemes.length; })) return null;
+          return followItem('blending', cand, sound, tType, made, 'blend');
+        };
+        var buildTransferSegmentation = function (cand, sound, tType) {
+          if (!cand || !cand.word || !Array.isArray(cand.phonemes) || cand.phonemes.length < 2 || cand.phonemes.length > 6) return null;
+          var want = lowAll(cand.phonemes);
+          var confs = (teachLines && teachLines.CONFUSIONS && Object.prototype.hasOwnProperty.call(teachLines.CONFUSIONS, sound) && Array.isArray(teachLines.CONFUSIONS[sound])) ? teachLines.CONFUSIONS[sound] : [];
+          var extra = [];
+          confs.concat(['m', 's', 't', 'p', 'a', 'i']).forEach(function (dl) {
+            if (extra.length >= 2 || want.indexOf(dl) >= 0 || extra.indexOf(dl) >= 0) return;
+            if (env.phonemeClip(dl)) extra.push(dl);
+          });
+          var chips = shuffledBy(want.concat(extra), cand.word + '|' + sound + '|' + tType + '|segment').map(function (lbl) { return { phoneme: lbl }; });
+          var made;
+          try { made = adapters.segmentation.prepare({ phonemes: want.slice(), phonemeCount: want.length, activityItems: { segmentation: { chips: chips } } }, Object.assign({ word: cand.word }, env)); } catch (_) { made = null; }
+          return followItem('segmentation', cand, sound, tType, made, 'segment');
+        };
+        [['blending', buildTransferBlending], ['segmentation', buildTransferSegmentation]].forEach(function (pair) {
+          if (!hasBlockOf(pair[0])) return;
+          Object.keys(tp).forEach(function (sound) {
+            var spec = opts.transferCandidates[sound];
+            if (!spec || typeof spec !== 'object' || !spec.near || !spec.farther) return;
+            var nearQ = pair[1](spec.near, sound, 'near'), farQ = pair[1](spec.farther, sound, 'farther');
+            // Both or neither: one question is too little to say whether the teaching held.
+            if (nearQ && farQ) tp[sound].push(nearQ, farQ);
+          });
+        });
+        if (Object.keys(tp).length) transferPool = tp;
+      }
+    }
     // Keep only the clips and pictures a shipped item or the feedback uses:
     // a word that was left out may already have looked some up.
     var used = Object.create(null);
@@ -11410,15 +12373,16 @@
       if (typeof value === 'string') { if (Object.prototype.hasOwnProperty.call(audio, value) || Object.prototype.hasOwnProperty.call(images, value)) used[value] = true; return; }
       if (value && typeof value === 'object') Object.keys(value).forEach(function (k) { walk(value[k]); });
     };
-    walk(blocks); walk(feedback);
+    walk(blocks); walk(feedback); if (teachData) walk(teachData); if (transferPool) walk(transferPool);
     Object.keys(audio).forEach(function (id) { if (!used[id]) delete audio[id]; });
     Object.keys(images).forEach(function (id) { if (!used[id]) delete images[id]; });
     var title = str(opts.title).trim().slice(0, 120) || DEFAULT_LABELS.title;
-    var normHelpPlan = HELP_LADDER && typeof HELP_LADDER.normalizePlan === 'function' ? HELP_LADDER.normalizePlan(opts.helpPlan) : null;
     var cleanPhase = typeof opts.phase === 'string' ? opts.phase.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
     var effectiveShowLetters = normHelpPlan && normHelpPlan.mode === 'check' ? false : !!opts.showLetters;
     var content = { title: title, showLetters: effectiveShowLetters, blocks: blocks };
     if (normHelpPlan) content.helpPlan = normHelpPlan;
+    if (teachData) content.hasTeach = true;
+    if (transferPool) content.hasTransferPool = true;
     if (cleanPhase) content.phase = cleanPhase;
     if (opts.instructionsOnce === true) content.instructionsOnce = true;
     var sequence = null;
@@ -11491,10 +12455,12 @@
         ? { url: str(opts.submit.url), packId: str(opts.submit.packId), secret: str(opts.submit.secret).slice(0, 64), expiresAt: str(opts.submit.expiresAt).slice(0, 40) } : null,
     };
     if (normHelpPlan) lesson.helpPlan = normHelpPlan;
+    if (teachData) lesson.teach = teachData;
+    if (transferPool) lesson.transferPool = transferPool;
     if (cleanPhase) lesson.phase = cleanPhase;
     if (opts.instructionsOnce === true) lesson.instructionsOnce = true;
     if (sequence) lesson.sequence = sequence;
-    if (opts.repeatMissed === true) lesson.repeatMissed = true;
+    if (opts.repeatMissed === true && !(normHelpPlan && normHelpPlan.mode === 'check')) lesson.repeatMissed = true;
     // Only a lesson with word pictures says when they show.
     if (Object.keys(pictured).length) lesson.pictures = { rule: pictured };
     var ready = blocks.reduce(function (n, b) { return n + b.items.length; }, 0);
@@ -11965,7 +12931,7 @@
       } finally { bionicBusy = false; }
     };
     var sOk = function (b) {
-      if (!b || !b.isConnected || b.disabled || b.hidden || b.getAttribute('aria-disabled') === 'true' || (b.closest && b.closest('[hidden]'))) return false;
+      if (!b || !b.isConnected || b.disabled || b.hidden || b.getAttribute('aria-disabled') === 'true' || (b.closest && (b.closest('[hidden]') || b.closest('[inert]') || b.closest('[aria-hidden="true"]')))) return false;
       var d = b.closest && b.closest('details:not([open])');
       if (d && !b.closest('summary')) return false;
       try { var c = win.getComputedStyle && win.getComputedStyle(b); if (c && (c.display === 'none' || c.visibility === 'hidden')) return false; } catch (_) {}
@@ -11978,7 +12944,7 @@
     var stopScan = function () { if (sTmr != null) { try { win.clearInterval(sTmr); } catch (_) {} sTmr = null; } clrScan(); };
     var stepScan = function () {
       if (!p.scan || o.nativeSwitchScan || !o.app || !o.app.isConnected) { stopScan(); return; }
-      var raw = o.app.querySelectorAll('.card:not(.lt-panel):not(.about) button:not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) input:not([type="hidden"]):not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) select:not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) textarea:not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) summary:not([hidden]), [data-stop]:not([disabled]):not([hidden]), [data-stop-confirm] button:not([disabled]):not([hidden])'), list = [], i;
+      var raw = o.app.querySelectorAll('.card:not(.lt-panel):not(.about) button:not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) input:not([type="hidden"]):not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) select:not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) textarea:not([disabled]):not([hidden]), .card:not(.lt-panel):not(.about) summary:not([hidden]), [data-teach-panel="1"] button:not([disabled]):not([hidden]), [data-stop]:not([disabled]):not([hidden]), [data-stop-confirm] button:not([disabled]):not([hidden])'), list = [], i;
       for (i = 0; i < raw.length; i++) if (sOk(raw[i]) && list.indexOf(raw[i]) < 0) list.push(raw[i]);
       var stopAudio = page ? page.querySelector('[data-player-stop-audio]') : null;
       if (stopAudio && sOk(stopAudio) && list.indexOf(stopAudio) < 0) list.push(stopAudio);
@@ -12738,9 +13704,9 @@
     var origStop = typeof handle.stop === 'function' ? handle.stop : null;
     var origReveal = typeof handle.reveal === 'function' ? handle.reveal : null;
     return Object.assign({}, handle, {
-      stop: function () {
+      stop: function (unmount) {
         stopSpeech();
-        cleanup();
+        if (unmount !== false || !root.isConnected) cleanup();
         if (origStop) return origStop.apply(handle, arguments);
       },
       reveal: function () {
@@ -13045,7 +14011,7 @@
       }
     }
     // The missed questions once more (lesson.repeatMissed, practice files only): appended after the others, by their places.
-    var baseItems = items.slice(), repeatMissed = lesson.repeatMissed === true && lesson.mode !== 'probe';
+    var baseItems = items.slice(), repeatMissed = lesson.repeatMissed === true && lesson.mode !== 'probe' && !(lesson.helpPlan && lesson.helpPlan.mode === 'check');
     var bonusRetry = null;
     var halfwayShown = false;
     var addAgain = function (list) {
@@ -13076,10 +14042,20 @@
     // own. That page puts what it keeps for this file in #packet-store-snapshot, keeps each change it is sent and saves
     // the results files. Used only when the storage refuses, in a frame, with that block there.
     var link;
+    var validParentOrigin = function (raw) {
+      if (typeof raw !== 'string' || !raw) return '';
+      try {
+        var u = new URL(raw);
+        var host = (u.hostname || '').toLowerCase(), proto = (u.protocol || '').toLowerCase(), scheme = 'ht' + 'tp';
+        if (proto === scheme + 's:' && u.origin && u.origin !== 'null') return u.origin;
+        if (proto === scheme + ':' && (host === 'localhost' || host === '127.0.0.1')) return u.origin;
+      } catch (_) {}
+      return '';
+    };
     var linked = function () {
       if (link !== undefined) return link;
       link = null;
-      try { var snap = win.parent !== win && safeParse(doc.getElementById('packet-store-snapshot').textContent); if (snap && snap.kind === 'alloflow-packet-store' && snap.items && typeof snap.items === 'object') link = { items: snap.items, nav: typeof snap.nav === 'string' && snap.nav.length >= 16 ? snap.nav : '', tell: function (message) { win.parent.postMessage(message, '*'); } }; } catch (_) {}
+      try { var snap = win.parent !== win && safeParse(doc.getElementById('packet-store-snapshot').textContent); if (snap && snap.kind === 'alloflow-packet-store' && snap.items && typeof snap.items === 'object') { var targetOrigin = validParentOrigin(snap.parentOrigin) || '*'; link = { items: snap.items, nav: typeof snap.nav === 'string' && snap.nav.length >= 16 ? snap.nav : '', tell: function (message) { win.parent.postMessage(message, targetOrigin); } }; } } catch (_) {}
       return link; };
     // The one place the file keeps (every read and write of it is here).
     var writePlace = function (text) { if (text != null) win.localStorage.setItem(storageKey, text); else win.localStorage.removeItem(storageKey); };
@@ -13120,6 +14096,7 @@
       var parsed = stored();
       rst();
       if (parsed && ad && parsed.adaptive) ad.restore(parsed, items);
+      if (parsed && hl && typeof hl.restoreTransfers === 'function' && Array.isArray(parsed.transferInserted)) hl.restoreTransfers(parsed, items);
       if (parsed && repeatMissed && Array.isArray(parsed.again) && parsed.again.every(function (n) { return n === Math.floor(n) && n >= 0 && n < items.length; })
         && Array.isArray(parsed.items) && parsed.items.length === items.length + parsed.again.length) addAgain(parsed.again);
       return parsed && Array.isArray(parsed.items) && parsed.items.length === items.length ? parsed : null;
@@ -13309,7 +14286,11 @@
       var tgt = e.target, tg = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
       var inField = tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || !!(tgt && tgt.isContentEditable);
       if (!inField && /^([1-9rR]|Esc|Escape)$/.test(k)) hearStops.slice().forEach(function (halt) { halt(); });
-      if (/^(Esc|Escape)$/.test(k) && playing) { stop(); announce(L.audio_stopped || 'Audio stopped'); }
+      if (/^(Esc|Escape)$/.test(k)) {
+        var wasPlaying = !!playing;
+        if (hl && typeof hl.stop === 'function') { try { hl.stop(); } catch (_) {} }
+        if (wasPlaying) { stop(); announce(L.audio_stopped || 'Audio stopped'); }
+      }
     }, true);
     var hearAllIn = function (area, support) {
       return function (spec) {
@@ -13387,6 +14368,7 @@
     // button of the nth li.choice the adapter drew), R plays the question again.
     // Never while typing in a field, and never with Ctrl/Alt/Cmd.
     doc.addEventListener('keydown', function (e) {
+      if (doc.querySelector('[data-teach-panel="1"]')) return;
       if (!keyItem || e.defaultPrevented || e.ctrlKey || e.metaKey || e.repeat || e.isComposing || e.keyCode === 229) return;
       var t = e.target, tag = t && t.tagName ? String(t.tagName).toUpperCase() : '', key = String(e.key || ''), code = String(e.code || '');
       var isR = key === 'r' || key === 'R' || (code === 'KeyR' && !/^[a-z]$/i.test(key));
@@ -13437,6 +14419,7 @@
     var screen = function (heading, nodes, hideHeading) {
       screenId++;
       hearStops.slice().forEach(function (halt) { try { halt(); } catch (_) {} });
+      if (hl && typeof hl.stop === 'function') { try { hl.stop(); } catch (_) {} }
       if (activeHandle && typeof activeHandle.stop === 'function') { try { activeHandle.stop(true); } catch (_) {} }
       activeHandle = null;
       stop();
@@ -13725,9 +14708,11 @@
 
     var renderItem = function () {
       // At the end of the first time through: the questions missed on the first try, once more, as practice.
-      if (state.index >= items.length && repeatMissed && !state.again) {
+      // Suppressed in Sandwich mode so repeatMissed never runs ahead of the teaching round + parallel posttest.
+      var isSandwichMode = !!(hl && hl.plan && hl.plan.mode === 'dynamic' && hl.plan.format === 'sandwich');
+      if (state.index >= items.length && repeatMissed && !isSandwichMode && !state.again) {
         var missed = [];
-        for (var m = 0; m < items.length; m++) { var r0 = state.items[m], e0 = items[m]; if (!e0.ad && !e0.again && r0 && r0.done && !r0.practice && !r0.firstTry && e0.activity !== 'letter_tracing' && e0.activity !== 'read_along') missed.push(m); }
+        for (var m = 0; m < items.length; m++) { var r0 = state.items[m], e0 = items[m]; if (!e0.ad && !e0.again && !e0.transfer && !e0.posttest && r0 && r0.done && !r0.practice && !r0.firstTry && e0.activity !== 'letter_tracing' && e0.activity !== 'read_along') missed.push(m); }
         state.again = missed;
         if (missed.length) {
           addAgain(missed);
@@ -13735,13 +14720,96 @@
         }
         save();
       }
-      if (state.index >= items.length) { renderFinish(); return; }
+      if (state.index >= items.length) {
+        if (hl && hl.plan && hl.plan.mode === 'dynamic' && hl.plan.format === 'sandwich' && !state.sandwichTaughtDone && typeof hl.runSandwichTeachingRound === 'function') {
+          state.sandwichTaughtDone = true;
+          var missedTop = hl.core && typeof hl.core.topMissedSounds === 'function'
+            ? hl.core.topMissedSounds(state.items, 2).filter(function (m) { return !!(lesson.teach && lesson.teach.sounds && Object.prototype.hasOwnProperty.call(lesson.teach.sounds, m.sound)); })
+            : [];
+          if (!missedTop.length) { save(); renderFinish(); return; }
+          // 2026-12-07 (round 3): a Blend Sounds or Break it Down miss is taught with its own word and clips.
+          missedTop.forEach(function (mt) {
+            if (!mt || (mt.activity !== 'blending' && mt.activity !== 'segmentation')) return;
+            for (var mi = 0; mi < items.length; mi++) {
+              if (items[mi] && items[mi].item && String(items[mi].item.id) === String(mt.itemId) && items[mi].activity === mt.activity) { mt.item = items[mi].item; break; }
+            }
+            var mtRec = state.items[mt.itemIndex];
+            if (mtRec && mtRec.missedTarget && mtRec.missedTarget.pickedWord) mt.pickedWord = mtRec.missedTarget.pickedWord;
+          });
+          var teachSlotSw = el('div', { 'data-teach-slot': '1' });
+          screen(L.teach_heading || '', [teachSlotSw]);
+          save();
+          hl.runSandwichTeachingRound({
+            targets: missedTop,
+            teachSlot: teachSlotSw,
+            onSoundTaught: function (teachInfo) {
+              if (!Array.isArray(state.teachEvents)) state.teachEvents = [];
+              // 2026-12-07: the teaching row is saved where it happened in time, after the last question asked
+              // before teaching (not beside the first missed question: the results then counted earlier answers
+              // as "after teaching").
+              var srcIdx = Math.max(0, items.length - 1);
+              state.teachEvents.push({
+                itemIndex: srcIdx,
+                kind: 'full',
+                itemId: teachInfo.itemId ? (String(teachInfo.itemId) + '-teach-' + teachInfo.sound) : ('sandwich-teach-' + teachInfo.sound),
+                activity: teachInfo.activity || 'isolation',
+                word: teachInfo.word || '',
+                sound: teachInfo.sound,
+                picked: teachInfo.picked || null,
+                at: teachInfo.at != null ? teachInfo.at : null,
+                supports: (teachInfo.supports || []).slice(),
+                ms: 0,
+              });
+              if (!state.taughtSounds || typeof state.taughtSounds !== 'object') state.taughtSounds = Object.create(null);
+              state.taughtSounds[teachInfo.sound] = true;
+              if (!state.taughtFrom || typeof state.taughtFrom !== 'object') state.taughtFrom = {};
+              state.taughtFrom[teachInfo.sound] = teachInfo.activity || 'isolation';
+              save();
+            },
+            onDone: function () {
+              var addedPost = typeof hl.queueSandwichPosttest === 'function' ? hl.queueSandwichPosttest(state, items, missedTop) : 0;
+              save();
+              if (addedPost > 0) renderItem();
+              else renderFinish();
+            },
+          });
+          return;
+        }
+        renderFinish();
+        return;
+      }
       var entry = items[state.index];
       var prevEntry = state.index > 0 ? items[state.index - 1] : null;
       // In the file's own order, the directions again when the activity changes.
       var skipDirections = entry.n > 1 && (!ownOrder || (!!prevEntry && prevEntry.activity === entry.activity)) && !!(tools && tools.directionsOnce && tools.directionsOnce());
       var item = entry.item;
       var rec = state.items[state.index];
+      // 2026-12-07: the file was closed while a teaching moment was open. The step was saved as seen but the
+      // teaching was not given: take the step back, so the next miss on this question teaches.
+      if (rec && rec.teachPending && !rec.done) {
+        if (Array.isArray(rec.stepsSeen)) { var tpAt = rec.stepsSeen.lastIndexOf('model'); if (tpAt >= 0) rec.stepsSeen.splice(tpAt, 1); }
+        if (rec.supports && rec.supports.help_model > 0) { rec.supports.help_model--; if (!rec.supports.help_model) delete rec.supports.help_model; }
+        delete rec.teachPending;
+      }
+      var teachWordAt = -1;
+      if (!check && lesson.teachWords && lesson.teachWords.by && Array.isArray(lesson.teachWords.rows) && Object.prototype.hasOwnProperty.call(lesson.teachWords.by, item.id)) {
+        var twAt = Number(lesson.teachWords.by[item.id]);
+        if (twAt === Math.floor(twAt) && twAt >= 0 && twAt < lesson.teachWords.rows.length) teachWordAt = twAt;
+      }
+      // This word was taught earlier in this sitting (after a miss on another of its questions).
+      if (teachWordAt >= 0 && rec && !rec.done && state.taughtWords && state.taughtWords[String(teachWordAt)] && !rec.supports.afterTeaching) rec.supports.afterTeaching = 1;
+      // 2026-12-07 (Math Practice): the same for a missed math fact. lesson.teachFacts holds one row per fact.
+      var teachFactAt = -1;
+      if (!check && lesson.teachFacts && lesson.teachFacts.by && Array.isArray(lesson.teachFacts.rows) && Object.prototype.hasOwnProperty.call(lesson.teachFacts.by, item.id)) {
+        var tfAt = Number(lesson.teachFacts.by[item.id]);
+        if (tfAt === Math.floor(tfAt) && tfAt >= 0 && tfAt < lesson.teachFacts.rows.length) teachFactAt = tfAt;
+      }
+      if (teachFactAt >= 0 && rec && !rec.done && state.taughtFacts && state.taughtFacts[String(teachFactAt)] && !rec.supports.afterTeaching) rec.supports.afterTeaching = 1;
+      // A follow-up question after a teaching moment ("Quick check"): it has its own count and is not one of
+      // the packet's own questions.
+      var isFollowUp = function (e) { return !!(e && (e.transfer || e.posttest)); };
+      var ownAt = 0, ownTotal = 0;
+      for (var oi = 0; oi < items.length; oi++) { if (!isFollowUp(items[oi])) { ownTotal++; if (oi <= state.index) ownAt++; } }
       var render = renders[entry.activity];
       var feedback = statusLine('', '');
       feedback.setAttribute('data-feedback', '');
@@ -13783,7 +14851,10 @@
           }
         }
         save();
-        if (!quietCheck && handle && typeof handle.reveal === 'function') { try { handle.reveal(correct); } catch (_) {} }
+        if (quietCheck) {
+          var qBtns = area.querySelectorAll('ul.choices > li.choice button.primary, .counting-numbers button');
+          for (var qi = 0; qi < qBtns.length; qi++) qBtns[qi].setAttribute('aria-disabled', 'true');
+        } else if (handle && typeof handle.reveal === 'function') { try { handle.reveal(correct); } catch (_) {} }
         nextButton.hidden = false;
         if (!silentFocus) { if (lastInput === 'touch') focusNoScroll(nextButton); else nextButton.focus(); }
         if (!reopen) showOutcome(feedback, nextButton);
@@ -13860,6 +14931,21 @@
         keys: function (handler) { if (keyItem) keyItem.keys = handler; },
         keypad: kit.keypad ? function (options) { var pad = kit.keypad(el, win, L, options); if (keyItem) keyItem.pad = pad; return pad; } : null,
         vocabChoice: kit.vocabChoice ? function (it, P, pic) { return kit.vocabChoice(it, ctx, P, pic); } : null,
+        // 2026-12-07: teach a missed word (Vocabulary practice). The word's own row, for the card shown after a
+        // miss; asking for it notes that the word was taught, so its later questions are marked "after teaching".
+        teachWord: teachWordAt >= 0 ? function () {
+          if (!state.taughtWords || typeof state.taughtWords !== 'object') state.taughtWords = {};
+          state.taughtWords[String(teachWordAt)] = true;
+          save();
+          return lesson.teachWords.rows[teachWordAt];
+        } : null,
+        // 2026-12-07 (Math Practice): the missed fact's own row, for the card shown when every try is used.
+        teachFact: teachFactAt >= 0 ? function () {
+          if (!state.taughtFacts || typeof state.taughtFacts !== 'object') state.taughtFacts = {};
+          state.taughtFacts[String(teachFactAt)] = true;
+          save();
+          return lesson.teachFacts.rows[teachFactAt];
+        } : null,
         goPrev: state.index > 0 ? function () { clockStop(); state.index--; save(); renderItem(); } : null,
         goNext: function () { clockStop(); state.index++; save(); renderItem(); },
         play: function (id, rate, onProgress, startAt) {
@@ -13925,19 +15011,71 @@
           if (rec.done) return rec.correct ? 'correct' : 'missed';
           var o = options || {}, fb = lesson.feedback || {};
           if (o.flag && !rec.flag) rec.flag = String(o.flag).slice(0, 40);
-          // Section 2: Fixed, rule-based help ladder (Practice, Dynamic check, Check, Custom).
+          // Section 2: Fixed, rule-based help ladder (Practice, Dynamic practice, Check, Custom).
           if (hl && hl.active(entry.activity)) {
             var hp = hl.plan;
             if (!Array.isArray(rec.stepsSeen)) rec.stepsSeen = [];
             rec.helpMode = hp.mode;
             rec.soundSource = item.soundSource === 'teacher' ? 'teacher' : 'dictionary';
             if (rec.modeledFirst == null) rec.modeledFirst = !!hp.before;
+            if (hp.mode !== 'check' && (entry.transfer || item.part === 'transfer')) {
+              rec.part = 'transfer';
+              rec.taughtSound = entry.taughtSound || item.taughtSound || '';
+              rec.transferType = entry.transferType || item.transferType || '';
+              if (entry.itemsAfterTeaching != null) rec.itemsAfterTeaching = entry.itemsAfterTeaching;
+            } else if (hp.mode !== 'check' && lesson.teach && !rec.part) {
+              var taughtMap = state.taughtSounds && typeof state.taughtSounds === 'object' ? state.taughtSounds : null;
+              // 2026-12-07: only a Find Sounds question that asks for the taught sound is evidence about that
+              // sound. A Blend Sounds word that merely contains it was counted before, and inflated the result.
+              var checkSounds = (entry.activity === 'isolation' && item.target) ? [item.target] : [];
+              var matchedTaught = '';
+              if (taughtMap) {
+                for (var tsI = 0; tsI < checkSounds.length; tsI++) {
+                  var candS = String(checkSounds[tsI] || '').trim().toLowerCase();
+                  if (candS && Object.prototype.hasOwnProperty.call(taughtMap, candS) && taughtMap[candS]) { matchedTaught = candS; break; }
+                }
+              }
+              rec.part = matchedTaught ? 'posttest' : 'pretest';
+              if (matchedTaught) rec.taughtSound = matchedTaught;
+            }
             rec.attempts++;
             rec.responses.push(typeof response === 'string' ? response.slice(0, 80) : JSON.stringify(response).slice(0, 200));
+            // "Let's try the next one" was also shown after the last question.
+            // (In Test, teach, retest more may follow the last question asked before teaching: it only says "Got it.")
+            var moreMayFollow = hp.mode === 'dynamic' && hp.format === 'sandwich' && !state.sandwichTaughtDone;
+            var recordedText = state.index < items.length - 1 ? (L.help_check_recorded || "Let's try the next one")
+              : (moreMayFollow ? (L.help_check_got_it || 'Got it.') : (L.help_check_last || 'That was the last one.'));
             if (hp.mode === 'check') {
               rec.helpLevel = isCorrect ? 0 : 5;
               feedback.className = 'status';
-              feedback.textContent = L.help_check_recorded || "Let's try the next one";
+              feedback.textContent = recordedText;
+              finishItem(!!isCorrect, false, true);
+              return isCorrect ? 'correct' : 'missed';
+            }
+            if (hp.mode === 'dynamic' && hp.format === 'sandwich') {
+              rec.part = (entry.posttest || item.part === 'posttest' || state.sandwichTaughtDone) ? 'posttest' : 'pretest';
+              if (entry.taughtSound || item.taughtSound) rec.taughtSound = entry.taughtSound || item.taughtSound;
+              if (entry.transferType || item.transferType) rec.transferType = entry.transferType || item.transferType;
+              rec.helpLevel = isCorrect ? 0 : 5;
+              if (!isCorrect && rec.part === 'pretest' && hl.core && typeof hl.core.teachTarget === 'function') {
+                var swTarget = hl.core.teachTarget(entry.activity, item, response);
+                if (swTarget && swTarget.sound) {
+                  rec.missedTarget = {
+                    sound: swTarget.sound,
+                    picked: swTarget.picked || null,
+                    at: swTarget.at != null ? swTarget.at : null,
+                    word: item.word || '',
+                    phonemes: Array.isArray(item.phonemes) ? item.phonemes.slice() : [],
+                    positionName: item.positionName || '',
+                    itemId: String(item.id || ''),
+                    activity: entry.activity,
+                  };
+                  // The word that was picked, so the teaching round can practise it against the right word.
+                  if (entry.activity === 'blending' && typeof response === 'string') rec.missedTarget.pickedWord = response.slice(0, 80);
+                }
+              }
+              feedback.className = 'status';
+              feedback.textContent = recordedText;
               finishItem(!!isCorrect, false, true);
               return isCorrect ? 'correct' : 'missed';
             }
@@ -13955,6 +15093,101 @@
             if (step) {
               rec.stepsSeen.push(step);
               rec.supports['help_' + step] = (rec.supports['help_' + step] || 0) + 1;
+              // 2026-12-07: a limit on teaching one sound again and again. The first miss gets the whole teaching
+              // moment; the second a short reminder; after that the file stops teaching it, gives the usual last
+              // step instead, and marks the sound for an adult (a 'teaching' row with teachKind 'adult').
+              var teachAim = (step === 'model' && hp.mode !== 'check' && typeof hl.canTeach === 'function' && hl.canTeach(entry.activity, item, response))
+                ? hl.core.teachTarget(entry.activity, item, response) : null;
+              var teachTimes = 0;
+              if (teachAim && teachAim.sound) {
+                if (!state.teachCounts || typeof state.teachCounts !== 'object') state.teachCounts = {};
+                teachTimes = Number(state.teachCounts[teachAim.sound]) || 0;
+                if (teachTimes >= 2) {
+                  if (!state.adultSounds || typeof state.adultSounds !== 'object') state.adultSounds = {};
+                  if (!state.adultSounds[teachAim.sound]) {
+                    state.adultSounds[teachAim.sound] = true;
+                    if (!Array.isArray(state.teachEvents)) state.teachEvents = [];
+                    state.teachEvents.push({
+                      itemIndex: state.index, itemId: String(item.id) + '-adult-' + teachAim.sound, activity: entry.activity, word: item.word,
+                      sound: teachAim.sound, picked: teachAim.picked || null, at: teachAim.at != null ? teachAim.at : null,
+                      supports: [], ms: 0, kind: 'adult',
+                    });
+                  }
+                  teachAim = null;
+                }
+              }
+              if (teachAim && teachAim.sound) {
+                // 2026-12-07 (round 3): the short reminder repeats what was taught, so it is given only when this
+                // kind of teaching (the one sound, putting a word together, breaking a word apart) was already
+                // given in full for the sound. A child taught /sh/ in Blend Sounds who then misses it in Break it
+                // Down gets the whole Break it Down teaching, not a reminder of something never shown. The limit is
+                // unchanged: two teachings for a sound, then an adult.
+                var teachWhole = (hl.core && typeof hl.core.wordModelFor === 'function') ? hl.core.wordModelFor(entry.activity, item, response) : null;
+                var teachWay = teachWhole && teachWhole.kind ? String(teachWhole.kind) : 'sound';
+                if (!state.teachWays || typeof state.teachWays !== 'object') state.teachWays = {};
+                var waysFor = state.teachWays[teachAim.sound] && typeof state.teachWays[teachAim.sound] === 'object' ? state.teachWays[teachAim.sound] : null;
+                var teachShort = teachTimes === 1 && (!waysFor || waysFor[teachWay] === true);
+                feedback.className = 'status';
+                feedback.textContent = '';
+                rec.teachPending = true;
+                save();
+                hl.runTeachMoment({
+                  entry: entry, item: item, response: response, rec: rec,
+                  card: cardEl, area: area, teachSlot: teachSlot, short: teachShort,
+                  onReturn: function (teachInfo) {
+                    delete rec.teachPending;
+                    if (teachInfo && teachInfo.sound) {
+                      rec.teach = { sound: teachInfo.sound, picked: teachInfo.picked || null, at: teachInfo.at != null ? teachInfo.at : null, supports: (teachInfo.supports || []).slice() };
+                      if (!Array.isArray(state.teachEvents)) state.teachEvents = [];
+                      state.teachEvents.push({
+                        itemIndex: state.index, itemId: item.id, activity: entry.activity, word: item.word,
+                        sound: teachInfo.sound, picked: teachInfo.picked || null, at: teachInfo.at != null ? teachInfo.at : null,
+                        supports: (teachInfo.supports || []).slice(), ms: rec.ms || 0, kind: teachShort ? 'short' : 'full',
+                      });
+                      state.teachCounts[teachInfo.sound] = (Number(state.teachCounts[teachInfo.sound]) || 0) + 1;
+                      if (!teachShort) {
+                        if (!state.teachWays[teachInfo.sound] || typeof state.teachWays[teachInfo.sound] !== 'object') state.teachWays[teachInfo.sound] = {};
+                        state.teachWays[teachInfo.sound][teachWay] = true;
+                      }
+                      if (!state.taughtSounds || typeof state.taughtSounds !== 'object') state.taughtSounds = {};
+                      state.taughtSounds[teachInfo.sound] = true;
+                      if (!state.taughtFrom || typeof state.taughtFrom !== 'object') state.taughtFrom = {};
+                      if (!state.taughtFrom[teachInfo.sound] && !entry.transfer) state.taughtFrom[teachInfo.sound] = entry.activity;
+                      if (!state.taughtIndices || typeof state.taughtIndices !== 'object') state.taughtIndices = {};
+                      state.taughtIndices[String(state.index)] = true;
+                      if (typeof hl.queueTransfers === 'function') {
+                        hl.queueTransfers(state, items, state.index, teachInfo.sound, entry.transfer ? '' : entry.activity, entry.activity);
+                        nextButton.textContent = state.index === items.length - 1 ? L.finish : L.next;
+                      }
+                      if (typeof paintProgress === 'function') paintProgress();
+                    }
+                    // Ensure at least two choices are active when the student returns to show what they learned.
+                    var choiceBtns = area.querySelectorAll('ul.choices > li.choice button.primary');
+                    var activeChoices = 0;
+                    for (var cbi = 0; cbi < choiceBtns.length; cbi++) {
+                      if (choiceBtns[cbi].getAttribute('aria-disabled') !== 'true') activeChoices++;
+                    }
+                    if (choiceBtns.length >= 2 && activeChoices < 2) {
+                      var choiceLis = area.querySelectorAll('ul.choices > li.choice');
+                      for (var cli = 0; cli < choiceLis.length; cli++) {
+                        choiceLis[cli].classList.remove('tried');
+                        choiceLis[cli].removeAttribute('data-help-dimmed');
+                        var pBtnEl = choiceLis[cli].querySelector('button.primary');
+                        if (pBtnEl) pBtnEl.removeAttribute('aria-disabled');
+                      }
+                    }
+                    feedback.className = 'status';
+                    feedback.textContent = L.teach_return_announced || 'Now show me on your own.';
+                    announce(L.teach_return_announced || 'Now show me on your own.');
+                    save();
+                    if (!silentFocus) {
+                      var firstChoice = area.querySelector('ul.choices > li.choice button.primary:not([aria-disabled="true"]), button:not([disabled])');
+                      if (firstChoice && typeof firstChoice.focus === 'function') focusNoScroll(firstChoice);
+                    }
+                  },
+                });
+                return 'retry';
+              }
               feedback.className = 'status warn';
               feedback.textContent = L.help_try_again || 'Try again';
               try { if (typeof feedback.scrollIntoView === 'function') feedback.scrollIntoView({ block: 'nearest' }); } catch (_) {}
@@ -14000,6 +15233,32 @@
         },
       };
       var hlSlot = hl && hl.active(entry.activity) ? el('div', { 'data-help-ladder': '' }) : null;
+      var teachSlot = hl && lesson.teach ? el('div', { 'data-teach-slot': '' }) : null;
+      var progressHost = el('div', { 'data-progress-host': '' });
+      var paintProgress = function () {
+        progressHost.textContent = '';
+        // 2026-12-07: progress counts the packet's own questions. Follow-up questions added after a teaching
+        // moment no longer move the finish line.
+        var pct = Math.round(100 * ownAt / Math.max(1, ownTotal));
+        var progressText = ownAt + ' of ' + ownTotal + ' (' + pct + '%)';
+        var taughtMap = state.taughtIndices && typeof state.taughtIndices === 'object' ? state.taughtIndices : null;
+        var hasTaught = !!(taughtMap && Object.keys(taughtMap).length > 0);
+        if (hasTaught && lesson.teach) {
+          var segWrap = el('div', { class: 'progress progress-segs', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-valuetext': progressText });
+          for (var pi = 0; pi < items.length; pi++) {
+            if (isFollowUp(items[pi])) continue;
+            var isTaughtSeg = !!taughtMap[String(pi)];
+            var isDoneSeg = pi < state.index || (pi === state.index && state.items[pi] && state.items[pi].done);
+            var isCurSeg = pi === state.index;
+            var segCls = 'progress-seg' + (isTaughtSeg ? ' is-taught' : (isDoneSeg || isCurSeg ? ' is-done' : '')) + (isCurSeg ? ' is-current' : '');
+            segWrap.appendChild(el('span', { class: segCls, 'data-progress-seg': String(pi), 'data-taught-seg': isTaughtSeg ? '1' : false, title: isTaughtSeg ? (L.teach_progress_taught || 'Learned a sound here') : false }));
+          }
+          progressHost.appendChild(segWrap);
+          return;
+        }
+        progressHost.appendChild(el('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-valuetext': progressText }, [el('span', { style: 'width:' + pct + '%' })]));
+      };
+      paintProgress();
       var wsExWrap = null;
       if (!check && !(hl && hl.plan && hl.plan.mode === 'check') && kit.wsWorkedExamples && typeof kit.wsWorkedExamples === 'object') {
         var wsExText = (typeof item.workedExample === 'string' && item.workedExample.trim())
@@ -14036,15 +15295,16 @@
           ]);
         }
       }
+      var cardEl = el('div', { class: 'card', 'data-question-card': '1' }, [bi && bi.v('item', item), ad && ad.banner(entry), halfwayBanner, hlSlot, area, wsExWrap, feedback, nextButton]);
       // Where the student is in the whole file, when it has more than one activity.
-      screen(entry.again ? fmt(L.again_of, { n: entry.n, total: entry.total }) : fmt(L.item_of, { activity: activityTitle(entry.activity), n: entry.n, total: entry.total }), [
-        entry.total < items.length ? el('p', { class: ownOrder ? '' : 'muted', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
-          text: ownOrder ? fmt(L.progress_own, { n: state.index + 1, total: items.length, activity: activityTitle(entry.activity) }) : fmt(L.progress_all, { n: state.index + 1, total: items.length }) }) : null,
-        (function () {
-          var pct = Math.round(100 * (state.index + 1) / items.length);
-          return el('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-valuetext': (state.index + 1) + ' of ' + items.length + ' (' + pct + '%)' }, [el('span', { style: 'width:' + pct + '%' })]);
-        })(),
-        el('div', { class: 'card' }, [bi && bi.v('item', item), ad && ad.banner(entry), halfwayBanner, hlSlot, area, wsExWrap, feedback, nextButton]),
+      screen(entry.again ? fmt(L.again_of, { n: entry.n, total: entry.total })
+        : isFollowUp(entry) ? fmt(L.quick_check_of || 'Quick check: {n} of {total}', { n: entry.n, total: entry.total })
+        : fmt(L.item_of, { activity: activityTitle(entry.activity), n: entry.n, total: entry.total }), [
+        !isFollowUp(entry) && entry.total < ownTotal ? el('p', { class: ownOrder ? '' : 'muted', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
+          text: ownOrder ? fmt(L.progress_own, { n: ownAt, total: ownTotal, activity: activityTitle(entry.activity) }) : fmt(L.progress_all, { n: ownAt, total: ownTotal }) }) : null,
+        progressHost,
+        teachSlot,
+        cardEl,
       ]);
       keyItem = { area: area, item: item, activity: entry.activity, shownAt: shownAt, replay: function () { ctx.support('questionReplays'); } };
       try { handle = render(item, ctx) || null; } catch (err) { area.appendChild(statusLine(L.audio_missing, 'warn')); }
@@ -14078,7 +15338,7 @@
             if (entry.activity === 'isolation') {
               var posKey = function (it) { return it && (it.positionName || it.position); };
               openingAudio = prevEntry && prevEntry.activity === 'isolation' && prevEntry.item && posKey(prevEntry.item) === posKey(item)
-                ? (item.wordAudio ? [item.wordAudio] : []) : openingAudio;
+                ? (item.wordAudio ? [item.wordAudio] : (Array.isArray(item.wordSequence) && item.wordSequence.length ? item.wordSequence.slice() : [])) : openingAudio;
             } else if (entry.activity === 'letter_tracing') {
               openingAudio = item.promptAudio && openingAudio[0] === item.promptAudio ? openingAudio.slice(1) : openingAudio;
             } else if (/^(counting|mapping|missing_letter|orthography|segmentation|spelling_bee|word_scramble)$/.test(entry.activity)) {
@@ -14113,7 +15373,7 @@
           out.push((qi + 1) + ': ' + String(q.choices[c]).slice(0, 240) + keyed);
         } else if (q.kind === 'order' && Array.isArray(q.events) && Array.isArray(v.o) && v.o.length === q.events.length) {
           var ordN = Math.max(1, Math.floor(Number(v.n)) || 1);
-          var ordOk = v.o.every(function (evIdx, pos) { return evIdx === pos; });
+          var ordOk = typeof v.ok === 'boolean' ? v.ok : v.o.every(function (evIdx, pos) { return evIdx === pos; });
           var ordText = v.o.map(function (evIdx) { return String(q.events[evIdx] || ''); }).join(' -> ').slice(0, 200);
           var ordTag = ordOk ? ' (right' + (ordN > 1 ? ', try ' + ordN : '') + ')' : ' (not right' + (ordN > 1 ? ', ' + ordN + ' tries' : '') + ')';
           out.push((qi + 1) + ': ' + ordText + ordTag);
@@ -14154,30 +15414,95 @@
         durationMs: Math.max(0, Date.parse(state.finishedAt) - Date.parse(state.startedAt)) || 0, timesAreFromTheLearnerDevice: true,
         // Time on the items (their ms, hidden time left out); durationMs spans days when a file is resumed.
         activeMs: state.items.reduce(function (n, r) { return n + Math.max(0, Math.round(Number(r.ms) || 0)); }, 0),
-        items: items.map(function (e, i) {
-          var r = state.items[i];
-          var row = { n: i + 1, itemId: e.item.id, activity: e.activity, word: e.item.word, target: e.item.target != null ? e.item.target : null,
-            responses: r.responses.concat(checkNotes(e.item, r)), attempts: r.attempts, firstTry: r.firstTry, correct: r.correct, done: r.done, ms: r.ms || 0,
-            supports: r.supports, practice: r.practice || null, flag: r.flag || '', typed: r.typed || undefined, adaptiveReason: r.adaptiveReason,
-            // 2026-11-17: from Cover it (or from the card being shown) to the first answer from memory, ms.
-            recallMs: r.laps && r.laps.recall != null ? r.laps.recall : undefined };
-          if (e.activity === 'read_along') {
-            var qm = checkMeta(e.item, r);
-            if (qm.length) row.questionMeta = qm;
-            if (lesson.phase) row.phase = lesson.phase;
-          } else if (lesson.helpPlan || r.helpMode) {
-            row.helpMode = r.helpMode || (lesson.helpPlan ? lesson.helpPlan.mode : '');
-            row.helpLevel = r.helpLevel != null ? r.helpLevel : (r.done ? (r.correct ? 0 : 5) : null);
-            row.stepsSeen = Array.isArray(r.stepsSeen) ? r.stepsSeen.slice() : [];
-            row.modeledFirst = !!r.modeledFirst;
-            row.soundSource = r.soundSource || e.item.soundSource || 'dictionary';
-            if (Array.isArray(e.item.phonemes) && e.item.phonemes.length) row.phonemes = e.item.phonemes.slice();
-            if (lesson.phase) row.phase = lesson.phase;
-          } else if (e.item.soundSource) {
-            row.soundSource = e.item.soundSource;
-          }
-          return row;
-        }),
+        items: (function () {
+          var outItems = [];
+          var teachEvents = Array.isArray(state.teachEvents) ? state.teachEvents : [];
+          var teachByIdx = Object.create(null);
+          teachEvents.forEach(function (ev) {
+            if (!ev || !ev.sound) return;
+            var k = String(ev.itemIndex);
+            (teachByIdx[k] || (teachByIdx[k] = [])).push(ev);
+          });
+          items.forEach(function (e, i) {
+            var r = state.items[i];
+            var row = { n: outItems.length + 1, itemId: e.item.id, activity: e.activity, word: e.item.word, target: e.item.target != null ? e.item.target : null,
+              responses: r.responses.concat(checkNotes(e.item, r)), attempts: r.attempts, firstTry: r.firstTry, correct: r.correct, done: r.done, ms: r.ms || 0,
+              supports: r.supports, practice: r.practice || null, flag: r.flag || '', typed: r.typed || undefined, adaptiveReason: r.adaptiveReason,
+              // 2026-11-17: from Cover it (or from the card being shown) to the first answer from memory, ms.
+              recallMs: r.laps && r.laps.recall != null ? r.laps.recall : undefined };
+            if (e.activity === 'read_along') {
+              var qm = checkMeta(e.item, r);
+              if (qm.length) row.questionMeta = qm;
+              if (lesson.phase) row.phase = lesson.phase;
+            } else if (lesson.helpPlan || r.helpMode) {
+              row.helpMode = r.helpMode || (lesson.helpPlan ? lesson.helpPlan.mode : '');
+              row.helpLevel = r.helpLevel != null ? r.helpLevel : (r.done ? (r.correct ? 0 : 5) : null);
+              row.stepsSeen = Array.isArray(r.stepsSeen) ? r.stepsSeen.slice() : [];
+              row.modeledFirst = !!r.modeledFirst;
+              row.soundSource = r.soundSource || e.item.soundSource || 'dictionary';
+              if (Array.isArray(e.item.phonemes) && e.item.phonemes.length) row.phonemes = e.item.phonemes.slice();
+              if (lesson.phase) row.phase = lesson.phase;
+              if (r.part) row.part = r.part;
+              else if (e.transfer || e.item.part === 'transfer') row.part = 'transfer';
+              else if (lesson.teach) row.part = 'pretest';
+              if (r.teach && r.teach.sound) {
+                row.teach = { sound: r.teach.sound, picked: r.teach.picked || null, at: r.teach.at != null ? r.teach.at : null, supports: Array.isArray(r.teach.supports) ? r.teach.supports.slice() : [] };
+                row.taughtSound = r.teach.sound;
+                if (r.teach.picked) row.pickedSound = r.teach.picked;
+                if (row.part === 'posttest' && !(e.posttest || e.item.part === 'posttest')) row.part = 'pretest';
+              }
+              if (row.part === 'transfer' || row.part === 'posttest') {
+                if (!row.taughtSound) row.taughtSound = r.taughtSound || e.taughtSound || e.item.taughtSound || '';
+                row.transferType = r.transferType || e.transferType || e.item.transferType || '';
+                if (r.itemsAfterTeaching != null || e.itemsAfterTeaching != null) row.itemsAfterTeaching = r.itemsAfterTeaching != null ? r.itemsAfterTeaching : e.itemsAfterTeaching;
+                // 2026-12-07: where the miss that led to teaching happened (this row's own activity is what
+                // the follow-up question checked), so the report can say "missed in Blend Sounds, checked with Find Sounds".
+                var fromAct = e.taughtFrom || (state.taughtFrom && row.taughtSound && state.taughtFrom[row.taughtSound]) || '';
+                if (fromAct) row.taughtFrom = fromAct;
+              }
+              // 2026-12-07: Test, teach, retest: the sound a miss before teaching points to (only the top two are taught).
+              if (r.missedTarget && r.missedTarget.sound && r.done && !r.correct) {
+                row.missedSound = r.missedTarget.sound;
+                if (r.missedTarget.picked && !row.pickedSound) row.pickedSound = r.missedTarget.picked;
+              }
+            } else if (e.item.soundSource) {
+              row.soundSource = e.item.soundSource;
+            }
+            outItems.push(row);
+            var evs = teachByIdx[String(i)];
+            if (evs && evs.length) {
+              evs.forEach(function (ev, ei) {
+                outItems.push({
+                  n: outItems.length + 1,
+                  itemId: ev.itemId || (String(e.item.id) + '-teach-' + (ei + 1)),
+                  activity: ev.activity || e.activity,
+                  word: ev.word || e.item.word,
+                  target: ev.sound,
+                  responses: [],
+                  attempts: 0,
+                  firstTry: false,
+                  correct: false,
+                  done: true,
+                  ms: ev.ms || 0,
+                  supports: {},
+                  practice: 'teaching',
+                  flag: '',
+                  helpMode: r.helpMode || (lesson.helpPlan ? lesson.helpPlan.mode : 'dynamic'),
+                  part: 'teaching',
+                  // full: the whole teaching moment. short: a one-step reminder (second miss). adult: not taught
+                  // again (already taught twice here and missed again): the sound is marked for an adult.
+                  teachKind: ev.kind === 'short' || ev.kind === 'adult' ? ev.kind : 'full',
+                  taughtSound: ev.sound,
+                  pickedSound: ev.picked || '',
+                  supportsUsed: Array.isArray(ev.supports) ? ev.supports.slice() : [],
+                  teach: { sound: ev.sound, picked: ev.picked || null, at: ev.at != null ? ev.at : null, supports: Array.isArray(ev.supports) ? ev.supports.slice() : [] },
+                  phase: lesson.phase || undefined,
+                });
+              });
+            }
+          });
+          return outItems;
+        })(),
       };
       if (lesson.phase) out.phase = lesson.phase;
       if (check) check.result(out);
@@ -14199,9 +15524,12 @@
         }, function () {});
       } catch (_) {}
     };
-    var summarize = function () {
+    // ownOnly (2026-12-07): the packet's own questions, without the follow-up questions added after a teaching
+    // moment. The finish screen shows this count, so its numbers agree with the per-activity lines under it.
+    var summarize = function (ownOnly) {
       var s = { items: 0, done: 0, firstTry: 0, afterRetry: 0, missed: 0, practised: 0 };
       state.items.forEach(function (r, i) {
+        if (ownOnly && items[i] && (items[i].transfer || items[i].posttest)) return;
         // Practice items (Letter Trace) are counted apart and never scored.
         if (r.practice || (items[i] && items[i].activity === 'letter_tracing')) { if (r.done) s.practised++; return; }
         s.items++;
@@ -14339,7 +15667,7 @@
       if (tools && tools.stopScan) tools.stopScan();
       if (!state.finishedAt) { var ended = new Date(); state.finishedAt = ended.toISOString(); state.finishedLocal = localIso(ended); save(); }
       seal();
-      var s = summarize();
+      var s = summarize(true);
       // A download cannot be seen to finish: after Save the line says the browser is saving (this opening only).
       // A practice file says it in a young student's words; a check keeps its own.
       var savingText = check ? L.saving_file : L.saving_work;
@@ -14497,7 +15825,7 @@
       if (check) { check.finish({ send: sendButton, save: saveButton, csv: csvButton, copy: copyButton, more: more, about: info, status: fileStatus, copyBox: copyBox, qr: qrBox, st: su, bi: biEnd, goDeeper: goDeeperBox, note: closedNote || (sendButton ? L.send_note : L.not_sent) }); return; }
       // A star for finishing (drawn by the style rules), and each activity's own result when the file has several.
       // In the file's own order, by id.
-      var recOf = ownOrder || ad ? Object.create(null) : null;
+      var recOf = ownOrder || ad || (Array.isArray(state.transferInserted) && state.transferInserted.length) ? Object.create(null) : null;
       if (recOf) state.items.forEach(function (r) { if (r) recOf[r.itemId] = r; });
       var at = 0, tally = lesson.blocks.map(function (b) {
         var t = 0, f = 0, pt = 0, pd = 0;
@@ -14508,8 +15836,9 @@
       }).filter(Boolean);
       var practiceTotal = state.items.filter(function (r, i) { var e = items[i]; return !(e && (e.again || e.ad)) && (r.practice || (e && e.activity === 'letter_tracing')); }).length;
       var againDone = state.items.filter(function (r, i) { return items[i] && items[i].again && r.done; }).length;
-      // 2026-11-22: Show my teacher — concise 3-second deskside conferencing summary inside a collapsed fold.
-      var conferCard = (function () {
+      var hlCheckMode = !!(hl && hl.plan && hl.plan.mode === 'check');
+      // 2026-11-22: Show my teacher — concise 3-second deskside conferencing summary inside a collapsed fold (omitted in Check mode).
+      var conferCard = hlCheckMode ? null : (function () {
         var file = resultFile(), secs = Math.max(0, Math.round((Number(file.activeMs) || 0) / 1000));
         var timeTxt = secs < 60 ? secs + ' s' : Math.floor(secs / 60) + ' min' + (secs % 60 ? ' ' + (secs % 60) + ' s' : '');
         var meta = [];
@@ -14517,8 +15846,10 @@
         meta.push(fmt(L.confer_time, { time: timeTxt }));
         meta.push(s.items || !practiceTotal ? fmt(L.done_summary, { first: s.firstTry, total: s.items }) : fmt(L.done_practice, { done: s.practised, total: practiceTotal }));
         var multiAct = lesson.blocks.length > 1, missedRows = [], retryRows = [];
-        file.items.forEach(function (it, i) {
-          if ((items[i] && items[i].again) || !it.done || it.practice || it.activity === 'letter_tracing') return;
+        var againIds = Object.create(null);
+        items.forEach(function (e) { if (e && e.again && e.item && e.item.id) againIds[e.item.id] = 1; });
+        file.items.forEach(function (it) {
+          if ((it.itemId && againIds[it.itemId]) || !it.done || it.practice || it.part === 'teaching' || it.activity === 'letter_tracing') return;
           if (!it.correct) missedRows.push({ kind: 'missed', it: it });
           else if (!it.firstTry) retryRows.push({ kind: 'retry', it: it });
         });
@@ -14526,13 +15857,49 @@
           var it = row.it, got = (it.responses || []).filter(Boolean).join(', '), parts = [];
           if (got) parts.push(fmt(L.confer_answered, { got: got }));
           if (it.target != null && String(it.target) !== '' && (row.kind === 'missed' || String(it.target) !== got)) parts.push(fmt(L.confer_expected, { want: String(it.target) }));
-          var title = (multiAct ? activityTitle(it.activity) + ': ' : '') + (it.word || ('#' + it.n));
+          var title = (multiAct ? activityTitle(it.activity) + ': ' : '') + (it.word || ('#' + it.n))
+            + (it.transferType === 'made-up' ? ' [' + (L.confer_tag_made_up || 'Quick check, made-up word') + ']' : (it.transferType ? ' [' + (L.confer_tag_check || 'Quick check') + ']' : ''));
           return el('li', { 'data-confer-item': row.kind }, [
             el('span', { class: 'confer-tag', text: row.kind === 'missed' ? L.confer_missed : L.confer_retry }),
             el('b', { text: title }),
             parts.length ? el('span', { text: ' — ' + parts.join(' · ') }) : null,
           ]);
         });
+        // 2026-12-07: one count per taught sound (one pooled count hid that two sounds were 0 of 3 beside two at
+        // 3 of 3), where the miss happened when the follow-up checked another activity, and the sounds the file
+        // stopped teaching because they were missed again after two tries at teaching.
+        var dynLine = '', dynAdultLine = '';
+        var dynBy = Object.create(null), dynOrder = [];
+        var dynRow = function (sound) {
+          if (!dynBy[sound]) { dynBy[sound] = { sound: sound, taught: 0, adult: false, total: 0, alone: 0, from: '', checked: '' }; dynOrder.push(sound); }
+          return dynBy[sound];
+        };
+        file.items.forEach(function (it) {
+          if (!it.taughtSound) return;
+          if (it.part === 'teaching') {
+            var dT = dynRow(it.taughtSound);
+            if (it.teachKind === 'adult') dT.adult = true; else dT.taught++;
+            if (!dT.from && it.activity) dT.from = it.activity;
+          } else if ((it.part === 'transfer' || it.part === 'posttest') && !it.practice && it.done) {
+            var dF = dynRow(it.taughtSound);
+            dF.total++;
+            if (it.correct && (it.helpLevel === 0 || (it.helpLevel == null && it.firstTry))) dF.alone++;
+            if (it.taughtFrom) dF.from = it.taughtFrom;
+            if (it.part === 'transfer' || !dF.checked) dF.checked = it.activity;
+          }
+        });
+        var dynShown = dynOrder.map(function (k) { return dynBy[k]; }).filter(function (d) { return d.taught || d.adult; });
+        if (dynShown.length) {
+          dynLine = (L.confer_teach_lead || 'Response to teaching (follow-up questions right alone):') + ' ' + dynShown.map(function (d) {
+            var name = '/' + d.sound + '/';
+            var text = d.total ? fmt(L.confer_teach_sound || '{sound} {right} of {total}', { sound: name, right: d.alone, total: d.total })
+              : fmt(L.confer_teach_none || '{sound} taught, no follow-up question', { sound: name });
+            if (d.total && d.from && d.checked && d.from !== d.checked) text += ' (' + fmt(L.confer_teach_from || 'missed in {from}, checked with {with}', { from: activityTitle(d.from), with: activityTitle(d.checked) }) + ')';
+            return text;
+          }).join('; ') + '.';
+          var dynAdult = dynShown.filter(function (d) { return d.adult; }).map(function (d) { return '/' + d.sound + '/'; });
+          if (dynAdult.length) dynAdultLine = fmt(L.confer_teach_adult || 'Teach with an adult: {list}. The file taught this twice and it was missed again.', { list: dynAdult.join(', ') });
+        }
         var supList = [], supSeen = Object.create(null), addSup = function (label) { if (label && !supSeen[label]) { supSeen[label] = 1; supList.push(label); } };
         var prefs = tools && tools.prefs ? tools.prefs() : null;
         if (prefs) {
@@ -14554,6 +15921,8 @@
         return el('details', { class: 'more-saves confer', 'data-teacher-confer': '' }, [
           el('summary', { text: L.confer_open }),
           el('p', { class: 'confer-meta', 'data-confer-head': '', text: meta.join(' · ') }),
+          dynLine ? el('p', { class: 'confer-meta', 'data-confer-dynamic': '1', text: dynLine }) : null,
+          dynAdultLine ? el('p', { class: 'confer-meta', 'data-confer-adult': '1', style: 'font-weight:700', text: dynAdultLine }) : null,
           s.items ? (focusRows.length ? el('div', { 'data-confer-focus': '' }, [
             el('p', { style: 'margin:8px 0 4px;font-weight:700', text: L.confer_focus + ' (' + focusRows.length + ')' }),
             el('ul', { class: 'confer-list' }, focusRows),
@@ -14567,12 +15936,11 @@
       if (!check && lesson.mode !== 'probe') {
         state.items.forEach(function (r, i) {
           var e = items[i];
-          if (!e || e.again || e.ad || !r || !r.done || r.practice || e.activity === 'letter_tracing' || e.activity === 'read_along') return;
+          if (!e || e.again || e.ad || e.transfer || e.posttest || !r || !r.done || r.practice || e.activity === 'letter_tracing' || e.activity === 'read_along') return;
           if (!r.correct) missedIndices.push(i);
         });
       }
-      var hlCheckMode = !!(hl && hl.plan && hl.plan.mode === 'check');
-      var noHelpRight = hl && !hlCheckMode ? state.items.filter(function (r) { return r && r.done && r.helpLevel === 0; }).length : 0;
+      var noHelpRight = hl && !hlCheckMode ? state.items.filter(function (r, i) { return r && r.done && r.helpLevel === 0 && !(items[i] && (items[i].transfer || items[i].posttest)); }).length : 0;
       var retryMissedButton = (!hlCheckMode && missedIndices.length) ? el('button', { type: 'button', 'data-retry-missed': '', on: { click: function () { startBonusRetry(missedIndices); } },
         text: missedIndices.length === 1 ? (L.retry_missed_one || 'Practice the 1 you missed') : fmt(L.retry_missed_many || 'Practice the {n} you missed', { n: missedIndices.length }) }) : null;
       screen(L.done_title, [
@@ -14629,6 +15997,7 @@
     stopBtn = el('button', { type: 'button', hidden: true, 'data-player-stop-audio': '', on: { click: function () {
       var backTo = doc.querySelector('[data-tools-open]') || main.querySelector('h2');
       hearStops.slice().forEach(function (halt) { halt(); });
+      if (hl && typeof hl.stop === 'function') { try { hl.stop(); } catch (_) {} }
       if (activeHandle && typeof activeHandle.stop === 'function') { try { activeHandle.stop(false); } catch (_) {} }
       stop();
       focusNoScroll(backTo);
@@ -15300,9 +16669,64 @@
     };
   }
 
+  // Distinct teaching-moment panel + progress beat styles (travel ONLY when lesson.teach is set; never in Check mode).
+  var TEACH_CSS = [
+    ':root{--teach-bg:#eef7f6;--teach-border:#0e6b6b;--teach-accent:#0e6b6b;--teach-accent-ink:#ffffff;--teach-soft:#d7efec;--teach-ink:#122629}',
+    '@media (prefers-color-scheme:dark){:root{--teach-bg:#13282c;--teach-border:#64d8cb;--teach-accent:#64d8cb;--teach-accent-ink:#0f1b1e;--teach-soft:#1b383d;--teach-ink:#eef9f8}}',
+    '[data-lt-colors="1"]{--teach-bg:#000;--teach-border:#00e5ff;--teach-accent:#00e5ff;--teach-accent-ink:#000;--teach-soft:#000;--teach-ink:#fff}',
+    '[data-lt-colors="2"]{--teach-bg:#e7f2ec;--teach-border:#1e665c;--teach-accent:#1e665c;--teach-accent-ink:#fff;--teach-soft:#d5e8de;--teach-ink:#1b2822}',
+    '[data-lt-colors="3"]{--teach-bg:#13282c;--teach-border:#64d8cb;--teach-accent:#64d8cb;--teach-accent-ink:#0f1b1e;--teach-soft:#1b383d;--teach-ink:#eef9f8}',
+    '[data-lt-colors="4"]{--teach-bg:#e5f5f2;--teach-border:#0c6b66;--teach-accent:#0c6b66;--teach-accent-ink:#fff;--teach-soft:#d2ece8;--teach-ink:#0d2b2b}',
+    '[data-lt-colors="5"]{--teach-bg:#eaf5e8;--teach-border:#246121;--teach-accent:#246121;--teach-accent-ink:#fff;--teach-soft:#d7ebd4;--teach-ink:#1b2b18}',
+    '[data-lt-colors="6"]{--teach-bg:#ebe9fa;--teach-border:#4b3d99;--teach-accent:#4b3d99;--teach-accent-ink:#fff;--teach-soft:#dcd7f5;--teach-ink:#1f1938}',
+    '[data-lt-colors="7"]{--teach-bg:#e4f4f2;--teach-border:#11666b;--teach-accent:#11666b;--teach-accent-ink:#fff;--teach-soft:#d1eae7;--teach-ink:#0f292b}',
+    '.card.is-teaching-back{opacity:.28;filter:saturate(.4);pointer-events:none;user-select:none;transform:scale(.985);transition:opacity .18s ease,transform .18s ease}',
+    '.teach-panel{background:var(--teach-bg);color:var(--teach-ink);border:3px solid var(--teach-border);border-radius:20px;padding:clamp(18px,4vw,26px);margin:16px 0;box-shadow:0 8px 24px #00000018}',
+    '.teach-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}',
+    '.teach-icon{flex:none;width:44px;height:44px;border-radius:50%;background:var(--teach-accent);color:var(--teach-accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800}',
+    '.teach-heading{margin:0;font-size:1.4rem;line-height:1.25;color:var(--teach-ink)}.teach-heading:focus{outline:none}',
+    '.teach-sound-pill{margin-inline-start:auto;padding:4px 14px;border-radius:999px;background:var(--teach-soft);border:2px solid var(--teach-border);color:var(--teach-ink);font-size:1.25rem;font-weight:800}',
+    '.teach-dots{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 14px}',
+    '.teach-dot{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:2px solid var(--teach-border);background:var(--card);color:var(--ink);font-size:.92rem;font-weight:700}',
+    '.teach-dot-mark{width:12px;height:12px;border-radius:50%;border:2px solid var(--teach-border);display:inline-block;flex:none}',
+    '.teach-dot.is-active{background:var(--teach-accent);color:var(--teach-accent-ink);border-color:var(--teach-accent)}',
+    '.teach-dot.is-active .teach-dot-mark{background:var(--teach-accent-ink);border-color:var(--teach-accent-ink)}',
+    '.teach-dot.is-done{background:var(--teach-soft);color:var(--teach-ink);border-color:var(--teach-border)}',
+    '.teach-dot.is-done .teach-dot-mark{background:var(--teach-border)}',
+    '.teach-body{background:var(--card);color:var(--ink);border:1.5px solid var(--teach-border);border-radius:14px;padding:14px 16px;margin:0 0 14px}',
+    '.teach-tip{margin:0 0 8px;font-size:1.2rem;font-weight:700;line-height:1.4;color:var(--ink)}',
+    '.teach-keyword{margin:0;font-size:1.05rem;font-weight:600;color:var(--ink)}',
+    '.teach-contrast{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--teach-soft);color:var(--teach-ink);font-weight:700;border-inline-start:4px solid var(--teach-border)}',
+    '.teach-error-cue{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--teach-soft);color:var(--teach-ink);font-weight:600;border:1px solid var(--teach-border)}',
+    '.teach-l1-bridge{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft);color:var(--ink);font-weight:600;border-inline-start:4px solid var(--teach-accent)}',
+    '.teach-spots{display:flex;gap:8px;list-style:none;padding:0;margin:8px 0 2px}',
+    '.teach-spot{min-width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700}',
+    '.teach-spot.is-lit{background:var(--teach-accent);color:var(--teach-accent-ink);border-color:var(--teach-border)}',
+    // 2026-12-07 (round 3): the boxes of a whole-word model are the main thing on the panel: larger, and they wrap.
+    '[data-teach-word-model]{flex-wrap:wrap}',
+    '[data-teach-word-model] .teach-spot{min-width:48px;height:48px;border-radius:10px;font-size:1.15rem}',
+    '.teach-round-badge{margin:0 0 6px;font-size:.9rem;font-weight:700;color:var(--teach-ink)}',
+    '.teach-note{margin:0 0 10px;font-size:1rem;line-height:1.45;color:var(--ink)}',
+    '.teach-check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;list-style:none;padding:0;margin:10px 0 6px}',
+    '.teach-check-item{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--soft)}',
+    '.teach-check-item.is-picked-ok{border-color:var(--ok);background:var(--ok-bg)}',
+    '.teach-check-item.is-picked-try{border-color:var(--warn);background:var(--warn-bg)}',
+    '.teach-panel button{border-color:var(--teach-border)}',
+    '.teach-panel button.primary{background:var(--teach-accent);color:var(--teach-accent-ink);border-color:var(--teach-accent)}',
+    '.progress-segs{display:flex;gap:3px;background:transparent;height:12px;overflow:visible}',
+    '.progress-seg{flex:1 1 0;height:100%;border-radius:4px;background:var(--line);display:block}',
+    '.progress-seg.is-done{background:var(--accent)}',
+    '.progress-seg.is-taught{background:var(--teach-accent);box-shadow:inset 0 0 0 1px var(--teach-border)}',
+    '.progress-seg.is-current{outline:2px solid var(--ink);outline-offset:1px}',
+    '[data-lt-colors="1"] .teach-panel{border-width:3px}[data-lt-colors="1"] .teach-dot.is-active{outline:2px solid var(--teach-border)}',
+    '@media (prefers-contrast:more){.teach-panel,.teach-body,.teach-dot{border-width:3px}}',
+    '@media (forced-colors:active){.teach-panel,.teach-body{border:3px solid CanvasText}.teach-icon,.teach-dot.is-active,.teach-panel button.primary,.progress-seg.is-taught{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.progress-seg.is-taught{outline:2px solid CanvasText}}',
+    '@media print{.teach-panel{border:2px solid #000;background:#fff;color:#000}}',
+  ].join('\n');
+
   // Fixed, rule-based help ladder runner (travels ONLY when lesson.helpPlan is set).
   function takeHomeHelpLadder(ex) {
-    var doc = ex.doc, win = ex.win, el = ex.el, lesson = ex.lesson, L = ex.L;
+    var doc = ex.doc, win = ex.win, el = ex.el, fmt = ex.fmt, lesson = ex.lesson, L = ex.L;
     var core = ex.helpCore, stepsMap = ex.helpSteps || {};
     var plan = core && typeof core.normalizePlan === 'function' ? core.normalizePlan(lesson.helpPlan) : null;
     if (!plan) return null;
@@ -15314,6 +16738,29 @@
         return ('preservesPitch' in a) || ('mozPreservesPitch' in a) || ('webkitPreservesPitch' in a);
       } catch (_) { return false; }
     };
+    var playChime = function () {
+      try {
+        var AC = win.AudioContext || win.webkitAudioContext;
+        if (!AC) return;
+        var ctxA = new AC();
+        var t0 = ctxA.currentTime || 0;
+        var notes = [[523.25, 0, 0.11], [659.25, 0.11, 0.16]];
+        notes.forEach(function (n) {
+          var osc = ctxA.createOscillator();
+          var gain = ctxA.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n[0], t0 + n[1]);
+          gain.gain.setValueAtTime(0.001, t0 + n[1]);
+          gain.gain.linearRampToValueAtTime(0.07, t0 + n[1] + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + n[1] + n[2]);
+          osc.connect(gain);
+          gain.connect(ctxA.destination);
+          osc.start(t0 + n[1]);
+          osc.stop(t0 + n[1] + n[2] + 0.01);
+        });
+        win.setTimeout(function () { try { if (ctxA.close) ctxA.close(); } catch (_) {} }, 500);
+      } catch (_) {}
+    };
     var playSeq = function (ids, gapMs, onEach, onDone) {
       halt();
       var mine = ++runToken, list = (ids || []).filter(Boolean), i = 0;
@@ -15322,12 +16769,463 @@
         if (i >= list.length) { if (typeof onDone === 'function') onDone(); return; }
         var idx = i++;
         if (typeof onEach === 'function') onEach(idx);
-        ex.play(list[idx]).then(function () {
-          if (mine !== runToken) return;
+        ex.play(list[idx]).then(function (ok) {
+          if (mine !== runToken || ok === false) return;
           timer = win.setTimeout(next, gapMs || 200);
         });
       };
       next();
+    };
+    var canTeach = function (activityId, item, response) {
+      if (!plan || plan.mode === 'check' || !lesson.teach || !lesson.teach.sounds) return false;
+      if (!core || typeof core.teachTarget !== 'function' || typeof core.teachSequenceFor !== 'function') return false;
+      var target = core.teachTarget(activityId, item, response);
+      if (!target || !target.sound) return false;
+      return !!core.teachSequenceFor(target, lesson.teach);
+    };
+    var runTeachMoment = function (cfg) {
+      if (!cfg || !cfg.teachSlot || !lesson.teach || !core) return false;
+      var target = cfg.directTarget || core.teachTarget(cfg.entry.activity, cfg.item, cfg.response);
+      var seq = core.teachSequenceFor(target, lesson.teach, { activity: cfg.entry && cfg.entry.activity, item: cfg.item, response: cfg.response });
+      if (!seq) return false;
+      // 2026-12-07 (round 3): a Blend Sounds or Break it Down miss is taught as a whole word (see wordModelFor).
+      var op = seq.operation || null;
+      var opBoxes = [];
+      var lightBoxes = function (at) {
+        opBoxes.forEach(function (b, bi) { b.classList.toggle('is-lit', at === 'word' || (typeof at === 'number' && bi <= at)); });
+      };
+      var playModel = function (audioIds, boxAt, gapMs) {
+        lightBoxes(null);
+        playSeq(audioIds, gapMs || 380, function (idx) { if (Array.isArray(boxAt) && boxAt[idx] != null) lightBoxes(boxAt[idx]); });
+      };
+      var wordBoxes = function () {
+        var list = el('ol', { class: 'teach-spots', 'data-teach-spots': '1', 'data-teach-word-model': op.kind, 'aria-label': L.teach_word_boxes || 'One box for each sound in the word' });
+        opBoxes = [];
+        for (var wb = 0; wb < Math.min(8, op.clips.length); wb++) {
+          var boxEl = el('li', { class: 'teach-spot', text: String(wb + 1) });
+          opBoxes.push(boxEl);
+          list.appendChild(boxEl);
+        }
+        return list;
+      };
+      halt();
+      if (typeof ex.stop === 'function') ex.stop();
+      var card = cfg.card;
+      if (card) {
+        card.classList.add('is-teaching-back');
+        card.setAttribute('aria-hidden', 'true');
+        try { card.inert = true; } catch (_) {}
+      }
+      var soundText = function (lbl) {
+        var key = 'sound_name_' + lbl;
+        return (L && L[key]) || '/' + lbl + '/';
+      };
+      var beatIdx = 0;
+      var beatIds = ['watch', 'say', 'turn'];
+      var beatLabels = [
+        L.teach_step_watch || '1. Watch',
+        L.teach_step_say || '2. Say it with me',
+        L.teach_step_turn || '3. Your turn',
+      ];
+      var headingText = !op ? (L.teach_heading || '')
+        : (op.kind === 'blend' ? (L.teach_heading_blend || "Let's put the sounds together.") : (L.teach_heading_segment || "Let's break the word into its sounds."));
+      var heading = el('h3', { id: 'teach-panel-heading', class: 'teach-heading', tabindex: '-1', text: headingText });
+      var dotsList = el('ol', { class: 'teach-dots', 'data-teach-dots': '1', 'aria-label': 'Teaching steps' });
+      var dotEls = beatIds.map(function (bid, i) {
+        var li = el('li', { class: 'teach-dot', 'data-teach-dot': bid }, [
+          el('span', { class: 'teach-dot-mark', 'aria-hidden': 'true' }),
+          el('span', { text: beatLabels[i] }),
+        ]);
+        dotsList.appendChild(li);
+        return li;
+      });
+      var body = el('div', { class: 'teach-body', 'data-teach-body': '1' });
+      var actionRow = el('div', { class: 'row', 'data-teach-actions': '1' });
+      var panel = el('section', {
+        class: 'teach-panel',
+        'data-teach-panel': '1',
+        'data-teach-sound': seq.sound,
+        role: 'region',
+        'aria-labelledby': 'teach-panel-heading',
+      }, [
+        el('div', { class: 'teach-head' }, [
+          el('span', { class: 'teach-icon', 'aria-hidden': 'true', text: '\u266A' }),
+          heading,
+          lesson.showLetters && !op ? el('span', { class: 'teach-sound-pill', 'data-teach-pill': '1', text: soundText(seq.sound) }) : null,
+        ]),
+        cfg.roundLabel ? el('p', { class: 'teach-round-badge', 'data-teach-round': '1', text: cfg.roundLabel }) : null,
+        dotsList,
+        body,
+        actionRow,
+      ]);
+      var closePanel = function () {
+        halt();
+        if (typeof ex.stop === 'function') ex.stop();
+        cfg.teachSlot.textContent = '';
+        if (card) {
+          card.classList.remove('is-teaching-back');
+          card.removeAttribute('aria-hidden');
+          try { card.inert = false; } catch (_) {}
+        }
+        if (typeof cfg.onReturn === 'function') {
+          cfg.onReturn({ sound: seq.sound, picked: seq.picked, at: seq.at, supports: seq.supports });
+        }
+        if (seq.returnClip) {
+          try { ex.play(seq.returnClip); } catch (_) {}
+        }
+      };
+      var paintBeat = function (idx) {
+        halt();
+        if (typeof ex.stop === 'function') ex.stop();
+        beatIdx = idx;
+        var bid = beatIds[idx];
+        panel.setAttribute('data-teach-beat', bid);
+        dotEls.forEach(function (dEl, di) {
+          dEl.classList.toggle('is-active', di === idx);
+          dEl.classList.toggle('is-done', di < idx);
+          if (di === idx) dEl.setAttribute('aria-current', 'step');
+          else dEl.removeAttribute('aria-current');
+        });
+        body.textContent = '';
+        actionRow.textContent = '';
+        var beatSpec = seq.beats[idx] || { id: bid, audio: [] };
+        if (op) {
+          var opNote = bid === 'watch'
+            ? (op.kind === 'blend' ? (L.teach_blend_watch || 'Listen to each sound. Then hear them put together.') : (L.teach_segment_watch || 'Listen to the word. Then hear each sound.'))
+            : bid === 'say'
+              ? (op.kind === 'blend' ? (L.teach_blend_say || 'Say each sound with the voice, then say the word. Nothing here is scored.') : (L.teach_segment_say || 'Say the word with the voice, then each sound. Nothing here is scored.'))
+              : op.kind === 'segment' ? (L.teach_segment_turn || 'Hear the word, then say each sound out loud. This is practice, not scored.')
+                : (op.pickedClip ? (L.teach_blend_turn || 'Hear the sounds, then tap the word they make. This is practice, not scored.') : (L.teach_blend_turn_oral || 'Hear the sounds, then say the word out loud. This is practice, not scored.'));
+          body.appendChild(el('p', { class: bid === 'watch' ? 'teach-tip' : 'teach-note', 'data-teach-op-note': bid, text: opNote }));
+          body.appendChild(wordBoxes());
+          var opReplay = function () { playModel(beatSpec.audio, beatSpec.boxAt); };
+          if (bid === 'watch') {
+            actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: opReplay }, text: L.teach_replay || 'Play again' }));
+            actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-next': 'say', on: { click: function () { paintBeat(1); } }, text: L.teach_to_say || 'Next: Say it with me' }));
+          } else if (bid === 'say') {
+            actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: opReplay }, text: L.teach_replay || 'Play again' }));
+            actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-next': 'turn', on: { click: function () { paintBeat(2); } }, text: L.teach_to_turn || 'Next: Your turn' }));
+          } else {
+            var opMsg = el('p', { class: 'status', 'data-teach-turn-feedback': '1', role: 'status', 'aria-live': 'polite', hidden: true });
+            if (op.kind === 'blend' && op.pickedClip) {
+              // The right word and the word that was picked, in an order that does not depend on which is right.
+              var wordPair = [{ text: op.word, clip: op.wordClip, right: true }, { text: op.pickedWord, clip: op.pickedClip, right: false }];
+              if ((String(op.word).length + String(op.pickedWord).charCodeAt(0)) % 2 === 1) wordPair.reverse();
+              var wordGrid = el('ul', { class: 'teach-check-grid', 'data-teach-check': 'word' });
+              wordPair.forEach(function (opt, oi) {
+                var wn = oi + 1;
+                var wLi = el('li', { class: 'teach-check-item' });
+                wLi.appendChild(el('button', { type: 'button', 'data-teach-opt-listen': String(wn), on: { click: function () { halt(); ex.play(opt.clip); } } }, ['▶ ', fmt(L.teach_word_n || 'Word {n}', { n: wn })]));
+                wLi.appendChild(el('button', { type: 'button', 'data-teach-opt-pick': opt.right ? 'target' : 'other', on: { click: function () {
+                  opMsg.hidden = false;
+                  if (opt.right) {
+                    wLi.classList.add('is-picked-ok');
+                    opMsg.className = 'status ok';
+                    opMsg.textContent = L.teach_blend_right || 'Nice! Those sounds make that word.';
+                  } else {
+                    wLi.classList.add('is-picked-try');
+                    opMsg.className = 'status warn';
+                    opMsg.textContent = L.teach_turn_again || 'Listen once more, then try on your own.';
+                    playModel(op.modelAudio, op.modelBoxAt);
+                  }
+                } }, text: lesson.showLetters ? opt.text : fmt(L.teach_choose_word_n || 'Choose word {n}', { n: wn }) }));
+                wordGrid.appendChild(wLi);
+              });
+              body.appendChild(wordGrid);
+            }
+            body.appendChild(opMsg);
+            actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { playModel(op.givenAudio, op.kind === 'blend' ? op.modelBoxAt : ['word']); } },
+              text: op.kind === 'blend' ? (L.teach_hear_sounds || 'Hear the sounds') : (L.teach_hear_word || 'Hear the word') }));
+            actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-return': '1', on: { click: closePanel }, text: cfg.returnText || L.teach_return || 'Now show me on your own' }));
+          }
+        } else if (bid === 'watch') {
+          if (seq.contrast) {
+            var contrastMsg = lesson.showLetters && seq.picked
+              ? fmt(L.teach_contrast_letters || 'You picked {picked}. Listen to {target}.', { picked: soundText(seq.picked), target: soundText(seq.sound) })
+              : (L.teach_contrast_note || 'Listen closely to both sounds.');
+            body.appendChild(el('p', { class: 'teach-contrast', 'data-teach-contrast': '1', text: contrastMsg }));
+          }
+          if (seq.sayText) body.appendChild(el('p', { class: 'teach-tip', 'data-teach-tip': '1', text: seq.sayText }));
+          if (seq.keyWord) body.appendChild(el('p', { class: 'teach-keyword', 'data-teach-keyword': '1', text: fmt(L.teach_like_word || 'Like {word}.', { word: seq.keyWord }) }));
+          if (Array.isArray(seq.errorCues) && seq.errorCues.length) {
+            seq.errorCues.slice(0, 2).forEach(function (cueTxt, ci) {
+              if (!cueTxt) return;
+              body.appendChild(el('p', { class: 'teach-error-cue', 'data-teach-error-cue': String(ci + 1), text: cueTxt }));
+            });
+          }
+          if (seq.boxCount >= 2 && (seq.highlightIndex != null || seq.allBoxes)) {
+            var spots = el('ol', { class: 'teach-spots', 'data-teach-spots': '1', 'aria-label': 'Sound spots in the word' });
+            for (var si = 0; si < Math.min(8, seq.boxCount); si++) {
+              spots.appendChild(el('li', { class: 'teach-spot' + (seq.allBoxes || si === seq.highlightIndex ? ' is-lit' : ''), text: String(si + 1) }));
+            }
+            body.appendChild(spots);
+          }
+          if (seq.l1Bridge && seq.l1Bridge.note) {
+            body.appendChild(el('p', { class: 'teach-l1-bridge', 'data-teach-l1-bridge': '1', text: seq.l1Bridge.note }));
+          }
+          actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { playSeq(beatSpec.audio, 220); } }, text: L.teach_replay || 'Play again' }));
+          actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-next': 'say', on: { click: function () { paintBeat(1); } }, text: L.teach_to_say || 'Next: Say it with me' }));
+        } else if (bid === 'say') {
+          body.appendChild(el('p', { class: 'teach-note', 'data-teach-say-note': '1', text: L.teach_say_note || 'Say the sound along with the voice. Nothing here is scored.' }));
+          if (seq.sayText) body.appendChild(el('p', { class: 'teach-keyword', text: seq.sayText }));
+          actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { playSeq(beatSpec.audio, 240); } }, text: L.teach_hear_sound || 'Hear the sound' }));
+          actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-next': 'turn', on: { click: function () { paintBeat(2); } }, text: L.teach_to_turn || 'Next: Your turn' }));
+        } else {
+          var hasTwoChoice = !!(seq.soundClip && seq.distractor && seq.distractor.clip);
+          body.appendChild(el('p', { class: 'teach-note', 'data-teach-turn-note': '1', text: hasTwoChoice
+            ? (L.teach_turn_note || 'Say the sound on your own, or tap the sound we just learned. This is practice, not scored.')
+            : (L.teach_turn_oral || 'Say the sound out loud on your own, then press the button below. This is practice, not scored.') }));
+          var checkMsg = el('p', { class: 'status', 'data-teach-turn-feedback': '1', role: 'status', 'aria-live': 'polite', hidden: true });
+          if (hasTwoChoice) {
+            var pair = [{ label: seq.sound, clip: seq.soundClip, right: true }, { label: seq.distractor.label, clip: seq.distractor.clip, right: false }];
+            if ((seq.sound.charCodeAt(0) + (cfg.item && cfg.item.word ? cfg.item.word.length : 0)) % 2 === 1) pair.reverse();
+            var grid = el('ul', { class: 'teach-check-grid', 'data-teach-check': '1' });
+            pair.forEach(function (opt, oi) {
+              var optNum = oi + 1;
+              var li = el('li', { class: 'teach-check-item' });
+              li.appendChild(el('button', { type: 'button', 'data-teach-opt-listen': String(optNum), on: { click: function () { halt(); ex.play(opt.clip); } } }, ['\u25B6 ', fmt(L.sound_n || 'Sound {n}', { n: optNum })]));
+              li.appendChild(el('button', { type: 'button', 'data-teach-opt-pick': opt.right ? 'target' : 'other', on: { click: function () {
+                checkMsg.hidden = false;
+                if (opt.right) {
+                  li.classList.add('is-picked-ok');
+                  checkMsg.className = 'status ok';
+                  checkMsg.textContent = L.teach_turn_right || 'Nice! You heard the sound we learned.';
+                } else {
+                  li.classList.add('is-picked-try');
+                  checkMsg.className = 'status warn';
+                  checkMsg.textContent = L.teach_turn_again || 'Listen once more, then try on your own.';
+                  if (seq.soundClip) { halt(); ex.play(seq.soundClip); }
+                }
+              } }, text: lesson.showLetters ? soundText(opt.label) : fmt(L.choose_sound || 'Choose sound {n}', { n: optNum }) }));
+              grid.appendChild(li);
+            });
+            body.appendChild(grid);
+          }
+          body.appendChild(checkMsg);
+          if (seq.soundClip) {
+            actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { halt(); ex.play(seq.soundClip); } }, text: L.teach_hear_sound || 'Hear the sound' }));
+          }
+          actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-return': '1', on: { click: closePanel }, text: cfg.returnText || L.teach_return || 'Now show me on your own' }));
+        }
+        ex.announce(beatLabels[idx]);
+        if (idx > 0 && heading && typeof heading.focus === 'function') {
+          try { heading.focus({ preventScroll: true }); } catch (_) { try { heading.focus(); } catch (_) {} }
+        }
+        if (op && beatSpec.audio && beatSpec.audio.length) playModel(beatSpec.audio, beatSpec.boxAt);
+        else if (beatSpec.audio && beatSpec.audio.length) playSeq(beatSpec.audio, 220);
+      };
+      cfg.teachSlot.textContent = '';
+      cfg.teachSlot.appendChild(panel);
+      // 2026-12-07: the second time the same sound is missed, a short reminder: one step, not the three again.
+      if (cfg.short && op) {
+        // The short reminder for a whole-word miss: the sounds and the word once more, with the boxes.
+        var opRemind = op.kind === 'blend' ? (L.teach_again_blend || "Let's hear the sounds and the word again.") : (L.teach_again_segment || "Let's hear the word and its sounds again.");
+        heading.textContent = opRemind;
+        dotsList.hidden = true;
+        panel.setAttribute('data-teach-beat', 'reminder');
+        panel.setAttribute('data-teach-short', '1');
+        body.appendChild(wordBoxes());
+        actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { playModel(op.modelAudio, op.modelBoxAt); } }, text: L.teach_replay || 'Play again' }));
+        actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-return': '1', on: { click: closePanel }, text: cfg.returnText || L.teach_return || 'Now show me on your own' }));
+        seq.supports = ['reminder'];
+        ex.announce(opRemind);
+        try { heading.focus({ preventScroll: true }); } catch (_) { try { heading.focus(); } catch (_) {} }
+        playModel(op.modelAudio, op.modelBoxAt);
+        return true;
+      }
+      if (cfg.short) {
+        var remindText = L.teach_again_heading || "Let's hear that sound again.";
+        var remindAudio = Array.isArray(seq.reminderAudio) && seq.reminderAudio.length ? seq.reminderAudio : (seq.soundClip ? [seq.soundClip] : []);
+        heading.textContent = remindText;
+        dotsList.hidden = true;
+        panel.setAttribute('data-teach-beat', 'reminder');
+        panel.setAttribute('data-teach-short', '1');
+        if (seq.sayText) body.appendChild(el('p', { class: 'teach-tip', 'data-teach-tip': '1', text: seq.sayText }));
+        if (seq.keyWord) body.appendChild(el('p', { class: 'teach-keyword', 'data-teach-keyword': '1', text: fmt(L.teach_like_word || 'Like {word}.', { word: seq.keyWord }) }));
+        if (remindAudio.length) actionRow.appendChild(el('button', { type: 'button', 'data-teach-replay': '1', on: { click: function () { playSeq(remindAudio, 220); } }, text: L.teach_hear_sound || 'Hear the sound' }));
+        actionRow.appendChild(el('button', { type: 'button', class: 'primary', 'data-teach-return': '1', on: { click: closePanel }, text: cfg.returnText || L.teach_return || 'Now show me on your own' }));
+        seq.supports = ['reminder'];
+        ex.announce(remindText);
+        try { heading.focus({ preventScroll: true }); } catch (_) { try { heading.focus(); } catch (_) {} }
+        if (remindAudio.length) playSeq(remindAudio, 220);
+        return true;
+      }
+      playChime();
+      paintBeat(0);
+      ex.announce(headingText);
+      try { heading.focus({ preventScroll: true }); } catch (_) { try { heading.focus(); } catch (_) {} }
+      return true;
+    };
+    // Follow-up questions ("Quick check") for at most this many sounds in one sitting: a student who misses many
+    // sounds is still taught each one, but the file does not keep growing (2026-12-07).
+    var MAX_FOLLOW_UP_SOUNDS = 3;
+    // 2026-12-07 (round 3): the follow-up questions for a sound, in the activity where it was missed. A miss in
+    // Blend Sounds or Break it Down is followed up in that activity when the file has such questions for the sound
+    // (pool entries marked forActivity); otherwise, and for every other miss, the Find Sounds questions as before.
+    var poolFor = function (soundKey, missedIn) {
+      var all = lesson.transferPool && Object.prototype.hasOwnProperty.call(lesson.transferPool, soundKey) ? lesson.transferPool[soundKey] : null;
+      if (!Array.isArray(all) || !all.length) return [];
+      var act = String(missedIn || '');
+      var same = act ? all.filter(function (c) { return c && c.forActivity === act; }) : [];
+      return same.length ? same : all.filter(function (c) { return c && !c.forActivity; });
+    };
+    var queueTransfers = function (stateObj, itemsList, taughtIndex, sound, fromActivity, missedIn) {
+      if (!plan || plan.mode === 'check' || !lesson.transferPool || !sound) return 0;
+      var k = String(sound).trim().toLowerCase();
+      var candidates = poolFor(k, missedIn || fromActivity);
+      if (!Array.isArray(candidates) || !candidates.length) return 0;
+      if (!stateObj.transferQueuedFor || typeof stateObj.transferQueuedFor !== 'object') stateObj.transferQueuedFor = Object.create(null);
+      if (Object.prototype.hasOwnProperty.call(stateObj.transferQueuedFor, k) && stateObj.transferQueuedFor[k]) return 0;
+      if (Object.keys(stateObj.transferQueuedFor).filter(function (q) { return !!stateObj.transferQueuedFor[q]; }).length >= MAX_FOLLOW_UP_SOUNDS) return 0;
+      // A word already asked (the packet's own, or another sound's follow-up) is not asked again.
+      var usedWords = Object.create(null);
+      itemsList.forEach(function (e) { var w = String((e && e.item && e.item.word) || '').toLowerCase(); if (w) usedWords[w] = true; });
+      candidates = candidates.filter(function (cand) { var cw = String((cand && cand.item && cand.item.word) || '').toLowerCase(); return !cw || !usedWords[cw]; });
+      if (!candidates.length) return 0;
+      stateObj.transferQueuedFor[k] = true;
+      if (!Array.isArray(stateObj.transferInserted)) stateObj.transferInserted = [];
+      var added = 0;
+      var offsets = [2, 4, 6];
+      var followTotal = Math.min(3, candidates.length);
+      var fromAct = /^(isolation|blending|segmentation|manipulation)$/.test(String(fromActivity || '')) ? String(fromActivity) : '';
+      candidates.slice(0, 3).forEach(function (cand, ci) {
+        var desired = taughtIndex + (offsets[ci] || (ci + 1));
+        var pos = Math.max(taughtIndex + 1 + added, Math.min(itemsList.length, desired));
+        var dist = Math.max(1, pos - taughtIndex);
+        var entryCopy = {
+          activity: cand.activity,
+          item: Object.assign({}, cand.item, { id: String(cand.item.id) + '-i' + taughtIndex, part: 'transfer', taughtSound: k, transferType: cand.transferType }),
+          // Its own count ("Quick check: 1 of 3"). The packet's own questions keep their numbers.
+          n: ci + 1,
+          total: followTotal,
+          transfer: true,
+          taughtSound: k,
+          transferType: cand.transferType,
+          itemsAfterTeaching: dist,
+        };
+        if (fromAct) entryCopy.taughtFrom = fromAct;
+        itemsList.splice(pos, 0, entryCopy);
+        stateObj.items.splice(pos, 0, {
+          itemId: entryCopy.item.id,
+          activity: entryCopy.activity,
+          responses: [],
+          attempts: 0,
+          firstTry: false,
+          correct: false,
+          done: false,
+          supports: {},
+          part: 'transfer',
+          taughtSound: k,
+          transferType: cand.transferType,
+          itemsAfterTeaching: dist,
+        });
+        stateObj.transferInserted.push({ at: pos, entry: entryCopy });
+        added++;
+      });
+      return added;
+    };
+    var queueSandwichPosttest = function (stateObj, itemsList, taughtList) {
+      if (!plan || plan.mode !== 'dynamic' || plan.format !== 'sandwich' || !lesson.transferPool) return 0;
+      if (!Array.isArray(stateObj.transferInserted)) stateObj.transferInserted = [];
+      var seenWords = Object.create(null);
+      itemsList.forEach(function (e) {
+        var w = String((e && e.item && e.item.word) || '').toLowerCase();
+        if (w) seenWords[w] = true;
+      });
+      var added = 0, addedEntries = [];
+      (Array.isArray(taughtList) ? taughtList : []).forEach(function (t) {
+        var k = String((t && t.sound) || '').trim().toLowerCase();
+        var cands = k ? poolFor(k, t && t.activity) : null;
+        if (!Array.isArray(cands) || !cands.length) return;
+        cands.slice(0, 3).forEach(function (cand) {
+          var cw = String((cand && cand.item && cand.item.word) || '').toLowerCase();
+          if (cw && seenWords[cw]) return;
+          if (cw) seenWords[cw] = true;
+          var pos = itemsList.length;
+          var entryCopy = {
+            activity: cand.activity,
+            item: Object.assign({}, cand.item, { id: String(cand.item.id) + '-post', part: 'posttest', taughtSound: k, transferType: cand.transferType }),
+            n: added + 1,
+            total: added + 1,
+            posttest: true,
+            taughtSound: k,
+            transferType: cand.transferType,
+            itemsAfterTeaching: added + 1,
+          };
+          var swFrom = String((t && t.activity) || '');
+          if (/^(isolation|blending|segmentation|manipulation)$/.test(swFrom)) entryCopy.taughtFrom = swFrom;
+          addedEntries.push(entryCopy);
+          itemsList.push(entryCopy);
+          stateObj.items.push({
+            itemId: entryCopy.item.id,
+            activity: entryCopy.activity,
+            responses: [],
+            attempts: 0,
+            firstTry: false,
+            correct: false,
+            done: false,
+            supports: {},
+            part: 'posttest',
+            taughtSound: k,
+            transferType: cand.transferType,
+            itemsAfterTeaching: added + 1,
+          });
+          stateObj.transferInserted.push({ at: pos, entry: entryCopy });
+          added++;
+        });
+      });
+      // Their own count ("Quick check: 1 of 6"). The packet's own questions keep their numbers.
+      addedEntries.forEach(function (itE) { itE.total = added; });
+      return added;
+    };
+    var runSandwichTeachingRound = function (cfg) {
+      var list = Array.isArray(cfg && cfg.targets) ? cfg.targets : [];
+      var i = 0;
+      var stepNext = function () {
+        if (i >= list.length) {
+          if (typeof cfg.onDone === 'function') cfg.onDone();
+          return;
+        }
+        var cur = list[i];
+        var isLast = i === list.length - 1;
+        var ok = runTeachMoment({
+          directTarget: { sound: cur.sound, picked: cur.picked || null, at: cur.at != null ? cur.at : null },
+          entry: { activity: cur.activity || 'isolation' },
+          item: (cur.activity === 'blending' || cur.activity === 'segmentation') && cur.item && typeof cur.item === 'object' ? cur.item : {
+            id: cur.itemId || '',
+            word: cur.word || '',
+            position: cur.at,
+            positionName: cur.positionName || '',
+            phonemes: Array.isArray(cur.phonemes) ? cur.phonemes.slice() : [],
+          },
+          response: cur.pickedWord || null,
+          teachSlot: cfg.teachSlot,
+          roundLabel: list.length > 1 ? fmt(L.teach_round_of || 'Sound {n} of {total}', { n: i + 1, total: list.length }) : '',
+          returnText: isLast ? (cfg.hasCheck === false ? (L.finish || 'Finish') : (L.teach_start_check || 'Start the quick check')) : (L.teach_next_sound || 'Next sound'),
+          onReturn: function (info) {
+            if (typeof cfg.onSoundTaught === 'function') {
+              cfg.onSoundTaught(Object.assign({}, info, {
+                word: cur.word || '',
+                activity: cur.activity || 'isolation',
+                itemId: cur.itemId || '',
+                itemIndex: typeof cur.itemIndex === 'number' ? cur.itemIndex : null,
+              }));
+            }
+            i++;
+            stepNext();
+          },
+        });
+        if (!ok) { i++; stepNext(); }
+      };
+      stepNext();
+    };
+    var restoreTransfers = function (stateObj, itemsList) {
+      var list = stateObj && Array.isArray(stateObj.transferInserted) ? stateObj.transferInserted : [];
+      list.forEach(function (ins) {
+        if (!ins || !ins.entry || typeof ins.at !== 'number') return;
+        var pos = Math.max(0, Math.min(itemsList.length, Math.floor(ins.at)));
+        itemsList.splice(pos, 0, ins.entry);
+      });
     };
     var runStep = function (stepId, entry, item, area, slot, isBeforeModel) {
       var fn = stepsMap[entry.activity];
@@ -15365,13 +17263,37 @@
       }
       if (Array.isArray(step.keepChoices) && area) {
         var choiceNodes = area.querySelectorAll('ul.choices > li.choice');
+        var kept = step.keepChoices.slice();
+        if (choiceNodes.length >= 2 && kept.length === 2) {
+          var rightIdx = -1;
+          var targetLow = String(item && item.target != null ? item.target : '').toLowerCase();
+          var itemChoices = Array.isArray(item && item.choices) ? item.choices : [];
+          for (var ri = 0; ri < itemChoices.length; ri++) {
+            var cv = itemChoices[ri];
+            var cvStr = String((cv && typeof cv === 'object' ? (cv.label != null ? cv.label : cv.text) : cv) || '').toLowerCase();
+            if (cvStr === targetLow) { rightIdx = ri; break; }
+          }
+          var wrongKept = kept[0] === rightIdx ? kept[1] : kept[0];
+          if (rightIdx >= 0 && choiceNodes[wrongKept] && choiceNodes[wrongKept].classList.contains('tried')) {
+            for (var ui = 0; ui < choiceNodes.length; ui++) {
+              if (ui !== rightIdx && !choiceNodes[ui].classList.contains('tried')) {
+                kept = [rightIdx, ui];
+                break;
+              }
+            }
+          }
+        }
         for (var ci = 0; ci < choiceNodes.length; ci++) {
-          var keepIt = step.keepChoices.indexOf(ci) >= 0;
+          var keepIt = kept.indexOf(ci) >= 0;
           var btn = choiceNodes[ci].querySelector('button.primary');
           if (!keepIt) {
             choiceNodes[ci].classList.add('tried');
             choiceNodes[ci].setAttribute('data-help-dimmed', 'true');
             if (btn) btn.setAttribute('aria-disabled', 'true');
+          } else {
+            choiceNodes[ci].classList.remove('tried');
+            choiceNodes[ci].removeAttribute('data-help-dimmed');
+            if (btn) btn.removeAttribute('aria-disabled');
           }
         }
       }
@@ -15409,6 +17331,12 @@
       plan: plan,
       core: core,
       active: function (activityId) { return core.supportsLadder(activityId); },
+      canTeach: canTeach,
+      runTeachMoment: runTeachMoment,
+      runSandwichTeachingRound: runSandwichTeachingRound,
+      queueTransfers: queueTransfers,
+      queueSandwichPosttest: queueSandwichPosttest,
+      restoreTransfers: restoreTransfers,
       runStep: runStep,
       stop: halt,
     };
@@ -15688,6 +17616,30 @@
       }
       var out = ctx.answer(response, response === item.answer, { correctText: L[P + 'correct'], retryText: L[P + 'retry'], missedText: L[P + 'missed'] });
       if (out === 'retry') { tried[i] = true; boxes[i].classList.add('tried'); picks[i].setAttribute('aria-disabled', 'true'); }
+      else if (out === 'missed') teachCard();
+    };
+    // 2026-12-07: after a miss (both tries used, the answer shown), teach the word with the teacher's own content:
+    // the word, its picture when the file has one, its meaning and its example sentence. Practice only (a check
+    // has no ctx.teachWord). Nothing is scored here; the result notes that the card was shown (taughtWord).
+    var teachCard = function () {
+      var t = typeof ctx.teachWord === 'function' ? ctx.teachWord() : null;
+      if (!t || !t.word || (!t.def && !t.example) || ctx.root.querySelector('[data-vocab-teach]')) return;
+      var title = L.vocab_teach_title || 'Learn this word';
+      var means = t.def ? ctx.fmt(L.vocab_teach_means || 'It means: {meaning}', { meaning: t.def }) : '';
+      var example = t.example ? ctx.fmt(L.vocab_teach_example || 'For example: {sentence}', { sentence: t.example }) : '';
+      var hearIt = reader(function () { say(t.word + '. ' + (t.def ? t.def + '. ' : '') + (t.example || '')); }, { 'data-read-aloud': 'teach', style: 'min-height:48px;margin-top:6px' }, L[P + 'hear'] || 'Hear it', false);
+      var src = t.image ? ctx.image(t.image) : null;
+      ctx.root.appendChild(ctx.el('div', { 'data-vocab-teach': '', role: 'group', 'aria-label': title, style: 'margin:12px 0 0;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
+        ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
+        src ? ctx.el('div', { style: 'margin:6px 0' }, [picture(src, 140)]) : null,
+        ctx.el('p', { class: 'letters', lang: item.lang || 'en', 'data-vocab-teach-word': '', style: 'font-size:1.6rem;margin:6px 0', text: t.word }),
+        means ? ctx.el('p', { lang: item.lang || 'en', 'data-vocab-teach-def': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: means }) : null,
+        example ? ctx.el('p', { lang: item.lang || 'en', 'data-vocab-teach-example': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: example }) : null,
+        hearIt,
+      ]));
+      showReaders();
+      if (typeof ctx.support === 'function') ctx.support('taughtWord');
+      if (typeof ctx.announce === 'function') ctx.announce(title + '. ' + t.word + '. ' + means + ' ' + example);
     };
     item.choices.forEach(function (c, i) {
       var number = ctx.el('span', { 'aria-hidden': 'true', style: 'font-weight:700;margin-inline-end:10px', text: String(i + 1) });
@@ -16701,8 +18653,21 @@
     if (helpPlan) {
       lesson = Object.assign({}, lesson, { helpPlan: helpPlan, showLetters: helpPlan.mode === 'check' ? false : !!lesson.showLetters });
     }
+    var teachAllowed = !probe && !!(helpPlan && helpPlan.mode !== 'check' && helpPlan.afterMiss);
+    if (!teachAllowed && (lesson.teach || lesson.transferPool)) {
+      lesson = Object.assign({}, lesson);
+      delete lesson.teach;
+      delete lesson.transferPool;
+    }
+    var teachOn = teachAllowed && !!(lesson.teach && lesson.teach.sounds && Object.keys(lesson.teach.sounds).length);
     var adaptiveOn = !probe && !helpPlan && !!(lesson.adaptiveScaffold || opts.adaptiveScaffold);
     var used = lesson.blocks.map(function (b) { return b.activity; });
+    if (teachOn && lesson.transferPool && typeof lesson.transferPool === 'object') {
+      Object.keys(lesson.transferPool).forEach(function (sk) {
+        var tList = lesson.transferPool[sk];
+        if (Array.isArray(tList)) tList.forEach(function (te) { if (te && te.activity && adapters[te.activity]) used.push(te.activity); });
+      });
+    }
     if (adaptiveOn && lesson.stretchItems) {
       if (Array.isArray(lesson.stretchItems)) {
         lesson.stretchItems.forEach(function (it) { if (it && it.activity && adapters[it.activity]) used.push(it.activity); });
@@ -16771,6 +18736,7 @@
     used.forEach(function (id) { Object.assign(labels, adapters[id].labels || {}); labels[id + '_title'] = labels[id + '_title'] || adapters[id].title; });
     if (adaptiveOn) Object.assign(labels, ADAPTIVE_LABELS);
     if (helpPlan) Object.assign(labels, HELP_LADDER_LABELS);
+    if (teachOn) Object.assign(labels, TEACH_LABELS);
     if (qrSpec) Object.assign(labels, QR_LABELS);
     if (stationOn) Object.assign(labels, STATION_LABELS);
     Object.assign(labels, opts.labels || {});
@@ -16806,6 +18772,11 @@
     var hasRaPos = hasReadAlong && lesson.blocks.some(function (b) { return b.activity === 'read_along' && b.items.some(function (it) { return Array.isArray(it.lines) && it.lines.some(function (l) { return !!l.pos; }); }); });
     var hasRaChecks = hasReadAlong && lesson.blocks.some(function (b) { return b.activity === 'read_along' && b.items.some(function (it) { return Array.isArray(it.questions) && it.questions.length; }); });
     var hasVocab = used.some(function (id) { return /^vocab_/.test(id); });
+    var hasVocabSpeech = hasVocab && lesson.blocks.some(function (b) { return /^vocab_/.test(b.activity) && b.items.some(function (it) { return it.read === true; }); });
+    var vocabChoiceSrc = !hasVocab ? '' : (hasVocabSpeech ? stripSrc(takeHomeVocab) : stripSrc(takeHomeVocab)
+      .replace(/var synth = item\.read && view && view\.speechSynthesis && typeof view\.SpeechSynthesisUtterance === 'function' \? view\.speechSynthesis : null;/, 'var synth = null;')
+      .replace(/new view\.SpeechSynthesisUtterance\(text\)/g, 'null')
+      .replace(/new view\.SpeechSynthesisUtterance\(''\)/g, 'null'));
     var hasKeypad = used.some(function (id) { return /^(math_|missing_number$)/.test(id) || !!(extraMap[id] && extraMap[id].keypad); });
     var hasReadAloud = opts.readAloud === true || lesson.readAloud === true || (probe && !!(lesson.check && lesson.check.readAloudAccommodation === true));
     var hasStudentMic = !probe && lesson.studentMic === true && hasReadAlong;
@@ -16841,7 +18812,7 @@
         }
       });
     }
-    var sharedParts = (hasVocab ? 'kit.vocabChoice=' + stripSrc(takeHomeVocab) + ';\n' : '')
+    var sharedParts = (hasVocab ? 'kit.vocabChoice=' + vocabChoiceSrc + ';\n' : '')
       + (wsExSubset ? 'kit.wsWorkedExamples=' + safeJson(wsExSubset) + ';\n' : '')
       + (hasKeypad ? 'kit.keypad=' + stripSrc(takeHomeKeypad) + ';\n' : '')
       + (hasStudentMic ? 'kit.studentMic=' + stripSrc(takeHomeStudentMic) + ';\n' : '')
@@ -16923,8 +18894,9 @@
     return '<!doctype html><html lang="' + escapeHtml(labels.lang || 'en') + '"' + dir + '><head><meta charset="utf-8">'
       + '<meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">'
+      + '<meta name="referrer" content="no-referrer">'
       + '<meta name="generator" content="' + PLAYER + '">'
-      + '<title>' + escapeHtml(lesson.title) + '</title><style>' + (FONT_CSS ? FONT_CSS + '\n' : '') + CSS + (hasReadAlong ? '\n' + RA_CSS : '') + (hasRaPos ? '\n' + RA_POS_CSS : '') + (hasRaChecks ? '\n' + RA_CHECKS_CSS : '') + (probe ? '\n' + CHECK_CSS : '') + (adaptiveOn ? '\n' + ADAPTIVE_CSS : '') + (bilingualData && bilingualMod.BILINGUAL_CSS ? '\n' + bilingualMod.BILINGUAL_CSS : '') + (extraCss ? '\n/*afextra-css*/\n' + extraCss + '\n/*end-afextra-css*/' : '') + (qrSpec ? '\n/*afqr-css*/\n' + QR_CSS + '\n/*end-afqr-css*/' : '') + (stationOn ? '\n/*afstation-css*/\n' + STATION_CSS + '\n/*end-afstation-css*/' : '') + '</style></head>'
+      + '<title>' + escapeHtml(lesson.title) + '</title><style>' + (FONT_CSS ? FONT_CSS + '\n' : '') + CSS + (teachOn ? '\n' + TEACH_CSS : '') + (hasReadAlong ? '\n' + RA_CSS : '') + (hasRaPos ? '\n' + RA_POS_CSS : '') + (hasRaChecks ? '\n' + RA_CHECKS_CSS : '') + (probe ? '\n' + CHECK_CSS : '') + (adaptiveOn ? '\n' + ADAPTIVE_CSS : '') + (bilingualData && bilingualMod.BILINGUAL_CSS ? '\n' + bilingualMod.BILINGUAL_CSS : '') + (extraCss ? '\n/*afextra-css*/\n' + extraCss + '\n/*end-afextra-css*/' : '') + (qrSpec ? '\n/*afqr-css*/\n' + QR_CSS + '\n/*end-afqr-css*/' : '') + (stationOn ? '\n/*afstation-css*/\n' + STATION_CSS + '\n/*end-afstation-css*/' : '') + '</style></head>'
       // #app holds a plain note for previews that do not run the file (Drive, Classroom, iPad Files);
       // the player replaces it as soon as it starts.
       + '<body><main><h1>' + escapeHtml(lesson.title) + '</h1><div id="app"><p data-no-script>' + escapeHtml(labels.no_script) + '</p>' + (openHere ? '<p data-no-script data-open-here>' + escapeHtml(openHere) + '</p>' : '') + '</div><p id="live" class="sr" aria-live="polite"></p>' + creditFooter + '</main>'
@@ -16958,8 +18930,9 @@
     var cspMatch = cspRe.exec(html);
     if (!cspMatch) return { ok: false, error: 'not_packet', message: 'Could not locate the packet security policy.' };
 
+    var _reviveSafe = function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
     var manifestObj;
-    try { manifestObj = JSON.parse(html.slice(mBodyStart, mEnd)); }
+    try { manifestObj = JSON.parse(html.slice(mBodyStart, mEnd), _reviveSafe); }
     catch (_) { return { ok: false, error: 'not_packet', message: 'Could not parse the packet manifest JSON.' }; }
     if (!manifestObj || manifestObj.kind !== 'alloflow-packet-manifest') {
       return { ok: false, error: 'not_packet', message: 'This file is not an AlloFlow packet.' };
@@ -16977,8 +18950,8 @@
       if (scL0 < 0 || scL1 < 0 || scC0 < 0 || scC1 < 0) return { ok: false, error: 'not_packet', message: 'Could not read the check data inside this packet.' };
       var scLesson, scCfg;
       try {
-        scLesson = JSON.parse(rawScript.slice(scL0 + 11, scL1));
-        scCfg = JSON.parse(rawScript.slice(scC0 + 10, scC1));
+        scLesson = JSON.parse(rawScript.slice(scL0 + 11, scL1), _reviveSafe);
+        scCfg = JSON.parse(rawScript.slice(scC0 + 10, scC1), _reviveSafe);
       } catch (_) {
         return { ok: false, error: 'not_packet', message: 'Could not parse the check settings inside this packet.' };
       }
@@ -17028,8 +19001,8 @@
 
     var lessonObj, labelsObj;
     try {
-      lessonObj = JSON.parse(rawScript.slice(l0 + lessonMark.length, l1));
-      labelsObj = JSON.parse(rawScript.slice(l1 + labelsMark.length, l2));
+      lessonObj = JSON.parse(rawScript.slice(l0 + lessonMark.length, l1), _reviveSafe);
+      labelsObj = JSON.parse(rawScript.slice(l1 + labelsMark.length, l2), _reviveSafe);
     } catch (_) {
       return { ok: false, error: 'not_packet', message: 'Could not parse the lesson or labels inside this packet.' };
     }
@@ -17122,7 +19095,7 @@
         firstTry: !!(it && it.firstTry), correct: !!(it && it.correct), done: !!(it && it.done),
         // 2026-11-23: 'played' (a read-along page the file read out by itself). A read-along page may also carry the
         // answers to its "Check your understanding" questions: up to 6 more lines, of up to 260 characters each.
-        practice: it && (it.practice === 'traced' || it.practice === 'skipped' || it.practice === 'practice' || it.practice === 'read' || it.practice === 'played') ? it.practice : null,
+        practice: it && (it.practice === 'traced' || it.practice === 'skipped' || it.practice === 'practice' || it.practice === 'read' || it.practice === 'played' || it.practice === 'teaching') ? it.practice : null,
         typed: it && /^-?[0-9]{1,20}$/.test(String(it.typed || '')) ? String(it.typed) : undefined,
         responses: Array.isArray(it && it.responses) ? it.responses.slice(0, it.activity === 'read_along' ? 8 : 6).map(function (r) { return str(r).slice(0, it.activity === 'read_along' ? 260 : 80); }) : [],
         // Supports used (replays, hints): counts only, a bounded set of names.
@@ -17135,6 +19108,64 @@
           return out;
         })(it && it.supports) };
       if (it && typeof it.adaptiveReason === 'string' && it.adaptiveReason.trim()) parsedItem.adaptiveReason = str(it.adaptiveReason).slice(0, 80);
+      if (it && /^(pretest|teaching|posttest|transfer)$/.test(str(it.part))) parsedItem.part = str(it.part);
+      if (it && it.teach && typeof it.teach === 'object' && it.teach.sound) {
+        parsedItem.teach = {
+          sound: str(it.teach.sound).slice(0, 16),
+          picked: it.teach.picked ? str(it.teach.picked).slice(0, 16) : null,
+          at: Number.isInteger(it.teach.at) ? it.teach.at : null,
+          supports: Array.isArray(it.teach.supports) ? it.teach.supports.slice(0, 12).map(function (s) { return str(s).slice(0, 32); }).filter(Boolean) : [],
+        };
+      }
+      if (it && typeof it.taughtSound === 'string' && it.taughtSound) parsedItem.taughtSound = str(it.taughtSound).slice(0, 16);
+      if (it && typeof it.pickedSound === 'string' && it.pickedSound) parsedItem.pickedSound = str(it.pickedSound).slice(0, 16);
+      if (it && /^(full|short|adult)$/.test(str(it.teachKind))) parsedItem.teachKind = str(it.teachKind);
+      if (it && /^(isolation|blending|segmentation|manipulation)$/.test(str(it.taughtFrom))) parsedItem.taughtFrom = str(it.taughtFrom);
+      if (it && typeof it.missedSound === 'string' && /^[a-z_]{1,16}$/.test(it.missedSound)) parsedItem.missedSound = it.missedSound;
+      if (it && /^(near|farther|made-up|nonword)$/.test(str(it.transferType))) parsedItem.transferType = str(it.transferType) === 'nonword' ? 'made-up' : str(it.transferType);
+      if (it && it.itemsAfterTeaching != null && Number.isFinite(Number(it.itemsAfterTeaching)) && Number(it.itemsAfterTeaching) >= 1) {
+        parsedItem.itemsAfterTeaching = Math.min(200, Math.floor(Number(it.itemsAfterTeaching)));
+      }
+      if (it && /^(check|guided|practice|dynamic|custom)$/.test(str(it.helpMode))) parsedItem.helpMode = str(it.helpMode);
+      if (it && it.helpLevel != null && it.helpLevel !== '' && Number.isFinite(Number(it.helpLevel))) {
+        parsedItem.helpLevel = Math.max(0, Math.min(5, Math.round(Number(it.helpLevel))));
+      }
+      if (it && Array.isArray(it.stepsSeen)) {
+        parsedItem.stepsSeen = it.stepsSeen.slice(0, 12).map(function (s) { return str(s).slice(0, 32); }).filter(Boolean);
+      }
+      if (it && typeof it.modeledFirst === 'boolean') parsedItem.modeledFirst = it.modeledFirst;
+      if (it && /^(teacher|dictionary)$/.test(str(it.soundSource))) parsedItem.soundSource = str(it.soundSource);
+      if (it && Array.isArray(it.phonemes) && it.phonemes.length) {
+        parsedItem.phonemes = it.phonemes.slice(0, 16).map(function (p) { return str(p).slice(0, 16); }).filter(Boolean);
+      }
+      if (it && Array.isArray(it.supportsUsed)) {
+        parsedItem.supportsUsed = it.supportsUsed.slice(0, 12).map(function (s) { return str(s).slice(0, 32); }).filter(Boolean);
+      }
+      if (it && typeof it.phase === 'string' && it.phase.trim()) parsedItem.phase = str(it.phase).trim().slice(0, 32);
+      if (it && it.recallMs != null && it.recallMs !== '' && Number.isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0) {
+        parsedItem.recallMs = Math.min(86400000, Math.round(Number(it.recallMs)));
+      }
+      if (it && Array.isArray(it.questionMeta) && it.questionMeta.length) {
+        parsedItem.questionMeta = it.questionMeta.slice(0, 16).filter(function (qm) { return qm && typeof qm === 'object'; }).map(function (qm) {
+          var oq = {
+            n: Math.max(1, Math.min(50, Math.floor(Number(qm.n) || 1))),
+            id: str(qm.id).slice(0, 40),
+            page: Math.max(1, Math.min(200, Math.floor(Number(qm.page) || 1))),
+            prompt: str(qm.prompt).slice(0, 240),
+            kind: /^(open|mc|tf|order)$/.test(str(qm.kind)) ? str(qm.kind) : 'open',
+          };
+          if (qm.skill) oq.skill = str(qm.skill).slice(0, 40);
+          if (qm.source) oq.source = str(qm.source).slice(0, 40);
+          if (/^(check|guided|practice|dynamic|custom)$/.test(str(qm.helpMode))) oq.helpMode = str(qm.helpMode);
+          if (qm.helpLevel != null && qm.helpLevel !== '' && Number.isFinite(Number(qm.helpLevel))) {
+            oq.helpLevel = Math.max(0, Math.min(5, Math.round(Number(qm.helpLevel))));
+          }
+          if (Array.isArray(qm.stepsSeen) && qm.stepsSeen.length) {
+            oq.stepsSeen = qm.stepsSeen.slice(0, 12).map(function (s) { return str(s).slice(0, 32); }).filter(Boolean);
+          }
+          return oq;
+        });
+      }
       return parsedItem;
     });
     var summary = { items: 0, done: 0, firstTry: 0, afterRetry: 0, missed: 0, practised: 0 };
@@ -17184,6 +19215,11 @@
         // The reading tools on during a scored item (takeHomeTools).
         tools: (Array.isArray(sc.tools) ? sc.tools : []).slice(0, 12).map(function (f) { return str(f).slice(0, 40); }) };
       if (sc.untimed === true) { result.score.untimed = true; result.score.usualTimeLimitS = num(sc.usualTimeLimitS); }
+      if (sc.floorReached === true) result.score.floorReached = true;
+    }
+    if (data.packet && typeof data.packet === 'object') {
+      if (/^(check|guided|practice|dynamic|custom)$/.test(str(data.packet.helpMode))) result.helpMode = str(data.packet.helpMode);
+      if (typeof data.packet.phase === 'string' && data.packet.phase.trim()) result.phase = str(data.packet.phase).trim().slice(0, 32);
     }
     return { ok: true, integrity: integrity, result: result };
   }
@@ -17309,6 +19345,7 @@
     STATION_MAX_QUEUE: STATION_MAX_QUEUE, STATION_LABELS: STATION_LABELS, _station: takeHomeStation,
     ADAPTIVE_LABELS: ADAPTIVE_LABELS, _adaptive: takeHomeAdaptive,
     HELP_LADDER: HELP_LADDER, HELP_LADDER_LABELS: HELP_LADDER_LABELS, _helpLadder: takeHomeHelpLadder,
+    TEACH_LABELS: TEACH_LABELS, TEACH_CSS: TEACH_CSS, SOUND_TEACH_LINES: SOUND_TEACH_LINES,
     // Reading tools, in every file: see takeHomeTools.
     _tools: takeHomeTools,
     FONT_CSS: FONT_CSS, FONT_CREDIT: FONT_CREDIT, QR_CSS: QR_CSS, STATION_CSS: STATION_CSS,

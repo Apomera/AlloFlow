@@ -236,7 +236,11 @@ export async function readJson<T>(
     new PilotError("response_too_large", 502),
   );
   try {
-    return JSON.parse(text) as T;
+    return JSON.parse(text, (key, value) => (
+      key === "__proto__" || key === "constructor" || key === "prototype"
+        ? undefined
+        : value
+    )) as T;
   } catch {
     throw new PilotError("invalid_json_response", 502);
   }

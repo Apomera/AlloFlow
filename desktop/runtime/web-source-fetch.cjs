@@ -96,8 +96,9 @@ function validatePublicHttpUrl(value) {
   }
   const hostname = normalizedHostname(url.hostname);
   if (!hostname || hostname.length > 253 || hostname === "localhost" || hostname.endsWith(".localhost")
-      || hostname.endsWith(".local") || hostname.endsWith(".internal") || hostname.endsWith(".home.arpa")
+      || hostname.endsWith(".local") || hostname.endsWith(".localdomain") || hostname.endsWith(".internal") || hostname.endsWith(".arpa")
       || hostname === "metadata.google" || hostname.endsWith(".metadata.google")
+      || hostname === "metadata.goog" || hostname.endsWith(".metadata.goog")
       || (!net.isIP(hostname) && !hostname.includes("."))) {
     throw sourceError("blocked-target", 403, "Local and internal network addresses are not allowed.");
   }

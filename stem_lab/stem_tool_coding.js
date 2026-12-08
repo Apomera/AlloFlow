@@ -5984,7 +5984,7 @@
                 cdef ? cdef.label : child.type,
                 cdef && cdef.param && child.type !== 'color' ? ' ' + (child[cdef.param] || cdef.defaultVal) + (cdef.unit || '') : ''
               ),
-              React.createElement("button", { "aria-label": t('stem.coding.remove_child_block', "Remove child block"), onClick: function () { removeChildBlock(parentIdx, ci, isElse); }, className: "text-white/50 hover:text-red-300 text-xs" }, "×")
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.remove_child_block', "Remove child block"), onClick: function () { removeChildBlock(parentIdx, ci, isElse); }, className: "text-white/50 hover:text-red-300 text-xs" }, "×")
             );
           }
 
@@ -5992,7 +5992,7 @@
           function renderQuickAdd(parentIdx, isElse) {
             return React.createElement("div", { className: "flex flex-wrap gap-1 mt-1" },
               ['forward', 'backward', 'right', 'left', 'circle', 'color', 'playNote', 'random'].map(function (ct) {
-                return React.createElement("button", { "aria-label": t('stem.coding.add_child_block', "Add Child Block"),
+                return React.createElement("button", { type: 'button', "aria-label": t('stem.coding.add_child_block', "Add Child Block"),
                   key: ct, onClick: function () { addChildBlock(parentIdx, ct, isElse); },
                   className: "px-2 py-0.5 rounded text-[0.6875rem] bg-slate-600 text-slate-300 hover:bg-slate-700 transition-colors"
                 }, ct === 'forward' ? '+🐢' : ct === 'backward' ? '+🔙' : ct === 'right' ? '+↩️' : ct === 'left' ? '+↪️' : ct === 'circle' ? '+⭕' : ct === 'playNote' ? '+🎵' : ct === 'random' ? '+🎲' : '+🎨');
@@ -6094,7 +6094,7 @@
             },
               React.createElement("div", { className: "flex items-center justify-between mb-3" },
                 React.createElement("h3", { className: "text-sm font-bold text-amber-300" }, t('stem.coding.starter_templates', "📂 Starter Templates")),
-                React.createElement("button", { "aria-label": t('stem.coding.close_templates_panel', "Close templates panel"),
+                React.createElement("button", { type: 'button', "aria-label": t('stem.coding.close_templates_panel', "Close templates panel"),
                   onClick: function () { upd('showTemplates', false); },
                   className: "text-slate-200 hover:text-white text-lg px-2"
                 }, "×")
@@ -6104,7 +6104,7 @@
                 style: { gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }
               },
                 TEMPLATES.map(function (tmpl, ti) {
-                  return React.createElement("button", { "aria-label": t('stem.coding.load_template', "Load Template"),
+                  return React.createElement("button", { type: 'button', "aria-label": t('stem.coding.load_template', "Load Template"),
                     key: ti,
                     onClick: function () { loadTemplate(tmpl, ti); },
                     className: "flex flex-col items-center gap-1 p-3 rounded-lg bg-slate-700/80 hover:bg-slate-600 border border-slate-600 hover:border-amber-500/50 transition-all text-left group"
@@ -6141,7 +6141,7 @@
                     })
                   )
                 ),
-                React.createElement("button", { "aria-label": t('stem.coding.got_it', "Got it!"),
+                React.createElement("button", { type: 'button', "aria-label": t('stem.coding.got_it', "Got it!"),
                   onClick: function () { upd('tutorialDismissed', true); },
                   className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all shrink-0"
                 }, t('stem.coding.got_it_2', "Got it! ✕"))
@@ -6329,18 +6329,18 @@
                   )
                 ),
                 React.createElement("div", { className: "flex gap-2 mb-2" },
-                  React.createElement("button", { onClick: function() {
+                  React.createElement("button", { type: 'button', onClick: function() {
                     var ts = new Date().toISOString().slice(11, 19);
                     setIQ({ log: iq.log.concat([{ t: ts, n: iq.n, ld: iq.loopDepth, ds: iq.dataStruct, rec: iq.recursion, ops: totalOps.toExponential(1), state: sm.label }]) });
                   }, className: "flex-1 px-2 py-1 rounded text-[0.625rem] font-bold", style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, t('stem.coding.log_this_complexity', '📋 Log this complexity')),
-                  React.createElement("button", { onClick: function() { setIQ({ n: 100, loopDepth: 1, dataStruct: 'array', recursion: 0 }); }, className: "px-2 py-1 rounded text-[0.625rem]", style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.coding.reset', 'Reset'))
+                  React.createElement("button", { type: 'button', onClick: function() { setIQ({ n: 100, loopDepth: 1, dataStruct: 'array', recursion: 0 }); }, className: "px-2 py-1 rounded text-[0.625rem]", style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.coding.reset', 'Reset'))
                 ),
                 iq.log.length > 0 && React.createElement("div", { className: "p-1.5 rounded text-[0.5625rem] font-mono mb-2", style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                   iq.log.slice(-5).map(function(e, i) { return React.createElement("div", { key: i }, e.t + '  ' + e.state + ' · n' + e.n + ' ld' + e.ld + ' ' + e.ds + ' rec' + e.rec + ' → ' + e.ops + ' ops'); })
                 ),
                 React.createElement("label", { htmlFor: "coding-complexity-hypothesis", className: "block text-[0.625rem] font-bold opacity-85 mb-1" }, t('stem.coding.your_hypothesis_which_change_buys_the_', 'Your hypothesis (which change buys the biggest speedup — smaller n, fewer loops, or different data structure?)')),
                 React.createElement("textarea", { id: "coding-complexity-hypothesis", value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, rows: 2, placeholder: t('stem.coding.e_g_swapping_array_scan_for_hash_looku', 'e.g., swapping array scan for hash lookup drops outer-loop cost by a factor of n...'), className: "w-full p-1.5 rounded text-[0.625rem] mb-2", style: { background: '#0a0a1a', border: '1px solid ' + sm.border, color: '#e8f0f5', resize: 'vertical' } }),
-                !iq.stuckRevealed && React.createElement("button", { onClick: function() { setIQ({ stuckRevealed: true }); }, className: "px-2 py-1 rounded text-[0.625rem] font-bold mb-2", style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.coding.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
+                !iq.stuckRevealed && React.createElement("button", { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: "px-2 py-1 rounded text-[0.625rem] font-bold mb-2", style: { background: '#0a0a1a', color: sm.color, border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.coding.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
                 iq.stuckRevealed && React.createElement("div", { className: "p-2 rounded text-[0.625rem] mb-2", style: { background: '#0a0a1a', border: '1px dashed ' + sm.border, lineHeight: 1.5 } },
                   React.createElement("div", { className: "font-bold mb-1", style: { color: sm.color } }, t('stem.coding.open_questions_no_answer_key', 'Open questions (no answer key)')),
                   React.createElement("ul", { className: "pl-4 m-0" },
@@ -6370,7 +6370,7 @@
                 ? { backgroundColor: '#000000', border: '2px solid #ffff00', color: '#ffff00' }
                 : { backgroundColor: '#312e81', background: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 52%, #4c1d95 100%)', border: '1px solid rgba(165,180,252,0.35)' }
             },
-              !(ctx && ctx.embedded) && React.createElement("button", { onClick: function () { setStemLabTool(null); }, className: "p-1.5 hover:bg-white/20 rounded-lg transition-all", 'aria-label': t('stem.coding.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 20, className: "text-white" })),
+              !(ctx && ctx.embedded) && React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "p-1.5 hover:bg-white/20 rounded-lg transition-all", 'aria-label': t('stem.coding.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 20, className: "text-white" })),
               // Bespoke Coding Studio Emblem SVG (< /> + vector node)
               React.createElement("div", { 'aria-hidden': 'true', style: { width: '42px', height: '42px', borderRadius: '11px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: isHostContrast ? '#000000' : 'rgba(15,23,42,0.45)', border: isHostContrast ? '2px solid #ffff00' : '1px solid rgba(199,210,254,0.38)' } },
                 React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, 'aria-hidden': 'true' },
@@ -6392,7 +6392,7 @@
               // Playground Mode Tabs (Turtle / Robot)
               React.createElement("div", { className: "coding-playground-mode-toggle flex rounded-lg border border-white/20 mr-2" },
                 [{ key: 'turtle', icon: '\uD83D\uDC22', label: t('stem.coding.turtle_2', 'Turtle') }, { key: 'robot', icon: '\uD83E\uDD16', label: t('stem.coding.robot', 'Robot') }].map(function(tab) {
-                  return React.createElement("button", { "aria-label": fmtCoding(t('stem.coding.switch_playground_mode_aria', 'Switch to {value1} playground mode'), tab.label),
+                  return React.createElement("button", { type: 'button', "aria-label": fmtCoding(t('stem.coding.switch_playground_mode_aria', 'Switch to {value1} playground mode'), tab.label),
                     key: tab.key,
                     onClick: function() { upd('playgroundMode', tab.key); },
                     className: "px-3 py-1.5 text-xs font-bold transition-all " +
@@ -6430,6 +6430,7 @@
               ),
               // Undo / Redo
               React.createElement("button", {
+                type: 'button',
                 onClick: handleUndo, disabled: undoStack.length === 0,
                 title: t('stem.coding.undo_ctrl_z', 'Undo (Ctrl+Z)'),
                 'aria-label': t('stem.coding.undo', 'Undo'),
@@ -6437,6 +6438,7 @@
                   (undoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
               }, "↩"),
               React.createElement("button", {
+                type: 'button',
                 onClick: handleRedo, disabled: redoStack.length === 0,
                 title: t('stem.coding.redo_ctrl_y', 'Redo (Ctrl+Y)'),
                 'aria-label': t('stem.coding.redo', 'Redo'),
@@ -6444,12 +6446,12 @@
                   (redoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
               }, "↪"),
               // Export PNG
-              React.createElement("button", { "aria-label": t('stem.coding.png_aria', "PNG"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.png_aria', "PNG"),
                 onClick: handleExportPNG,
                 className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all"
               }, t('stem.coding.png', "📥 PNG")),
               // Templates
-              React.createElement("button", { "aria-label": t('stem.coding.templates', "Templates"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.templates', "Templates"),
                 onClick: function () { upd('showTemplates', !showTemplates); },
                 className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " +
                   (showTemplates ? 'bg-amber-700 text-white' : 'bg-white/15 text-white hover:bg-white/25')
@@ -6483,18 +6485,18 @@
                 }, t('stem.coding.debug_2', "🐛 Debug"))
               ),
               // SVG Export + Share
-              React.createElement("button", { "aria-label": t('stem.coding.svg_aria', "SVG"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.svg_aria', "SVG"),
                 onClick: handleExportSVG,
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all"
               }, t('stem.coding.svg', "📐 SVG")),
-              React.createElement("button", { "aria-label": t('stem.coding.share', "Share"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.share', "Share"),
                 onClick: handleShareLink,
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all"
               }, t('stem.coding.share_2', "🔗 Share")),
 
 
               // 3D Mode toggle
-              React.createElement("button", { "aria-label": t('stem.coding.toggle_3d_rendering_mode', "Toggle 3D rendering mode"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.toggle_3d_rendering_mode', "Toggle 3D rendering mode"),
                 onClick: function() { upd('show3D', !show3D); if (!show3D) { upd('pitchAngle', 0); upd('yawAngle', 0); } },
                 title: show3D ? t('stem.coding.switch_to_2d_mode', 'Switch to 2D mode') : t('stem.coding.switch_to_3d_isometric_mode', 'Switch to 3D isometric mode'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
@@ -6512,18 +6514,18 @@
                 })
               ),
               // Import/Export
-              React.createElement("button", { "aria-label": t('stem.coding.save', "Save"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.save', "Save"),
                 onClick: handleExportJSON,
                 title: t('stem.coding.export_program_as_json', 'Export program as JSON'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all"
               }, t('stem.coding.save_2', "💾 Save")),
-              React.createElement("button", { "aria-label": t('stem.coding.load', "Load"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.load', "Load"),
                 onClick: handleImportJSON,
                 title: t('stem.coding.import_program_from_json', 'Import program from JSON'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all"
               }, t('stem.coding.load_2', "📂 Load")),
               // Coordinate Picker
-              React.createElement("button", { "aria-label": t('stem.coding.pick', "Pick"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.pick', "Pick"),
                 onClick: function() { upd('showCoordPicker', !showCoordPicker); },
                 title: showCoordPicker ? t('stem.coding.cancel_coordinate_picker', 'Cancel coordinate picker') : t('stem.coding.click_canvas_add_goto', 'Click canvas to add goto(x,y)'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
@@ -6537,27 +6539,27 @@
                   (bgMusicPlaying ? "bg-green-700 text-white" : "bg-white/15 text-white hover:bg-white/25")
               }, bgMusicPlaying ? "🔊 Music" : "🔇 Music"),
               // Canvas Layer toggle
-              React.createElement("button", { "aria-label": (canvasLayer === 'background' ? t('stem.coding.layer_bg_prefix', 'BG — ') : t('stem.coding.layer_fg_prefix', 'FG — ')) + t('stem.coding.toggle_drawing_layer_foreground_or_bac', "Toggle drawing layer (foreground or background)"),
+              React.createElement("button", { type: 'button', "aria-label": (canvasLayer === 'background' ? t('stem.coding.layer_bg_prefix', 'BG — ') : t('stem.coding.layer_fg_prefix', 'FG — ')) + t('stem.coding.toggle_drawing_layer_foreground_or_bac', "Toggle drawing layer (foreground or background)"),
                 onClick: function() { upd('canvasLayer', canvasLayer === 'foreground' ? 'background' : 'foreground'); },
                 title: fmtCoding(t('stem.coding.drawing_layer_title', 'Drawing layer: {value1}'), canvasLayer),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
                   (canvasLayer === 'background' ? "bg-purple-700 text-white" : "bg-white/15 text-white hover:bg-white/25")
               }, canvasLayer === 'background' ? "🎨 BG" : "🎨 FG"),
               // Canvas controls
-              React.createElement("button", { "aria-label": t('stem.coding.toggle_canvas_grid_overlay', "Toggle canvas grid overlay"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.toggle_canvas_grid_overlay', "Toggle canvas grid overlay"),
                 onClick: function () { upd('showGrid', !showGrid); },
                 title: showGrid ? t('stem.coding.hide_grid', 'Hide grid') : t('stem.coding.show_grid', 'Show grid'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
                   (showGrid ? 'bg-white/20 text-white' : 'bg-white/5 text-white/40')
               }, "⊞"),
-              React.createElement("button", { "aria-label": t('stem.coding.toggle_canvas_coordinate_display', "Toggle canvas coordinate display"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.toggle_canvas_coordinate_display', "Toggle canvas coordinate display"),
                 onClick: function () { upd('showCoords', !showCoords); },
                 title: showCoords ? t('stem.coding.hide_coordinates', 'Hide coordinates') : t('stem.coding.show_coordinates', 'Show coordinates'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
                   (showCoords ? 'bg-white/20 text-white' : 'bg-white/5 text-white/40')
               }, "📐"),
               // Tutorial help button
-              tutorialDismissed && React.createElement("button", { "aria-label": t('stem.coding.reopen_coding_tutorial', "Reopen coding tutorial"),
+              tutorialDismissed && React.createElement("button", { type: 'button', "aria-label": t('stem.coding.reopen_coding_tutorial', "Reopen coding tutorial"),
                 onClick: function () { upd('tutorialDismissed', false); },
                 title: t('stem.coding.show_tutorial', 'Show tutorial'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-white hover:bg-white/20 hover:text-white transition-all"
@@ -6649,7 +6651,7 @@
                 React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider mb-2" }, t('stem.coding.robot_commands', "\uD83E\uDD16 Robot Commands")),
                 React.createElement("div", { className: "space-y-1" },
                   ROBOT_BLOCKS.map(function(rb) {
-                    return React.createElement("button", { "aria-label": fmtCoding(t('stem.coding.add_robot_command_aria', 'Add robot command: {value1}'), rb.label),
+                    return React.createElement("button", { type: 'button', "aria-label": fmtCoding(t('stem.coding.add_robot_command_aria', 'Add robot command: {value1}'), rb.label),
                       key: rb.type,
                       onClick: function() { addRobotBlock(rb.type); },
                       disabled: robotRunning,
@@ -6871,12 +6873,12 @@
                   React.createElement("div", { className: "flex items-center justify-between mb-2" },
                     React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider" }, "\uD83D\uDCDD Program (" + robotBlocks.length + ")"),
                     React.createElement("div", { className: "flex gap-1" },
-                      React.createElement("button", { "aria-label": t('stem.coding.clear', "Clear"),
+                      React.createElement("button", { type: 'button', "aria-label": t('stem.coding.clear', "Clear"),
                         onClick: function() { upd('robotBlocks', []); },
                         disabled: robotBlocks.length === 0,
                         className: "px-2 py-1 rounded text-[0.6875rem] font-bold text-slate-200 hover:text-white bg-slate-700/50 hover:bg-slate-600 transition-all"
                       }, t('stem.coding.clear_2', "\uD83D\uDDD1 Clear")),
-                      React.createElement("button", { "aria-label": t('stem.coding.reset_robot_grid', "Reset robot grid"),
+                      React.createElement("button", { type: 'button', "aria-label": t('stem.coding.reset_robot_grid', "Reset robot grid"),
                         onClick: function() {
                           if (robotChallengeIdx >= 0 && robotChallengeIdx < ROBOT_CHALLENGES.length) {
                             var ch = ROBOT_CHALLENGES[robotChallengeIdx];
@@ -6910,7 +6912,7 @@
                   ROBOT_CHALLENGES.map(function(ch, ci) {
                     var done = robotCompleted.indexOf(ch.id) >= 0;
                     var active = robotChallengeIdx === ci;
-                    return React.createElement("button", { "aria-label": t('stem.coding.load_robot_challenge', "Load Robot Challenge"),
+                    return React.createElement("button", { type: 'button', "aria-label": t('stem.coding.load_robot_challenge', "Load Robot Challenge"),
                       key: ch.id,
                       onClick: function() { loadRobotChallenge(ci); },
                       className: "w-full text-left p-2.5 rounded-lg border transition-all " +
@@ -6986,7 +6988,7 @@
                 React.createElement("h3", { className: "text-xs font-bold text-indigo-300 uppercase tracking-wider mb-2" }, t('stem.coding.toolbox', "🧰 Toolbox")),
                 React.createElement("div", { className: "flex flex-col gap-1" },
                   BLOCK_TYPES.map(function (bt) {
-                    return React.createElement("button", { "aria-label": t('stem.coding.add_block', "Add Block"),
+                    return React.createElement("button", { type: 'button', "aria-label": t('stem.coding.add_block', "Add Block"),
                       key: bt.type,
                       onClick: function () { addBlock(bt.type); },
                       disabled: running,
@@ -7237,11 +7239,11 @@
                 running && React.createElement("button", { type: "button", "aria-label": t('stem.coding.stop_turtle_program_playback','Stop turtle program playback'), onClick: stopRun,
                   className: "min-h-11 flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white hover:bg-red-700 active:scale-95 shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 }, t('stem.coding.stop_4', "\u25A0 Stop")),
-                React.createElement("button", { "aria-label": t('stem.coding.clear_canvas', "Clear Canvas"),
+                React.createElement("button", { type: 'button', "aria-label": t('stem.coding.clear_canvas', "Clear Canvas"),
                   onClick: handleClear,
                   className: "flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 transition-all"
                 }, t('stem.coding.clear_canvas_2', "🗑️ Clear Canvas")),
-                React.createElement("button", { "aria-label": t('stem.coding.reset_all', "Reset All"),
+                React.createElement("button", { type: 'button', "aria-label": t('stem.coding.reset_all', "Reset All"),
                   onClick: handleReset,
                   className: "flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-semibold bg-red-700 text-white hover:bg-red-800 transition-all"
                 }, t('stem.coding.reset_all_2', "⏪ Reset All")),
@@ -7252,12 +7254,12 @@
 
               // Options bar (turtle toggle + cumulative mode)
               React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
-                React.createElement("button", { title: t('stem.coding.toggle_turtle_cursor_visibility', "Toggle turtle cursor visibility"),
+                React.createElement("button", { type: 'button', title: t('stem.coding.toggle_turtle_cursor_visibility', "Toggle turtle cursor visibility"),
                   onClick: function () { upd('showTurtle', !showTurtle); },
                   className: "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all " +
                     (showTurtle ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
                 }, showTurtle ? '🐢 Turtle On' : '▸ Cursor Only'),
-                React.createElement("button", { title: t('stem.coding.toggle_cumulative_drawing_mode', "Toggle cumulative drawing mode"),
+                React.createElement("button", { type: 'button', title: t('stem.coding.toggle_cumulative_drawing_mode', "Toggle cumulative drawing mode"),
                   onClick: function () { upd('cumulativeMode', !cumulativeMode); },
                   className: "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all " +
                     (cumulativeMode ? 'bg-amber-600/80 text-white hover:bg-amber-800 ring-1 ring-amber-400/50' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
@@ -7277,7 +7279,7 @@
                   CHALLENGES.map(function (ch, ci) {
                     var done = completed.indexOf(ch.id) >= 0;
                     var active = challengeIdx === ci;
-                    return React.createElement("button", { "aria-label": fmtCoding(t('stem.coding.select_challenge_aria', 'Select challenge: {value1}'), ch.title),
+                    return React.createElement("button", { type: 'button', "aria-label": fmtCoding(t('stem.coding.select_challenge_aria', 'Select challenge: {value1}'), ch.title),
                       key: ch.id,
                       onClick: function () { if (active) { upd('challengeIdx', -1); } else if (ch.seedBlocks) { seedChallenge(ch, ci); } else { upd('challengeIdx', ci); } },
                       className: "flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-left transition-all " +
@@ -7377,17 +7379,17 @@
                 ),
                 // Toggle buttons
                 React.createElement("div", { className: "flex gap-1" },
-                  React.createElement("button", { "aria-label": t('stem.coding.grid', "Grid"),
+                  React.createElement("button", { type: 'button', "aria-label": t('stem.coding.grid', "Grid"),
                     onClick: function() { upd('show3DGrid', !show3DGrid); },
                     className: "flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold transition-all " +
                       (show3DGrid ? "bg-teal-500/30 text-teal-300" : "bg-slate-700/50 text-slate-300")
                   }, t('stem.coding.grid_2', "\u{2B1C} Grid")),
-                  React.createElement("button", { "aria-label": t('stem.coding.axes', "Axes"),
+                  React.createElement("button", { type: 'button', "aria-label": t('stem.coding.axes', "Axes"),
                     onClick: function() { upd('show3DAxes', !show3DAxes); },
                     className: "flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold transition-all " +
                       (show3DAxes ? "bg-teal-500/30 text-teal-300" : "bg-slate-700/50 text-slate-300")
                   }, t('stem.coding.axes_2', "\u{1F4CD} Axes")),
-                  React.createElement("button", { "aria-label": t('stem.coding.reset_3d_camera_view', "Reset 3D camera view"),
+                  React.createElement("button", { type: 'button', "aria-label": t('stem.coding.reset_3d_camera_view', "Reset 3D camera view"),
                     onClick: function() { updMulti({ cameraRotX: 30, cameraRotZ: 45, cameraZoom: 1.0 }); },
                     className: "flex-1 px-2 py-1 rounded text-[0.6875rem] font-bold bg-slate-700/50 text-slate-300 hover:text-white transition-all"
                   }, t('stem.coding.reset_3', "\u{1F504} Reset"))
@@ -7445,7 +7447,7 @@
 
               // ── Accessibility Controls ──
               React.createElement("div", { className: "flex items-center gap-2" },
-                React.createElement("button", { "aria-label": t('stem.coding.toggle_high_contrast_mode', "Toggle high contrast mode"), "aria-pressed": highContrastMode,
+                React.createElement("button", { type: 'button', "aria-label": t('stem.coding.toggle_high_contrast_mode', "Toggle high contrast mode"), "aria-pressed": highContrastMode,
                   onClick: function() { upd('highContrastMode', !highContrastMode); },
                   className: "flex-1 px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all " +
                     (highContrastMode ? "bg-white text-slate-900" : "bg-slate-800 text-slate-100 hover:text-white")
@@ -7506,7 +7508,7 @@
                 onChange: function (e) { upd('projectName', e.target.value); },
                 className: "px-3 py-1.5 text-xs rounded-full border border-slate-500 bg-white text-slate-700 placeholder-slate-500 w-44" }),
               // Snapshot button
-              React.createElement("button", { "aria-label": t('stem.coding.snapshot', "Snapshot"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.snapshot', "Snapshot"),
                 onClick: function () {
                   setToolSnapshots(function (prev) { return prev.concat([{ id: 'code-' + Date.now(), tool: 'codingPlayground', label: projectName || 'Coding Playground', data: Object.assign({}, d), timestamp: Date.now() }]); });
                   if (addToast) addToast(t('stem.coding.toast_snapshot_saved', '📸 Code snapshot saved!'), 'success');

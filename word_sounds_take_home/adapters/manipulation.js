@@ -72,18 +72,27 @@ module.exports = {
       return clip;
     });
     if (!instruction.length) missing.push('question');
+    var answerEntry = core && typeof core.dictionarySounds === 'function' ? core.dictionarySounds(answer) : null;
+    var targetPhonemes = answerEntry && Array.isArray(answerEntry.sounds) ? answerEntry.sounds.map(function (p) { return env.label(p); }).filter(Boolean) : [];
     var answerAudio = null;
     var choices = options.map(function (text) {
       var clip = env.wordClip(text);
       if (!clip) missing.push('word:' + String(text).trim().toLowerCase());
-      if (String(text).toLowerCase() === answer.toLowerCase()) answerAudio = clip;
-      return { text: String(text), audio: clip };
+      var isAnswer = String(text).toLowerCase() === answer.toLowerCase();
+      if (isAnswer) answerAudio = clip;
+      var choiceObj = { text: String(text), audio: clip };
+      if (isAnswer && targetPhonemes.length) {
+        choiceObj.phonemes = targetPhonemes.slice();
+      } else if (core && typeof core.dictionarySounds === 'function') {
+        var cEntry = core.dictionarySounds(text);
+        var cp = cEntry && Array.isArray(cEntry.sounds) ? cEntry.sounds.map(function (p) { return env.label(p); }).filter(Boolean) : [];
+        if (cp.length) choiceObj.phonemes = cp;
+      }
+      return choiceObj;
     });
     if (missing.length) return { missing: missing };
     var phonemes = (Array.isArray(w.phonemes) ? w.phonemes : []).map(function (p) { return env.label(p); }).filter(Boolean);
     var phonemeClips = phonemes.map(function (lbl) { return env.phonemeClip(lbl) || null; });
-    var answerEntry = core && typeof core.dictionarySounds === 'function' ? core.dictionarySounds(answer) : null;
-    var targetPhonemes = answerEntry && Array.isArray(answerEntry.sounds) ? answerEntry.sounds.slice() : [];
     var changeIndex = 0;
     for (var ci = 0; ci < phonemes.length; ci++) {
       if (targetPhonemes[ci] !== phonemes[ci]) { changeIndex = ci; break; }
@@ -200,9 +209,13 @@ module.exports = {
             correctText: ctx.L.manipulation_correct,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.manipulation_missed, { word: item.target }) : ctx.L.manipulation_missed_no_letters,
           });
-          if (outcome !== 'correct') {
-            box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
-            if (outcome === 'retry' && !ctx.noFocus) {
+          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+            var otherEnabled = cards.filter(function (c) { return c.choose !== choose && c.choose.getAttribute('aria-disabled') !== 'true'; }).length;
+            if (outcome !== 'retry' || otherEnabled >= 2) {
+              box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            }
+            var teachHidden = !!(ctx.root && ((ctx.root.closest && ctx.root.closest('[aria-hidden="true"]')) || (ctx.root.ownerDocument && ctx.root.ownerDocument.querySelector && ctx.root.ownerDocument.querySelector('[data-teach-panel="1"]'))));
+            if (outcome === 'retry' && !ctx.noFocus && !teachHidden) {
               var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
             }

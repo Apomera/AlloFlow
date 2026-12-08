@@ -2295,7 +2295,7 @@ try {
     var tries = Math.max(0, Math.min(99, Math.floor(Number(raw.tries)) || 0));
     var correct = raw.correct === true;
     var item = { activity: activity, word: _acThText(raw.word, 40), target: _acThText(raw.target, 40), responses: responses, correct: correct,
-      firstTry: correct && raw.firstTry === true, practice: raw.scored === false || activity === 'letter_tracing',
+      firstTry: correct && raw.firstTry === true, practice: raw.scored === false || activity === 'letter_tracing' || String(raw.part || '').toLowerCase() === 'teaching',
       attempted: raw.done === true || tries > 0 || responses.length > 0 || correct };
     // An item id ending in -new or -known (math_rehearsal): a new fact, or one the learner knows.
     var itemId = _acThText(raw.itemId, 80).toLowerCase();
@@ -2493,16 +2493,28 @@ try {
         if (typeof value !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text) && !(text.trim() !== '' && Number.isFinite(Number(text)))) text = "'" + text;
         return '"' + text.replace(/"/g, '""') + '"';
       };
+      var hasHelp = rawItems.some(function(it) { return it && (it.helpMode != null || it.helpLevel != null); }) || !!_acThScalar(packet.helpMode) || !!_acThScalar(packet.phase);
+      var hasDynamicParts = rawItems.some(function(it) { return it && (it.part || it.teach || it.taughtSound || it.transferType); });
+      var wholeCount = function(v) { return v == null || v === '' || !Number.isFinite(Number(v)) ? '' : Math.max(0, Math.round(Number(v))); };
       lines = rawItems.map(function(it, i) {
         var activity = _acThScalar(it.activity);
         var supports = it.supports && typeof it.supports === 'object' && !Array.isArray(it.supports) ? Object.keys(it.supports).map(function(k) { return k + ':' + _acThScalar(it.supports[k]); }).join(';') : '';
+        var isPracticeRow = it.scored === false || it.practice || activity === 'letter_tracing' || String(it.part || '').toLowerCase() === 'teaching';
+        var teachObj = it.teach && typeof it.teach === 'object' ? it.teach : null;
+        var taughtSound = _acThScalar(it.taughtSound || (teachObj && teachObj.sound));
+        var pickedSound = _acThScalar(it.pickedSound || (teachObj && teachObj.picked));
+        var teachSupports = Array.isArray(it.supportsUsed) ? it.supportsUsed.join('>') : (teachObj && Array.isArray(teachObj.supports) ? teachObj.supports.join('>') : '');
         return ['alloflow-packet-result/1', data.sessionId, packet.id, packet.version, packet.form, packet.mode, learner, data.startedLocal, data.finishedLocal,
           Number.isFinite(data.durationMs) ? Math.round(data.durationMs / 1000) : '', it.n != null ? it.n : i + 1, it.itemId, activity,
-          _acWsOwn(titles, activity) ? titles[activity] : '', it.scored === false || it.practice || activity === 'letter_tracing' ? 0 : 1, it.word, it.target,
+          _acWsOwn(titles, activity) ? titles[activity] : '', isPracticeRow ? 0 : 1, it.word, it.target,
           (Array.isArray(it.responses) ? it.responses : []).map(_acThScalar).join(' | '), it.correct === true ? 1 : 0, it.firstTry === true ? 1 : 0,
           it.attempts != null ? it.attempts : it.tries, it.ms, supports, it.flag]
           // The file writes each as a whole number, or empty (packetCsv in the take-home loader).
-          .concat(probe ? [_acCkCount(it.digitsCorrect), _acCkCount(it.digitsPossible)] : []).map(cellOf).join(',');
+          .concat(probe ? [_acCkCount(it.digitsCorrect), _acCkCount(it.digitsPossible)] : [])
+          .concat(hasHelp ? [_acThScalar(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : wholeCount(it.helpLevel),
+            Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, _acThScalar(it.soundSource), _acThScalar(it.phase || packet.phase || data.phase)] : [])
+          .concat(hasDynamicParts ? [_acThScalar(it.part), taughtSound, pickedSound, teachSupports, _acThScalar(it.transferType), wholeCount(it.itemsAfterTeaching)] : [])
+          .map(cellOf).join(',');
       });
     }
     return { ok: true, sessions: [{ sid: _acThText(data.sessionId, 80), learner: _acThText(learner, 60), packetId: _acThText(packet.id, 80) || _acThText(data.lessonId, 80),
@@ -2512,8 +2524,8 @@ try {
       prefix: [packet.id, packet.version, packet.form, data.sessionId].map(_acThScalar).join('|').slice(0, 600),
       items: rawItems.map(function(it) {
         return _acThItem({ itemId: it.itemId, activity: _acThScalar(it.activity) || (version === 1 ? 'isolation' : ''), word: it.word, target: it.target, responses: it.responses,
-          correct: it.correct === true, firstTry: it.firstTry === true, tries: it.attempts != null ? it.attempts : it.tries, done: it.done === true,
-          scored: !(it.scored === false || it.practice), digits: probe ? [it.digitsCorrect, it.digitsPossible] : null });
+          correct: it.correct === true, firstTry: it.firstTry === true, tries: it.attempts != null ? it.attempts : it.tries, done: it.done === true, part: it.part,
+          scored: !(it.scored === false || it.practice || String(it.part || '').toLowerCase() === 'teaching'), digits: probe ? [it.digitsCorrect, it.digitsPossible] : null });
       }), lines: lines, integrity: integrity, mode: probe ? 'probe' : _acThText(packet.mode, 12).toLowerCase(), form: _acThText(packet.form, 20),
       score: probe ? _acCkScoreFromJson(data.score) : null }] };
   }
@@ -5869,7 +5881,7 @@ try {
       });
       const studyName = (bundle.alloflow_research_mode && bundle.alloflow_research_mode.studyName) || 'study';
       const safeName = String(studyName).replace(/[^a-z0-9_-]/gi, '_').slice(0, 40);
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -6201,7 +6213,7 @@ try {
     });
     const handleDownloadYearArchive = async () => {
       if (!await askStudentAnalyticsConfirmation("This archive contains identifiable student records: probes, interventions, goals, CBM scores and progress snapshots.\n\nSave it only to a school-approved location and handle it under your district's FERPA policy.", { title: 'Download confidential year archive', confirmText: 'Download archive' })) return;
-      const blob = new Blob([JSON.stringify(buildYearArchive(), null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(buildYearArchive(), null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

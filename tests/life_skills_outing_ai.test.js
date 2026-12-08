@@ -25,9 +25,9 @@ function setup(call = async () => '{"text":"Let us think through the outing toge
   child.opener = parent;
   parent.postMessage = (data, origin) => { targets.push(origin); parent.emit({ data, origin: CHILD, source: child }); };
   child.postMessage = (data, origin) => { targets.push(origin); child.emit({ data, origin: PARENT, source: parent }); };
-  const host = createHost({ window: parent, source: child, origin: CHILD, token: TOKEN, call, timeoutMs: options.hostTimeout ?? 100 });
+  const host = createHost({ window: parent, source: child, origin: CHILD, token: TOKEN, call, timeoutMs: options.hostTimeout ?? 100, trustedOrigins: [PARENT, CHILD] });
   const onAvailability = vi.fn();
-  const client = createClient({ window: child, timeoutMs: options.clientTimeout ?? 120, onAvailability });
+  const client = createClient({ window: child, timeoutMs: options.clientTimeout ?? 120, onAvailability, trustedOrigins: [PARENT, CHILD] });
   disposables.push(client, host);
   return { parent, child, host, client, targets, onAvailability };
 }
@@ -243,10 +243,10 @@ describe('optional outing narration and dialogue boundary', () => {
     child.opener = parent;
     parent.postMessage = (data, origin) => parent.emit({ data, source: child, origin: CHILD });
     child.postMessage = (data, origin) => child.emit({ data, source: parent, origin: PARENT });
-    const client = createClient({ window: child });
+    const client = createClient({ window: child, trustedOrigins: [PARENT, CHILD] });
     disposables.push(client);
     expect(client.available()).toBe(false);
-    const host = createHost({ window: parent, source: child, origin: CHILD, token: TOKEN, call: async () => '{"text":"Connected."}' });
+    const host = createHost({ window: parent, source: child, origin: CHILD, token: TOKEN, call: async () => '{"text":"Connected."}', trustedOrigins: [PARENT, CHILD] });
     disposables.push(host);
     await vi.advanceTimersByTimeAsync(501);
     expect(client.available()).toBe(true);

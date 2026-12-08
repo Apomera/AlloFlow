@@ -8314,7 +8314,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           frameWrap(companionUrl('stem_lab/kitchen_studio/recipe_lab.html', RECIPE_LAB_CDN),
             __alloT('stem.kitchenlab.open_recipe_kitchen_tab', 'Open the Recipe Kitchen in a new tab →'),
             __alloT('stem.kitchenlab.frame_why_recipe', 'The two-pot pasta bench is a separate page. Everything it teaches about water, crowding and browning is also in the Recipe Sim, which runs right here.'),
-            h('iframe', { src: companionUrl('stem_lab/kitchen_studio/recipe_lab.html', RECIPE_LAB_CDN), title: __alloT('stem.kitchenlab.recipe_kitchen_frame', 'Kitchen Lab 3D Recipe Kitchen'), style: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: '1px solid #64748b', borderRadius: 16, background: '#f5f4eb' } })));
+            h('iframe', { src: companionUrl('stem_lab/kitchen_studio/recipe_lab.html', RECIPE_LAB_CDN), sandbox: 'allow-scripts allow-forms allow-downloads', title: __alloT('stem.kitchenlab.recipe_kitchen_frame', 'Kitchen Lab 3D Recipe Kitchen'), style: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: '1px solid #64748b', borderRadius: 16, background: '#f5f4eb' } })));
       }
       function renderStudio() {
         return h('div', null,
@@ -8322,7 +8322,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           frameWrap(companionUrl('stem_lab/kitchen_studio/index.html', KITCHEN_STUDIO_CDN),
             __alloT('stem.kitchenlab.open_studio_tab', 'Open the Skills Studio in a new tab →'),
             __alloT('stem.kitchenlab.frame_why_studio', 'The six practice stations are a separate page. If it will not open, the Safety, Knife Lab and Heat tabs here cover the same ground without 3D.'),
-            h('iframe', { src: companionUrl('stem_lab/kitchen_studio/index.html', KITCHEN_STUDIO_CDN), title: __alloT('stem.kitchenlab.studio_frame', 'Kitchen Lab 3D Skills Studio'), style: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: '1px solid #64748b', borderRadius: 16, background: '#f5f4eb' } })));
+            h('iframe', { src: companionUrl('stem_lab/kitchen_studio/index.html', KITCHEN_STUDIO_CDN), sandbox: 'allow-scripts allow-forms allow-downloads', title: __alloT('stem.kitchenlab.studio_frame', 'Kitchen Lab 3D Skills Studio'), style: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: '1px solid #64748b', borderRadius: 16, background: '#f5f4eb' } })));
       }
 
       // Sizzle audio lives only while the cockpit is on screen and cooking

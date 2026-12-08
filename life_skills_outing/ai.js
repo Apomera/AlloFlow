@@ -100,12 +100,16 @@
   }
 
   function hostAiAllowed(win, provider) {
-    if (!win || typeof win !== 'object') return true;
+    if (!win || typeof win !== 'object') return false;
     try {
-      if (win.__alloStudentAiDisabled === true || win.__alloAiSecretsLocked === true || win.__alloQrStudentMode === true) return false;
+      if (win.__alloStudentAiDisabled === true || win.__alloAiSecretsLocked === true || win.__alloOfflineOnly === true || win._alloQrBlocked === true || win.hideStudentAiFeatures === true) return false;
+      var qm = win.__alloQrStudentMode;
+      if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiEnabled === false || qm.allowAi === false || qm.aiDisabled === true || qm.aiPolicy === 'off'))) return false;
       if (provider && provider._alloQrBlocked) return false;
-      if (win.ALLOFLOW_MANAGED_AI_POLICY && win.ALLOFLOW_MANAGED_AI_POLICY.allowAi === false) return false;
-      if (win.StudentPolicy && typeof win.StudentPolicy.isAiAllowed === 'function' && !win.StudentPolicy.isAiAllowed()) return false;
+      var mp = win.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false;
+      var sp = win.StudentPolicy || (win.AlloModules && win.AlloModules.StudentPolicy);
+      if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false;
       if (typeof win.__alloAiUsable === 'function' && !win.__alloAiUsable('text', provider)) return false;
     } catch (_) {
       return false;

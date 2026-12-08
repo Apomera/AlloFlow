@@ -2359,6 +2359,19 @@ function _alloE2T(key, fallback, params) {
       if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
       return true;
     }
+    const _alloPrintBlobFallback = (html, isWorksheet) => {
+      try {
+        if (typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function' || typeof document === 'undefined') return false;
+        const fname = (typeof _alloExportFilename === 'function' ? _alloExportFilename(html, isWorksheet ? 'alloflow-worksheet' : 'alloflow-print') : (isWorksheet ? 'alloflow-worksheet' : 'alloflow-print')) + '.html';
+        const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a);
+        try { a.click(); } finally { a.remove(); }
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        return true;
+      } catch (_) { return false; }
+    };
     if (mode === 'print' || mode === 'worksheet') {
       const printWindow = _preopenedPrintWindow;
       if (printWindow && !printWindow.closed && printWindow.document) {
@@ -2372,6 +2385,11 @@ function _alloE2T(key, fallback, params) {
           printWindow.document.close();
         } catch (_) {
           _closePreopenedPrint();
+          if (_alloPrintBlobFallback(htmlContent, mode === 'worksheet')) {
+            _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
+            if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
+            return true;
+          }
           _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
           return false;
         }
@@ -2384,6 +2402,11 @@ function _alloE2T(key, fallback, params) {
         if (!printWindow.closed) {
           try { printWindow.print(); } catch (_) {}
         }
+        if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
+        return true;
+      }
+      if (_alloPrintBlobFallback(htmlContent, mode === 'worksheet')) {
+        _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
         if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
         return true;
       }
@@ -2444,14 +2467,14 @@ function _alloE2T(key, fallback, params) {
           try { if (link.parentNode) link.parentNode.removeChild(link); } catch (_) {}
           setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
         }
-        _alloOfferProjectBackupDownload({ name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' }) });
+        _alloOfferProjectBackupDownload({ name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' }) });
         if (addToast) addToast(_alloE2T("export_handlers.ui.export_downloaded_project_backup_is_ready", "Export downloaded. Project backup is ready from the on-screen button."), 'success');
       } else if (!_wantSingleFile) {
         // Auto-download the lesson once, then require a real user gesture for
         // its editable project backup so browsers cannot silently block it.
         if (addToast) addToast(_alloE2T("export_handlers.ui.downloading_html", "Downloading HTML…"), 'info');
         const htmlFile = { name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) };
-        const projectFile = { name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' }) };
+        const projectFile = { name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' }) };
         await _alloDownloadFiles([htmlFile]);
         _alloOfferProjectBackupDownload(projectFile);
         if (addToast) addToast(_alloE2T("export_handlers.ui.html_downloaded_project_backup_is_ready", "HTML downloaded. Project backup is ready from the on-screen button."), 'success');
@@ -2556,6 +2579,19 @@ function _alloE2T(key, fallback, params) {
     }
 
     if (mode === 'print' || mode === 'worksheet') {
+      const _alloDirectPrintFallback = () => {
+        try {
+          if (typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function' || typeof document === 'undefined') return false;
+          const fname = (typeof _alloExportFilename === 'function' ? _alloExportFilename(htmlContent, mode === 'worksheet' ? 'alloflow-worksheet' : 'alloflow-print') : (mode === 'worksheet' ? 'alloflow-worksheet' : 'alloflow-print')) + '.html';
+          const url = URL.createObjectURL(new Blob([htmlContent], { type: 'text/html;charset=utf-8' }));
+          const a = document.createElement('a');
+          a.href = url; a.download = fname;
+          document.body.appendChild(a);
+          try { a.click(); } finally { a.remove(); }
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          return true;
+        } catch (_) { return false; }
+      };
       if (alloBotRef && alloBotRef.current) {
         alloBotRef.current.speak(mode === 'worksheet' ? "Generating a worksheet? I'll make sure it's formatted perfectly for your students!" : "Preparing your document for print. You can select valid pages in the print preview.", 'happy');
       }
@@ -2570,6 +2606,10 @@ function _alloE2T(key, fallback, params) {
           printWindow.document.close();
         } catch (_) {
           _closePreopenedPrint();
+          if (_alloDirectPrintFallback()) {
+            _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
+            return;
+          }
           _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
           return;
         }
@@ -2583,7 +2623,11 @@ function _alloE2T(key, fallback, params) {
           try { printWindow.print(); } catch (_) {}
         }
       } else {
-        _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
+        if (_alloDirectPrintFallback()) {
+          _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
+        } else {
+          _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
+        }
       }
     } else {
       // Direct HTML export (no preview, no read-aloud audio): the lesson plus
@@ -2639,7 +2683,7 @@ function _alloE2T(key, fallback, params) {
         };
         if (addToast) addToast(tr('export.downloading_html', 'Downloading HTML…'), 'info');
         const htmlFile = { name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) };
-        const projectFile = { name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' }) };
+        const projectFile = { name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' }) };
         await _alloDownloadFiles([htmlFile]);
         _alloOfferProjectBackupDownload(projectFile);
         if (addToast) addToast(tr('export.html_downloaded_backup_ready', 'HTML downloaded. Project backup is ready from the on-screen button.'), 'success');
@@ -5325,7 +5369,7 @@ function _alloE2T(key, fallback, params) {
       ? 'rtl'
       : 'ltr';
     const slideDocTitle = String((activeCfg && (activeCfg.title || activeCfg.docTitle)) || sourceTopic || (orderedHistory[0] && orderedHistory[0].title) || 'Slides Preview').trim();
-    return '<!DOCTYPE html><html lang="' + _escSlide(slideLang) + '" dir="' + slideDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + _escSlide(slideDocTitle) + '</title><style>'
+    return '<!DOCTYPE html><html lang="' + _escSlide(slideLang) + '" dir="' + slideDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; object-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + _escSlide(slideDocTitle) + '</title><style>'
       + ':root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; } @page { margin: 14mm; }'
       + '* { box-sizing: border-box; margin: 0; padding: 0; }'
       + 'body { font-family: system-ui, sans-serif; background: #1e293b; padding: 24px; display: flex; flex-direction: column; gap: 24px; align-items: center; }'

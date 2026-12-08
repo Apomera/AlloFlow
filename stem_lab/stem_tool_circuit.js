@@ -653,7 +653,7 @@ window.StemLab = window.StemLab || {
           h('div',{className:'circuit-action-row'},h('button',{type:'button',onClick:function(){pendingResultFocus.current=false;pendingQuestionFocus.current=true;saveLesson(Object.assign({},JSON.parse(JSON.stringify(lesson.before)),{lessonChoice:null,lessonTrial:null}));}},'Try this experiment again'),
             h('button',{type:'button',onClick:function(){
               var report={format:'circuit-guided-evidence-v1',question:lesson.question,prediction:lesson.choices[trial.choice],before:trial.before,after:trial.after,beforeCurrent:before.current,afterCurrent:after.current,explanation:d.lessonExplanation||'',model:'Ideal DC teaching model'};
-              var url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='circuit-'+lesson.id+'-evidence.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+              var url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='circuit-'+lesson.id+'-evidence.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
             }},'Save experiment evidence')))));
   }
 
@@ -741,7 +741,7 @@ window.StemLab = window.StemLab || {
       h('p',{className:'circuit-help'},'Save the electrical design to reuse later. These files contain the circuit only; use the evidence controls to save predictions and explanations.'),
       h('div',{className:'circuit-action-row'},
         h('button',{type:'button',onClick:function(){
-          var url=URL.createObjectURL(new Blob([JSON.stringify(circuitDesignDocument(props.state),null,2)],{type:'application/json'})),a=document.createElement('a');
+          var url=URL.createObjectURL(new Blob([JSON.stringify(circuitDesignDocument(props.state),null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');
           a.href=url;a.download='circuit-design.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
         }},'Download circuit'),
         h('label',{className:'circuit-file-label',htmlFor:'circuit-design-file'},'Open circuit file'),
@@ -2907,7 +2907,7 @@ window.StemLab = window.StemLab || {
       if(file.size>65536){error[1](true);feedback[1](__alloT('stem.circuit.connected_design_file_size','Choose a connected design JSON file no larger than 64 KB.'));return;}
       reading[1](true);Promise.resolve().then(function(){return file.text();}).then(function(text){if(generation.current!==request)return;try{pending[1](parseCircuitNetworkDesign(text));feedback[1](__alloT('stem.circuit.connected_design_preview_ready','Preview ready. Review the design, then choose Load design.'));}catch(err){error[1](true);feedback[1](err.message);}}).catch(function(){if(generation.current===request){error[1](true);feedback[1](__alloT('stem.circuit.connected_design_read_failed','The file could not be read. Choose it again.'));}}).finally(function(){if(generation.current===request)reading[1](false);});
     };
-    var save=function(){var url;try{var document=circuitNetworkDesignDocument(props.state);url=URL.createObjectURL(new Blob([JSON.stringify(document,null,2)],{type:'application/json'}));var link=window.document.createElement('a');link.href=url;link.download='connected-circuit-design.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);error[1](false);feedback[1](__alloT('stem.circuit.connected_design_saved','Connected design saved.'));}catch(err){if(url)URL.revokeObjectURL(url);error[1](true);feedback[1](err.message||__alloT('stem.circuit.connected_design_save_failed','The connected design could not be saved.'));}};
+    var save=function(){var url;try{var document=circuitNetworkDesignDocument(props.state);url=URL.createObjectURL(new Blob([JSON.stringify(document,null,2)],{type:'application/json;charset=utf-8'}));var link=window.document.createElement('a');link.href=url;link.download='connected-circuit-design.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);error[1](false);feedback[1](__alloT('stem.circuit.connected_design_saved','Connected design saved.'));}catch(err){if(url)URL.revokeObjectURL(url);error[1](true);feedback[1](err.message||__alloT('stem.circuit.connected_design_save_failed','The connected design could not be saved.'));}};
     return h('details',{className:'circuit-file-tools'},h('summary',null,__alloT('stem.circuit.connected_design_file_tools','Save or open a connected design')),
       h('p',{className:'circuit-help'},__alloT('stem.circuit.connected_design_file_help','Save component connections, model settings, and analysis options. Opening a file shows a preview; Load design applies it as one undoable edit.')),
       h('div',{className:'circuit-action-row'},h('button',{type:'button',onClick:save},__alloT('stem.circuit.save_connected_design','Save connected design')),h('label',{htmlFor:fileId},__alloT('stem.circuit.open_connected_design_file','Open connected design file')),h('input',{id:fileId,ref:input,type:'file',accept:'.json,application/json','aria-describedby':fileId+'-status',onChange:read})),
@@ -9844,7 +9844,7 @@ function CircuitActiveLessonLab(props) {
                 d.experimentResult&&alreadyRecorded&&h('p',{role:'status',className:'circuit-evidence'},'Comparison recorded. Add or revise the saved explanation above, or open its trial in the evidence notebook.'),
                 d.evidenceNotice&&h('p',{role:'status',className:'circuit-help'},d.evidenceNotice),
                 (d.observations||[]).length>0&&h('button',{type:'button',className:'circuit-inquiry-download',onClick:function(){
-                  var blob=new Blob([JSON.stringify({format:'circuit-evidence-v1',model:'steady-dc-led-piecewise',trials:d.observations},null,2)],{type:'application/json'});
+                  var blob=new Blob([JSON.stringify({format:'circuit-evidence-v1',model:'steady-dc-led-piecewise',trials:d.observations},null,2)],{type:'application/json;charset=utf-8'});
                   var url=URL.createObjectURL(blob), link=document.createElement('a');link.href=url;link.download='circuit-evidence.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
                 }},'Download evidence'),
                 ((d.observations||[]).length>0||pendingTrials.length>0)&&h('details',{className:'circuit-notebook circuit-inquiry-notebook'},

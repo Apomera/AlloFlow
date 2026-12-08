@@ -1,6 +1,6 @@
 {
   "name": "alloflow-mcp-runtime",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "description": "Pinned browser, DOM fast-export, and EPUB accessibility validation runtime for the local MCP connector",
   "license": "MIT",

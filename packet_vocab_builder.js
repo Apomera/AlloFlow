@@ -1049,6 +1049,10 @@
     var order = types.slice();
     if (order.indexOf('meaning') >= 0 && order.indexOf('word') >= 0) { order.splice(order.indexOf('word'), 1); order.splice(order.indexOf('meaning'), 0, 'word'); }
     var asked = {};
+    // 2026-12-07: teach a missed word (practice only). Each question's own row: the word, the teacher's meaning and
+    // example for it. buildVocabPacket puts them in the file beside the questions (lesson.teachWords), so the
+    // questions, and the file's id, stay as they were.
+    var teachLinks = [];
     order.forEach(function (id) {
       var t = typeOf(id), adapter = loader.CHECK_ADAPTERS[t.activity];
       var list = mixed(q.items[id], 'order|' + id + '|' + all);
@@ -1116,6 +1120,7 @@
         if (check) return raw;
         var built = Object.assign({ id: raw.id }, prepared.item, { target: prepared.item.answer });
         if (!item.sample) built.hints = vocabHintsFor(item, id, raw.answer, sylLookupFn, o.bank);
+        if (!item.sample && item.row && item.row.key) teachLinks.push({ id: built.id, row: item.row });
         return built;
       });
       blocks.push({ activity: t.activity, items: made });
@@ -1172,7 +1177,28 @@
     }
     var storedOrder = !check ? (seq ? 'mix' : (o.order === 'blocks' ? 'blocks' : null)) : null;
     // What the file's credits name (buildVocabPacket): the words with a recording, and the words whose picture is used, by set.
-    MEDIA.set(lesson, { recorded: recorded, meanings: Object.keys(recordedMeanings).length, pictured: Object.keys(pictured).map(function (k) { return pictured[k]; }), art: art, left: q.left, order: storedOrder, orderSeed: seq ? orderSeed : null });
+    var teachWords = null;
+    if (!check && teachLinks.length) {
+      var teachRows = [], teachAt = Object.create(null), teachBy = {};
+      teachLinks.forEach(function (link) {
+        var r = link.row, k = r.key;
+        if (!own(teachAt, k)) {
+          var def = line(r.def, 240), example = line(r.example, 240);
+          if (!def && !example) { teachAt[k] = -1; return; }
+          var entry = { word: line(r.word, 60) };
+          if (def) entry.def = def;
+          if (example) entry.example = example;
+          // A picture only when the file already carries this word's picture (no larger file).
+          var pic = own(pictured, k) ? resolveImage(r.word) : null;
+          if (pic && images[pic.id]) entry.image = pic.id;
+          teachAt[k] = teachRows.length;
+          teachRows.push(entry);
+        }
+        if (teachAt[k] >= 0) teachBy[link.id] = teachAt[k];
+      });
+      if (teachRows.length) teachWords = { rows: teachRows, by: teachBy };
+    }
+    MEDIA.set(lesson, { recorded: recorded, meanings: Object.keys(recordedMeanings).length, pictured: Object.keys(pictured).map(function (k) { return pictured[k]; }), art: art, left: q.left, order: storedOrder, orderSeed: seq ? orderSeed : null, teachWords: teachWords });
     return lesson;
   }
 
@@ -1294,7 +1320,8 @@
     // Meanings the teacher found online (packets-vocab-lookup.html) and used as found.
     var found = (rows || []).filter(function (r) { return r.own && r.def && r.net; });
     if (found.length) {
-      var netTail = ' (from ' + (found[0].net.source || 'Wiktionary, through the Free Dictionary API (dictionaryapi.dev)') + (found[0].net.license ? ', license ' + found[0].net.license : '') + ').';
+      var netSrc = bare(found[0].net.source) || 'Wiktionary, through the Free Dictionary API (dictionaryapi.dev)';
+      var netTail = ' (from ' + netSrc + (found[0].net.license ? ', license ' + bare(found[0].net.license) : '') + ').';
       out.push(hideWords
         ? ('Meanings found on the internet and not checked (' + found.length + (found.length === 1 ? ' word' : ' words') + ')' + netTail)
         : ('Meanings found on the internet and not checked: ' + found.map(function (r) { return r.word; }).join(', ') + netTail));
@@ -1459,7 +1486,7 @@
         });
       }
     }
-    var sent = JSON.parse(JSON.stringify(lesson));
+    var sent = JSON.parse(JSON.stringify(lesson), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     var suppressCheckAudio = false;
     if (check) {
       delete sent.sequence;
@@ -1504,6 +1531,8 @@
     }
     // Practice: the missed questions once more at the end (o.repeatMissed, 2026-11-17). Never in a check.
     if (!check && o.repeatMissed === true) sent.repeatMissed = true;
+    // Practice: after a miss, the word with its meaning and example (o.teachMissed, on unless false; 2026-12-07). Never in a check.
+    if (!check && o.teachMissed !== false && media.teachWords) sent.teachWords = JSON.parse(JSON.stringify(media.teachWords));
     var buildOpts = { core: check ? undefined : EXACT, teacherCode: check ? code || null : undefined, labels: labels, attributions: credits };
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
@@ -1527,6 +1556,7 @@
     var noPicture = rows.filter(function (r) { return r.pictureOff; }).map(function (r) { return r.word; });
     if (noPicture.length && !hideWords) recipe.noPicture = noPicture;
     if (!check && o.repeatMissed === true) recipe.repeatMissed = true;
+    if (!check && o.teachMissed === false) recipe.teachMissed = false;
     if (!check) {
       var hasSeq = Array.isArray(lesson.sequence) && lesson.sequence.length > 0;
       if (hasSeq) {
@@ -1552,7 +1582,7 @@
     html = withManifest(html, extra);
     if (o.learner) html = withCodeName(html, o.learner);
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
-    return { html: html, manifest: block ? JSON.parse(block[1]) : null, sha256: loader.sha256(html).hex, lesson: lesson };
+    return { html: html, manifest: block ? JSON.parse(block[1], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null, sha256: loader.sha256(html).hex, lesson: lesson };
   }
 
   // "Open a file I made": what a file says about how it was made, from its manifest (read by
@@ -1578,7 +1608,7 @@
     }
     if (!biSrc.length && Array.isArray(lesson.homeLanguages) && lesson.homeLanguages.length) biSrc = lesson.homeLanguages;
     if (!biSrc.length && Array.isArray(m.homeLanguages) && m.homeLanguages.length) biSrc = m.homeLanguages;
-    out.homeLanguages = biSrc.filter(function (c) { return typeof c === 'string' && /^[a-z]{2,8}$/i.test(c); }).map(function (c) { return c.toLowerCase(); });
+    out.homeLanguages = biSrc.map(function (c) { return typeof c === 'string' ? c.trim().toLowerCase().replace(/_/g, '-').split('-')[0] : ''; }).filter(function (c) { return /^[a-z]{2,8}$/.test(c); });
     var rawGloss = out.mode === 'check' ? null : (isObject(lesson.bilingual) && isObject(lesson.bilingual.glossary) ? lesson.bilingual.glossary : (isObject(lesson.bilingualGlossary) ? lesson.bilingualGlossary : null));
     if (rawGloss) {
       Object.keys(rawGloss).slice(0, 60).forEach(function (term) {
@@ -1588,7 +1618,7 @@
         if (!isObject(map)) return;
         var kept = {};
         Object.keys(map).slice(0, 12).forEach(function (code) {
-          var lc = String(code || '').trim().toLowerCase();
+          var lc = String(code || '').trim().toLowerCase().replace(/_/g, '-').split('-')[0];
           var val = typeof map[code] === 'string' ? line(map[code], 160) : '';
           if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
         });
@@ -1598,6 +1628,7 @@
     out.voices = v.voices !== false;
     out.diagrams = v.diagrams === true;
     out.repeatMissed = out.mode !== 'check' && (v.repeatMissed === true || lesson.repeatMissed === true);
+    out.teachMissed = out.mode !== 'check' && v.teachMissed !== false;
     out.order = out.mode !== 'check' && (v.order === 'mix' || v.order === 'mixed' || (Array.isArray(lesson.sequence) && lesson.sequence.length > 0)) ? 'mix' : 'blocks';
     out.orderSeed = out.mode !== 'check' && out.order === 'mix' && typeof v.orderSeed === 'number' && isFinite(v.orderSeed) ? Math.floor(v.orderSeed) : null;
     out.noPicture = (Array.isArray(v.noPicture) ? v.noPicture : []).map(normalizeWord).filter(Boolean).slice(0, MAX_WORDS);

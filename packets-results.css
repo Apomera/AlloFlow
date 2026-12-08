@@ -533,10 +533,77 @@ html[class~="theme-contrast"] .open-mark-group .btn.is-on {
 html[data-theme="contrast"] .rti-badge, html[data-reading-theme="highContrast"] .rti-badge, html[class~="theme-contrast"] .rti-badge { background: var(--surface); color: var(--ink); border-width: 2px; border-color: var(--accent); }
 html[data-theme="contrast"] .rti-badge-critical, html[data-reading-theme="highContrast"] .rti-badge-critical, html[class~="theme-contrast"] .rti-badge-critical { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
+/* Dynamic practice responsiveness summary, separated parts, transfer rows & optional adult rating */
+.dynamic-summary-card { margin-top: 1.5rem; padding: clamp(1rem, 3vw, 1.4rem); background: var(--surface); border: 1.5px solid var(--line-strong); border-left: 4px solid var(--accent); border-radius: var(--radius); }
+.dynamic-summary-title { margin-top: 0; }
+.dynamic-disclaimer { margin: 0.65rem 0 0; padding: 0.65rem 0.9rem; background: var(--note); border: 1px solid var(--line-strong); border-left: 4px solid var(--ink); border-radius: 0 8px 8px 0; color: var(--ink); font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
+.dynamic-desc { margin: 0.85rem 0 0; font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+.dynamic-line { margin: 0.35rem 0 0; color: var(--ink); font-size: 0.95rem; }
+.dynamic-parts-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0.75rem 0 0; }
+.dynamic-part-pill { padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--note); border: 1px solid var(--line-strong); color: var(--ink); font-size: 0.85rem; font-weight: 600; }
+.dynamic-sub { margin: 1rem 0 0.4rem; font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.dynamic-transfer-box { margin-top: 0.75rem; }
+.dynamic-transfer-list, .dynamic-workon-list { margin: 0; padding-left: 1.15rem; color: var(--ink); font-size: 0.9375rem; }
+.dynamic-transfer-list { list-style: none; padding-left: 0; display: grid; gap: 0.55rem; }
+.dynamic-transfer-row { padding: 0.6rem 0.85rem; background: var(--note); border: 1px solid var(--line); border-radius: 8px; }
+.dynamic-transfer-main { margin: 0; font-weight: 700; color: var(--ink); }
+.dynamic-transfer-meta { margin: 0.2rem 0 0; }
+.dynamic-workon-box { margin-top: 0.85rem; padding: 0.7rem 0.9rem; background: var(--note); border: 1px solid var(--line-strong); border-radius: 8px; }
+.dynamic-workon-box .dynamic-sub { margin-top: 0; }
+.dynamic-workon-list li + li { margin-top: 0.35rem; }
+.dynamic-workon-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.dynamic-practice-link { text-decoration: none; }
+/* 2026-12-07: one line per taught sound. The outcome is a word in a pill (the border changes with it, never the color alone),
+   the adult flag is a mark of its own, each session is a line in date order, and each sound to work on has its next steps. */
+.dynamic-mode-line { margin: 0.6rem 0 0; }
+.dynamic-legend { margin: 0.35rem 0 0; }
+.dynamic-sound { font-size: 1.05rem; }
+.dynamic-outcome { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 0.85rem; font-weight: 700; }
+.dynamic-outcome-held { border-color: var(--accent); }
+.dynamic-outcome-partly { border-style: dashed; border-color: var(--ink); }
+.dynamic-outcome-not_yet { border-width: 2.5px; border-color: var(--ink); }
+.dynamic-outcome-no_followup { border-style: dotted; }
+.dynamic-adult-flag { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 6px; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); font-size: 0.85rem; font-weight: 700; }
+.dynamic-transfer-line { margin: 0.25rem 0 0; color: var(--ink); font-weight: 400; }
+.dynamic-session-list { margin: 0.3rem 0 0; padding-left: 1.25rem; color: var(--ink); }
+.dynamic-session-list li + li { margin-top: 0.25rem; }
+.dynamic-session-date { font-weight: 700; }
+.dynamic-since { margin: 0.25rem 0 0; }
+/* 2026-12-07 (round 3): one sound over several sessions, a row for each session. */
+.dynamic-history { margin: 0.4rem 0 0; }
+.dynamic-history .cell-sub { display: block; font-weight: 400; }
+.dynamic-history-note { margin: 0.5rem 0 0; }
+.dynamic-also-missed { margin: 0.75rem 0 0; color: var(--ink); font-weight: 600; }
+.dynamic-workon-hint { margin: 0 0 0.4rem; }
+.dynamic-workon-text { flex: 1 1 16rem; }
+.dynamic-workon-since { flex: 1 1 100%; }
+.dynamic-workon-links { display: inline-flex; flex-wrap: wrap; gap: 0.4rem; }
+.dynamic-script-link { text-decoration: none; }
+.dynamic-helps-line { margin: 0.75rem 0 0; }
+html[data-theme="contrast"] .dynamic-adult-flag, html[data-reading-theme="highContrast"] .dynamic-adult-flag, html[class~="theme-contrast"] .dynamic-adult-flag { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+html[data-theme="contrast"] .dynamic-outcome, html[data-reading-theme="highContrast"] .dynamic-outcome, html[class~="theme-contrast"] .dynamic-outcome { border-width: 2px; border-color: var(--accent); }
+.modifiability-fold { margin-top: 0.9rem; padding-top: 0.65rem; border-top: 1px solid var(--line); }
+.modifiability-fold > summary { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
+.modifiability-body { margin-top: 0.5rem; display: grid; gap: 0.7rem; }
+.modifiability-row { padding: 0.65rem 0.85rem; background: var(--note); border: 1px solid var(--line); border-radius: 8px; }
+.modifiability-q { margin: 0 0 0.45rem; font-weight: 700; font-size: 0.9375rem; color: var(--ink); }
+.modifiability-opts { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.modifiability-opts .btn.is-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+html[data-theme="contrast"] .dynamic-summary-card, html[data-reading-theme="highContrast"] .dynamic-summary-card, html[class~="theme-contrast"] .dynamic-summary-card,
+html[data-theme="contrast"] .dynamic-disclaimer, html[data-reading-theme="highContrast"] .dynamic-disclaimer, html[class~="theme-contrast"] .dynamic-disclaimer,
+html[data-theme="contrast"] .dynamic-transfer-row, html[data-reading-theme="highContrast"] .dynamic-transfer-row, html[class~="theme-contrast"] .dynamic-transfer-row,
+html[data-theme="contrast"] .dynamic-workon-box, html[data-reading-theme="highContrast"] .dynamic-workon-box, html[class~="theme-contrast"] .dynamic-workon-box,
+html[data-theme="contrast"] .modifiability-row, html[data-reading-theme="highContrast"] .modifiability-row, html[class~="theme-contrast"] .modifiability-row { border-width: 2px; border-color: var(--line-strong); }
+
 @media (prefers-contrast: more) {
-  .drop, .followup-card, .udl-group-card, .udl-group-block, .mtss-huddle-card, .mtss-tier-block, .mtss-suggested, .progress-sheet, .progress-block, .help-needed-section, .help-chart-wrap, .table-scroll {
+  .drop, .followup-card, .udl-group-card, .udl-group-block, .mtss-huddle-card, .mtss-tier-block, .mtss-suggested, .progress-sheet, .progress-block, .help-needed-section, .help-chart-wrap, .table-scroll, .dynamic-summary-card, .dynamic-disclaimer, .dynamic-transfer-row, .dynamic-workon-box, .modifiability-row {
     border-width: 2px;
     border-color: var(--line-strong);
+  }
+  .modifiability-opts .btn.is-on {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
   }
   .rti-badge {
     background: var(--surface);
@@ -562,6 +629,7 @@ html[data-theme="contrast"] .rti-badge-critical, html[data-reading-theme="highCo
   .rti-badge-critical,
   .results-subtabs .btn[aria-selected="true"],
   .open-mark-group .btn.is-on,
+  .modifiability-opts .btn.is-on,
   .session-controls .btn.is-on,
   .mtss-tier-filter-btn[aria-pressed="true"] {
     background: Highlight;
@@ -615,8 +683,10 @@ html[data-theme="contrast"] .rti-badge-critical, html[data-reading-theme="highCo
   .chart-grid { stroke: #bbbbbb; }
   .chart-axis { stroke: #000000; }
   .chart-scale, .chart-value, .chart-goal-label { fill: #000000; }
-  .progress-sheet, .progress-block, .udl-group-card, .udl-group-block { background: #ffffff !important; border-color: #000000; break-inside: avoid; }
-  .udl-group-title, .udl-group-sub, .udl-group-list, .udl-group-note, .udl-group-foot, .progress-sheet-title, .progress-student, .progress-dates, .progress-sub-note, .progress-block-title, .progress-list, .progress-text, .progress-compare, .progress-empty, .progress-foot { color: #000000 !important; }
+  .progress-sheet, .progress-block, .udl-group-card, .udl-group-block, .dynamic-summary-card, .dynamic-disclaimer, .dynamic-transfer-row, .dynamic-workon-box { background: #ffffff !important; border-color: #000000; break-inside: avoid; }
+  .udl-group-title, .udl-group-sub, .udl-group-list, .udl-group-note, .udl-group-foot, .progress-sheet-title, .progress-student, .progress-dates, .progress-sub-note, .progress-block-title, .progress-list, .progress-text, .progress-compare, .progress-empty, .progress-foot, .dynamic-disclaimer, .dynamic-desc, .dynamic-line, .dynamic-sub, .dynamic-part-pill, .dynamic-transfer-main, .dynamic-workon-list { color: #000000 !important; }
+  .dynamic-transfer-line, .dynamic-session-list, .dynamic-also-missed, .dynamic-outcome, .dynamic-adult-flag { color: #000000 !important; }
+  .dynamic-outcome, .dynamic-adult-flag { background: #ffffff !important; border-color: #000000 !important; }
   body.print-one-page-summary .results h1,
   body.print-one-page-summary .results-head,
   body.print-one-page-summary #sample-note,

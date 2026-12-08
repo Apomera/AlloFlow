@@ -98,6 +98,7 @@ function loadHostHandoffHandlers(overrides = {}) {
     'currentUiLanguage',
     'addToast',
     'warnLog',
+    't',
     `${snippet}\nreturn { handleSendToVocabPacket, handleSendToWordSoundsPacket };`
   );
   const handlers = factory(
@@ -107,7 +108,10 @@ function loadHostHandoffHandlers(overrides = {}) {
     overrides.leveledTextLanguage || 'English',
     overrides.currentUiLanguage || 'English',
     addToast,
-    warnLog
+    warnLog,
+    // 2026-12-07: since 2026-11-26 the toasts read t('toasts...') || the English line. A t() that finds nothing gives
+    // the English line, which the tests below check.
+    () => ''
   );
   return { ...handlers, fakeIdb, openSpy, addToast, warnLog };
 }
@@ -214,7 +218,8 @@ describe('Wave 4 Main App -> Packets 1-Click Handoffs', () => {
         },
       ],
     });
-    expect(openSpy).toHaveBeenCalledWith(expect.stringMatching(/\/packets-vocab\.html#import-draft$/), '_blank', 'noopener');
+    // 2026-12-07: the new tab is opened with noreferrer too since 2026-12-04.
+    expect(openSpy).toHaveBeenCalledWith(expect.stringMatching(/\/packets-vocab\.html#import-draft$/), '_blank', 'noopener,noreferrer');
     expect(addToast).toHaveBeenCalledWith(expect.stringContaining('Vocabulary Packet'), 'success');
   });
 
@@ -262,7 +267,7 @@ describe('Wave 4 Main App -> Packets 1-Click Handoffs', () => {
         ship: PNG_1X1,
       },
     });
-    expect(openSpy).toHaveBeenCalledWith(expect.stringMatching(/\/packets-make\.html#import-draft$/), '_blank', 'noopener');
+    expect(openSpy).toHaveBeenCalledWith(expect.stringMatching(/\/packets-make\.html#import-draft$/), '_blank', 'noopener,noreferrer');
     expect(addToast).toHaveBeenCalledWith(expect.stringContaining('Word Sounds Packet'), 'success');
   });
 

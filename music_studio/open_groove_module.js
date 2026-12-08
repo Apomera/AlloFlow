@@ -147,7 +147,9 @@
     var base = OG_DRAFT_STORAGE_KEY;
     var metaBase = OG_DRAFT_META_STORAGE_KEY;
     try {
-      if (rootLike && rootLike.__alloStudentView === true) {
+      var qm = rootLike && rootLike.__alloQrStudentMode;
+      var qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+      if (rootLike && (rootLike.__alloStudentView === true || rootLike.__alloLearnerRoleActive === true || qrActive || rootLike.__alloIndependentMode === true)) {
         var rawScope = String(rootLike.__alloActiveLearnerKey || 'student').trim().slice(0, 64) || 'student';
         var suffix = '::' + encodeURIComponent(rawScope);
         return { dataKey: base + suffix, metaKey: metaBase + suffix, student: true };
@@ -157,10 +159,10 @@
   }
 
   function ogDraftStore(rootLike, student) {
-    try {
-      if (student && rootLike && rootLike.sessionStorage) return rootLike.sessionStorage;
-    } catch (_) {}
-    return rootLike && rootLike.localStorage ? rootLike.localStorage : null;
+    if (student) {
+      try { return (rootLike && rootLike.sessionStorage) ? rootLike.sessionStorage : null; } catch (_) { return null; }
+    }
+    try { return (rootLike && rootLike.localStorage) ? rootLike.localStorage : null; } catch (_) { return null; }
   }
 
   function ogStorageRead(rootLike, key, storeOverride) {

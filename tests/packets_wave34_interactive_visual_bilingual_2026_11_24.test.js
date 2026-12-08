@@ -38,7 +38,10 @@ describe('Wave 34: Interactive Visual Fidelity & Full Wave 2-5 Bilingual Chrome'
     const css = MANIP.EXTRA_CSS;
     expect(css).toMatch(/\.b10-flat\{width:64px;height:64px;[^}]*transparent 5px,var\(--accent\) 5px,var\(--accent\) 6px/);
     expect(css).toMatch(/\.b10-rod\{width:12px;height:64px;[^}]*transparent 5px,var\(--accent\) 5px,var\(--accent\) 6px/);
-    expect(css).toContain('@media (max-width:480px){.fb-part{min-width:34px}}');
+    // 2026-12-07: the 34px floor made twelfths overflow a phone and was removed on 2026-11-29 (wave 63 pins its absence).
+    // The parts now share the bar's width, and a phone gets smaller text inside them.
+    expect(css).toContain('.fb-part{flex:1 1 0;min-width:0;min-height:48px;');
+    expect(css).toContain('@media (max-width:480px){.fb-part{font-size:.66rem;padding:2px 0}}');
     expect(css).toMatch(/\.fb-denoms button\[aria-pressed=true\]\{[^}]*outline:none/);
 
     const built = MANIP.buildManipulativePacket({ starterId: 'b10_place_value_g2', loader: TH, homeLanguages: ['es'], stationBilingual: SB });

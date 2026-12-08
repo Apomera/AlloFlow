@@ -257,7 +257,7 @@ describe('Wave 107 Task 3: 38/64 In-Place Bilingual Family Kits (Still 64 Packs)
   it('enriches 4 existing Practice Starter Packs in place to 38/64 Bilingual Family Kits while keeping catalog at 64 packs', () => {
     const spCtx = loadModules(['packets_starter_packs.js']);
     const SP = spCtx.AlloPacketStarterPacks;
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
 
     const kits = SP.filterPacks({ features: ['Bilingual Family Kit'] });
     expect(kits.length).toBeGreaterThanOrEqual(38);

@@ -1,0 +1,74 @@
+{
+  "scs-term-character": {
+    "file": "scs-term-character.webp",
+    "alt": "A smiling orange fox wearing a red knit scarf standing happily beside a cheerful green turtle.",
+    "altSource": "vision",
+    "altHash": "img-bx3-85c17712"
+  },
+  "scs-term-setting": {
+    "file": "scs-term-setting.webp",
+    "alt": "A cozy wooden cottage with a glowing window beside two tall green pine trees under a warm golden sun and soft clouds.",
+    "altSource": "vision",
+    "altHash": "img-7uz-13afd768"
+  },
+  "scs-term-beginning": {
+    "file": "scs-term-beginning.webp",
+    "alt": "An upright opened picture book displaying a sunrise landscape with a small green flag marking the start of a winding trail.",
+    "altSource": "vision",
+    "altHash": "img-e3j-bb06d0ab"
+  },
+  "scs-term-middle": {
+    "file": "scs-term-middle.webp",
+    "alt": "A golden magnifying glass hovering over an arched wooden forest bridge to highlight tiny paw prints and bird tracks along a winding trail.",
+    "altSource": "vision",
+    "altHash": "img-wvn-1edbfc24"
+  },
+  "scs-term-ending": {
+    "file": "scs-term-ending.webp",
+    "alt": "A closed coral-and-gold hardcover storybook with an emerald ribbon bookmark resting beside a glowing golden star and sunset medallion.",
+    "altSource": "vision",
+    "altHash": "img-d1j-34bbdfd7"
+  },
+  "scs-term-illustration": {
+    "file": "scs-term-illustration.webp",
+    "alt": "An open picture book showing a hand-painted mountain, sunshine, river, and flower meadow beside a wooden paintbrush dipped in sky-blue paint.",
+    "altSource": "vision",
+    "altHash": "img-jjv-34d6d3a9"
+  },
+  "scs-term-key-detail": {
+    "file": "scs-term-key-detail.webp",
+    "alt": "A teal magnifying glass resting over an open storybook page to enlarge a bright red knit scarf and glowing golden star clue.",
+    "altSource": "vision",
+    "altHash": "img-byf-a79103df"
+  },
+  "scs-term-retell": {
+    "file": "scs-term-retell.webp",
+    "alt": "Three square story picture tiles (sunrise cottage, pine forest path, smiling golden star) linked left to right by golden arrows under a blue speech bubble.",
+    "altSource": "vision",
+    "altHash": "img-ajj-363ad6ed"
+  },
+  "scs-panel-character-vs-setting": {
+    "file": "scs-panel-character-vs-setting.webp",
+    "alt": "Split comparison: left shows a child in yellow boots, an orange fox, and a blue owl; right stacks a sunny green pine meadow above a snowy starry night cabin.",
+    "altSource": "vision",
+    "altHash": "img-xof-74aaba06"
+  },
+  "scs-panel-story-sequence": {
+    "file": "scs-panel-story-sequence.webp",
+    "alt": "Three picture-book frames linked left to right: an orange fox shivering outside a snowy burrow, walking through snowy pines with a helpful brown owl, and grinning happily in a bright red scarf beside the owl.",
+    "altSource": "vision",
+    "altHash": "img-oyv-c015363d"
+  },
+  "scs-panel-illustration-clues": {
+    "file": "scs-panel-illustration-clues.webp",
+    "alt": "An open storybook spread showing a joyful child in a yellow raincoat and red boots splashing in a rain puddle on the left page and a sunny green park with a rainbow and wagging puppy on the right page.",
+    "altSource": "vision",
+    "altHash": "img-pfb-db5802b9"
+  },
+  "scs-panel-retell-bridge": {
+    "file": "scs-panel-retell-bridge.webp",
+    "alt": "Three steps linked by golden arrows: a cottage and fox badge, a badge of three ordered tiles (sun, snowy pines, star), and a smiling child holding an open book under three picture bubbles.",
+    "altSource": "vision",
+    "altHash": "img-hgb-f6164e06"
+  }
+}

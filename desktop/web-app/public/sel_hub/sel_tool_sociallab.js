@@ -1155,7 +1155,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
   }
   function _slCrisisKey(profileId) { return 'allo_sl_crisis_v1:' + String(profileId || 'default'); }
   function _slReadCrisisRecords(profileId) {
-    var parsed = _slSafeJsonParse(_slStoreGet('localStorage', _slCrisisKey(profileId)));
+    var parsed = _slSafeJsonParse(_slStoreGet('sessionStorage', _slCrisisKey(profileId)));
     return Array.isArray(parsed) ? parsed.filter(function(r) { return r && typeof r === 'object' && typeof r.h === 'string'; }).slice(-50) : [];
   }
   function _slWriteCrisisRecord(profileId, field, textHash, layer, category) {
@@ -1164,7 +1164,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       if (recs[i].field === String(field || '') && recs[i].h === String(textHash || '')) return;
     }
     recs.push({ ts: Date.now(), field: String(field || ''), h: String(textHash || ''), layer: String(layer || ''), category: String(category || '') });
-    _slStoreSet('localStorage', _slCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
+    _slStoreSet('sessionStorage', _slCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
   }
   function _slPersistedCrisisHit(profileId, field, rawText) {
     var recs = _slReadCrisisRecords(profileId);

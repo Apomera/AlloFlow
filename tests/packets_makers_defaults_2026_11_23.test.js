@@ -139,7 +139,8 @@ describe('1. a new read-along file starts with the simple toolbar on', () => {
     const box = d.getElementById('f-simple-bar');
     expect(box.hasAttribute('checked')).toBe(true);
     const hint = box.closest('label').querySelector('small.hint').textContent;
-    expect(hint).toBe('Students see the main buttons; the others are behind More tools in the file. Untick to show every button.');
+    // 2026-12-07: "Untick" became "Uncheck" in the 2026-12-02 American-spelling pass.
+    expect(hint).toBe('Students see the main buttons; the others are behind More tools in the file. Uncheck to show every button.');
   });
 
   it('the builder alone is unchanged: a lesson that does not say has no simple bar', () => {
@@ -252,7 +253,8 @@ describe('2. the fold of rare choices is called "More options" on every maker th
   const folds = (d) => Array.from(d.querySelectorAll('details.more')).map((box) => ({
     id: box.id,
     name: box.querySelector(':scope > summary .more-name').textContent.replace(/\s+/g, ' ').trim(),
-    now: box.querySelector(':scope > summary .more-now').id,
+    // 2026-12-07: a fold may have no "now" line (Home language sound focus) or one without an id: '' then.
+    now: (box.querySelector(':scope > summary .more-now') || { id: '' }).id,
   }));
 
   it('Word Sounds: three More options folds plus inline item editor fold', () => {
@@ -260,6 +262,8 @@ describe('2. the fold of rare choices is called "More options" on every maker th
     expect(folds(pageDoc('packets-make.html'))).toEqual([
       { id: 'more-1', name: 'More options', now: 'more-1-now' },
       { id: 'more-2', name: 'More options', now: 'more-2-now' },
+      // 2026-12-07: added 2026-12-02 with the home-language sound focus.
+      { id: 'l1-sound-lens', name: 'Home language sound focus (optional)', now: '' },
       { id: 'ws-item-editor', name: 'Review & customize items', now: 'ws-item-editor-now' },
       { id: 'more-3', name: 'More options', now: 'more-3-now' },
     ]);
@@ -283,6 +287,8 @@ describe('2. the fold of rare choices is called "More options" on every maker th
     expect(folds(pageDoc('packets-read-along.html'))).toEqual([
       { id: 'custom-supports-panel', name: 'Custom notes & supports (optional)', now: 'custom-supports-now' },
       { id: 'check-questions-panel', name: 'Comprehension check-in questions (optional)', now: 'check-questions-now' },
+      // 2026-12-07: a fourth fold since 2026-12-02 (worksheet, Cornell notes, print and audio exports).
+      { id: 'ra-paper-exports', name: 'Paper, Word (.docx) & audio backups', now: '' },
       { id: 'more-supports', name: 'Reading supports and print options', now: 'more-supports-now' },
     ]);
   });

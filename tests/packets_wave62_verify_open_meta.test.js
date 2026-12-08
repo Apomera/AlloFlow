@@ -159,6 +159,8 @@ describe('Wave 62 — Assessment & Accommodation Metadata in Verify Core, Verify
       readAloudAccommodation: true,
       discontinueAfter3Errors: false,
       switchScanAvailable: true,
+      // 2026-12-07: a check with no glossary and no worked examples is marked clean since 2026-12-03 (waves 113-120 pin it).
+      checkIntegrityClean: true,
     });
 
     const lifeRep = VERIFY.verifyPacket(lifeCheck.html);
@@ -180,6 +182,8 @@ describe('Wave 62 — Assessment & Accommodation Metadata in Verify Core, Verify
       readAloudAccommodation: false,
       discontinueAfter3Errors: true,
       switchScanAvailable: true,
+      // 2026-12-07: a check with no glossary and no worked examples is marked clean since 2026-12-03 (waves 113-120 pin it).
+      checkIntegrityClean: true,
     });
 
     const mazeRep = VERIFY.verifyPacket(mazeCheck.html);
@@ -207,6 +211,8 @@ describe('Wave 62 — Assessment & Accommodation Metadata in Verify Core, Verify
       readAloudAccommodation: false,
       discontinueAfter3Errors: false,
       switchScanAvailable: true,
+      // 2026-12-07: a check with no glossary and no worked examples is marked clean since 2026-12-03 (waves 113-120 pin it).
+      checkIntegrityClean: true,
     });
     const minRep = VERIFY.verifyPacket(minimalCheck.html);
     expect([minRep.ok, minRep.result, minRep.counts.look, minRep.counts.notExpected]).toEqual([true, 'closed', 0, 0]);

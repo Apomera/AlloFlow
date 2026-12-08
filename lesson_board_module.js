@@ -3923,7 +3923,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
   var defaults = () => ({ enabled: true, style: defaultStyle });
   function readPreference(key3) {
     try {
-      const value = JSON.parse(localStorage.getItem(key3));
+      const value = JSON.parse(localStorage.getItem(key3), function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       return { enabled: value?.enabled !== false, style: typeof value?.style === "string" && value.style.trim() ? value.style.slice(0, 180) : defaultStyle };
     } catch (_) {
       return defaults();
@@ -4634,19 +4636,24 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     if (!stops.size) return null;
     return /* @__PURE__ */ React8.createElement("section", { "data-response-patterns": true }, /* @__PURE__ */ React8.createElement("h4", null, tr(t, "response_patterns", "First responses that missed")), /* @__PURE__ */ React8.createElement("p", { className: "lb-muted" }, tr(t, "response_patterns_help", "Answers that several learners shared point to a misconception worth reteaching.")), /* @__PURE__ */ React8.createElement("ul", null, [...stops.entries()].map(([id, stop]) => /* @__PURE__ */ React8.createElement("li", { key: id }, /* @__PURE__ */ React8.createElement("strong", null, stop.name), ": ", [...stop.counts.entries()].sort((a, b) => b[1] - a[1]).map(([response, count]) => tr(t, "response_pattern_item", "{response} ({count})", { response, count })).join(" \xB7 ")))));
   }
+  var _lbFtStorage = () => {
+    try {
+      if (typeof window === "undefined") return null;
+      const qm = window.__alloQrStudentMode;
+      const qrActive = qm === true || qm && typeof qm === "object" && qm.active === true;
+      if (window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true) return window.sessionStorage || null;
+      return window.localStorage || null;
+    } catch (_) {
+      return null;
+    }
+  };
   function ReportActions({ board, run, roster, context = {}, t }) {
     const [message, setMessage] = useState5(""), [error, setError] = useState5("");
     useEffect4(() => {
       setMessage("");
       setError("");
     }, [board, run, context.attemptId, context.owner]);
-    const report = learningReport(board, run, roster, { ...context, responses: readResponses((() => {
-      try {
-        return localStorage;
-      } catch (_) {
-        return null;
-      }
-    })(), context) }), hasEvidence = report.learners.some((item) => item.answered);
+    const report = learningReport(board, run, roster, { ...context, responses: readResponses(_lbFtStorage(), context) }), hasEvidence = report.learners.some((item) => item.answered);
     const perform = (fn) => {
       try {
         setError("");
@@ -4656,7 +4663,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       }
     };
     return /* @__PURE__ */ React8.createElement("details", { "data-board-report": true }, /* @__PURE__ */ React8.createElement("summary", null, tr(t, "report_title", "Save or export learning results")), /* @__PURE__ */ React8.createElement("p", null, tr(t, "report_storage_help", "Saved reports stay on this device under the current account. They are available from board setup. Downloads include the learner names shown in this review.")), !hasEvidence && /* @__PURE__ */ React8.createElement("p", null, tr(t, "report_wait", "Resolve an activity to create a learning report.")), /* @__PURE__ */ React8.createElement("div", { className: "lb-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", "data-save-board-report": true, disabled: !hasEvidence || context.preview, onClick: () => perform(() => {
-      saveReport(localStorage, context.appId, context.owner, report);
+      saveReport(_lbFtStorage(), context.appId, context.owner, report);
       setMessage(tr(t, "report_saved", "Learning report saved on this device."));
     }) }, tr(t, "report_save", "Save learning report")), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-export-board-report": "csv", disabled: !hasEvidence, onClick: () => perform(() => downloadReport(report, "csv")) }, tr(t, "report_csv", "Download results CSV")), /* @__PURE__ */ React8.createElement("button", { type: "button", "data-export-board-report": "json", disabled: !hasEvidence, onClick: () => perform(() => downloadReport(report)) }, tr(t, "report_json", "Download full report"))), context.preview && /* @__PURE__ */ React8.createElement("p", null, tr(t, "report_preview_notice", "Preview results can be downloaded but are not saved as a learner report.")), message && /* @__PURE__ */ React8.createElement("p", { role: "status" }, message), error && /* @__PURE__ */ React8.createElement("p", { role: "alert" }, error), hasEvidence && /* @__PURE__ */ React8.createElement(ReportPreview, { report, t }));
   }
@@ -4670,7 +4677,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     useBoardEscape(group, dismiss, !!removing);
     const refresh = () => {
       try {
-        setReports(readReports(localStorage, appId, owner));
+        setReports(readReports(_lbFtStorage(), appId, owner));
         setError("");
       } catch (failure) {
         setReports([]);
@@ -4701,7 +4708,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       trigger.current = event.currentTarget;
       setRemoving(report);
     } }, tr(t, "report_remove", "Remove saved report"))))), loadedScope === scope && removing && /* @__PURE__ */ React8.createElement("div", { ref: group, role: "group", className: "lb-notice", "aria-label": tr(t, "report_remove_title", "Remove this learning report?") }, /* @__PURE__ */ React8.createElement("p", null, tr(t, "report_remove_help", "Remove this saved report from this device? The board and saved game are kept.")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => action(() => {
-      setReports(removeReport(localStorage, appId, owner, removing));
+      setReports(removeReport(_lbFtStorage(), appId, owner, removing));
       setRemoving(null);
       summary.current?.focus();
     }) }, tr(t, "report_remove_confirm", "Remove report")), /* @__PURE__ */ React8.createElement("button", { type: "button", ref: cancel, onClick: dismiss }, tr(t, "cancel", "Cancel"))));
@@ -5006,7 +5013,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     return text3.then(parseBoardFile);
   }
   function downloadBoardFile(board, source, language, support) {
-    const text3 = exportBoardFile(board, source, language, support), blob = new Blob([text3], { type: "application/json" }), url = URL.createObjectURL(blob), link = document.createElement("a");
+    const text3 = exportBoardFile(board, source, language, support), blob = new Blob([text3], { type: "application/json;charset=utf-8" }), url = URL.createObjectURL(blob), link = document.createElement("a");
     link.href = url;
     link.download = boardFileName(board.title);
     try {
@@ -5014,7 +5021,12 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       link.click();
     } finally {
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {
+        }
+      }, 1500);
     }
   }
 
@@ -5827,8 +5839,71 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
   // lesson_board_replay_ui.jsx
   var React18 = window.React;
   var lbMd5 = () => window.AlloModules?.QuizView?.markdown || { inline: (v) => v == null ? "" : String(v), block: (v) => v == null || v === "" ? null : React18.createElement("p", null, String(v)), plain: (v) => v == null ? "" : String(v) };
-  function TransferPractice({ board, replay: replay2, onChange, disabled, t }) {
-    return /* @__PURE__ */ React18.createElement("section", { "data-replay-transfer": true }, /* @__PURE__ */ React18.createElement("h4", null, tr(t, "transfer_practice_title", "Use the idea in a new situation")), /* @__PURE__ */ React18.createElement("p", null, tr(t, "transfer_practice_help", "Create your own example for one of these concepts. Explain what stays the same and what changes. This is an unscored transfer response; the game results stay unchanged.")), replayTransfer(board, replay2).map(({ concept, example, reviewed }) => /* @__PURE__ */ React18.createElement("fieldset", { key: concept.id, disabled }, /* @__PURE__ */ React18.createElement("legend", null, concept.name), /* @__PURE__ */ React18.createElement("label", null, tr(t, "transfer_practice_example", "New example and explanation"), /* @__PURE__ */ React18.createElement("textarea", { maxLength: 2e3, value: example, onChange: (event) => onChange({ ...replay2, transfer: { ...replay2.transfer, [concept.id]: { example: event.target.value, reviewed: false } } }) })), /* @__PURE__ */ React18.createElement("details", null, /* @__PURE__ */ React18.createElement("summary", null, tr(t, "transfer_practice_evidence", "Compare with the lesson evidence")), board.locations.filter((node) => node.conceptId === concept.id && replay2.targetIds.includes(node.id)).map((node) => /* @__PURE__ */ React18.createElement("div", { key: node.id }, /* @__PURE__ */ React18.createElement("div", null, lbMd5().block(node.explanation)), /* @__PURE__ */ React18.createElement("blockquote", null, lbMd5().inline(node.sourceQuote))))), /* @__PURE__ */ React18.createElement("label", null, /* @__PURE__ */ React18.createElement("input", { type: "checkbox", checked: reviewed, disabled: !example.trim() || disabled, onChange: (event) => onChange({ ...replay2, transfer: { ...replay2.transfer, [concept.id]: { example, reviewed: event.target.checked } } }) }), tr(t, "transfer_practice_review", "I explained the connection and checked it against the lesson evidence.")), reviewed && /* @__PURE__ */ React18.createElement("p", { role: "status" }, tr(t, "transfer_practice_reviewed", "Self-review recorded. A teacher can discuss the reasoning with you; no correctness score was assigned.")))));
+  var _LB_REPLAY_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _LB_REPLAY_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _LB_REPLAY_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var _LB_REPLAY_CRISIS_MSG = "It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.";
+  function _lbReplayScreenCrisis(raw, onSafetyFlag) {
+    let s = String(raw == null ? "" : raw);
+    try {
+      s = s.normalize("NFKC");
+    } catch (_) {
+    }
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, "").trim();
+    if (!s) return null;
+    let hit = null;
+    const flagFn = typeof onSafetyFlag === "function" ? onSafetyFlag : null;
+    try {
+      if (typeof window !== "undefined") {
+        if (window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
+          const sr = window.SelHub.safeRehearseCheck(s, { toolId: "lesson_board_replay", onSafetyFlag: flagFn });
+          if (sr && (sr.action === "block" || sr.action === "crisis" || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+        }
+        if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === "function") {
+          const sc = window.SelHub.scanForCrisis(s);
+          if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+        }
+        if (!hit) {
+          const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker || null;
+          if (checker && typeof checker.check === "function") {
+            const res = checker.check(s);
+            hit = Array.isArray(res) ? res.find((f) => f && (f.severity === "critical" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others")) : res && (res.severity === "critical" || res.action === "block" || res.blocked === true || res.crisis === true) ? res : null;
+          }
+        }
+      }
+    } catch (_) {
+    }
+    if (!hit) {
+      if (_LB_REPLAY_CRISIS_SELF_RE.test(s)) hit = { category: "self_harm", severity: "critical" };
+      else if (_LB_REPLAY_CRISIS_ABUSE_RE.test(s)) hit = { category: "abuse_disclosure", severity: "critical" };
+      else if (_LB_REPLAY_CRISIS_OTHERS_RE.test(s)) hit = { category: "harm_to_others", severity: "critical" };
+    }
+    if (hit) {
+      if (flagFn) {
+        try {
+          flagFn({ tool: "lesson_board_replay", source: "lesson_board_replay", category: hit.category || "self_harm", severity: "critical", context: s.slice(0, 120), timestamp: Date.now() });
+        } catch (_) {
+        }
+      }
+      try {
+        if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.showCrisisModal === "function") window.SelHub.showCrisisModal({ toolName: "Lesson Board Transfer Practice", contentSnippet: s.slice(0, 200) });
+      } catch (_) {
+      }
+      return { blocked: true, category: hit.category || "self_harm", message: _LB_REPLAY_CRISIS_MSG };
+    }
+    return null;
+  }
+  function TransferPractice({ board, replay: replay2, onChange, disabled, onSafetyFlag = null, t }) {
+    const [crisisNotice, setCrisisNotice] = React18.useState(""), lastCrisisRef = React18.useRef("");
+    return /* @__PURE__ */ React18.createElement("section", { "data-replay-transfer": true }, /* @__PURE__ */ React18.createElement("h4", null, tr(t, "transfer_practice_title", "Use the idea in a new situation")), /* @__PURE__ */ React18.createElement("p", null, tr(t, "transfer_practice_help", "Create your own example for one of these concepts. Explain what stays the same and what changes. This is an unscored transfer response; the game results stay unchanged.")), crisisNotice && /* @__PURE__ */ React18.createElement("div", { role: "alert", "data-lb-replay-crisis": "true", className: "lb-notice" }, crisisNotice), replayTransfer(board, replay2).map(({ concept, example, reviewed }) => /* @__PURE__ */ React18.createElement("fieldset", { key: concept.id, disabled }, /* @__PURE__ */ React18.createElement("legend", null, concept.name), /* @__PURE__ */ React18.createElement("label", null, tr(t, "transfer_practice_example", "New example and explanation"), /* @__PURE__ */ React18.createElement("textarea", { maxLength: 2e3, value: example, onChange: (event) => {
+      const val = event.target.value;
+      const c = _lbReplayScreenCrisis(val, val !== lastCrisisRef.current ? onSafetyFlag : null);
+      if (c) {
+        lastCrisisRef.current = val;
+        setCrisisNotice(c.message);
+      } else if (crisisNotice) setCrisisNotice("");
+      onChange({ ...replay2, transfer: { ...replay2.transfer, [concept.id]: { example: val, reviewed: false } } });
+    } })), /* @__PURE__ */ React18.createElement("details", null, /* @__PURE__ */ React18.createElement("summary", null, tr(t, "transfer_practice_evidence", "Compare with the lesson evidence")), board.locations.filter((node) => node.conceptId === concept.id && replay2.targetIds.includes(node.id)).map((node) => /* @__PURE__ */ React18.createElement("div", { key: node.id }, /* @__PURE__ */ React18.createElement("div", null, lbMd5().block(node.explanation)), /* @__PURE__ */ React18.createElement("blockquote", null, lbMd5().inline(node.sourceQuote))))), /* @__PURE__ */ React18.createElement("label", null, /* @__PURE__ */ React18.createElement("input", { type: "checkbox", checked: reviewed, disabled: !example.trim() || disabled, onChange: (event) => onChange({ ...replay2, transfer: { ...replay2.transfer, [concept.id]: { example, reviewed: event.target.checked } } }) }), tr(t, "transfer_practice_review", "I explained the connection and checked it against the lesson evidence.")), reviewed && /* @__PURE__ */ React18.createElement("p", { role: "status" }, tr(t, "transfer_practice_reviewed", "Self-review recorded. A teacher can discuss the reasoning with you; no correctness score was assigned.")))));
   }
   function AdaptiveReplay({ board, run, uid, role = "solo", support, showImages = true, value, onChange, disabled = false, Activity: Activity2, onShare, t }) {
     const [local, setLocal] = React18.useState(null), [length, setLength] = React18.useState(3), [focus, setFocus] = React18.useState(0), heading = React18.useRef(null), feedback = React18.useRef(null), replay2 = prepareReplay(board, run, onChange ? value : local), state = replay2 ? replayState(board, replay2) : null;
@@ -7965,7 +8040,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       if (!planRequest || planRequest.id === appliedRequest.current || planRequest.key !== key3 || !available) return;
       appliedRequest.current = planRequest.id;
       if (!Array.isArray(planRequest.plans) || planRequest.plans.length !== 2 || !planRequest.plans.every((entries) => Array.isArray(entries) && entries.length > 0 && entries.length <= PLAN_LIMIT)) return;
-      const base2 = planningBase(run), requested = JSON.parse(JSON.stringify(planRequest.plans));
+      const base2 = planningBase(run), requested = JSON.parse(JSON.stringify(planRequest.plans), function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      });
       if (requested.some((entries) => {
         const result = simulatePlan(board, base2, entries);
         return result.status === "invalid" || result.steps.length !== entries.length;
@@ -7978,7 +8055,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     }, [planRequest, key3, available]);
     const route = editable && isOpen && plan?.status !== "invalid" ? plan?.steps.map((step) => step.id) || [] : [], routeKey2 = JSON.stringify(route);
     React43.useEffect(() => {
-      routeCallback.current?.(JSON.parse(routeKey2));
+      routeCallback.current?.(JSON.parse(routeKey2, function(k, v) {
+        return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+      }));
     }, [routeKey2]);
     React43.useEffect(() => () => routeCallback.current?.([]), []);
     const title = (index) => index === 0 ? tr(t, "sandbox_plan_a", "Plan A") : tr(t, "sandbox_plan_b", "Plan B");
@@ -8070,7 +8149,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
   var escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   function learningHTML(model, { lang = "en", dir = "ltr" } = {}) {
     const language = /^[a-z]{2,3}(?:-[a-z0-9]{2,8}){0,2}$/i.test(lang) ? lang : "en", direction = dir === "rtl" ? "rtl" : "ltr";
-    return '<!doctype html><html lang="' + language + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>' + escape(model.title) + "</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{margin:0;color:#20243d;background:#fff;font:16px/1.5 system-ui,sans-serif}main,body>footer{max-width:860px;margin:auto;padding:28px;overflow-wrap:anywhere}h1{font-size:1.65rem;line-height:1.25}h2{font-size:1.2rem;border-bottom:1px solid #778198;padding-bottom:8px;margin-top:28px}p,li,blockquote{white-space:pre-wrap}blockquote{border-inline-start:3px solid #778198;margin:16px 0;padding-inline-start:14px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:start;border:1px solid #778198;padding:8px;vertical-align:top;overflow-wrap:anywhere}th{background:#eeebfc}body>footer{margin-top:4px;border-top:1px solid #778198;padding-top:12px;font-size:.9rem;color:#475569}section{margin-bottom:22px}:focus-visible{outline:3px solid #3730a3;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){th,td,blockquote,h2,footer{border-color:CanvasText}}@media(max-width:480px){main,body>footer{padding:16px}th,td{font-size:.85rem;padding:6px}}@page{margin:16mm}@media print{main,body>footer{max-width:none;padding:0}body{font-size:11pt}h1,h2{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}p,li{orphans:3;widows:3}body>footer{font-size:9pt}}</style></head><body><main><header><h1>" + escape(model.title) + "</h1><p>" + escape(model.subtitle) + "</p>" + (model.name ? "<p><strong>" + escape(model.nameLabel) + ": </strong>" + escape(model.name) + "</p>" : "") + "<p>" + escape(model.context) + "</p></header>" + model.sections.map((section) => "<section><h2>" + escape(section.heading) + "</h2>" + (section.paragraphs || []).map((text3) => "<p>" + escape(text3) + "</p>").join("") + (section.items?.length ? "<ul>" + section.items.map((text3) => "<li>" + escape(text3) + "</li>").join("") + "</ul>" : "") + (section.rows ? "<table><thead><tr>" + section.headers.map((text3) => '<th scope="col">' + escape(text3) + "</th>").join("") + "</tr></thead><tbody>" + section.rows.map((row) => "<tr>" + row.map((text3) => "<td>" + escape(text3) + "</td>").join("") + "</tr>").join("") + "</tbody></table>" : "") + (section.quote ? "<blockquote>" + escape(section.quote) + "</blockquote>" : "") + "</section>").join("") + "</main><footer>" + escape(model.footer) + "</footer></body></html>";
+    return '<!doctype html><html lang="' + language + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; object-src &#39;none&#39;; connect-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>' + escape(model.title) + "</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{margin:0;color:#20243d;background:#fff;font:16px/1.5 system-ui,sans-serif}main,body>footer{max-width:860px;margin:auto;padding:28px;overflow-wrap:anywhere}h1{font-size:1.65rem;line-height:1.25}h2{font-size:1.2rem;border-bottom:1px solid #778198;padding-bottom:8px;margin-top:28px}p,li,blockquote{white-space:pre-wrap}blockquote{border-inline-start:3px solid #778198;margin:16px 0;padding-inline-start:14px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:start;border:1px solid #778198;padding:8px;vertical-align:top;overflow-wrap:anywhere}th{background:#eeebfc}body>footer{margin-top:4px;border-top:1px solid #778198;padding-top:12px;font-size:.9rem;color:#475569}section{margin-bottom:22px}:focus-visible{outline:3px solid #3730a3;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){th,td,blockquote,h2,footer{border-color:CanvasText}}@media(max-width:480px){main,body>footer{padding:16px}th,td{font-size:.85rem;padding:6px}}@page{margin:16mm}@media print{main,body>footer{max-width:none;padding:0}body{font-size:11pt}h1,h2{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}p,li{orphans:3;widows:3}body>footer{font-size:9pt}}</style></head><body><main><header><h1>" + escape(model.title) + "</h1><p>" + escape(model.subtitle) + "</p>" + (model.name ? "<p><strong>" + escape(model.nameLabel) + ": </strong>" + escape(model.name) + "</p>" : "") + "<p>" + escape(model.context) + "</p></header>" + model.sections.map((section) => "<section><h2>" + escape(section.heading) + "</h2>" + (section.paragraphs || []).map((text3) => "<p>" + escape(text3) + "</p>").join("") + (section.items?.length ? "<ul>" + section.items.map((text3) => "<li>" + escape(text3) + "</li>").join("") + "</ul>" : "") + (section.rows ? "<table><thead><tr>" + section.headers.map((text3) => '<th scope="col">' + escape(text3) + "</th>").join("") + "</tr></thead><tbody>" + section.rows.map((row) => "<tr>" + row.map((text3) => "<td>" + escape(text3) + "</td>").join("") + "</tr>").join("") + "</tbody></table>" : "") + (section.quote ? "<blockquote>" + escape(section.quote) + "</blockquote>" : "") + "</section>").join("") + "</main><footer>" + escape(model.footer) + "</footer></body></html>";
   }
   function downloadLearningFile(contents, format = "html", name = "lesson-board-learning") {
     const safeName = String(name || "lesson-board-learning").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/\.{2,}/g, "-").replace(/^[.-]+|[.-]+$/g, "").slice(0, 80) || "lesson-board-learning";
@@ -8141,8 +8220,62 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
   // lesson_board_finale_ui.jsx
   var React46 = window.React;
   var lbMd10 = () => window.AlloModules?.QuizView?.markdown || { inline: (v) => v == null ? "" : String(v), block: (v) => v == null || v === "" ? null : React46.createElement("p", null, String(v)), plain: (v) => v == null ? "" : String(v) };
-  function BoardFinale({ board, run, value, onChange, disabled = false, role = "solo", preview = false, t }) {
-    const review = finaleReview(board, run, value), draft = review.draft, progress = derive(board, run), heading = React46.useRef(null), feedback = React46.useRef(null), [error, setError] = React46.useState(""), [focusFeedback, setFocusFeedback] = React46.useState(0);
+  var _LB_FINALE_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _LB_FINALE_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _LB_FINALE_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var _LB_FINALE_CRISIS_MSG = "It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.";
+  function _lbFinaleScreenCrisis(raw, onSafetyFlag) {
+    let s = String(raw == null ? "" : raw);
+    try {
+      s = s.normalize("NFKC");
+    } catch (_) {
+    }
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, "").trim();
+    if (!s) return null;
+    let hit = null;
+    const flagFn = typeof onSafetyFlag === "function" ? onSafetyFlag : null;
+    try {
+      if (typeof window !== "undefined") {
+        if (window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
+          const sr = window.SelHub.safeRehearseCheck(s, { toolId: "lesson_board_finale", onSafetyFlag: flagFn });
+          if (sr && (sr.action === "block" || sr.action === "crisis" || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+        }
+        if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === "function") {
+          const sc = window.SelHub.scanForCrisis(s);
+          if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+        }
+        if (!hit) {
+          const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker || null;
+          if (checker && typeof checker.check === "function") {
+            const res = checker.check(s);
+            hit = Array.isArray(res) ? res.find((f) => f && (f.severity === "critical" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others")) : res && (res.severity === "critical" || res.action === "block" || res.blocked === true || res.crisis === true) ? res : null;
+          }
+        }
+      }
+    } catch (_) {
+    }
+    if (!hit) {
+      if (_LB_FINALE_CRISIS_SELF_RE.test(s)) hit = { category: "self_harm", severity: "critical" };
+      else if (_LB_FINALE_CRISIS_ABUSE_RE.test(s)) hit = { category: "abuse_disclosure", severity: "critical" };
+      else if (_LB_FINALE_CRISIS_OTHERS_RE.test(s)) hit = { category: "harm_to_others", severity: "critical" };
+    }
+    if (hit) {
+      if (flagFn) {
+        try {
+          flagFn({ tool: "lesson_board_finale", source: "lesson_board_finale", category: hit.category || "self_harm", severity: "critical", context: s.slice(0, 120), timestamp: Date.now() });
+        } catch (_) {
+        }
+      }
+      try {
+        if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.showCrisisModal === "function") window.SelHub.showCrisisModal({ toolName: "Lesson Board Finale", contentSnippet: s.slice(0, 200) });
+      } catch (_) {
+      }
+      return { blocked: true, category: hit.category || "self_harm", message: _LB_FINALE_CRISIS_MSG };
+    }
+    return null;
+  }
+  function BoardFinale({ board, run, value, onChange, disabled = false, role = "solo", preview = false, onSafetyFlag = null, t }) {
+    const review = finaleReview(board, run, value), draft = review.draft, progress = derive(board, run), heading = React46.useRef(null), feedback = React46.useRef(null), [error, setError] = React46.useState(""), [crisisNotice, setCrisisNotice] = React46.useState(""), lastCrisisRef = React46.useRef(""), [focusFeedback, setFocusFeedback] = React46.useState(0);
     React46.useEffect(() => {
       if (focusFeedback) feedback.current?.focus();
     }, [focusFeedback]);
@@ -8150,6 +8283,13 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     const update2 = (patch) => {
       if (!disabled) {
         setError("");
+        if (typeof patch.explanation === "string") {
+          const c = _lbFinaleScreenCrisis(patch.explanation, patch.explanation !== lastCrisisRef.current ? onSafetyFlag : null);
+          if (c) {
+            lastCrisisRef.current = patch.explanation;
+            setCrisisNotice(c.message);
+          } else if (crisisNotice) setCrisisNotice("");
+        }
         onChange(prepareFinale(board, run, { ...draft, ...patch, reviewed: false }));
       }
     };
@@ -8196,9 +8336,14 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       if (!foundCards.length) return null;
       return /* @__PURE__ */ React46.createElement("details", { "data-finale-discoveries": true }, /* @__PURE__ */ React46.createElement("summary", null, tr(t, "finale_discoveries", "Field notes from your Discovery Cards ({count})", { count: foundCards.length })), /* @__PURE__ */ React46.createElement("ul", null, foundCards.map((card) => /* @__PURE__ */ React46.createElement("li", { key: card.id }, /* @__PURE__ */ React46.createElement("strong", null, card.title), ": ", lbMd10().inline(card.text)))));
     })()), /* @__PURE__ */ React46.createElement("fieldset", { disabled }, /* @__PURE__ */ React46.createElement("legend", null, tr(t, "finale_plan_step", "3. Explain the investigation plan")), /* @__PURE__ */ React46.createElement("label", null, tr(t, "finale_response_mode", "How will you explain your plan?"), /* @__PURE__ */ React46.createElement("select", { "data-finale-mode": true, value: draft.mode, onChange: (event) => update2({ mode: event.target.value, oralConfirmed: false }) }, /* @__PURE__ */ React46.createElement("option", { value: "text" }, tr(t, "finale_write", "Write my explanation")), /* @__PURE__ */ React46.createElement("option", { value: "oral" }, tr(t, "finale_oral", "Explain aloud or with my communication tools")))), /* @__PURE__ */ React46.createElement("details", null, /* @__PURE__ */ React46.createElement("summary", null, tr(t, "finale_starters", "Sentence starters and review prompts")), /* @__PURE__ */ React46.createElement("p", null, tr(t, "finale_starter_project", "Our construction helps the team by\u2026")), /* @__PURE__ */ React46.createElement("p", null, tr(t, "finale_starter_connection", "The evidence at the two locations connects because\u2026")), /* @__PURE__ */ React46.createElement("p", null, tr(t, "finale_starter_investigation", "To investigate this connection, the new team could\u2026"))), draft.mode === "text" ? /* @__PURE__ */ React46.createElement("label", null, tr(t, "finale_explanation", "My plan and evidence"), /* @__PURE__ */ React46.createElement("textarea", { "data-finale-explanation": true, maxLength: FINALE_TEXT_LIMIT, value: draft.explanation, onChange: (event) => update2({ explanation: event.target.value }) }), /* @__PURE__ */ React46.createElement("small", null, tr(t, "finale_length", "{count}/{limit} characters", { count: draft.explanation.length, limit: FINALE_TEXT_LIMIT }))) : /* @__PURE__ */ React46.createElement(React46.Fragment, null, /* @__PURE__ */ React46.createElement("p", null, tr(t, "finale_oral_help", "Use speech, signing, a drawing, or your communication tools. No microphone or recording is needed. Explain the construction, the evidence connection, and what the team could investigate.")), /* @__PURE__ */ React46.createElement("label", { className: "lb-row" }, /* @__PURE__ */ React46.createElement("input", { style: { width: "auto" }, type: "checkbox", "data-finale-oral-confirmed": true, checked: draft.oralConfirmed, onChange: (event) => update2({ oralConfirmed: event.target.checked }) }), /* @__PURE__ */ React46.createElement("span", { style: { flex: "1 1 0", minWidth: 0 } }, tr(t, "finale_oral_done", "I have explained my plan.")))), /* @__PURE__ */ React46.createElement("p", null, tr(t, "finale_self_review", "Review your explanation:")), [["connection", tr(t, "finale_check_connection", "I connected the two lesson concepts.")], ["evidence", tr(t, "finale_check_evidence", "I used evidence from both selected locations.")], ["purpose", tr(t, "finale_check_purpose", "I explained how the construction helps the new team investigate.")]].map(([id, label]) => /* @__PURE__ */ React46.createElement("label", { className: "lb-row", key: id }, /* @__PURE__ */ React46.createElement("input", { style: { width: "auto" }, type: "checkbox", "data-finale-check": id, checked: draft.checks[id], onChange: (event) => update2({ checks: { ...draft.checks, [id]: event.target.checked } }) }), /* @__PURE__ */ React46.createElement("span", { style: { flex: "1 1 0", minWidth: 0 } }, label)))), /* @__PURE__ */ React46.createElement("div", { className: "lb-row" }, /* @__PURE__ */ React46.createElement("button", { type: "button", className: "lb-primary", "data-review-finale": true, disabled, onClick: () => {
+      const c = _lbFinaleScreenCrisis(draft.explanation, onSafetyFlag);
+      if (c) {
+        setCrisisNotice(c.message);
+        return;
+      }
       onChange({ ...draft, reviewed: true });
       setFocusFeedback((n) => n + 1);
-    } }, tr(t, "finale_review", "Review my plan")), /* @__PURE__ */ React46.createElement("button", { type: "button", "data-download-readable-finale": true, onClick: readable }, tr(t, "finale_readable_download", "Download readable plan")), /* @__PURE__ */ React46.createElement("button", { type: "button", "data-download-finale": true, onClick: download }, tr(t, "finale_download_data", "Download plan data (JSON)"))), draft.reviewed && /* @__PURE__ */ React46.createElement("section", { "data-finale-feedback": true }, /* @__PURE__ */ React46.createElement("h4", { ref: feedback, tabIndex: -1 }, review.complete ? tr(t, "finale_finished", "Your plan is ready to discuss") : tr(t, "finale_revise", "Strengthen your plan")), /* @__PURE__ */ React46.createElement("p", { role: "status" }, review.complete ? tr(t, "finale_success", "Board rules and evidence choices checked. You have completed your self-review.") : tr(t, "finale_feedback_help", "Use the feedback below, revise your choices, then review again.")), /* @__PURE__ */ React46.createElement("ul", null, /* @__PURE__ */ React46.createElement("li", null, review.rules ? tr(t, "finale_rule_ok", "Your selected effect matches the construction.") : project ? tr(t, "finale_rule_fix", "Revisit the construction effect: {effect}", { effect }) : tr(t, "finale_project_missing", "Choose a completed construction and its effect.")), /* @__PURE__ */ React46.createElement("li", null, review.connections ? tr(t, "finale_connection_ok", "Your evidence covers two different lesson concepts.") : tr(t, "finale_connection_fix", "Choose two explored locations with different concept labels.")), /* @__PURE__ */ React46.createElement("li", null, review.response ? tr(t, "finale_response_ok", "Your explanation is included or marked as explained.") : tr(t, "finale_response_fix", "Write your plan, or explain it using your communication tools and mark it as explained.")), /* @__PURE__ */ React46.createElement("li", null, review.selfReview ? tr(t, "finale_checks_ok", "You checked your connection, evidence, and construction purpose.") : tr(t, "finale_checks_fix", "Review your explanation against each of the three prompts before checking them."))), /* @__PURE__ */ React46.createElement("p", { className: "lb-muted" }, tr(t, "finale_feedback_scope", "These checks verify the board rule and your selected evidence. The meaning of your explanation needs your own or your teacher\u2019s review; it is not automatically graded.")), /* @__PURE__ */ React46.createElement("p", null, tr(t, "finale_discuss", "Discuss: How would your investigation change if the team used a different construction?"))), error && /* @__PURE__ */ React46.createElement("p", { role: "alert" }, error)));
+    } }, tr(t, "finale_review", "Review my plan")), /* @__PURE__ */ React46.createElement("button", { type: "button", "data-download-readable-finale": true, onClick: readable }, tr(t, "finale_readable_download", "Download readable plan")), /* @__PURE__ */ React46.createElement("button", { type: "button", "data-download-finale": true, onClick: download }, tr(t, "finale_download_data", "Download plan data (JSON)"))), crisisNotice && /* @__PURE__ */ React46.createElement("div", { role: "alert", "data-lb-finale-crisis": "true", className: "lb-notice" }, crisisNotice), draft.reviewed && /* @__PURE__ */ React46.createElement("section", { "data-finale-feedback": true }, /* @__PURE__ */ React46.createElement("h4", { ref: feedback, tabIndex: -1 }, review.complete ? tr(t, "finale_finished", "Your plan is ready to discuss") : tr(t, "finale_revise", "Strengthen your plan")), /* @__PURE__ */ React46.createElement("p", { role: "status" }, review.complete ? tr(t, "finale_success", "Board rules and evidence choices checked. You have completed your self-review.") : tr(t, "finale_feedback_help", "Use the feedback below, revise your choices, then review again.")), /* @__PURE__ */ React46.createElement("ul", null, /* @__PURE__ */ React46.createElement("li", null, review.rules ? tr(t, "finale_rule_ok", "Your selected effect matches the construction.") : project ? tr(t, "finale_rule_fix", "Revisit the construction effect: {effect}", { effect }) : tr(t, "finale_project_missing", "Choose a completed construction and its effect.")), /* @__PURE__ */ React46.createElement("li", null, review.connections ? tr(t, "finale_connection_ok", "Your evidence covers two different lesson concepts.") : tr(t, "finale_connection_fix", "Choose two explored locations with different concept labels.")), /* @__PURE__ */ React46.createElement("li", null, review.response ? tr(t, "finale_response_ok", "Your explanation is included or marked as explained.") : tr(t, "finale_response_fix", "Write your plan, or explain it using your communication tools and mark it as explained.")), /* @__PURE__ */ React46.createElement("li", null, review.selfReview ? tr(t, "finale_checks_ok", "You checked your connection, evidence, and construction purpose.") : tr(t, "finale_checks_fix", "Review your explanation against each of the three prompts before checking them."))), /* @__PURE__ */ React46.createElement("p", { className: "lb-muted" }, tr(t, "finale_feedback_scope", "These checks verify the board rule and your selected evidence. The meaning of your explanation needs your own or your teacher\u2019s review; it is not automatically graded.")), /* @__PURE__ */ React46.createElement("p", null, tr(t, "finale_discuss", "Discuss: How would your investigation change if the team used a different construction?"))), error && /* @__PURE__ */ React46.createElement("p", { role: "alert" }, error)));
   }
 
   // lesson_board_guide.js
@@ -8260,7 +8405,11 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     const summary = learningSummary(board, run, roster);
     const responses = reportContext ? readResponses((() => {
       try {
-        return window.localStorage;
+        if (typeof window === "undefined") return null;
+        const qm = window.__alloQrStudentMode;
+        const qrActive = qm === true || qm && typeof qm === "object" && qm.active === true;
+        if (window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true) return window.sessionStorage || null;
+        return window.localStorage || null;
       } catch (_) {
         return null;
       }
@@ -8753,7 +8902,9 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       try {
         const raw = sessionStorage.getItem(workspaceKey);
         if (raw && raw.length >= 5e4) throw Error("Workspace exceeds the supported size");
-        const saved = raw ? JSON.parse(raw) : null;
+        const saved = raw ? JSON.parse(raw, function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        }) : null;
         return { value: soloWorkspace(board, run, saved?.board === JSON.stringify(board) ? saved : null) };
       } catch (_) {
         return { value: soloWorkspace(board, run, null), warning: true };
@@ -9359,9 +9510,21 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
   }
 
   // lesson_board_source.jsx
+  var _lbIsSharedStudentDevice = () => {
+    try {
+      if (typeof window === "undefined") return false;
+      const qm = window.__alloQrStudentMode;
+      const qrActive = qm === true || qm && typeof qm === "object" && qm.active === true;
+      return window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true;
+    } catch (_) {
+      return false;
+    }
+  };
   var deviceStorage = () => {
     try {
-      return window.localStorage;
+      if (typeof window === "undefined") return null;
+      if (_lbIsSharedStudentDevice()) return window.sessionStorage || null;
+      return window.localStorage || null;
     } catch (_) {
       return null;
     }
@@ -9467,7 +9630,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     scopeRef.current = scope;
     const boardSupport = React57.useMemo(() => {
       try {
-        return providedSupport !== void 0 ? prepareSupport(providedSupport, board) : readSupport(localStorage, board, appId, uid).support;
+        return providedSupport !== void 0 ? prepareSupport(providedSupport, board) : readSupport(deviceStorage(), board, appId, uid).support;
       } catch (_) {
         return null;
       }
@@ -9479,7 +9642,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       } catch (_) {
       }
       try {
-        return readSolo(localStorage, board, appId, uid, legacy);
+        return readSolo(deviceStorage(), board, appId, uid, legacy);
       } catch (_) {
         return { status: "unavailable", revision: void 0 };
       }
@@ -9510,7 +9673,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       }
       let saved;
       try {
-        saved = saveSolo(localStorage, board, appId, uid, { run: next.run, workspace: next.workspace, reportAttemptId: next.reportAttemptId, expectedRevision: options.revision !== void 0 ? options.revision : current.current.revision });
+        saved = saveSolo(deviceStorage(), board, appId, uid, { run: next.run, workspace: next.workspace, reportAttemptId: next.reportAttemptId, expectedRevision: options.revision !== void 0 ? options.revision : current.current.revision });
       } catch (_) {
         saved = { status: "unavailable" };
       }
@@ -9596,21 +9759,27 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       if (scopeRef.current === scope && !confirm && !["corrupt", "conflict"].includes(current.current.status)) persist({ ...current.current, workspace });
     }, onMove: (id, funding, route) => action((run) => merge(run, begin(board, run, id, funding, route))), onAnswer: answer, onRetry: () => action((run) => merge(run, retry(board, run))), onFieldChoice: (choice) => action((run) => merge(run, chooseFieldOpportunity(board, run, choice))), onAdvance: () => action((run) => merge(run, advance(board, run))), t }));
   }
+  var _lbAiUsable = (kind, fn) => {
+    try {
+      if (typeof fn !== "function" || fn._alloQrBlocked === true) return false;
+      if (typeof window !== "undefined") {
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+        const qm = window.__alloQrStudentMode;
+        if (qm === true || qm && typeof qm === "object" && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === "off" || qm.allowAi === false || qm.aiEnabled === false)) return false;
+        const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp && typeof mp === "object" && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === "disabled" || mp.mode === "off" || Array.isArray(mp.connections) && mp.connections.length === 0)) return false;
+        const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+        if (sp && typeof sp === "object" && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || typeof sp.isAiHidden === "function" && sp.isAiHidden() || typeof sp.isAiAllowed === "function" && !sp.isAiAllowed(kind || "text"))) return false;
+        if (typeof window.__alloAiUsable === "function") return !!window.__alloAiUsable(kind || "text", fn);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
   function LessonBoardSetup({ inputText, generatedContent, language: requestedLanguage = "English", callGemini, callImagen, history = [], user, appId, activeSessionCode, sessionData, allowLive = true, onClose, onLaunched, t }) {
-    const textAi = (() => {
-      try {
-        if (typeof window !== "undefined" && typeof window.__alloAiUsable === "function") return window.__alloAiUsable("text", callGemini);
-      } catch (_) {
-      }
-      return typeof callGemini === "function" && !callGemini._alloQrBlocked && !(typeof window !== "undefined" && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
-    })();
-    const sceneryImagen = (() => {
-      try {
-        if (typeof window !== "undefined" && typeof window.__alloAiUsable === "function") return window.__alloAiUsable("images", callImagen);
-      } catch (_) {
-      }
-      return typeof callImagen === "function" && !callImagen._alloQrBlocked && !(typeof window !== "undefined" && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
-    })() ? callImagen : null;
+    const textAi = _lbAiUsable("text", callGemini);
+    const sceneryImagen = _lbAiUsable("images", callImagen) ? callImagen : null;
     const [useClassRoles, setUseClassRoles] = useState12(false);
     const [playStyle, setPlayStyle] = useState12("tabletop");
     const [importContext, setImportContext] = useState12(null), nativeSource = sourceText(inputText, generatedContent), nativeScope = requestedLanguage + ":" + nativeSource, nativeScopeRef = useRef10(nativeScope);
@@ -9644,7 +9813,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
     const keepSupport = (valid) => {
       if (!support) return;
       if (!hasSupport(support) && supportState?.revision === null) return;
-      const saved = saveSupport(localStorage, valid, appId, user?.uid || "local", support, supportState?.revision);
+      const saved = saveSupport(deviceStorage(), valid, appId, user?.uid || "local", support, supportState?.revision);
       receiveSupport(saved.support, saved.revision, valid);
     };
     useEffect11(() => {
@@ -10022,7 +10191,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
           legacy = sessionStorage;
         } catch (_) {
         }
-        return soloStatus(localStorage, board, appId, user?.uid || "local", legacy);
+        return soloStatus(deviceStorage(), board, appId, user?.uid || "local", legacy);
       } catch (_) {
         return { status: "unavailable" };
       }
@@ -10417,7 +10586,7 @@ ${WATERWORKS_EVIDENCE.reserveSupplies}`, "The six-token classroom plan has alrea
       const owner = user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, context = { appId, owner, mode: "teacher", attemptId: state.attemptId, sessionCode: activeSessionCode, coverage: state.assessmentCoverage }, report = learningReport(authBoard || state.board, run, sessionData.roster || {}, { ...context, responses: readResponses(deviceStorage(), context) });
       if (!report.learners.some((item) => item.answered)) return true;
       try {
-        saveReport(localStorage, appId, owner, report);
+        saveReport(deviceStorage(), appId, owner, report);
         return true;
       } catch (failure) {
         const key3 = state.attemptId + ":" + kind;

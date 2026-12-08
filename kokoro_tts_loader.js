@@ -508,13 +508,21 @@
             } catch (_) { return false; }
         }
 
+        let _workerOfflineOnly = false;
         const _nativeFetch = self.fetch.bind(self);
         self.fetch = async function (input, init) {
             let url = '';
             try { url = typeof input === 'string' ? input : (input && input.url) || ''; } catch (_) {}
             const method = String((init && init.method) || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase();
             const proxied = method === 'GET' && url && _MODEL_URL_RE.test(url) && _MODEL_FILE_RE.test(url);
-            if (!proxied) return _nativeFetch(input, init);
+            const isRemoteHttps = /^https:\/\//i.test(url);
+            const safeInit = isRemoteHttps ? Object.assign({}, init || {}, { credentials: 'omit', referrerPolicy: 'no-referrer' }) : init;
+            if (!proxied) {
+                if (_workerOfflineOnly && isRemoteHttps) {
+                    throw new Error('Kokoro remote fetch blocked by offline or student policy');
+                }
+                return _nativeFetch(input, safeInit);
+            }
             try {
                 const hit = await _askMain({ op: 'get', url });
                 if (hit && hit.ok && hit.buffer) {
@@ -530,7 +538,10 @@
                         ((hit.buffer && hit.buffer.byteLength) || 0) + ' bytes) — re-downloading it.');
                 }
             } catch (_) {}
-            const res = await _nativeFetch(input, init);
+            if (_workerOfflineOnly) {
+                throw new Error('Kokoro remote model download blocked by offline or student policy');
+            }
+            const res = await _nativeFetch(input, safeInit);
             try {
                 if (res && res.ok) {
                     const buf = await res.clone().arrayBuffer();
@@ -724,6 +735,7 @@
             try {
                 // ── INIT ──
                 if (data.type === 'init') {
+                    _workerOfflineOnly = data.offlineOnly === true;
                     self.postMessage({ type: 'progress', stage: 'Loading Kokoro TTS library', pct: 0.05 });
                     const mod = await __alloRuntimeImport('kokoro.module');
                     mod.__alloflowConfigureRuntime(__alloRuntimeAssets);
@@ -1421,8 +1433,42 @@
         if (_stallTimer) { clearTimeout(_stallTimer); _stallTimer = null; }
     }
 
+    function _isRemoteDownloadBlocked() {
+        try {
+            if (typeof window === 'undefined') return true;
+            if (window.__alloOfflineOnly === true || window._isDesktopBundledApp === true || window.__ALLO_LOCAL_BOX === true || window._alloQrBlocked === true || window.__alloStudentAiDisabled === true) return true;
+            const qr = window.__alloQrStudentMode;
+            if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return true;
+            return false;
+        } catch (_) {
+            return true;
+        }
+    }
+
+    function _isTtsProviderOff() {
+        try {
+            if (typeof window !== 'undefined') {
+                if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
+                if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
+                if (window.localStorage) {
+                    const raw = window.localStorage.getItem('alloflow_ai_config');
+                    if (raw) {
+                        const cfg = JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+                        if (cfg && cfg.ttsProvider === 'off') return true;
+                    }
+                }
+            }
+        } catch (_) {}
+        return false;
+    }
+
     async function init(onProgress) {
         if (onProgress) _onProgress = onProgress; // Always update callback before early returns
+        if (_isTtsProviderOff()) {
+            const err = new Error('Text-to-speech is turned off.');
+            err.code = 'TTS_DISABLED';
+            throw err;
+        }
         if (_ready && _worker) return true;
         if (_initPromise) return _initPromise;
 
@@ -1448,6 +1494,7 @@
                     modelId: MODEL_ID,
                     dtype: _currentDtype,
                     sizeLabel: DTYPE_SIZES[_currentDtype] || '~88MB',
+                    offlineOnly: _isRemoteDownloadBlocked(),
                 });
 
                 try {
@@ -1558,6 +1605,7 @@
     // ─── Generate Speech (batch — waits for all chunks) ─────────────────
     async function speak(text, voice, speed, options) {
         if (!text || typeof text !== 'string' || text.trim().length === 0) return null;
+        if (_isTtsProviderOff() || _isGlobalMuted()) return null;
 
         options = options || {};
         const signal = options.signal;
@@ -1636,6 +1684,7 @@
     //   //   else done();
     async function speakStreaming(text, voice, speed, options) {
         if (!text || typeof text !== 'string' || text.trim().length === 0) return null;
+        if (_isTtsProviderOff() || _isGlobalMuted()) return null;
 
         options = options || {};
         const signal = options.signal;
@@ -1786,8 +1835,13 @@
         try {
             if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
             if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
-            if (window._alloGlobalMute === true) return true;
-            if (window.localStorage && (window.localStorage.getItem('alloflow-global-muted') === '1' || window.localStorage.getItem('alloflow_muted') === '1' || window.localStorage.getItem('alloflow_muted') === 'true')) return true;
+            if (window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloGlobalMute === true || window.__alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+            if (window.localStorage && (
+                window.localStorage.getItem('alloflow-global-muted') === '1'
+                || window.localStorage.getItem('alloflow-global-muted') === 'true'
+                || window.localStorage.getItem('alloflow_muted') === '1'
+                || window.localStorage.getItem('alloflow_muted') === 'true'
+            )) return true;
         } catch (_) {}
         return false;
     }
@@ -1854,10 +1908,14 @@
         }
 
         _stopChain(false);
-        const playbackRate = Number.isFinite(Number(speed)) && Number(speed) > 0 ? Number(speed) : 1;
-        const playbackVolume = volume === undefined || volume === null
-            ? 1
-            : Math.max(0, Math.min(1, Number(volume)));
+        const rawSpeed = (speed !== undefined && speed !== null)
+            ? Number(speed)
+            : (typeof window !== 'undefined' && typeof window.__alloPlaybackRate === 'number' ? window.__alloPlaybackRate : 1);
+        const playbackRate = Number.isFinite(rawSpeed) && rawSpeed > 0 ? Math.max(0.5, Math.min(2, rawSpeed)) : 1;
+        const rawVol = (volume !== undefined && volume !== null)
+            ? Number(volume)
+            : (typeof window !== 'undefined' && typeof window.__alloVoiceVolume === 'number' ? window.__alloVoiceVolume : 1);
+        const playbackVolume = Number.isFinite(rawVol) ? Math.max(0, Math.min(1, rawVol)) : 1;
 
         const chain = {
             stream,

@@ -47,6 +47,7 @@
     andika: { id: 'andika', label: 'Andika', docx: 'Andika', css: 'Andika, Verdana, sans-serif' },
   };
   var HOMOGRAPH_NOTE = 'This word has more than one meaning \u2014 double-check the picture or draw/upload your own.';
+  var PHRASE_MATCH_NOTE = 'Related phrase \u2014 check that the picture matches this exact word.';
   var HOMOGRAPH_FALLBACK = Object.assign(Object.create(null), {
     bat: 1, bark: 1, bank: 1, crane: 1, date: 1, fan: 1, jam: 1, match: 1, mint: 1, mole: 1,
     nail: 1, palm: 1, pitch: 1, seal: 1, spring: 1, trunk: 1, ash: 1, needle: 1, frank: 1, swift: 1,
@@ -116,8 +117,57 @@
   // licenseUrl, source, sourceUrl, show }. `show` is the one address the browser asks for: to show the
   // picture, and again to copy it. leftOut counts what was dropped (license, wording, no picture).
   // ---------------------------------------------------------------------------------------------------
+  // Whole-word match check for Global Symbols labels so server-side fuzzy matches
+  // (e.g. "duck" for "duct", or "catch" for "cat") never slip into the symbol results.
+  function wordMatchForms(word) {
+    var w = String(word == null ? '' : word).trim().toLowerCase().replace(/[^a-z]/g, '');
+    var forms = Object.create(null);
+    if (!w) return forms;
+    var add = function (s) { if (s && s.length >= 2) forms[s] = true; };
+    var expand = function (base) {
+      add(base);
+      add(base + 's');
+      add(base + 'es');
+      if (base.length >= 2 && /[^aeiou]y$/.test(base)) {
+        add(base.slice(0, -1) + 'ies');
+        add(base.slice(0, -1) + 'ied');
+      }
+      if (base.length >= 3 && /fe$/.test(base)) add(base.slice(0, -2) + 'ves');
+      else if (base.length >= 3 && /f$/.test(base)) add(base.slice(0, -1) + 'ves');
+      add(base + 'ed');
+      add(base + 'ing');
+      if (base.length >= 3 && /e$/.test(base) && !/ee$/.test(base)) {
+        add(base + 'd');
+        add(base.slice(0, -1) + 'ing');
+      }
+      if (base.length >= 3 && /[aeiou][bcdfghjklmnpqrstvz]$/.test(base)) {
+        var dbl = base + base.charAt(base.length - 1);
+        add(dbl + 'ed');
+        add(dbl + 'ing');
+      }
+    };
+    expand(w);
+    if (w.length >= 5 && /ies$/.test(w)) expand(w.slice(0, -3) + 'y');
+    else if (w.length >= 5 && /ves$/.test(w)) { expand(w.slice(0, -3) + 'f'); expand(w.slice(0, -3) + 'fe'); }
+    else if (w.length >= 4 && /(?:ch|sh|[sxz]|o)es$/.test(w)) expand(w.slice(0, -2));
+    if (w.length >= 4 && /s$/.test(w) && !/ss$/.test(w)) expand(w.slice(0, -1));
+    return forms;
+  }
+  function titleMatchesWord(title, word) {
+    var w = String(word == null ? '' : word).trim().toLowerCase().replace(/[^a-z]/g, '');
+    if (!w) return true;
+    var tokens = String(title == null ? '' : title).toLowerCase().split(/[^a-z]+/).filter(Boolean);
+    if (!tokens.length) return false;
+    var forms = wordMatchForms(w);
+    for (var i = 0; i < tokens.length; i++) {
+      if (forms[tokens[i]]) return true;
+    }
+    return false;
+  }
+
   function fromGlobalSymbols(rows, word) {
     var out = [], seen = Object.create(null), left = 0;
+    var queryWord = String(word == null ? '' : word).trim().toLowerCase();
     (Array.isArray(rows) ? rows : []).forEach(function (row) {
       var picto = isObject(row) && isObject(row.picto) ? row.picto : null, set = picto && isObject(picto.symbolset) ? picto.symbolset : null;
       var show = picto ? httpsOn(picto.image_url, ['globalsymbols.com']) : '';
@@ -125,11 +175,11 @@
       var terms = set && isObject(set[GS_LICENSE]) ? set[GS_LICENSE] : null;
       var license = terms && !notOpen(terms.name) && !notOpen(terms.properties) ? openLicense(terms.properties || terms.name, terms.version, terms.url) : null;
       var title = plain(row.text, 120), setName = set ? plain(set.name, 80) : '';
-      if (!license || !title || !setName || MADE_SET.test(setName) || MADE.test(setName) || BLOCK.test(title + ' | ' + plain(row.description, 400))) { left++; return; }
+      if (!license || !title || !setName || MADE_SET.test(setName) || MADE.test(setName) || BLOCK.test(title + ' | ' + plain(row.description, 400)) || (queryWord && !titleMatchesWord(title, queryWord))) { left++; return; }
       seen[show] = true;
       out.push({ key: 'globalsymbols:' + text(picto.id, 20), service: 'globalsymbols', title: title, author: plain(set.publisher, 160), license: license.label, licenseUrl: license.url,
         source: setName + ', on Global Symbols', sourceUrl: /^[a-z0-9-]{1,80}$/.test(text(set.slug, 90)) ? GS_SET + set.slug : '', show: show,
-        exact: title.toLowerCase() === word });
+        exact: title.toLowerCase() === queryWord });
     });
     // A symbol named exactly as the word comes before "cat bed" and "catch".
     var ordered = out.filter(function (one) { return one.exact; }).concat(out.filter(function (one) { return !one.exact; }));
@@ -324,6 +374,14 @@
     badge.setAttribute('data-homograph-warn', 'true');
     badge.setAttribute('title', HOMOGRAPH_NOTE);
     var sr = el('span', 'sr-only', ' (' + HOMOGRAPH_NOTE + ')');
+    badge.appendChild(sr);
+    return badge;
+  }
+  function makePhraseBadge() {
+    var badge = el('span', 'homograph-badge', 'Related phrase');
+    badge.setAttribute('data-phrase-badge', 'true');
+    badge.setAttribute('title', PHRASE_MATCH_NOTE);
+    var sr = el('span', 'sr-only', ' (' + PHRASE_MATCH_NOTE + ')');
     badge.appendChild(sr);
     return badge;
   }
@@ -603,6 +661,9 @@
     button.addEventListener('click', function () { usePicture(picture, item, button); });
     var activeWord = state.searched || state.word;
     var warnBadge = (activeWord && !hasCustomPicture(activeWord) && isHomographWord(activeWord)) ? makeHomographBadge() : null;
+    if (!warnBadge && picture.service === 'globalsymbols' && activeWord && String(picture.title || '').trim().toLowerCase() !== String(activeWord).trim().toLowerCase()) {
+      warnBadge = makePhraseBadge();
+    }
     return add(item, image, el('p', 'pic-title', picture.title || 'No title'), el('p', 'pic-by', by), el('p', 'pic-license', picture.license), warnBadge, button);
   }
   function searchOne(service, word, run) {
@@ -1349,7 +1410,9 @@
     });
 
     add(modal, head, tabs, drawPanel, cropPanel, studioStatus, actionsRow);
-    doc.body.appendChild(modal);
+    var deviceSec = $('device');
+    if (deviceSec && deviceSec.parentNode) deviceSec.parentNode.insertBefore(modal, deviceSec.nextSibling);
+    else doc.body.appendChild(modal);
 
     function studioFocusables() {
       var nodes = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
@@ -1393,6 +1456,7 @@
       }
     };
     studioModal = { el: modal, onKey: onKey, cleanup: cleanupStudio, opener: $('open-studio') };
+    if (typeof modal.scrollIntoView === 'function') { try { modal.scrollIntoView({ block: 'nearest' }); } catch (_) {} }
     title.focus();
   }
 
@@ -1477,7 +1541,9 @@
       };
       try {
         sc = el('script');
-        sc.src = src;
+        if (src === 'packets_zip.js') sc.src = 'packets_zip.js';
+        else if (src === 'packets_docx.js') sc.src = 'packets_docx.js';
+        else { finish(false); return; }
         sc.async = true;
         sc.onload = function () { finish(true); };
         sc.onerror = function () { finish(false); };

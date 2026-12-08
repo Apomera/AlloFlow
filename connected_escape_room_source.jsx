@@ -20,8 +20,30 @@ const tr = (t, key, fallback, params = {}) => {
 };
 // AI-off sweep: blocked fns are truthy; ask the host whether AI is usable.
 const _aiUsable = (kind, fn) => {
-  try { if (typeof window.__alloAiUsable === 'function') return window.__alloAiUsable(kind, fn); } catch (_) {}
-  return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true && window.__alloQrStudentMode !== true;
+  try {
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      const qr = window.__alloQrStudentMode;
+      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object') {
+        if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return false;
+        if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+        if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return false;
+        if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+      }
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp != null) {
+        if (typeof mp !== 'object' || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off' || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+        if ((kind || 'text') !== 'text') return false;
+      }
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
 };
 // AI text uses the Assess view's light markdown when it is loaded; plain text otherwise.
 const cerMd = () => (window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown) || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
@@ -211,7 +233,7 @@ export function RoomView({ room, progress, onAction, disabled = false, notice = 
 }
 export function ConnectedSolo({ room, user, onExit, onSafetyFlag, t }) {
   const storageKey = soloStorageKey(room, user?.uid);
-  const [state, setState] = useState(() => { try { const raw = sessionStorage.getItem(storageKey); return restoreSolo(room, raw && raw.length < 120000 ? JSON.parse(raw) : null); } catch (_) { return restoreSolo(room, null); } });
+  const [state, setState] = useState(() => { try { const raw = sessionStorage.getItem(storageKey); return restoreSolo(room, raw && raw.length < 120000 ? JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v) : null); } catch (_) { return restoreSolo(room, null); } });
   const [notice, setNotice] = useState(''), [noticeTone, setNoticeTone] = useState('info'), [storageError, setStorageError] = useState(false), [confirm, setConfirm] = useState(false);
   const current = useRef(state), exitRef = useRef(null), restartRef = useRef(null), cancelRef = useRef(null);
   const workspaceKey = storageKey + ':workspace:' + state.attemptId;
@@ -264,12 +286,54 @@ export function ConnectedSetup({ callGemini, inputText, generatedContent, langua
   useRoomDialog(dialogRef, closeRef);
   useEffect(() => () => { requestRef.current++; }, []);
   useEffect(() => { if (!soloOpen) dialogRef.current?.querySelector('[data-play-solo]')?.focus(); }, [soloOpen]);
+  const cerLibraryStorage = () => {
+    try {
+      const isSharedStudent = learnerMode || (typeof window !== 'undefined' && (
+        window.__alloStudentView === true
+        || window.__alloLearnerRoleActive === true
+        || Boolean(window.__alloQrStudentMode)
+        || window.__alloIndependentMode === true
+      ));
+      return isSharedStudent ? (typeof sessionStorage !== 'undefined' ? sessionStorage : null) : localStorage;
+    } catch (_) { return null; }
+  };
+  const cerScreenLearnerPrompt = (raw) => {
+    let s = String(raw || '');
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    try {
+      const checker = typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker)));
+      if (checker && typeof checker.check === 'function') {
+        const res = checker.check(s);
+        if (Array.isArray(res)) {
+          const hit = res.find(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'));
+          if (hit) return { category: hit.category || 'self_harm' };
+        } else if (res && (res.blocked || res.flagged || res.isCrisis || res.severity === 'critical')) {
+          return { category: res.category || 'self_harm' };
+        }
+      }
+    } catch (_) {}
+    if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)) return { category: 'self_harm' };
+    if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) return { category: 'abuse_disclosure' };
+    if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) return { category: 'harm_to_others' };
+    return null;
+  };
   useEffect(() => {
     requestRef.current++; setStage(''); setError(''); setFailure(null); setConfirmLaunch(false); setRoom(null); setSoloOpen(false); setReview(null); setReviewStep(null); setSaved(false); setView(firstView); setPreview(engine.emptyProgress()); setPreviewVersion(n => n + 1); setLibrary({ entries: [] }); setLibraryChoice(null);
-    try { const next = readLibrary(localStorage, source, language); setLibrary(next); const candidate = next.entries.find(entry => entry.id === next.selectedId); if (candidate) { setRoom(candidate.room); setSaved(true); } } catch (error) { setError(libraryError(error)); }
+    try { const next = readLibrary(cerLibraryStorage(), source, language); setLibrary(next); const candidate = next.entries.find(entry => entry.id === next.selectedId); if (candidate) { setRoom(candidate.room); setSaved(true); } } catch (error) { setError(libraryError(error)); }
   }, [scope, language]);
   const generate = async repairFrom => {
     if (stage || libraryChoice || aiOff) return;
+    if (learnerMode) {
+      const crisisHit = cerScreenLearnerPrompt(theme + ' ' + level);
+      if (crisisHit) {
+        try { if (typeof onSafetyFlag === 'function') onSafetyFlag({ tool: 'connected_escape_setup', category: crisisHit.category, severity: 'critical', timestamp: Date.now() }); } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Escape Room', contentSnippet: String(theme + ' ' + level).slice(0, 200) }); } catch (_) {}
+        setError(tr(t, 'crisis_support_notice', 'If you or someone you know is in crisis, please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 for immediate danger.'));
+        return;
+      }
+    }
     const id = ++requestRef.current, startedScope = scope;
     const resume = repairFrom && typeof repairFrom.response === 'string' ? repairFrom : null;
     setError(''); setFailure(null); setConfirmLaunch(false);
@@ -285,18 +349,18 @@ export function ConnectedSetup({ callGemini, inputText, generatedContent, langua
     }
     finally { if (requestRef.current === id) setStage(''); }
   };
-  const save = () => { let valid; try { valid = engine.prepareRoom(room, source); } catch (error) { setError(tr(t, 'review_invalid_edits', 'Check the room text before saving: ') + error.message); return false; } try { setRoom(valid); const next = saveLibraryRoom(localStorage, source, language, valid); setLibrary(next); setSaved(true); setError(''); return true; } catch (error) { setError(libraryError(error)); return false; } };
+  const save = () => { let valid; try { valid = engine.prepareRoom(room, source); } catch (error) { setError(tr(t, 'review_invalid_edits', 'Check the room text before saving: ') + error.message); return false; } try { setRoom(valid); const next = saveLibraryRoom(cerLibraryStorage(), source, language, valid); setLibrary(next); setSaved(true); setError(''); return true; } catch (error) { setError(libraryError(error)); return false; } };
   const openSaved = id => {
     try {
-      const next = readLibrary(localStorage, source, language), entry = next.entries.find(e => e.id === id);
+      const next = readLibrary(cerLibraryStorage(), source, language), entry = next.entries.find(e => e.id === id);
       if (!entry) throw Error('library-missing');
       requestRef.current++; setRoom(entry.room); setLibrary(next); setSaved(true); setReview(null); setFailure(null); setConfirmLaunch(false); setPreview(engine.emptyProgress()); setPreviewNotice(''); setPreviewTone('info'); setPreviewVersion(n => n + 1); setView(firstView); setLibraryChoice(null); setError('');
-      try { setLibrary(selectLibraryRoom(localStorage, source, language, id)); } catch (_) { setError(tr(t, 'library_selection_failed', 'The room is open, but your last-opened selection could not be saved.')); }
+      try { setLibrary(selectLibraryRoom(cerLibraryStorage(), source, language, id)); } catch (_) { setError(tr(t, 'library_selection_failed', 'The room is open, but your last-opened selection could not be saved.')); }
       libraryPickerRef.current?.focus();
     } catch (error) { setLibraryChoice(null); setError(error?.message === 'library-missing' ? tr(t, 'library_missing', 'This saved room is no longer available. Reopen setup to refresh the library.') : libraryError(error)); }
   };
   const removeSaved = id => {
-    try { const next = removeLibraryRoom(localStorage, source, language, id); setLibrary(next); setSaved(next.entries.some(entry => sameRoom(entry.room, room))); setLibraryChoice(null); setError(''); libraryPickerRef.current?.focus(); }
+    try { const next = removeLibraryRoom(cerLibraryStorage(), source, language, id); setLibrary(next); setSaved(next.entries.some(entry => sameRoom(entry.room, room))); setLibraryChoice(null); setError(''); libraryPickerRef.current?.focus(); }
     catch (error) { setLibraryChoice(null); setError(libraryError(error)); }
   };
   const launch = async force => {
@@ -313,8 +377,9 @@ export function ConnectedSetup({ callGemini, inputText, generatedContent, langua
       if (requestRef.current !== id || scopeRef.current !== startedScope) return;
       if (current?.escapeRoomState?.isActive) throw Error(tr(t, 'end_current', 'End the current escape room before launching another.'));
       if (current?.quizState?.isActive) throw Error(tr(t, 'end_quiz', 'End the current live quiz before launching the shared room.'));
-      const state = engine.createSession(specification, current?.hostId || sessionData?.hostId || fb.auth?.currentUser?.uid || '', current?.roster || {}, { hintPolicy: liveHintPolicy });
-      try { setLibrary(saveLibraryRoom(localStorage, source, language, specification)); setSaved(true); } catch (_) {}
+      const state = engine.createSession(specification, current?.hostId || sessionData?.hostId || fb.auth?.currentUser?.uid || '', current?.roster || {}, { hintPolicy: liveHintPolicy, publicOnly: true });
+      saveTeacherPrivateRoom(state.attemptId, specification);
+      try { setLibrary(saveLibraryRoom(cerLibraryStorage(), source, language, specification)); setSaved(true); } catch (_) {}
       if (JSON.stringify({ ...current, escapeRoomState: state }).length + Object.keys(current?.roster || {}).length * 400 > 78000) throw Error(tr(t, 'session_full', 'This live session is too large for another room. Start a fresh live session, then launch your saved room.'));
       await fb.updateDoc(ref, { escapeRoomState: state });
       if (requestRef.current === id && scopeRef.current === startedScope) { onLaunched?.(); onClose?.(); }
@@ -347,7 +412,7 @@ export function ConnectedSetup({ callGemini, inputText, generatedContent, langua
     catch (error) { if (requestRef.current === id) setError(error.message); }
     finally { if (requestRef.current === id) { setStage(''); setReviewStep(null); } }
   };
-  const startSolo = () => { if (stage) return; try { const valid = engine.prepareRoom(room, source); setRoom(valid); try { const next = saveLibraryRoom(localStorage, source, language, valid); setLibrary(next); setSaved(true); setError(''); } catch (error) { setError(libraryError(error)); } setSoloOpen(true); } catch (error) { setError(error.message); } };
+  const startSolo = () => { if (stage) return; try { const valid = engine.prepareRoom(room, source); setRoom(valid); try { const next = saveLibraryRoom(cerLibraryStorage(), source, language, valid); setLibrary(next); setSaved(true); setError(''); } catch (error) { setError(libraryError(error)); } setSoloOpen(true); } catch (error) { setError(error.message); } };
   const previewAction = (nodeId, kind, value) => {
     const request = { attemptId: 'preview', requestId: engine.identity('preview'), nodeId, kind, value };
     const patch = engine.planRequest(room, preview, request, 'teacher', { attemptId: 'preview', active: true, paused: false });
@@ -415,7 +480,7 @@ export function ConnectedSetup({ callGemini, inputText, generatedContent, langua
         })}</ul>}
       </section>}
       <nav className="cer-row" aria-label={tr(t, 'preview_views', 'Room preview views')} style={{ marginTop: 18 }}><button type="button" aria-pressed={view === 'review'} onClick={() => setView('review')}>{tr(t, 'review', 'Review clues and solutions')}</button><button type="button" aria-pressed={view === 'play'} onClick={() => setView('play')}>{tr(t, 'try_room', 'Try the room')}</button>{view === 'play' && <button type="button" onClick={() => { setPreview(engine.emptyProgress()); setPreviewNotice(''); setPreviewTone('info'); setPreviewVersion(n => n + 1); }}>{tr(t, 'reset_preview', 'Reset preview')}</button>}</nav>
-      {view === 'play' ? <RoomView key={previewVersion} room={room} progress={preview} workspaceKey={learnerPreviewWorkspaceKey} solo={learnerMode} onAction={previewAction} disabled={!!stage || !!libraryChoice} notice={previewNotice} noticeTone={previewTone} t={t}/> : <section style={{ marginTop: 16 }} data-room-editor><div className="cer-row cer-between"><h3>{md.inline(room.title)}</h3><span className={roomChars > engine.MAX_ROOM_CHARS ? 'cer-status-pill cer-error' : 'cer-status-pill'} data-room-size-meter>{roomChars.toLocaleString()} / {engine.MAX_ROOM_CHARS.toLocaleString()} chars</span></div><button type="button" data-return-room-flow onClick={() => { const flow = dialogRef.current?.querySelector('[data-room-flow]'); if (flow) { flow.open = true; flow.querySelector('summary')?.focus(); } }}>{tr(t, 'flow_return', 'Back to room connections')}</button>
+      {view === 'play' ? <RoomView key={previewVersion} room={room} progress={preview} workspaceKey={learnerPreviewWorkspaceKey} solo={learnerMode} onAction={previewAction} onSafetyFlag={onSafetyFlag} disabled={!!stage || !!libraryChoice} notice={previewNotice} noticeTone={previewTone} t={t}/> : <section style={{ marginTop: 16 }} data-room-editor><div className="cer-row cer-between"><h3>{md.inline(room.title)}</h3><span className={roomChars > engine.MAX_ROOM_CHARS ? 'cer-status-pill cer-error' : 'cer-status-pill'} data-room-size-meter>{roomChars.toLocaleString()} / {engine.MAX_ROOM_CHARS.toLocaleString()} chars</span></div><button type="button" data-return-room-flow onClick={() => { const flow = dialogRef.current?.querySelector('[data-room-flow]'); if (flow) { flow.open = true; flow.querySelector('summary')?.focus(); } }}>{tr(t, 'flow_return', 'Back to room connections')}</button>
         <details><summary>{tr(t, 'edit_room_story', 'Edit room title, mission, and debrief')}</summary><label>{tr(t, 'edit_room_title', 'Room title')}<input data-edit-room-title maxLength={120} value={room.title} disabled={!!stage || !!libraryChoice} onChange={event => edit(null, 'title', event.target.value)}/></label><label>{tr(t, 'edit_room_mission', 'Room mission')}<textarea maxLength={1500} value={room.mission} disabled={!!stage || !!libraryChoice} onChange={event => edit(null, 'mission', event.target.value)}/></label><label>{tr(t, 'edit_room_debrief', 'Room debrief text')}<textarea maxLength={1500} value={room.debrief} disabled={!!stage || !!libraryChoice} onChange={event => edit(null, 'debrief', event.target.value)}/></label></details>{learnerMode && <button type="button" data-toggle-solutions aria-pressed={showSolutions} onClick={() => setShowSolutions(value => !value)}>{showSolutions ? tr(t, 'hide_solutions', 'Hide solutions') : tr(t, 'show_solutions', 'Show solutions')}</button>}<p>{md.inline(room.mission)}</p><p className="cer-muted">{tr(t, 'review_guidance', 'Check that the clues are clear and the solutions match your lesson. You can edit the story, object descriptions, evidence, puzzle settings, explanations, and hints. Editing clears the AI review; check playability again after making changes.')}</p>{room.nodes.map(n => <details key={n.id} data-edit-object={n.id}><summary>{md.inline(n.name)} · <span className="cer-type-tag">{nodeTypeLabel(t, n.type)}</span> {n.requires.length ? tr(t, 'requires', 'Needed: {items}', { items: n.requires.map(id => md.plain(room.nodes.find(x => x.reward.id === id)?.reward.name)).join(', ') }) : tr(t, 'starting_object', 'Starting object')}</summary><label>{tr(t, 'player_instruction', 'Player instruction')}<textarea value={n.instruction} maxLength={1000} disabled={!!stage || !!libraryChoice} onChange={e => edit(n.id, 'instruction', e.target.value)}/></label><label>{tr(t, 'edit_object_description', 'What players observe')}<textarea maxLength={1000} value={n.description} disabled={!!stage || !!libraryChoice} onChange={event => edit(n.id, 'description', event.target.value)}/></label><p><strong>{tr(t, 'discovery_label', 'Discovery: ')}</strong>{md.inline(n.reward.name)}</p><label>{tr(t, 'edit_evidence', 'Collected evidence or tool description')}<textarea data-edit-evidence={n.id} maxLength={1200} value={n.reward.text} disabled={!!stage || !!libraryChoice} onChange={event => edit(n.id, 'rewardText', event.target.value)}/></label>
           {showSolutions && n.type === 'configure' && Array.isArray(n.controls) && <details data-edit-mechanics={n.id}><summary>{tr(t, 'edit_controls', 'Edit device settings & answer key')}</summary>{n.controls.map((ctrl, cIdx) => <div key={cIdx} className="cer-choice-group"><label>{tr(t, 'control_label', 'Control {num} label', { num: cIdx + 1 })}<input maxLength={100} value={ctrl.label} disabled={!!stage || !!libraryChoice} onChange={ev => edit(n.id, 'controls', n.controls.map((c, idx) => idx === cIdx ? { ...c, label: ev.target.value } : c))}/></label>{ctrl.options.map((opt, oIdx) => <label key={oIdx}>{tr(t, 'option_label', 'Option {num}', { num: oIdx + 1 })}<input maxLength={150} value={opt} disabled={!!stage || !!libraryChoice} onChange={ev => edit(n.id, 'controls', n.controls.map((c, idx) => idx === cIdx ? { ...c, options: c.options.map((o, oi) => oi === oIdx ? ev.target.value : o) } : c))}/></label>)}<label>{tr(t, 'correct_option', 'Correct setting')}<select value={ctrl.correctIndex} disabled={!!stage || !!libraryChoice} onChange={ev => edit(n.id, 'controls', n.controls.map((c, idx) => idx === cIdx ? { ...c, correctIndex: Number(ev.target.value) } : c))}>{ctrl.options.map((opt, oIdx) => <option key={oIdx} value={oIdx}>{oIdx + 1}. {md.plain(opt)}</option>)}</select></label></div>)}</details>}
           {showSolutions && n.type === 'sequence' && Array.isArray(n.items) && <details data-edit-mechanics={n.id}><summary>{tr(t, 'edit_sequence', 'Edit sequence items & order')}</summary><p className="cer-muted">{solutionSummary(room, n)}</p>{n.items.map((item, sIdx) => <label key={sIdx}>{tr(t, 'item_label', 'Item {num}', { num: sIdx + 1 })}<input maxLength={180} value={item} disabled={!!stage || !!libraryChoice} onChange={ev => edit(n.id, 'items', n.items.map((it, idx) => idx === sIdx ? ev.target.value : it))}/></label>)}</details>}
@@ -435,14 +500,44 @@ export function ConnectedSetup({ callGemini, inputText, generatedContent, langua
   </section></div>;
 }
 runtime.cooldowns = new Map();
+const teacherPrivateRooms = new Map();
+function saveTeacherPrivateRoom(attemptId, room) {
+  if (!attemptId || !room || room._public) return;
+  teacherPrivateRooms.set(attemptId, room);
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('allo-cer-host-room:' + attemptId, JSON.stringify(room));
+  } catch (_) {}
+}
+function loadTeacherPrivateRoom(attemptId) {
+  if (!attemptId) return null;
+  if (teacherPrivateRooms.has(attemptId)) return teacherPrivateRooms.get(attemptId);
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const raw = sessionStorage.getItem('allo-cer-host-room:' + attemptId);
+      if (raw) {
+        const parsed = JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+        if (parsed && typeof parsed === 'object' && !parsed._public) {
+          teacherPrivateRooms.set(attemptId, parsed);
+          return parsed;
+        }
+      }
+    }
+  } catch (_) {}
+  return null;
+}
 export function ConnectedHost({ sessionData, activeSessionCode, appId }) {
   const state = sessionData?.escapeRoomState, scope = appId + ':' + activeSessionCode + ':' + state?.attemptId;
   const [retry, setRetry] = useState(0), timerRef = useRef(null), mounted = useRef(true);
-  const roomValid = useMemo(() => Boolean(state?.connectedRoom && engine.validateRoom(state.connectedRoom).length === 0), [state?.connectedRoom]);
+  const fullRoom = useMemo(() => {
+    const priv = loadTeacherPrivateRoom(state?.attemptId);
+    if (priv) return priv;
+    return (state?.connectedRoom && !state.connectedRoom._public) ? state.connectedRoom : null;
+  }, [state?.attemptId, state?.connectedRoom]);
+  const roomValid = useMemo(() => Boolean(fullRoom && engine.validateRoom(fullRoom).length === 0), [fullRoom]);
   useEffect(() => { mounted.current = true; const listener = () => setRetry(n => n + 1); runtime.listeners.add(listener); return () => { mounted.current = false; clearTimeout(timerRef.current); runtime.listeners.delete(listener); }; }, []);
   useEffect(() => {
     clearTimeout(timerRef.current);
-    if (state?.mode !== 'connected-room' || !state.isActive || !state.connectedRoom || runtime.locks.has(scope) || !roomValid) return;
+    if (state?.mode !== 'connected-room' || !state.isActive || !fullRoom || runtime.locks.has(scope) || !roomValid) return;
     const wait = (runtime.cooldowns.get(scope) || 0) - Date.now();
     if (wait > 0) { timerRef.current = setTimeout(() => setRetry(n => n + 1), wait); return; }
     let progress = progressOf(state);
@@ -454,7 +549,7 @@ export function ConnectedHost({ sessionData, activeSessionCode, appId }) {
     let patch = {};
     if (receiptCount < 2048) {
       for (const [uid, request] of pending.slice(0, 20)) {
-        const next = engine.planRequest(state.connectedRoom, progress, request, uid, { attemptId: state.attemptId, active: state.isActive, paused: state.isPaused, hintPolicy: state.hintPolicy });
+        const next = engine.planRequest(fullRoom, progress, request, uid, { attemptId: state.attemptId, active: state.isActive, paused: state.isPaused, hintPolicy: state.hintPolicy });
         if (Object.keys(patch).length > 0 && Object.keys(patch).length + Object.keys(next).length > 50) break;
         progress = engine.mergeProgress(progress, next); patch = { ...patch, ...next };
       }
@@ -465,6 +560,10 @@ export function ConnectedHost({ sessionData, activeSessionCode, appId }) {
       try {
         const { fb, ref } = connection(appId, activeSessionCode);
         const update = scopedPatch(state, patch);
+        if (state.connectedRoom?._public && Object.keys(patch).some(k => k.startsWith('solved.') || k.startsWith('hints.'))) {
+          const nextPublic = engine.publicRoomSpec(fullRoom, progress);
+          if (nextPublic) update['escapeRoomState.connectedRoom'] = nextPublic;
+        }
         // A student sends a new request only after consuming its prior receipt.
         // Keep every currently queued request, including those from offline peers.
         // Deleting older acknowledgements bounds Mailbox size without replacing
@@ -480,7 +579,7 @@ export function ConnectedHost({ sessionData, activeSessionCode, appId }) {
       catch (_) { runtime.errors.set(scope, 'Student actions are waiting for confirmation. Reconnecting…'); runtime.cooldowns.set(scope, Date.now() + 5000); }
       finally { runtime.locks.delete(scope); runtime.emit(); }
     })();
-  }, [scope, state, sessionData?.roster, retry, roomValid]);
+  }, [scope, state, fullRoom, sessionData?.roster, retry, roomValid]);
   return null;
 }
 export function ConnectedStudent({ sessionData, user, activeSessionCode, targetAppId, onSafetyFlag, t }) {
@@ -618,7 +717,13 @@ export function ConnectedStudent({ sessionData, user, activeSessionCode, targetA
         ? buildEscapeDebriefPortfolioHtml({ room: savedRoom, progress: savedProgress, reflectionText: savedText })
         : (cerMd().plain(savedRoom?.title || 'Escape Room') + '\n\n' + savedText);
       const mime = asHtml ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
-      const slug = String(cerMd().plain(savedRoom?.title || '') || 'escape-room').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'escape-room';
+      const rawTitle = String(cerMd().plain(savedRoom?.title || '') || '').trim();
+      const fnv1a = (v) => { let h = 2166136261 >>> 0; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('00000000' + h.toString(16)).slice(-8); };
+      let slug = '';
+      try { slug = rawTitle.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 36).replace(/-+$/, ''); }
+      catch (_) { slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36).replace(/-+$/, ''); }
+      if (!slug && rawTitle) slug = 'escape-room-' + fnv1a(rawTitle);
+      slug = slug || 'escape-room';
       const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), link = document.createElement('a');
       link.href = url;
       link.download = asHtml ? `escape-debrief-portfolio-${slug}.html` : 'escape-room-reflection.txt';
@@ -643,10 +748,12 @@ export function ConnectedStudent({ sessionData, user, activeSessionCode, targetA
 }
 export function ConnectedTeacher(props) {
   const { sessionData, activeSessionCode, appId, t } = props, md = cerMd();
-  const state = sessionData?.escapeRoomState, room = state?.connectedRoom, progress = progressOf(state);
+  const state = sessionData?.escapeRoomState;
+  const room = useMemo(() => loadTeacherPrivateRoom(state?.attemptId) || state?.connectedRoom, [state?.attemptId, state?.connectedRoom]);
+  const progress = progressOf(state);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [confirm, setConfirm] = useState(''), [requestedSupport, setRequestedSupport] = useState(null), [elapsedMin, setElapsedMin] = useState(0);
   const busyRef = useRef(false), scopeRef = useRef(''), mountedRef = useRef(true), confirmCancelRef = useRef(null), confirmTriggerRef = useRef(null);
-  const invalid = useMemo(() => room ? engine.validateRoom(room) : ['missing'], [room]);
+  const invalid = useMemo(() => !room ? ['missing'] : room._public ? engine.validatePublicRoom(room) : engine.validateRoom(room), [room]);
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
   useEffect(() => { if (confirm) confirmCancelRef.current?.focus(); else if (confirmTriggerRef.current) { confirmTriggerRef.current.focus(); confirmTriggerRef.current = null; } }, [confirm]);
   useEffect(() => {
@@ -674,7 +781,11 @@ export function ConnectedTeacher(props) {
   const teacherState = state.isPaused ? 'paused' : isComplete ? 'complete' : 'live';
   const waiting = pendingHostActions(state, sessionData?.roster, progress).length;
   const changeLifecycle = async action => {
-    if (action === 'restart') { const next = engine.createSession(room, state.hostId, sessionData.roster, { hintPolicy: state.hintPolicy || 'open' }); if (await write({ escapeRoomState: next }) && mountedRef.current) setConfirm(''); }
+    if (action === 'restart') {
+      const next = engine.createSession(room, state.hostId, sessionData.roster, { hintPolicy: state.hintPolicy || 'open', publicOnly: !room._public });
+      if (!room._public) saveTeacherPrivateRoom(next.attemptId, room);
+      if (await write({ escapeRoomState: next }) && mountedRef.current) setConfirm('');
+    }
     if (action === 'end' && await write({ 'escapeRoomState.isActive': false, 'escapeRoomState.isPaused': false }) && mountedRef.current) setConfirm('');
   };
   return <section className="cer cer-teacher" aria-label={tr(t, 'teacher_controls', 'Escape room teacher controls')}><Styles/><ConnectedHost {...props}/>
@@ -686,7 +797,14 @@ export function ConnectedTeacher(props) {
     {confirm && <div className="cer-alert" onKeyDown={event => { if (event.key === 'Escape' && !busy && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); setConfirm(''); } }}><p>{confirm === 'restart' ? tr(t, 'restart_confirm', 'Restart this room for everyone? Shared progress and hints will reset. The generated room stays the same.') : isComplete ? tr(t, 'end_confirm_complete', 'End this room for everyone and return to the lesson? Students still viewing the debrief or writing a reflection will leave this screen.') : tr(t, 'end_confirm', 'End this room for everyone and return to the lesson?')}</p><div className="cer-row"><button type="button" disabled={busy || runtime.locks.has(scope)} onClick={() => changeLifecycle(confirm)}>{confirm === 'restart' ? tr(t, 'confirm_restart', 'Restart for everyone') : tr(t, 'confirm_end', 'End for everyone')}</button><button ref={confirmCancelRef} type="button" disabled={busy} onClick={() => setConfirm('')}>{tr(t, 'cancel', 'Cancel')}</button></div></div>}
     <TeamActivityBoard room={room} progress={progress} actions={state.teamProgress?.All?.connectedActions} attemptId={state.attemptId} roster={sessionData.roster} onSelect={nodeId => setRequestedSupport({ nodeId, seq: Date.now() })} t={t}/>
     <div className="cer-layout"><section><h3>{tr(t, 'team_path', 'Team discovery path')}</h3>{room.areas.map(a => { const areaNodes = room.nodes.filter(n => n.areaId === a.id); const areaSolved = areaNodes.filter(n => progress.solved?.[n.id] === true).length; return <div key={a.id}><h3>{md.inline(a.name)} <small>({areaSolved}/{areaNodes.length})</small></h3><ul className="cer-facts">{areaNodes.map(n => <li key={n.id}><strong>{md.inline(n.name)}</strong> · {progress.solved?.[n.id] ? tr(t, 'complete', 'Complete') : engine.available(room, progress, n) ? tr(t, 'available', 'Ready to investigate') : tr(t, 'needs_discoveries', 'Needs discoveries')} {(Number(progress.attempts?.[n.id]) || 0) > 0 && <small> · {tr(t, 'retries_count', '{count} retries', { count: progress.attempts[n.id] })}</small>}{engine.hintLevel(progress, n.id) > 0 && <small> · {tr(t, 'hint_count', '{count}/3 hints shared', { count: engine.hintLevel(progress, n.id) })}</small>}{progress.assisted?.[n.id] && <small> · {tr(t, 'teacher_assisted', 'Completed with teacher support')}</small>}</li>)}</ul></div>; })}</section>
-    <TeacherSupport key={scope} room={room} progress={progress} busy={busy || !!confirm || runtime.locks.has(scope)} onWrite={patch => write(scopedPatch(state, patch))} requestedNode={requestedSupport} t={t}/></div>
+    <TeacherSupport key={scope} room={room} progress={progress} busy={busy || !!confirm || runtime.locks.has(scope)} onWrite={patch => {
+      const update = scopedPatch(state, patch);
+      if (state.connectedRoom?._public && !room._public && Object.keys(patch || {}).some(k => k.startsWith('solved.') || k.startsWith('hints.'))) {
+        const nextPublic = engine.publicRoomSpec(room, engine.mergeProgress(progress, patch));
+        if (nextPublic) update['escapeRoomState.connectedRoom'] = nextPublic;
+      }
+      return write(update);
+    }} requestedNode={requestedSupport} t={t}/></div>
     <details><summary>{tr(t, 'solutions', 'Teacher clues and solutions')}</summary>{room.nodes.map(n => <section key={n.id}><h3>{md.inline(n.name)}</h3><p>{md.inline(n.instruction)}</p><p data-teacher-solution-key={n.id}><strong>{tr(t, 'answer_key_label', 'Answer key: ')}</strong>{md.inline(solutionSummary(room, n))}</p><div>{md.block(n.explanation || n.reward.text)}</div><ol>{n.hints.map((h, i) => <li key={i}>{md.inline(h)}</li>)}</ol></section>)}</details>
     <RoomDebrief room={room} progress={progress} teacher t={t}/>
   </section>;

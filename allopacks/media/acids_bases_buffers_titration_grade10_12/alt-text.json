@@ -1,0 +1,74 @@
+{
+  "abt-term-proton-transfer": {
+    "file": "abt-term-proton-transfer.webp",
+    "alt": "A glowing crimson hydrogen sphere arcing smoothly from a coral molecular cluster to an emerald molecular cluster.",
+    "altSource": "vision",
+    "altHash": "img-75j-3951ef0c"
+  },
+  "abt-term-ph-scale": {
+    "file": "abt-term-ph-scale.webp",
+    "alt": "A 15-block rainbow spectrum bar spanning crimson red through a taller emerald-green neutral center block to royal violet.",
+    "altSource": "vision",
+    "altHash": "img-1un-fd1146ef"
+  },
+  "abt-term-strong-vs-weak-acid": {
+    "file": "abt-term-strong-vs-weak-acid.webp",
+    "alt": "A split circular laboratory flask comparing fully separated red and blue ions on the left against mostly paired intact molecules with one lone sphere on the right.",
+    "altSource": "vision",
+    "altHash": "img-b4b-c7923d34"
+  },
+  "abt-term-conjugate-pair": {
+    "file": "abt-term-conjugate-pair.webp",
+    "alt": "Two matching teal-and-amber molecular medallions linked by opposing curved arrows, with a crimson bead attached only to the left medallion.",
+    "altSource": "vision",
+    "altHash": "img-4b3-1b8ec77a"
+  },
+  "abt-term-titration-burette": {
+    "file": "abt-term-titration-burette.webp",
+    "alt": "A clamped glass laboratory burette releasing a clear blue drop into a swirling rose-pink Erlenmeyer flask below.",
+    "altSource": "vision",
+    "altHash": "img-3oz-0005202f"
+  },
+  "abt-term-equivalence-point": {
+    "file": "abt-term-equivalence-point.webp",
+    "alt": "A bold navy S-shaped curve over a pale grid with a glowing golden bullseye centered on the steep vertical rise.",
+    "altSource": "vision",
+    "altHash": "img-4uf-f1c14fb5"
+  },
+  "abt-term-buffer-shield": {
+    "file": "abt-term-buffer-shield.webp",
+    "alt": "A glass beaker protected by a glowing emerald hexagonal shield holding amber and cobalt spheres while deflecting incoming red and navy arrows.",
+    "altSource": "vision",
+    "altHash": "img-9iv-4849fb07"
+  },
+  "abt-term-indicator": {
+    "file": "abt-term-indicator.webp",
+    "alt": "Three glass test tubes in a rack showing colorless, pale pink, and bright magenta dye colors side by side.",
+    "altSource": "vision",
+    "altHash": "img-4hn-474e4f97"
+  },
+  "abt-panel-strong-vs-weak-dissociation": {
+    "file": "abt-panel-strong-vs-weak-dissociation.webp",
+    "alt": "Side-by-side conductivity diagram showing a left beaker of fully separated ions powering a bright golden lightbulb and a right beaker of mostly paired molecules powering a dim lightbulb.",
+    "altSource": "vision",
+    "altHash": "img-ajz-d9e4a2b5"
+  },
+  "abt-panel-titration-s-curve": {
+    "file": "abt-panel-titration-s-curve.webp",
+    "alt": "Diagram pairing a dripping burette and pink flask on the left with a smooth navy S-shaped titration curve featuring a shaded teal buffer plateau and a glowing coral inflection dot on the steep vertical jump.",
+    "altSource": "vision",
+    "altHash": "img-69z-17c8cd59"
+  },
+  "abt-panel-buffer-vs-water": {
+    "file": "abt-panel-buffer-vs-water.webp",
+    "alt": "Side-by-side diagram showing a shielded buffer beaker staying calm with a steady emerald gauge bar after an acid drop on the left versus an unbuffered water beaker turning bright red with a spiked crimson bar on the right.",
+    "altSource": "vision",
+    "altHash": "img-g0n-19aaae98"
+  },
+  "abt-panel-indicator-window": {
+    "file": "abt-panel-indicator-window.webp",
+    "alt": "Three titration S-curve panels comparing a too-low orange transition band marked with a red cross, a matching rose-pink transition band spanning the vertical jump marked with a green check, and a too-high purple band marked with a red cross.",
+    "altSource": "vision",
+    "altHash": "img-6bz-12141249"
+  }
+}

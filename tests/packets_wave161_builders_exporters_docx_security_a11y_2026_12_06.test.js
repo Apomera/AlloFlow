@@ -474,7 +474,7 @@ describe('Wave 161 Workstream C — DOCX OOXML/Check/RTL, Analytics, Word Practi
 
     const g = loadGlobals(['packets_starter_packs.js']);
     const packs = g.AlloPacketStarterPacks.PACKS || [];
-    expect(packs.length).toBe(64);
-    expect(packs.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length).toBe(44);
+    expect(packs.length).toBe(65);
+    expect(packs.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length).toBe(45);
   });
 });

@@ -5734,7 +5734,6 @@ function TestPrepHub(props) {
   const [catalogApSubject, setCatalogApSubject] = React.useState("all");
   const [catalogWorkforceTrack, setCatalogWorkforceTrack] = React.useState(() => readTestPrepPinnedAudience() === "healthcare-clinical" ? "healthcare-clinical" : "all");
   const [catalogProfessionalTrack, setCatalogProfessionalTrack] = React.useState("all");
-  const [catalogInProgressOnly, setCatalogInProgressOnly] = React.useState(false);
   const [catalogStartedOnly, setCatalogStartedOnly] = React.useState(false);
   const [catalogUnstartedOnly, setCatalogUnstartedOnly] = React.useState(false);
   const [starredPacks, setStarredPacks] = React.useState(readTestPrepStarredPacks);
@@ -9481,7 +9480,7 @@ function TestPrepHub(props) {
     }
     announce(next ? _alloE2T("test_prep.ui.larger_text_enabled", "Larger text enabled.") : _alloE2T("test_prep.ui.standard_text_enabled", "Standard text enabled."), "info");
     return next;
-  }), className: "min-h-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white" }, largeText ? _alloE2T("test_prep.ui.standard_text", "Standard text") : _alloE2T("test_prep.ui.larger_text", "Larger text")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, "aria-label": _alloE2T("test_prep.ui.close_test_prep_hub", "Close Test Prep Hub"), className: "min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-lg font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white" }, "\u2715")), /* @__PURE__ */ React.createElement("nav", { className: "flex gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2", role: "tablist", "aria-label": _alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections") }, [
+  }), className: "min-h-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white" }, largeText ? _alloE2T("test_prep.ui.standard_text", "Standard text") : _alloE2T("test_prep.ui.larger_text", "Larger text")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, "aria-label": _alloE2T("test_prep.ui.close_test_prep_hub", "Close Test Prep Hub"), className: "min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-lg font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white" }, "\u2715")), /* @__PURE__ */ React.createElement("nav", { className: "flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2", role: "tablist", "aria-label": _alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections") }, [
     ["explore", "Explore packs"],
     ["practice", "Practice"],
     ["library", "Learning library"],
@@ -9636,7 +9635,7 @@ function TestPrepHub(props) {
       if (activeApSubject !== "all" && apSubjectGroupForCard(card) !== activeApSubject) return false;
       if (activeWorkforceTrack !== "all" && workforceTrackForCard(card) !== activeWorkforceTrack) return false;
       if (activeProfessionalTrack !== "all" && professionalTrackForCard(card) !== activeProfessionalTrack) return false;
-      if ((catalogInProgressOnly || catalogStartedOnly) && !hasLocalPackProgress(card.id)) return false;
+      if (catalogStartedOnly && !hasLocalPackProgress(card.id)) return false;
       if (catalogUnstartedOnly && hasLocalPackProgress(card.id)) return false;
       if (catalogStarredOnly && !starredPackSet.has(card.id)) return false;
       if (!trimmedCatalogQuery) return true;
@@ -9675,7 +9674,7 @@ function TestPrepHub(props) {
       }
       return 0;
     });
-    const catalogFiltered = Boolean(trimmedCatalogQuery || catalogCategory !== "all" || catalogSort !== "default" || catalogAudience !== "all" || catalogApSubject !== "all" || catalogWorkforceTrack !== "all" || catalogProfessionalTrack !== "all" || catalogInProgressOnly || catalogStartedOnly || catalogUnstartedOnly || catalogStarredOnly);
+    const catalogFiltered = Boolean(trimmedCatalogQuery || catalogCategory !== "all" || catalogSort !== "default" || catalogAudience !== "all" || catalogApSubject !== "all" || catalogWorkforceTrack !== "all" || catalogProfessionalTrack !== "all" || catalogStartedOnly || catalogUnstartedOnly || catalogStarredOnly);
     const startedVisiblePackCount = sortedCatalogCards.filter((card) => hasLocalPackProgress(card.id)).length;
     const totalVisibleQuestions = sortedCatalogCards.reduce((sum, card) => sum + Number(card.itemCount || (card.pack && Array.isArray(card.pack.items) ? card.pack.items.length : 0) || 0), 0);
     const resetCatalogFilters = () => {
@@ -9686,7 +9685,6 @@ function TestPrepHub(props) {
       setCatalogApSubject("all");
       setCatalogWorkforceTrack("all");
       setCatalogProfessionalTrack("all");
-      setCatalogInProgressOnly(false);
       setCatalogStartedOnly(false);
       setCatalogUnstartedOnly(false);
       setCatalogStarredOnly(false);
@@ -9887,7 +9885,7 @@ function TestPrepHub(props) {
           className: "flex flex-col items-start rounded-xl border p-3 text-left transition focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 " + (pressed ? "border-indigo-700 bg-indigo-700 text-white shadow-sm" : "border-slate-300 bg-white text-slate-900 hover:border-indigo-400 hover:bg-indigo-50/50")
         },
         /* @__PURE__ */ React.createElement("div", { className: "flex w-full items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-black" }, aud.title), /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-full px-2 py-0.5 text-xs font-black " + (pressed ? "bg-white/20 text-white" : "bg-indigo-100 text-indigo-900") }, count)),
-        /* @__PURE__ */ React.createElement("span", { className: "mt-1 text-xs leading-snug " + (pressed ? "text-indigo-100" : "text-slate-600") }, aud.subtitle)
+        /* @__PURE__ */ React.createElement("span", { className: "mt-1 w-full break-words text-xs leading-snug " + (pressed ? "text-indigo-100" : "text-slate-600") }, aud.subtitle)
       );
     })), activeAudienceDef && /* @__PURE__ */ React.createElement("div", { "data-test-prep-active-audience-banner": "true", role: "status", "aria-live": "polite", className: "mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs text-indigo-950" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, "Focused pathway:"), " ", activeAudienceDef.title, " (", sortedCatalogCards.length, " matching ", sortedCatalogCards.length === 1 ? "pack" : "packs", ")"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
       "button",
@@ -9998,16 +9996,7 @@ function TestPrepHub(props) {
       " (",
       categoryCountFor(catId),
       ")"
-    ))), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-black text-slate-800 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "checkbox",
-        "data-test-prep-catalog-in-progress": "true",
-        checked: catalogInProgressOnly,
-        onChange: (event) => setCatalogInProgressOnly(event.target.checked),
-        className: "h-4 w-4 rounded border-slate-400 text-indigo-700 focus:ring-indigo-600"
-      }
-    ), /* @__PURE__ */ React.createElement("span", null, "In progress only", inProgressPackCount > 0 ? " (" + inProgressPackCount + ")" : "")), /* @__PURE__ */ React.createElement(
+    ))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -10032,10 +10021,7 @@ function TestPrepHub(props) {
         onClick: () => {
           const next = !catalogUnstartedOnly;
           setCatalogUnstartedOnly(next);
-          if (next) {
-            setCatalogStartedOnly(false);
-            setCatalogInProgressOnly(false);
-          }
+          if (next) setCatalogStartedOnly(false);
           announce(next ? "Showing unstarted exam packs only." : "Showing all matching exam packs.", "info");
         },
         className: "min-h-11 rounded-lg border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-indigo-600 " + (catalogUnstartedOnly ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100")
@@ -10157,10 +10143,6 @@ function TestPrepHub(props) {
           announce("Cleared educator track filter.", "info");
         } });
       }
-      if (catalogInProgressOnly) activeChips.push({ key: "in-progress", label: "In progress only", clear: () => {
-        setCatalogInProgressOnly(false);
-        announce("Cleared in-progress filter.", "info");
-      } });
       if (catalogStartedOnly) activeChips.push({ key: "started", label: "Started only", clear: () => {
         setCatalogStartedOnly(false);
         announce("Cleared started-only filter.", "info");

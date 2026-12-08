@@ -458,7 +458,7 @@ function AllobotEvidenceCard({ evidence, tx, renderFormattedText }) {
       style: { height: 180 },
       referrerPolicy: "no-referrer",
       sandbox: "allow-popups allow-popups-to-escape-sandbox",
-      srcDoc: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">` + _vmSanitizeSearchEntryPoint(evidence.searchEntryPoint)
+      srcDoc: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">` + _vmSanitizeSearchEntryPoint(evidence.searchEntryPoint)
     }
   )));
 }
@@ -1130,6 +1130,7 @@ function UDLGuideModal(props) {
       "div",
       {
         ref: guideRef,
+        id: "udl-guide-panel",
         role: "dialog",
         "aria-labelledby": "udl-guide-title-collapsed",
         "data-misc-modal": "true",
@@ -1162,6 +1163,7 @@ function UDLGuideModal(props) {
     "div",
     {
       ref: guideRef,
+      id: "udl-guide-panel",
       role: "dialog",
       "aria-labelledby": "udl-guide-title",
       "data-misc-modal": "true",
@@ -1989,7 +1991,7 @@ function PlatformDiagnosticsSection(props) {
         add("IndexedDB", "fail", e.message);
       }
       try {
-        const u = URL.createObjectURL(new Blob(["probe"], { type: "text/plain" }));
+        const u = URL.createObjectURL(new Blob(["probe"], { type: "text/plain;charset=utf-8" }));
         const r = await fetch(u);
         const txt = await r.text();
         URL.revokeObjectURL(u);
@@ -1998,7 +2000,7 @@ function PlatformDiagnosticsSection(props) {
         add("Blob URLs (same window)", "fail", e.message);
       }
       try {
-        const u = URL.createObjectURL(new Blob(["AlloFlow probe OK"], { type: "text/plain" }));
+        const u = URL.createObjectURL(new Blob(["AlloFlow probe OK"], { type: "text/plain;charset=utf-8" }));
         const a = document.createElement("a");
         a.href = u;
         a.download = "alloflow-platform-probe.txt";

@@ -16,6 +16,7 @@
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=gap --input=<export.json> [--verify-dir=<dir>] [--dry-run]
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=teach --input=<export.json> [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>]
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=syllables --input=<export.json> --allow=k1,k2,... [--verify-dir=<dir>]
+ *   node dev-tools/ingest_gemini_audio_export.cjs --mode=directions-pt-br --input=<export.json> [--voice=<name>] [--out=<file>] [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>] [--dry-run]
  */
 
 const fs = require('node:fs');
@@ -194,6 +195,8 @@ function parseArgs(argv) {
     else if (arg.startsWith('--mode=')) opts.mode = arg.slice(7);
     else if (arg.startsWith('--input=')) opts.input = arg.slice(8);
     else if (arg.startsWith('--verify-dir=')) opts.verifyDir = arg.slice(13);
+    else if (arg.startsWith('--out=')) opts.out = arg.slice(6);
+    else if (arg.startsWith('--voice=')) opts.voice = arg.slice(8);
     else if (arg.startsWith('--allow=')) opts.allow = new Set(arg.slice(8).split(',').map((s) => s.trim()).filter(Boolean));
     else if (arg.startsWith('--exclude=')) arg.slice(10).split(',').map((s) => s.trim()).filter(Boolean).forEach((k) => opts.exclude.add(k));
     else if (arg.startsWith('--override-wav=')) {
@@ -227,13 +230,34 @@ function loadTeachPresetTextMap() {
   return Object.fromEntries(arr.map((row) => [row.key, row.text]));
 }
 
+// The 48 Brazilian Portuguese direction lines, as the Phoneme app records them. One row per line:
+// { key: '<category>:<name>', category, text }. The category names end in _pt_br so an export of these
+// can never be taken for an English one.
+function loadPtBrDirectionsPreset() {
+  const src = fs.readFileSync(path.join(ROOT, 'Phoneme app.txt'), 'utf8');
+  const m = src.match(/const ALLOFLOW_PT_BR_DIRECTIONS_PRESET = \[[\s\S]*?\];/);
+  if (!m) throw new Error('ALLOFLOW_PT_BR_DIRECTIONS_PRESET not found in Phoneme app.txt');
+  return JSON.parse(m[0].replace(/^const ALLOFLOW_PT_BR_DIRECTIONS_PRESET = /, '').replace(/;$/, ''));
+}
+
+// Phoneme app category -> the section of the Portuguese bank it fills. The section names match the English
+// banks (audio_bank.json instructions and isolation, the teaching frame lines), so the packet builder can look
+// a Portuguese line up by the same name as the English one it replaces.
+const PT_BR_SECTIONS = { instructions_pt_br: 'instructions', isolation_pt_br: 'isolation', teach_lines_pt_br: 'teach' };
+const PT_BR_BANK_FILE = 'audio_bank_directions_pt_br.json';
+
+// learn_sound -> learnSound: the teaching lines are stored under the names packets_sound_teach_lines_en.js FRAME uses.
+function ptBrBankKey(section, name) {
+  return section === 'teach' ? name.replace(/_([a-z])/g, (_, c) => c.toUpperCase()) : name;
+}
+
 function runCli() {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.mode || !opts.input) {
     console.error('Usage: node dev-tools/ingest_gemini_audio_export.cjs --mode=gap|teach|syllables --input=<json> [--allow=...] [--exclude=...] [--override-wav=k=path] [--verify-dir=<dir>] [--dry-run]');
     process.exit(1);
   }
-  const { entries } = decodeExportPayload(fs.readFileSync(opts.input, 'utf8'));
+  const { entries, raw } = decodeExportPayload(fs.readFileSync(opts.input, 'utf8'));
   const stats = [];
 
   if (opts.mode === 'gap') {
@@ -388,6 +412,298 @@ function runCli() {
     return;
   }
 
+  if (opts.mode === 'dynamic-extras') {
+    const ladder = require(path.join(ROOT, 'word_sounds_take_home/help_ladder.js'));
+    const FRAME_KEYS = {
+      'teach:frame_learn_sound': "Let's learn this sound.",
+      'teach:frame_show_me': 'Now show me on your own.',
+    };
+    const teachPath = path.join(ROOT, 'audio_bank_teach.json');
+    const existingTeach = fs.existsSync(teachPath) ? JSON.parse(fs.readFileSync(teachPath, 'utf8')) : { clips: {} };
+    const teachClips = (existingTeach && existingTeach.clips && typeof existingTeach.clips === 'object') ? { ...existingTeach.clips } : {};
+    const nwPath = path.join(ROOT, 'audio_bank_nonwords.json');
+    const existingNw = fs.existsSync(nwPath) ? JSON.parse(fs.readFileSync(nwPath, 'utf8')) : { clips: {} };
+    const nwClips = (existingNw && existingNw.clips && typeof existingNw.clips === 'object') ? { ...existingNw.clips } : {};
+    let framesAdded = 0;
+    let nonwordsAdded = 0;
+
+    for (const [fullKey, text] of Object.entries(FRAME_KEYS)) {
+      if (opts.exclude.has(fullKey) || opts.exclude.has(text)) continue;
+      let decoded;
+      if (opts.overrides[fullKey]) {
+        decoded = readWavFloat32(opts.overrides[fullKey]);
+      } else {
+        const entry = entries[fullKey];
+        if (!entry) continue;
+        decoded = pcm16Base64ToFloat32(entry.base64);
+        decoded.sampleRate = decoded.sampleRate || entry.sampleRate;
+      }
+      const proc = processSamples(decoded.samples, decoded.sampleRate, DEFAULT_TRIM.phrase);
+      const verifyPath = opts.verifyDir ? path.join(opts.verifyDir, fullKey.replace(/:/g, '_') + '.wav') : null;
+      const enc = encodeClip(proc.samples, proc.sampleRate, 'mp3', verifyPath);
+      teachClips[text] = enc.uri;
+      framesAdded++;
+      stats.push({ key: fullKey, text, ...proc, bytes: enc.bytes });
+    }
+
+    for (const [sound, row] of Object.entries(ladder.TRANSFER_NONWORDS || {})) {
+      const fullKey = 'nw:' + sound;
+      const word = String(row.word || '').trim().toLowerCase();
+      if (!word || opts.exclude.has(fullKey) || opts.exclude.has(word)) continue;
+      let decoded;
+      if (opts.overrides[fullKey] || opts.overrides[word]) {
+        decoded = readWavFloat32(opts.overrides[fullKey] || opts.overrides[word]);
+      } else {
+        const entry = entries[fullKey] || entries[word];
+        if (!entry) continue;
+        decoded = pcm16Base64ToFloat32(entry.base64);
+        decoded.sampleRate = decoded.sampleRate || entry.sampleRate;
+      }
+      const proc = processSamples(decoded.samples, decoded.sampleRate, DEFAULT_TRIM.phrase);
+      const verifyPath = opts.verifyDir ? path.join(opts.verifyDir, 'nw_' + sound + '_' + word + '.wav') : null;
+      const enc = encodeClip(proc.samples, proc.sampleRate, 'mp3', verifyPath);
+      nwClips[word] = enc.uri;
+      nonwordsAdded++;
+      stats.push({ key: fullKey, word, ...proc, bytes: enc.bytes });
+    }
+
+    summarize(stats);
+    const expectedNonwords = Object.values(ladder.TRANSFER_NONWORDS || {}).map((r) => r.word);
+    const missingNw = expectedNonwords.filter((w) => !nwClips[w]);
+    console.log(`[ingest] Dynamic extras: ${framesAdded}/2 frames, ${expectedNonwords.length - missingNw.length}/${expectedNonwords.length} nonwords` + (missingNw.length ? ' (missing: ' + missingNw.join(', ') + ')' : ' (100%)'));
+    if (!opts.dryRun) {
+      if (framesAdded > 0) {
+        const teachPayload = {
+          _meta: {
+            ...(existingTeach._meta || {}),
+            version: 1,
+            engine: 'Gemini TTS',
+            voice: 'Aoede',
+            language: 'en-US',
+            format: 'audio/mpeg',
+            bitrateKbps: 64,
+            loudnessDbfs: TARGET_RMS_DBFS,
+            peakCeilingDbfs: PEAK_CEILING_DBFS,
+            humanReviewed: true,
+            generated: new Date().toISOString().slice(0, 10),
+            sourceScript: 'packets_sound_teach_lines_en.js',
+            clipCount: Object.keys(teachClips).length,
+          },
+          clips: teachClips,
+        };
+        fs.writeFileSync(teachPath, JSON.stringify(teachPayload));
+        console.log(`[ingest] Updated ${teachPath} (${Object.keys(teachClips).length} clips, ${(fs.statSync(teachPath).size / 1024).toFixed(1)} KB)`);
+      }
+      if (nonwordsAdded > 0) {
+        const sortedNw = {};
+        Object.keys(nwClips).sort().forEach((k) => { sortedNw[k] = nwClips[k]; });
+        const nwPayload = {
+          _meta: {
+            version: 1,
+            engine: 'Gemini TTS',
+            voice: 'Aoede',
+            language: 'en-US',
+            format: 'audio/mpeg',
+            bitrateKbps: 64,
+            loudnessDbfs: TARGET_RMS_DBFS,
+            peakCeilingDbfs: PEAK_CEILING_DBFS,
+            humanReviewed: true,
+            generated: new Date().toISOString().slice(0, 10),
+            sourceScript: 'word_sounds_take_home/help_ladder.js',
+            clipCount: Object.keys(sortedNw).length,
+            excluded: missingNw,
+          },
+          clips: sortedNw,
+        };
+        fs.writeFileSync(nwPath, JSON.stringify(nwPayload));
+        console.log(`[ingest] Wrote ${nwPath} (${Object.keys(sortedNw).length} clips, ${(fs.statSync(nwPath).size / 1024).toFixed(1)} KB)`);
+      }
+    }
+    return;
+  }
+
+  if (opts.mode === 'review-overrides') {
+    const raw = JSON.parse(fs.readFileSync(opts.input, 'utf8'));
+    const metaMap = (raw && raw.metadata && typeof raw.metadata === 'object') ? raw.metadata : {};
+    const touchedFiles = new Set();
+    const loadedBanks = {};
+    const loadJsonBank = (rel) => {
+      if (!loadedBanks[rel]) {
+        const full = path.join(ROOT, rel);
+        loadedBanks[rel] = fs.existsSync(full) ? JSON.parse(fs.readFileSync(full, 'utf8')) : { clips: {} };
+      }
+      return loadedBanks[rel];
+    };
+    const ladder = require(path.join(ROOT, 'word_sounds_take_home/help_ladder.js'));
+    for (const [id, entry] of Object.entries(entries)) {
+      const m = metaMap[id] || {};
+      const colon = id.indexOf(':');
+      const bank = String(m.bank || (colon > 0 ? id.slice(0, colon) : '')).trim().toLowerCase();
+      const key = String(m.key || (colon > 0 ? id.slice(colon + 1) : id)).trim();
+      if (!bank || !key) continue;
+      const decoded = pcm16Base64ToFloat32(entry.base64);
+      const trim = bank === 'syllables' ? DEFAULT_TRIM.syllable : DEFAULT_TRIM.phrase;
+      const proc = processSamples(decoded.samples, decoded.sampleRate || entry.sampleRate, trim);
+      const isMp3 = bank === 'teach' || bank === 'syllables' || bank === 'nonwords';
+      const verifyPath = opts.verifyDir ? path.join(opts.verifyDir, bank + '_' + key.replace(/[^a-z0-9_-]+/gi, '_') + '.wav') : null;
+      const enc = encodeClip(proc.samples, proc.sampleRate, isMp3 ? 'mp3' : 'webm', verifyPath);
+      stats.push({ key: id, ...proc, bytes: enc.bytes });
+      if (opts.dryRun) continue;
+      if (bank === 'nonwords') {
+        const b = loadJsonBank('audio_bank_nonwords.json');
+        b.clips = b.clips || {};
+        b.clips[key.toLowerCase()] = enc.uri;
+        touchedFiles.add('audio_bank_nonwords.json');
+      } else if (bank === 'teach') {
+        const b = loadJsonBank('audio_bank_teach.json');
+        b.clips = b.clips || {};
+        b.clips[key] = enc.uri;
+        touchedFiles.add('audio_bank_teach.json');
+      } else if (bank === 'syllables') {
+        const b = loadJsonBank('audio_bank_syllables.json');
+        b.clips = b.clips || {};
+        b.clips[key] = enc.uri;
+        touchedFiles.add('audio_bank_syllables.json');
+      } else if (['phonemes', 'letters', 'isolation', 'instructions'].includes(bank)) {
+        const splitRel = 'audio_bank/' + bank + '.json';
+        const sb = loadJsonBank(splitRel);
+        sb[key] = enc.uri;
+        touchedFiles.add(splitRel);
+        if (fs.existsSync(path.join(ROOT, 'audio_bank.json'))) {
+          const mono = loadJsonBank('audio_bank.json');
+          if (mono[bank] && typeof mono[bank] === 'object') {
+            mono[bank][key] = enc.uri;
+            touchedFiles.add('audio_bank.json');
+          }
+        }
+      }
+    }
+    summarize(stats);
+    if (!opts.dryRun) {
+      const today = new Date().toISOString().slice(0, 10);
+      for (const rel of touchedFiles) {
+        const data = loadedBanks[rel];
+        if (rel === 'audio_bank_nonwords.json') {
+          const sorted = {};
+          Object.keys(data.clips || {}).sort().forEach((k) => { sorted[k] = data.clips[k]; });
+          const expected = Object.values(ladder.TRANSFER_NONWORDS || {}).map((r) => r.word);
+          data.clips = sorted;
+          data._meta = { ...(data._meta || {}), version: 1, engine: 'Gemini TTS', voice: 'Aoede', language: 'en-US', format: 'audio/mpeg', bitrateKbps: 64, loudnessDbfs: TARGET_RMS_DBFS, peakCeilingDbfs: PEAK_CEILING_DBFS, humanReviewed: true, generated: today, clipCount: Object.keys(sorted).length, excluded: expected.filter((w) => !sorted[w]) };
+        } else if (rel === 'audio_bank_teach.json' || rel === 'audio_bank_syllables.json') {
+          data._meta = { ...(data._meta || {}), generated: today, humanReviewed: true, clipCount: Object.keys(data.clips || {}).length };
+        }
+        fs.writeFileSync(path.join(ROOT, rel), JSON.stringify(data));
+        console.log(`[ingest] Updated ${rel}`);
+      }
+      if (touchedFiles.size) {
+        console.log('[ingest] Mirror command: node dev-tools/mirror_deliverables.cjs ' + [...touchedFiles].join(' '));
+      }
+    }
+    return;
+  }
+
+  if (opts.mode === 'directions-pt-br') {
+    // Writes a bank of its own. No English bank is read or written here, so an English packet cannot change.
+    const preset = loadPtBrDirectionsPreset();
+    const frame = require(path.join(ROOT, 'packets_sound_teach_lines_en.js')).FRAME || {};
+    const outPath = opts.out ? path.resolve(opts.out) : path.join(ROOT, PT_BR_BANK_FILE);
+    const existing = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) : null;
+    const bank = { instructions: {}, isolation: {}, teach: {} };
+    const texts = { instructions: {}, isolation: {}, teach: {} };
+    // The English line each teaching clip stands for. The packet builder finds teaching lines by their English words.
+    const teachEnglish = {};
+    const known = new Set();
+    const taken = [];
+    const kept = [];
+    const missing = [];
+    const excluded = [];
+    const stale = [];
+
+    for (const row of preset) {
+      const section = PT_BR_SECTIONS[row.category];
+      const colon = String(row.key).indexOf(':');
+      const name = String(row.key).slice(colon + 1);
+      // Every key starts with a name ending in _pt_br (the teaching lines use teach_pt_br:, as the English ones use teach:).
+      if (!section || colon < 1 || !name || !/_pt_br$/.test(String(row.key).slice(0, colon))) throw new Error('Preset row has no usable category or key: ' + row.key);
+      const bankKey = ptBrBankKey(section, name);
+      if (section === 'teach' && !Object.prototype.hasOwnProperty.call(frame, bankKey)) throw new Error('No teaching frame line is called ' + bankKey + ' (from ' + row.key + ')');
+      if (Object.prototype.hasOwnProperty.call(texts[section], bankKey)) throw new Error('Two preset rows fill the same line: ' + row.key);
+      known.add(row.key);
+      texts[section][bankKey] = row.text;
+      if (section === 'teach') teachEnglish[bankKey] = frame[bankKey];
+      // A clip from an earlier run is kept only while the line still reads the same.
+      const before = existing && existing[section] && existing[section][bankKey];
+      const beforeText = existing && existing.texts && existing.texts[section] && existing.texts[section][bankKey];
+      const keepBefore = typeof before === 'string' && beforeText === row.text;
+
+      if (opts.exclude.has(row.key) || opts.exclude.has(name)) { excluded.push(row.key); continue; }
+      let decoded = null;
+      if (opts.overrides[row.key]) {
+        decoded = readWavFloat32(opts.overrides[row.key]);
+      } else if (entries[row.key]) {
+        // The export carries the text each clip was recorded from. A clip recorded from other words than the
+        // line now has would say one thing while the screen shows another, so it is left out.
+        const exported = raw && raw[row.key] && typeof raw[row.key] === 'object' ? raw[row.key].text : undefined;
+        if (typeof exported === 'string' && exported !== row.text) {
+          stale.push(row.key);
+        } else {
+          decoded = pcm16Base64ToFloat32(entries[row.key].base64);
+          decoded.sampleRate = decoded.sampleRate || entries[row.key].sampleRate;
+        }
+      }
+      if (!decoded) {
+        if (keepBefore) { bank[section][bankKey] = before; kept.push(row.key); } else missing.push(row.key);
+        continue;
+      }
+      const proc = processSamples(decoded.samples, decoded.sampleRate, DEFAULT_TRIM.phrase);
+      const verifyPath = opts.verifyDir ? path.join(opts.verifyDir, row.key.replace(/:/g, '_') + '.wav') : null;
+      // MP3, like the teaching bank: the packet builder passes MP3 through as it is, so nothing is converted in the browser.
+      const enc = encodeClip(proc.samples, proc.sampleRate, 'mp3', verifyPath);
+      bank[section][bankKey] = enc.uri;
+      taken.push(row.key);
+      stats.push({ key: row.key, text: row.text, ...proc, bytes: enc.bytes });
+      console.log(`  [pt-br] ${row.key}: ${proc.beforeMs}ms -> ${proc.afterMs}ms | gain ${proc.gainDb}dB | rms ${proc.rmsDb} | peak ${proc.peakDb} | ${(enc.bytes / 1024).toFixed(1)} KB`);
+    }
+    summarize(stats);
+    const strangers = Object.keys(entries).filter((k) => !known.has(k));
+    const clipCount = Object.keys(bank.instructions).length + Object.keys(bank.isolation).length + Object.keys(bank.teach).length;
+    console.log(`[ingest] Portuguese directions: ${clipCount}/${preset.length} lines have a clip (${taken.length} from this export, ${kept.length} kept from before)`);
+    if (missing.length) console.log('[ingest] No clip yet (the packet says these in English): ' + missing.join(', '));
+    if (excluded.length) console.log('[ingest] Left out on request: ' + excluded.join(', '));
+    if (stale.length) console.log('[ingest] LEFT OUT, recorded from different words than the line has now (record again): ' + stale.join(', '));
+    if (strangers.length) console.log('[ingest] Ignored, not a Portuguese direction line: ' + strangers.slice(0, 12).join(', ') + (strangers.length > 12 ? ' and ' + (strangers.length - 12) + ' more' : ''));
+    if (!clipCount) throw new Error('No Portuguese direction clip in this export. Was it made with the "Portuguese Directions" preset?');
+    if (!opts.dryRun) {
+      const payload = {
+        _meta: {
+          version: 1,
+          engine: 'Gemini TTS',
+          voice: opts.voice || (existing && existing._meta && existing._meta.voice) || 'not recorded (pass --voice=)',
+          language: 'pt-BR',
+          format: 'audio/mpeg',
+          bitrateKbps: 64,
+          loudnessDbfs: TARGET_RMS_DBFS,
+          peakCeilingDbfs: PEAK_CEILING_DBFS,
+          // Stays false until a Portuguese speaker has heard every clip. Set it by hand, with who and when.
+          humanReviewed: false,
+          generated: new Date().toISOString().slice(0, 10),
+          sourcePreset: 'Phoneme app.txt ALLOFLOW_PT_BR_DIRECTIONS_PRESET',
+          lineCount: preset.length,
+          clipCount,
+          missing,
+        },
+        texts,
+        instructions: bank.instructions,
+        isolation: bank.isolation,
+        teach: bank.teach,
+        teachEnglish,
+      };
+      fs.writeFileSync(outPath, JSON.stringify(payload));
+      console.log(`[ingest] Wrote ${outPath} (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB). humanReviewed is false: a Portuguese speaker has to hear the clips first.`);
+    }
+    return;
+  }
+
   throw new Error('Unknown mode: ' + opts.mode);
 }
 
@@ -406,4 +722,8 @@ module.exports = {
   processSamples,
   float32ToWavBuffer,
   encodeClip,
+  loadPtBrDirectionsPreset,
+  PT_BR_SECTIONS,
+  PT_BR_BANK_FILE,
+  ptBrBankKey,
 };

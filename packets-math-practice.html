@@ -134,7 +134,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 1.8 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 2.0 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -242,6 +242,11 @@
         </div>
       </fieldset>
 
+      <div class="block" id="teach-missed-block">
+        <label class="radio"><input type="checkbox" id="f-teach-missed" checked aria-describedby="teach-missed-hint"> <span>After a miss, teach the fact</span></label>
+        <span class="hint" id="teach-missed-hint">When all 3 tries on a card are used, the file shows the fact with its answer, a line that counts it out, and a dot picture when the numbers are small. That card asks nothing and changes no count. The saved results note which cards showed it.</span>
+      </div>
+
       <fieldset class="block" id="panel-known" hidden>
         <legend>Facts the student already knows</legend>
         <p class="hint" id="known-hint"></p>
@@ -295,6 +300,7 @@
         <button type="button" class="btn" id="print" aria-describedby="print-note" hidden>Print on paper</button>
         <button type="button" class="btn" id="download-worksheet" hidden>Download worksheet</button>
         <button type="button" class="btn" id="download-docx" hidden>Download Word (.docx)</button>
+        <button type="button" class="btn" id="download-routine" hidden>Download teacher routine (1 page)</button>
         <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         <button type="button" class="btn btn-primary" id="save" hidden>Save the file</button>
         <p class="actions-note" id="print-note" hidden>For a student with no device: a cover, copy, compare sheet with the same facts, plus an answer key on a sheet of its own.</p>

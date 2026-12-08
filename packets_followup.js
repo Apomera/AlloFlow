@@ -1015,6 +1015,8 @@
           }
 
           if (isWordSoundsActivity(act, reader)) {
+            // 2026-12-07: a made-up follow-up word ("shib") checks a taught sound; it is never a word to practice or review.
+            if (it.transferType === 'made-up') return;
             var ww = String(it.word || it.target || '').trim();
             if (!ww || !/^[a-z]{2,16}$/i.test(ww)) return;
             var wk = ww.toLowerCase();
@@ -1100,6 +1102,39 @@
     vocabMissedList.sort(sortMissed);
     mathMissedList.sort(sortMissed);
 
+    // 2026-12-07: the sounds that were taught in a file and did not hold (their follow-up items were not all right
+    // alone, or the file asked for an adult), across these students. The results reader decides which; the sound most
+    // students need comes first. The Word Sounds draft below carries the first one with Dynamic practice.
+    var wsTaughtSounds = [];
+    if (reader && typeof reader.dynamicResponsivenessReport === 'function') {
+      var wsSoundMap = Object.create(null);
+      var wsSoundOk = function (v) { return typeof v === 'string' && /^[a-z][a-z0-9_]{0,11}$/.test(v); };
+      learners.forEach(function (learner) {
+        if (!learner || !Array.isArray(learner.sessions)) return;
+        var dynRep = null;
+        try { dynRep = reader.dynamicResponsivenessReport(learner.sessions); } catch (_) { dynRep = null; }
+        (dynRep && Array.isArray(dynRep.soundsToWorkOn) ? dynRep.soundsToWorkOn : []).forEach(function (sw, rank) {
+          if (!sw || !wsSoundOk(sw.sound)) return;
+          var se = wsSoundMap[sw.sound];
+          if (!se) {
+            se = wsSoundMap[sw.sound] = { sound: sw.sound, students: 0, notYet: 0, needsAdult: 0, confusedBy: Object.create(null), format: '', rank: rank, right: 0, total: 0 };
+            wsTaughtSounds.push(se);
+          }
+          se.students += 1;
+          if (sw.outcome === 'not_yet') se.notYet += 1;
+          if (sw.needsAdult) se.needsAdult += 1;
+          if (wsSoundOk(sw.confused) && sw.confused !== sw.sound) se.confusedBy[sw.confused] = (se.confusedBy[sw.confused] || 0) + 1;
+          if (!se.format && (sw.format === 'graduated' || sw.format === 'sandwich')) se.format = sw.format;
+          se.right += Math.max(0, Number(sw.followupRight) || 0);
+          se.total += Math.max(0, Number(sw.followupTotal) || 0);
+          se.rank = Math.min(se.rank, rank);
+        });
+      });
+      wsTaughtSounds.sort(function (a, b) {
+        return (b.students - a.students) || (b.notYet - a.notYet) || (a.rank - b.rank) || (a.sound < b.sound ? -1 : a.sound > b.sound ? 1 : 0);
+      });
+    }
+
     var wsReviewPool = wsMasteredList.filter(function (row) { return !wsMissedMap[row.key]; }).sort(sortMastered);
     var vocabReviewPool = vocabMasteredList.filter(function (row) { return !vocabMissedMap[row.key]; }).sort(sortMastered);
     var mathReviewPool = mathMasteredList.filter(function (row) { return !mathBlocked[row.key]; }).sort(sortMastered);
@@ -1168,6 +1203,23 @@
       };
       if (audioCompanionMisses > 0) {
         wsSpec.audioCompanionWords = audioCompanionWords.slice(0, maxMissed);
+      }
+      if (wsTaughtSounds.length) {
+        // A sound was taught and did not hold: the draft asks for Dynamic practice on that sound. helpMode is a field
+        // the draft hand-off already carries; sound, confused and dynamicFormat are for the maker to read.
+        var wsTop = wsTaughtSounds[0];
+        var wsConfused = Object.keys(wsTop.confusedBy).sort(function (a, b) { return (wsTop.confusedBy[b] - wsTop.confusedBy[a]) || (a < b ? -1 : 1); })[0] || '';
+        wsSpec.helpMode = 'dynamic';
+        wsSpec.targetSound = wsTop.sound;
+        wsSpec.targetSounds = wsTaughtSounds.slice(0, 6).map(function (r) { return r.sound; });
+        wsSpec.teachingNote = 'Target sound /' + wsTop.sound + '/' + (wsConfused ? ' (picked /' + wsConfused + '/ instead)' : '')
+          + '. It was taught and ' + (wsTop.total ? wsTop.right + ' of ' + wsTop.total + ' follow-up items were right alone' : 'no follow-up item was answered')
+          + '. Help: Dynamic practice';
+        wsSpec.draft.helpMode = 'dynamic';
+        wsSpec.draft.sound = wsTop.sound;
+        if (wsConfused) wsSpec.draft.confused = wsConfused;
+        if (wsTop.format) wsSpec.draft.dynamicFormat = wsTop.format;
+        wsSpec.draft.focusSummary = wsSpec.teachingNote;
       }
       targets.word_sounds = wsSpec;
     }
@@ -3781,6 +3833,9 @@
     var items = collectWordSoundsItems(sessions);
     var missedOrRetry = items.filter(function (it) { return !it.correct || !it.firstTry; });
     if (!missedOrRetry.length) return null;
+    // 2026-12-07: made-up follow-up words ("shib") stay out of the contrast practice packet this card can make.
+    var l1MadeUp = Object.create(null);
+    items.forEach(function (it) { if (it.transferType === 'made-up' && it.word) l1MadeUp[String(it.word).trim().toLowerCase()] = true; });
 
     var fold = doc.createElement('details');
     fold.className = 'goal-fold no-print';
@@ -3864,6 +3919,11 @@
         splitP.setAttribute('data-l1-split', '1');
         splitP.textContent = parts.join(' \u00b7 ') + '.';
         out.appendChild(splitP);
+        var splitGuard = doc.createElement('p');
+        splitGuard.className = 'hint';
+        splitGuard.setAttribute('data-l1-guardrail-inline', '1');
+        splitGuard.textContent = 'Transfer from the home language is expected and is not a sign of a disability.';
+        out.appendChild(splitGuard);
       }
 
       var lead = doc.createElement('p');
@@ -3893,7 +3953,7 @@
           var focusWords = [];
           rep.byPattern.forEach(function (pat) {
             (pat.words || []).forEach(function (w) {
-              if (/^[a-z]{2,16}$/i.test(w) && focusWords.indexOf(w.toLowerCase()) < 0 && focusWords.length < 16) {
+              if (/^[a-z]{2,16}$/i.test(w) && !l1MadeUp[w.toLowerCase()] && focusWords.indexOf(w.toLowerCase()) < 0 && focusWords.length < 16) {
                 focusWords.push(w.toLowerCase());
               }
             });

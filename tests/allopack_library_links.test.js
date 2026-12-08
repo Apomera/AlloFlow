@@ -169,15 +169,14 @@ describe('complete, generated AlloPack library', () => {
     expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(1);
     d.getElementById('pack-search').value = 'lateral reading'; event();
     expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBeGreaterThanOrEqual(1);
-    // Wave 5 closes all K-12 x 5-subject matrix gaps (65/65 combinations covered),
-    // and Waves 6-8 lift EVERY Grade 1-12 cell across all 5 subjects (60/60 cells) to >= 2 packs
+    // Waves 5-9 close all K-12 x 5-subject matrix gaps AND lift EVERY single
+    // Kindergarten-Grade 12 cell across all 5 subjects (65/65 cells) to >= 2 packs
     d.getElementById('pack-filters').reset();
     for (const subject of ['Math', 'Science', 'English Language Arts', 'Social Studies', 'SEL / Character']) {
       d.getElementById('pack-subject').value = subject;
       for (const grade of ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']) {
         d.getElementById('pack-grade').value = grade; event();
-        const minCount = grade === 'K' ? 1 : 2;
-        expect(d.querySelectorAll('.pack-topic:not([hidden])').length, `${subject} grade ${grade}`).toBeGreaterThanOrEqual(minCount);
+        expect(d.querySelectorAll('.pack-topic:not([hidden])').length, `${subject} grade ${grade}`).toBeGreaterThanOrEqual(2);
       }
     }
     d.getElementById('pack-filters').reset();
@@ -218,7 +217,7 @@ describe('complete, generated AlloPack library', () => {
     d.querySelector('[data-pack-download]').click();
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(requests).toHaveLength(2); expect(requests[1]).toMatch(/^https:\/\/raw.githubusercontent.com\/Apomera\/AlloFlow\/main\/allopacks\//);
-    expect(blob.type).toBe('application/json'); expect(d.getElementById('pack-copy-status').textContent).toContain('download started');
+    expect(blob.type).toBe('application/json;charset=utf-8'); expect(d.getElementById('pack-copy-status').textContent).toContain('download started');
     dom.window.close();
   });
   it('wraps downloaded packs as clickable .html lesson files when LessonFileEnvelope is loaded', async () => {

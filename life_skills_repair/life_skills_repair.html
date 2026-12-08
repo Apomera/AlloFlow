@@ -279,6 +279,8 @@
     h1, h2, h3 { break-after: avoid; }
   }
 </style>
+
+<script>(function(){try{var p=new URLSearchParams(window.location.search||'');var raw=String(p.get('lang')||p.get('locale')||'').trim();if(raw&&/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(raw)){document.documentElement.lang=raw;if(/^(?:ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug)(?:-|$)/i.test(raw))document.documentElement.dir='rtl';else if(p.get('dir')==='rtl')document.documentElement.dir='rtl';}else if(p.get('dir')==='rtl'){document.documentElement.dir='rtl';}}catch(_){}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#repairApp">Skip to Home Repair Lab</a>
@@ -489,7 +491,7 @@
   var activeScenario = SCENARIO;
   var params = new URLSearchParams(window.location.search);
   var storageKey = 'alloflow-life-repair-3d-progress-v1';
-  var rawLearner = String(params.get('learner') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+  var rawLearner = (function(_v){var _s=String(_v||'').trim();if(!_s)return '';var _o='';try{_o=_s.normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}_-]/gu,'').slice(0,48);}catch(_){_o=_s.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);}if(_o)return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return 'u_'+_h.toString(36);})(params.get('learner'));
   if (rawLearner) storageKey = storageKey + ':' + rawLearner;
   var requestedRole = params.get('role') === 'transition' || params.get('role') === 'adult' ? 'transition' : '';
   function adaptRoleCopy(text) {
@@ -502,15 +504,23 @@
       .replace(/\btrusted adult\b/gi, 'trusted support person')
       .replace(/\ba grown-up\b/gi, 'a support person or advisor');
   }
+  function _lsProgressStore() {
+    try {
+      var qm = window.__alloQrStudentMode;
+      var qr = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+      var isStudent = window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qr || window.__alloIndependentMode === true || params.get('student') === '1' || params.get('qr') === '1' || params.get('role') === 'student';
+      return isStudent ? (window.sessionStorage || null) : (window.localStorage || null);
+    } catch (_) { return null; }
+  }
   function loadDone() {
     try {
-      var parsed = JSON.parse(window.localStorage.getItem(storageKey) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var parsed = JSON.parse((_lsProgressStore() ? _lsProgressStore().getItem(storageKey) : null) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return parsed && parsed.done && typeof parsed.done === 'object' ? parsed.done : {};
     } catch (_) { return {}; }
   }
   function loadReflection() {
     try {
-      var parsed = JSON.parse(window.localStorage.getItem(storageKey) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var parsed = JSON.parse((_lsProgressStore() ? _lsProgressStore().getItem(storageKey) : null) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       var reflection = parsed && parsed.reflection;
       var confidenceOptions = ['not-yet', 'getting-there', 'ready'];
       var nextStepOptions = ['replay', 'explain', 'checklist'];
@@ -520,7 +530,7 @@
     } catch (_) { return { text: '', confidence: '', nextStep: '' }; }
   }
   function saveProgress() {
-    try { window.localStorage.setItem(storageKey, JSON.stringify({ done: state.done, reflection: state.reflection, updatedAt: Date.now() })); } catch (_) {}
+    try { var _lsSt = _lsProgressStore(); if (_lsSt) _lsSt.setItem(storageKey, JSON.stringify({ done: state.done, reflection: state.reflection, updatedAt: Date.now() })); } catch (_) {}
   }
   var state = {
     mode: ['guided', 'practice', 'challenge'].indexOf(params.get('mode')) >= 0 ? params.get('mode') : 'guided',
@@ -667,6 +677,7 @@
     say('Readiness saved: ' + confidenceNames[value] + '.');
   }
   function saveReflection() {
+    _lsScreenCrisis(reflectionInput.value, reflectionInput);
     var text = String(state.reflectionDraft || '').trim();
     if (!text) {
       state.reflectionMessage = 'Write a sentence before saving, or leave it blank to skip.';
@@ -761,7 +772,36 @@
   scenarioNext.addEventListener('click', loadNextScenario);
   helpPauseButton.addEventListener('click', pauseForHelp);
   whyButton.addEventListener('click', revealWhy);
+  
+  var _LS_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['\u2019]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _LS_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _LS_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var _LS_CRISIS_MSG = 'It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+  function _lsScreenCrisis(raw, anchorEl) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+    var hit = !!s && (_LS_CRISIS_SELF_RE.test(s) || _LS_CRISIS_ABUSE_RE.test(s) || _LS_CRISIS_OTHERS_RE.test(s));
+    var el = document.getElementById('alloLsCrisisBanner');
+    if (hit) {
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'alloLsCrisisBanner';
+        el.setAttribute('role', 'alert');
+        el.setAttribute('data-crisis-banner', 'true');
+        el.style.cssText = 'margin:8px 0;padding:10px 12px;border-radius:8px;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;font-size:13px;font-weight:700;line-height:1.5;';
+      }
+      el.textContent = _LS_CRISIS_MSG;
+      if (anchorEl && anchorEl.parentNode && el.parentNode !== anchorEl.parentNode) {
+        anchorEl.parentNode.insertBefore(el, anchorEl.nextSibling);
+      }
+      return true;
+    }
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    return false;
+  }
   reflectionInput.addEventListener('input', function () {
+    _lsScreenCrisis(reflectionInput.value, reflectionInput);
     state.reflectionDraft = reflectionInput.value.slice(0, 180);
     state.reflectionMessage = '';
     reflectionCount.textContent = state.reflectionDraft.length + ' / 180';

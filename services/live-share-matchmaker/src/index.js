@@ -22,16 +22,70 @@ import {
   validateSignalEnvelope
 } from './protocol.js';
 
+const SECURITY_HEADERS = {
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+  'strict-transport-security': 'max-age=31536000; includeSubDomains'
+};
+
+const HTTP_MAX_BODY_BYTES = 24_576;
+
 function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
+      ...SECURITY_HEADERS,
       ...extraHeaders
     }
   });
+}
+
+async function readBoundedText(request, maxBytes = HTTP_MAX_BODY_BYTES) {
+  const rawLen = request.headers && typeof request.headers.get === 'function'
+    ? request.headers.get('content-length')
+    : null;
+  if (rawLen !== null && rawLen !== '') {
+    const parsedLen = Number(rawLen);
+    if (Number.isFinite(parsedLen) && parsedLen > maxBytes) {
+      return { ok: false, tooLarge: true, text: '' };
+    }
+  }
+  try {
+    if (request.body && typeof request.body.getReader === 'function') {
+      const reader = request.body.getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+        total += bytes.byteLength;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch (_) {}
+          return { ok: false, tooLarge: true, text: '' };
+        }
+        chunks.push(bytes);
+      }
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.byteLength;
+      }
+      return { ok: true, tooLarge: false, text: new TextDecoder().decode(merged) };
+    }
+    const text = await request.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) {
+      return { ok: false, tooLarge: true, text: '' };
+    }
+    return { ok: true, tooLarge: false, text };
+  } catch (_) {
+    return { ok: true, tooLarge: false, text: '' };
+  }
 }
 
 function safeSend(ws, obj) {
@@ -240,8 +294,12 @@ export class LiveShareRoom {
     let bodyObj = null;
     let rawBody = '';
     if (request.method === 'POST') {
+      const bodyRes = await readBoundedText(request, HTTP_MAX_BODY_BYTES);
+      if (bodyRes.tooLarge) {
+        return jsonResponse({ error: 'payload_too_large' }, 413);
+      }
+      rawBody = bodyRes.text;
       try {
-        rawBody = await request.text();
         if (rawBody && rawBody.trim().startsWith('{')) {
           const parsed = JSON.parse(rawBody, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -704,6 +762,7 @@ export default {
       return new Response(null, {
         status: 204,
         headers: {
+          ...SECURITY_HEADERS,
           ...corsHeaders,
           'access-control-allow-methods': 'GET, POST, OPTIONS',
           'access-control-allow-headers': 'content-type',
@@ -732,8 +791,11 @@ export default {
       let roomRaw = url.searchParams.get('room') || '';
       let forwardReq = request;
       if (!roomRaw && request.method === 'POST' && url.pathname.startsWith('/signal/')) {
-        let rawBody = '';
-        try { rawBody = await request.text(); } catch (_) {}
+        const bodyRes = await readBoundedText(request, HTTP_MAX_BODY_BYTES);
+        if (bodyRes.tooLarge) {
+          return jsonResponse({ error: 'payload_too_large' }, 413, corsHeaders);
+        }
+        const rawBody = bodyRes.text;
         try {
           const parsed = JSON.parse(rawBody || '{}', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
           if (parsed && typeof parsed.room === 'string') roomRaw = parsed.room;

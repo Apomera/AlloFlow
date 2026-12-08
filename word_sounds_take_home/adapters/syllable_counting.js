@@ -198,7 +198,7 @@ module.exports = {
     update();
     if (!ctx.isDone()) hear(ctx.skipDirections ? [item.wordAudio] : [item.promptAudio, item.wordAudio], true);
     return {
-      stop: function () { token++; busy = false; },
+      stop: function (unmount) { token++; busy = false; if (unmount === false && ctx.root.isConnected) update(); },
       replay: function () { if (!ctx.isDone()) hear([item.promptAudio, item.wordAudio], true); },
       reveal: function () {
         token++;

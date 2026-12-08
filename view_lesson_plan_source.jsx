@@ -717,12 +717,24 @@ function LessonPlanView(props) {
     frame.setAttribute('aria-hidden', 'true');
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0;';
     document.body.appendChild(frame);
+    let iframePrinted = false;
     try {
       if (frame.contentDocument) {
         frame.contentDocument.open(); frame.contentDocument.write(html); frame.contentDocument.close();
       }
-      if (frame.contentWindow) { frame.contentWindow.focus(); frame.contentWindow.print(); }
-    } catch (_) {}
+      if (frame.contentWindow && typeof frame.contentWindow.print === 'function') {
+        frame.contentWindow.focus(); frame.contentWindow.print();
+        iframePrinted = true;
+      }
+    } catch (_) { iframePrinted = false; }
+    if (!iframePrinted && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      try {
+        const bUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+        const a = document.createElement('a'); a.href = bUrl; a.download = 'lesson-plan-summary.html';
+        document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
+        setTimeout(() => { try { URL.revokeObjectURL(bUrl); } catch (_) {} }, 1500);
+      } catch (_) {}
+    }
     const entry = { frame, timer: null };
     entry.timer = setTimeout(() => {
       try { frame.remove(); } catch (_) {}
@@ -935,7 +947,7 @@ function LessonPlanView(props) {
         u.onend = () => { if (lessonPlanMountedRef.current && lessonPlanSpeechTokenRef.current === token) setIsSpeakingGuide(false); };
         u.onerror = () => { if (lessonPlanMountedRef.current && lessonPlanSpeechTokenRef.current === token) setIsSpeakingGuide(false); };
         setIsSpeakingGuide(true);
-        window.speechSynthesis.speak(u);
+        (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(u);
       } catch (_) {
         if (lessonPlanMountedRef.current) setIsSpeakingGuide(false);
       }

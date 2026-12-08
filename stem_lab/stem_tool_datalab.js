@@ -409,8 +409,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return cdnUrl;
   }
   var DATA_LAB_URL = companionUrl('data_lab/data_lab.html?v=2', DATA_LAB_CDN_URL);
-  var DATA_LAB_ORIGIN = '';
-  try { DATA_LAB_ORIGIN = new URL(DATA_LAB_URL, window.location.href).origin; } catch (_) {}
+  var DATA_LAB_ORIGIN = 'null';
+  try {
+    var _dlParsedOrigin = new URL(DATA_LAB_URL, (window.location && window.location.href) || undefined).origin;
+    DATA_LAB_ORIGIN = (_dlParsedOrigin && _dlParsedOrigin !== 'null') ? _dlParsedOrigin : 'null';
+  } catch (_) { DATA_LAB_ORIGIN = 'null'; }
   var DATA_LAB_WINDOW_NAME = 'alloflow-data-lab';
   var DATA_LAB_FEATURES = 'width=1280,height=840,resizable=yes,scrollbars=yes';
 
@@ -669,7 +672,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var popup = _win.current;
         if (!popup || popup.closed) return;
         var activeTheme = ctx.theme === 'light' || ctx.theme === 'contrast' ? ctx.theme : 'dark';
-        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, '*'); } catch (_) {}
+        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, bridgeTarget()); } catch (_) {}
       }, [ctx.theme]);
       var _st = React.useState(function () { return _bridge.state; }); var popupState = _st[0], setPopupState = _st[1];
       var _inbox = React.useState(function () { return peekInbox(); }); var inboxItem = _inbox[0], setInboxItem = _inbox[1];
@@ -1388,7 +1391,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return DATA_LAB_CDN_URL + '&theme=' + th + '&lang=' + encodeURIComponent(hostLanguage().code);
   }
   function openInSystemBrowser(themeQuery) {
-    var url = DATA_LAB_URL + themeQuery + '&lang=' + encodeURIComponent(hostLanguage().code);
+    var hostParam = (window.location && window.location.origin && window.location.origin !== 'null') ? ('&host=' + encodeURIComponent(window.location.origin)) : '';
+    var url = DATA_LAB_URL + themeQuery + '&lang=' + encodeURIComponent(hostLanguage().code) + hostParam;
     try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (_) {}
   }
   function csvCell(v) {
@@ -2185,11 +2189,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var data = ev && ev.data;
     if (!data || typeof data.type !== 'string') return;
     var sourceIsPopup = !!(_win.current && ev.source === _win.current);
-    var originMatches = !DATA_LAB_ORIGIN || DATA_LAB_ORIGIN === 'null' || ev.origin === DATA_LAB_ORIGIN;
+    var originMatches = ev.origin === DATA_LAB_ORIGIN;
     if (!sourceIsPopup || !originMatches) return;
     if (data.type === 'allodatalab-hello') {
       _bridge.ready = true;
-      try { if (ev.source) ev.source.postMessage(readyPayload(), DATA_LAB_ORIGIN && DATA_LAB_ORIGIN !== 'null' ? DATA_LAB_ORIGIN : '*'); } catch (_) {}
+      try { if (ev.source) ev.source.postMessage(readyPayload(), bridgeTarget()); } catch (_) {}
       setBridgeState('open');
       flushPending();
       return;
@@ -2208,7 +2212,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (data.type !== 'allodatalab-ai-request' || typeof data.id !== 'string' || !data.id || data.id.length > 80) return;
     var replyTo = ev.source || _win.current;
     var respond = function (payload) {
-      try { if (replyTo) replyTo.postMessage(_safePlainMerge({ type: 'allodatalab-ai-response', id: data.id }, payload), DATA_LAB_ORIGIN && DATA_LAB_ORIGIN !== 'null' ? DATA_LAB_ORIGIN : '*'); } catch (_) {}
+      try { if (replyTo) replyTo.postMessage(_safePlainMerge({ type: 'allodatalab-ai-response', id: data.id }, payload), bridgeTarget()); } catch (_) {}
     };
     var question = typeof data.question === 'string' ? data.question.trim().slice(0, 400) : '';
     if (!question) { respond({ error: 'invalid-question' }); return; }
@@ -2342,7 +2346,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   function openPopupWindow(themeQuery) {
     var lang = hostLanguage();
-    var url = DATA_LAB_URL + themeQuery + '&lang=' + encodeURIComponent(lang.code);
+    var hostParam = (window.location && window.location.origin && window.location.origin !== 'null') ? ('&host=' + encodeURIComponent(window.location.origin)) : '';
+    var url = DATA_LAB_URL + themeQuery + '&lang=' + encodeURIComponent(lang.code) + hostParam;
     var w = null;
     var reused = false;
     if (isDesktopBundledHost()) {

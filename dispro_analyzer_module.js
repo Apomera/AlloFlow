@@ -274,7 +274,7 @@ function disproResultHtml(analysis, result) {
   const rowsHtml = (result.rows || []).map((r) => "<tr><td><strong>" + esc(r.name) + "</strong></td><td>" + esc(r.enrollment) + "</td><td>" + esc(r.students) + "</td><td>" + esc(pct(r.risk)) + "</td><td>" + esc(disproFmtRatio(r.riskRatio)) + "</td><td>" + esc(disproFmtRatio(r.altRiskRatio)) + "</td><td>" + esc(pct(r.enrollShare)) + "</td><td>" + esc(pct(r.outcomeShare)) + "</td><td>" + esc((r.flags || []).map(flagLabel).join("; ") || "—") + "</td></tr>").join("");
   const smallCellBanner = hasSmallCell ? '<div class="caution" role="note"><strong>CONFIDENTIAL / Small-Cell Privacy Notice:</strong> One or more subgroups have counts under 10. Suppress small cells before external publication under FERPA and state privacy guidance.</div>' : "";
   const altNote = result.altComparison ? '<p class="note"><strong>Alternate comparison:</strong> ' + esc(result.altComparison.label) + " — " + esc(result.altComparison.students) + "/" + esc(result.altComparison.enrollment) + " (risk " + esc((result.altComparison.risk * 100).toFixed(2)) + "%).</p>" : "";
-  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + esc(analysis && analysis.title || "Disproportionality Analysis") + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:980px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 6px}.meta,.note{font-size:12px;color:#475569;margin:6px 0}.caution{margin:10px 0;padding:8px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;color:#991b1b;font-size:12px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9;font-weight:700}tfoot td{font-weight:700;background:#f8fafc}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>' + esc(analysis && analysis.title || "Disproportionality Risk-Ratio Report") + '</h1><p class="meta">Outcome: <strong>' + esc(analysis && analysis.outcomeLabel || "—") + "</strong> · Date: " + esc(analysis && analysis.date || "—") + "</p>" + smallCellBanner + "<table><thead><tr><th>Group</th><th>Enrollment</th><th>With Outcome</th><th>Risk Index</th><th>Risk Ratio</th><th>Alt. Risk Ratio</th><th>Enrollment Share</th><th>Outcome Share</th><th>Flags</th></tr></thead><tbody>" + rowsHtml + "</tbody><tfoot><tr><td>TOTAL</td><td>" + esc(result.totals.enrollment) + "</td><td>" + esc(result.totals.students) + '</td><td colspan="6"></td></tr></tfoot></table>' + altNote + "</main><footer>Method: risk ratio vs all other students (aggregate counts; computed locally in AlloFlow). Descriptive only — state-set thresholds and minimum cell/n-sizes under 34 CFR 300.647 determine any formal finding.</footer></body></html>";
+  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none';"><meta name="referrer" content="no-referrer"><title>` + esc(analysis && analysis.title || "Disproportionality Analysis") + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:980px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 6px}.meta,.note{font-size:12px;color:#475569;margin:6px 0}.caution{margin:10px 0;padding:8px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;color:#991b1b;font-size:12px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9;font-weight:700}tfoot td{font-weight:700;background:#f8fafc}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>' + esc(analysis && analysis.title || "Disproportionality Risk-Ratio Report") + '</h1><p class="meta">Outcome: <strong>' + esc(analysis && analysis.outcomeLabel || "—") + "</strong> · Date: " + esc(analysis && analysis.date || "—") + "</p>" + smallCellBanner + "<table><thead><tr><th>Group</th><th>Enrollment</th><th>With Outcome</th><th>Risk Index</th><th>Risk Ratio</th><th>Alt. Risk Ratio</th><th>Enrollment Share</th><th>Outcome Share</th><th>Flags</th></tr></thead><tbody>" + rowsHtml + "</tbody><tfoot><tr><td>TOTAL</td><td>" + esc(result.totals.enrollment) + "</td><td>" + esc(result.totals.students) + '</td><td colspan="6"></td></tr></tfoot></table>' + altNote + "</main><footer>Method: risk ratio vs all other students (aggregate counts; computed locally in AlloFlow). Descriptive only — state-set thresholds and minimum cell/n-sizes under 34 CFR 300.647 determine any formal finding.</footer></body></html>";
 }
 function disproDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {
@@ -918,7 +918,45 @@ function DisproAnalyzerPanel(props) {
           speakingRef.current = false;
           if (disproMountedRef.current) setIsSpeaking(false);
         };
-        window.speechSynthesis.speak(u);
+        (function(_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {
+                }
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function(k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {
+                    }
+                    return;
+                  }
+                }
+              } catch (_) {
+              }
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {
+          }
+          window.speechSynthesis.speak(_u);
+        })(u);
         return;
       }
     } catch (_) {

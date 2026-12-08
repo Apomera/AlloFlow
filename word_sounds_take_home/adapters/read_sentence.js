@@ -83,7 +83,7 @@ module.exports = {
     var raw = board && Array.isArray(board.options) ? board.options.map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean) : [];
     if (typeof text !== 'string' || !text.trim() || raw.length < 2) return { missing: ['board'] };
     // One choice per spelling (word_sounds_module.js:6378-6385).
-    var distinct = {}, options = [];
+    var distinct = Object.create(null), options = [];
     // One choice for each recording key. For the answer's key the word's own spelling is kept (2026-11-13, answer audit):
     // the first spelling was kept before, so a distractor written "ice  cream" stood for the answer and no choice was right.
     var answerKey = core.packAudioKey(word.normalize('NFC'));

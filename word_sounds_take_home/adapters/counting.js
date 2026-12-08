@@ -85,9 +85,13 @@ module.exports = {
             correctText: ctx.fmt(ctx.L.counting_correct, { count: countText(item.target) }),
             missedText: ctx.fmt(ctx.L.counting_missed, { count: countText(item.target) }),
           });
-          if (outcome !== 'correct') {
-            box.classList.add('tried'); button.setAttribute('aria-disabled', 'true');
-            if (outcome === 'retry' && !ctx.noFocus) {
+          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+            var otherEnabled = cards.filter(function (c) { return c.button !== button && c.button.getAttribute('aria-disabled') !== 'true'; }).length;
+            if (outcome !== 'retry' || otherEnabled >= 2) {
+              box.classList.add('tried'); button.setAttribute('aria-disabled', 'true');
+            }
+            var teachHidden = !!(ctx.root && ((ctx.root.closest && ctx.root.closest('[aria-hidden="true"]')) || (ctx.root.ownerDocument && ctx.root.ownerDocument.querySelector && ctx.root.ownerDocument.querySelector('[data-teach-panel="1"]'))));
+            if (outcome === 'retry' && !ctx.noFocus && !teachHidden) {
               var nx = cards.filter(function (c) { return c.button.getAttribute('aria-disabled') !== 'true'; })[0];
               if (nx && nx.button && typeof nx.button.focus === 'function') { try { nx.button.focus({ preventScroll: true }); } catch (_) { try { nx.button.focus(); } catch (_) {} } }
             }

@@ -490,7 +490,7 @@
   // Returns monotonic per-word end positions normalized to 1..1000 matching the read_along word tokenizer.
   var MAX_TIMING_SAMPLES = 48000 * 120;
   var WORD_TOKEN_RE = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g;
-  try { WORD_TOKEN_RE = new RegExp("[\\p{L}\\p{M}\\p{N}\\u00b7]+(?:['\\u2019][\\p{L}\\p{M}\\p{N}\\u00b7]+)*", 'gu'); } catch (_) {}
+  try { WORD_TOKEN_RE = new RegExp("[\\p{L}\\p{M}\\u00b7]+(?:['\\u2019][\\p{L}\\p{M}\\u00b7]+)*", 'gu'); } catch (_) {}
   var SUP_GLOSS_KEY_RE = /^[a-z\u00C0-\u024F]{2,24}(?: [a-z\u00C0-\u024F]{2,24}){0,2}$/;
   try { SUP_GLOSS_KEY_RE = new RegExp('^[\\p{L}\\p{M}]{2,24}(?: [\\p{L}\\p{M}]{2,24}){0,2}$', 'u'); } catch (_) {}
   function computeWordTimings(sentence, samples, sampleRate) {
@@ -710,16 +710,18 @@
     var mode = typeof raw.mode === 'string' ? raw.mode.trim().toLowerCase() : '';
     if (!mode || mode === 'standard') return null;
     if (mode !== 'practice' && mode !== 'dynamic' && mode !== 'check' && mode !== 'custom') return null;
-    var shortLadder = raw.shortLadder === true;
-    if (mode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, shortLadder: false };
-    if (mode === 'practice') return { mode: 'practice', before: true, afterMiss: true, afterItem: true, shortLadder: shortLadder };
-    if (mode === 'dynamic') return { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, shortLadder: shortLadder };
+    var shortLadder = raw.shortLadder === true || raw.ladder === 'short';
+    var ladder = shortLadder ? 'short' : (raw.ladder === 'none' ? 'none' : 'full');
+    if (mode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, shortLadder: false, ladder: 'none' };
+    if (mode === 'practice') return { mode: 'practice', before: true, afterMiss: true, afterItem: true, shortLadder: shortLadder, ladder: shortLadder ? 'short' : 'full' };
+    if (mode === 'dynamic') return { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, shortLadder: shortLadder, ladder: shortLadder ? 'short' : 'full' };
     return {
       mode: 'custom',
       before: raw.before === true,
       afterMiss: raw.afterMiss !== false,
       afterItem: raw.afterItem !== false,
       shortLadder: shortLadder,
+      ladder: raw.afterMiss === false ? 'none' : ladder,
     };
   }
   function cleanQuestions(raw, opts) {
@@ -1178,7 +1180,9 @@
     if (!loader || typeof loader.buildHtml !== 'function' || !loader.CHECK_ADAPTERS || typeof loader.sha256 !== 'function') throw new Error('buildReadAlongPacket needs loader (AlloWordSoundsTakeHome)');
     var made = o.made, given = made && made.lesson;
     if (!given || given.mode !== 'practice' || !Array.isArray(given.blocks) || given.blocks.length !== 1 || given.blocks[0].activity !== ACTIVITY) throw new Error('buildReadAlongPacket needs what lessonFromReadAlong made');
-    var lesson = JSON.parse(JSON.stringify(given));
+    var lesson = JSON.parse(JSON.stringify(given), function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
     var lang = cleanLang(made.lang || lesson.language || 'en');
     var voice = made.voice || 'af_heart';
     var recTotal = Number(made.recorded) || 0;

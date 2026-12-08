@@ -518,7 +518,7 @@ function _alloBuildAssignmentCenterCsv(rows) {
     const cell = value => {
         const raw = String(value === undefined || value === null ? '' : value);
         // Force formula-like or leading control-character cells to remain text in spreadsheet apps.
-        const text = /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
+        const text = /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
         return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
     };
     const header = ['Title', 'Lifecycle', 'Created', 'Expires', 'Delivery', 'Resources', 'Activity', 'Responses', 'Awaiting review', 'Approved', 'Hidden', 'Revealed', 'Last activity'];

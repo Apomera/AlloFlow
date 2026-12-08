@@ -371,15 +371,43 @@
         return picked;
     }
 
+    function _isTtsOffOrMuted() {
+        try {
+            if (typeof window !== 'undefined') {
+                if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+                if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
+                if (window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloGlobalMute === true || window.__alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+                if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
+                if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
+                if (window.localStorage) {
+                    if (window.localStorage.getItem('alloflow-global-muted') === '1' || window.localStorage.getItem('alloflow-global-muted') === 'true' || window.localStorage.getItem('alloflow_muted') === '1' || window.localStorage.getItem('alloflow_muted') === 'true') return true;
+                    const rawCfg = window.localStorage.getItem('alloflow_ai_config');
+                    if (rawCfg) {
+                        const cfg = JSON.parse(rawCfg, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+                        if (cfg && cfg.ttsProvider === 'off') return true;
+                    }
+                }
+            }
+        } catch (_) {}
+        return false;
+    }
+
     function _isRemoteBlocked() {
-        return typeof window !== 'undefined' && (
-            window._isDesktopBundledApp === true ||
-            window.__alloOfflineOnly === true ||
-            window.__ALLO_LOCAL_BOX === true ||
-            !!window.__alloQrStudentMode ||
-            window._alloQrBlocked === true ||
-            window.__alloStudentAiDisabled === true
-        );
+        try {
+            if (typeof window === 'undefined') return true;
+            if (
+                window._isDesktopBundledApp === true ||
+                window.__alloOfflineOnly === true ||
+                window.__ALLO_LOCAL_BOX === true ||
+                window._alloQrBlocked === true ||
+                window.__alloStudentAiDisabled === true
+            ) return true;
+            const qr = window.__alloQrStudentMode;
+            if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return true;
+            return false;
+        } catch (_) {
+            return true;
+        }
     }
 
     // Returns 'ok' | 'invalid' | 'transient'. Only permanent bad configs (404/410
@@ -404,7 +432,7 @@
                 controller = new AbortController();
                 timer = setTimeout(() => controller.abort(), 15000);
             }
-            const fetchOpts = controller ? { signal: controller.signal, credentials: 'omit' } : { credentials: 'omit' };
+            const fetchOpts = controller ? { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' } : { credentials: 'omit', referrerPolicy: 'no-referrer' };
             const res = await fetch(base + '/' + path + '.json', fetchOpts);
             if (!res.ok) {
                 _warn('[Piper TTS] Voice config for ' + voiceId + ' returned HTTP ' + res.status + '; skipping this voice.');
@@ -524,6 +552,7 @@
                         return false;
                     };
 
+                    if (_isTtsOffOrMuted()) return false;
                     if (_isRemoteBlocked() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
                         if (await tryStoredVoice()) return true;
                         return false;
@@ -709,6 +738,7 @@
     // ─── Generate Speech ────────────────────────────────────────────────
     async function speak(text, lang, speed, options) {
         if (!text || typeof text !== 'string' || text.trim().length === 0) return null;
+        if (_isTtsOffOrMuted()) return null;
 
         options = options || {};
         const force = options.force === true;

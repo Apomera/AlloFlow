@@ -63,16 +63,42 @@ function serializeScaffoldParagraph(text, responses, missing = '_____') {
 }
 const _SCAFFOLD_NON_EFFORT_RE = /^(?:idk|i\s+don'?t\s+know|dunno|none|nothing|n\/?a|no\s+idea|not\s+sure|skip|pass|blank|whatever|stuff|things|yes|no|ok|okay|nope|nah|test(?:ing)?|blah+|(?:asdf)+|(?:qwerty)+|(?:zxcv)+|[?.!\s_-]+)+$/i;
 const _SCAFFOLD_FILLER_TOKENS = new Set(['idk', 'dunno', 'none', 'nothing', 'na', 'yes', 'no', 'ok', 'okay', 'nope', 'nah', 'skip', 'pass', 'blank', 'whatever', 'stuff', 'things', 'blah', 'test', 'testing', 'asdf', 'qwerty', 'zxcv', 'the', 'a', 'an', 'is', 'it', 'to', 'of', 'and', 'or', 'in', 'on', 'for', 'so', 'that', 'this', 'because', 'since', 'therefore']);
+function _scaffoldTokenize(str) {
+  const raw = String(str == null ? '' : str).trim();
+  if (!raw) return [];
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      const seg = new Intl.Segmenter(undefined, {
+        granularity: 'word'
+      });
+      const out = [];
+      for (const part of seg.segment(raw)) {
+        if (part && part.isWordLike) {
+          const tok = String(part.segment || '').toLowerCase().replace(/^['’]+|['’]+$/g, '');
+          if (tok) out.push(tok);
+        }
+      }
+      if (out.length) return out;
+    }
+  } catch (_) {}
+  try {
+    return raw.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s'’]/gu, ' ').split(/\s+/).filter(Boolean);
+  } catch (_) {
+    return raw.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/g, ' ').split(/\s+/).filter(Boolean);
+  }
+}
 function _scaffoldIsNonEffort(rawText) {
   const s = String(rawText == null ? '' : rawText).trim();
   if (!s) return true;
   if (/^\d+(?:[.,:/-]\d+)*%?$/.test(s)) return false;
-  if (/[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(s)) return false;
   if (/(.)\1{5,}/.test(s)) return true;
   if (_SCAFFOLD_NON_EFFORT_RE.test(s)) return true;
-  const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if (/[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(s)) {
+    return _scaffoldTokenize(s).length === 0;
+  }
+  const words = _scaffoldTokenize(s);
   if (!words.length) return true;
-  if (words.length <= 2 && words.every(w => w.length >= 6 && !/[aeiouy0-9]/.test(w))) return true;
+  if (words.length <= 2 && words.every(w => w.length >= 6 && !/[aeiouy0-9\u00C0-\u024F]/.test(w))) return true;
   return false;
 }
 function _scaffoldDetectVerbatimCopy(studentText, sourceText) {
@@ -84,7 +110,7 @@ function _scaffoldDetectVerbatimCopy(studentText, sourceText) {
     maxConsecutive: 0
   };
   const unquoted = rawResp.replace(/"[^"]{4,}"/g, ' ').replace(/\u201C[^\u201D]{4,}\u201D/g, ' ').trim();
-  const tok = t => t.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const tok = t => _scaffoldTokenize(t);
   const sWords = tok(unquoted);
   const srcWords = tok(rawSrc);
   if (sWords.length < 12 || srcWords.length < 12) return {
@@ -173,7 +199,7 @@ function scaffoldAuditDraft(data, responses, sourceText = '') {
     assembled = entries.filter(e => e.response && !e.isNonEffort).map(e => e.prompt.includes('___') ? e.prompt.replace(/_{2,}/, () => e.response) : `${e.prompt} ${e.response}`).join('\n\n');
   }
   const studentOnlyText = entries.filter(e => e.response && !e.isNonEffort).map(e => e.response).join(' ');
-  const wordTokens = studentOnlyText ? studentOnlyText.split(/\s+/).filter(Boolean) : [];
+  const wordTokens = studentOnlyText ? _scaffoldTokenize(studentOnlyText) : [];
   const wordCount = wordTokens.length;
   const wordBank = (Array.isArray(safeData.wordBank) ? safeData.wordBank : []).filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
   const normStudentOnly = studentOnlyText.toLowerCase();
@@ -182,12 +208,19 @@ function scaffoldAuditDraft(data, responses, sourceText = '') {
     if (!normStudentOnly || !needle) return false;
     if (/^[a-z0-9\s'-]+$/i.test(needle)) {
       const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i').test(normStudentOnly);
+      try {
+        return new RegExp('(?:^|[^\\p{L}\\p{M}\\p{N}])' + escaped + '(?:$|[^\\p{L}\\p{M}\\p{N}])', 'iu').test(normStudentOnly);
+      } catch (_) {
+        return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i').test(normStudentOnly);
+      }
     }
     return normStudentOnly.indexOf(needle) !== -1;
   });
   const copyCheck = _scaffoldDetectVerbatimCopy(studentOnlyText, sourceText);
-  const meaningfulTokens = new Set(normStudentOnly.replace(/[^a-z0-9\u00C0-\u024F\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !_SCAFFOLD_FILLER_TOKENS.has(w)));
+  const meaningfulTokens = new Set(wordTokens.filter(w => {
+    const nonLatin = /[^\u0000-\u024F]/.test(w);
+    return w.length >= (nonLatin ? 1 : 3) && !_SCAFFOLD_FILLER_TOKENS.has(w);
+  }));
   const hasNonLatin = /[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(studentOnlyText);
   const hasReasoningOrEvidence = Boolean(studentOnlyText && !copyCheck.verbatimCopyWarning && evidenceRe.test(studentOnlyText) && (hasNonLatin || wordCount >= 6 && meaningfulTokens.size >= 3));
   const capsApplied = [];
@@ -585,12 +618,22 @@ function SentenceFramesView(props) {
   const textAiDoor = typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function' ? window.__alloAiSetupDoorway('text', t) : null;
   const textAiUsable = (() => {
     try {
-      if (typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true)) return false;
-      if (typeof window !== 'undefined' && typeof window.callGemini === 'function' && window.callGemini._alloQrBlocked === true) return false;
+      if (typeof window !== 'undefined') {
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+        const qm = window.__alloQrStudentMode;
+        if (qm === true || qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false)) return false;
+        const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || Array.isArray(mp.connections) && mp.connections.length === 0)) return false;
+        const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+        if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || typeof sp.isAiHidden === 'function' && sp.isAiHidden() || typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text'))) return false;
+        if (typeof window.callGemini === 'function' && window.callGemini._alloQrBlocked === true) return false;
+      }
       if (textAiDoor && textAiDoor.disabled) return false;
-      if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return window.__alloAiUsable('text', window.callGemini);
-    } catch (_) {}
-    return true;
+      if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', window.callGemini);
+      return true;
+    } catch (_) {
+      return false;
+    }
   })();
   // A Mastery Check draft belongs to the scaffold it was started on.
   const sessionResourceId = gradingSession.resourceId;
@@ -925,7 +968,41 @@ function SentenceFramesView(props) {
       }
       u.onend = finished;
       u.onerror = finished;
-      window.speechSynthesis.speak(u);
+      (function (_u) {
+        try {
+          if (typeof window !== "undefined") {
+            if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+              try {
+                if (_u && typeof _u.onend === "function") _u.onend();
+              } catch (_) {}
+              return;
+            }
+            try {
+              var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+              if (_rc) {
+                var _pc = JSON.parse(_rc, function (k, v) {
+                  return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
+                });
+                if (_pc && _pc.ttsProvider === "off") {
+                  try {
+                    if (_u && typeof _u.onend === "function") _u.onend();
+                  } catch (_) {}
+                  return;
+                }
+              }
+            } catch (_) {}
+            if (_u) {
+              if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+              }
+              if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+              if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+            }
+          }
+        } catch (_) {}
+        window.speechSynthesis.speak(_u);
+      })(u);
     }
   };
   const assembledDraftText = !isTeacherMode ? assembleStudentDraft() : '';
@@ -934,6 +1011,7 @@ function SentenceFramesView(props) {
   const scaffoldDraftAudit = !isTeacherMode ? scaffoldAuditDraft(scaffoldData, currentRespMap) : null;
   const handleDownloadWritingPortfolio = () => {
     if (!scaffoldDraftAudit || scaffoldDraftAudit.answeredCount === 0) return;
+    if (checkDraftCrisis(assembledDraftText)) return;
     const activeTheme = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') ? 'dark' : 'default') : 'default';
     const html = scaffoldBuildPortfolioHtml({
       studentName: props.studentName || '',
@@ -1032,19 +1110,69 @@ function SentenceFramesView(props) {
   const showTierFilter = scaffoldData?.mode === 'list' && !effectiveEditingScaffolds && !isSessionOpen && presentTiers.length >= 2;
   const effectiveTierFilter = showTierFilter && presentTiers.includes(activeTierFilter) ? activeTierFilter : 'all';
   const checkDraftCrisis = text => {
-    const clean = String(text || '').trim();
+    let clean = String(text || '');
+    try {
+      clean = clean.normalize('NFKC');
+    } catch (_) {}
+    clean = clean.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
     if (!clean || typeof window === 'undefined') return false;
+    let hit = null;
+    const onFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : typeof props.handleAiSafetyFlag === 'function' ? props.handleAiSafetyFlag : null;
     try {
       const selHub = window.SelHub;
-      const safetyChecker = window.SafetyContentChecker;
-      const res = selHub && typeof selHub.safeRehearseCheck === 'function' ? selHub.safeRehearseCheck(clean, {
-        toolId: 'sentence_frames'
-      }) : safetyChecker && typeof safetyChecker.check === 'function' ? safetyChecker.check(clean) : null;
-      if (res && (res.action === 'block' || res.tier >= 3 || res.blocked === true)) {
-        setDraftCrisisNotice(label('scaffolds.crisis_support', 'It sounds like you may be going through a difficult time. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline) or text HOME to 741741 (Crisis Text Line).'));
-        return true;
+      if (selHub && typeof selHub.safeRehearseCheck === 'function') {
+        const sr = selHub.safeRehearseCheck(clean, {
+          toolId: 'sentence_frames',
+          onSafetyFlag: onFlag
+        });
+        if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+      }
+      if (!hit && selHub && typeof selHub.scanForCrisis === 'function') {
+        const sc = selHub.scanForCrisis(clean);
+        if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+      }
+      if (!hit) {
+        const safetyChecker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker || null;
+        if (safetyChecker && typeof safetyChecker.check === 'function') {
+          const res = safetyChecker.check(clean);
+          hit = Array.isArray(res) ? res.find(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others')) : res && (res.action === 'block' || res.tier >= 3 || res.blocked === true || res.severity === 'critical' || res.crisis === true) ? res : null;
+        }
       }
     } catch (_) {}
+    if (!hit) {
+      if (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i.test(clean)) hit = {
+        category: 'self_harm',
+        severity: 'critical'
+      };else if (/\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(clean)) hit = {
+        category: 'abuse_disclosure',
+        severity: 'critical'
+      };else if (/\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(clean)) hit = {
+        category: 'harm_to_others',
+        severity: 'critical'
+      };
+    }
+    if (hit) {
+      setDraftCrisisNotice(label('scaffolds.crisis_support', 'It sounds like you may be going through a difficult time. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.'));
+      if (onFlag) {
+        try {
+          onFlag({
+            tool: 'sentence_frames',
+            source: 'sentence_frames',
+            category: hit.category || 'self_harm',
+            severity: 'critical',
+            context: clean.slice(0, 120),
+            timestamp: Date.now()
+          });
+        } catch (_) {}
+      }
+      try {
+        if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({
+          toolName: 'Writing Scaffolds',
+          contentSnippet: clean.slice(0, 200)
+        });
+      } catch (_) {}
+      return true;
+    }
     if (draftCrisisNotice) setDraftCrisisNotice('');
     return false;
   };

@@ -779,7 +779,7 @@ describe('the page as files: the one page that may reach other websites', () => 
     const made = [...script.matchAll(/\bel\(([^,)]*)/g)].map((m) => m[1]);
     expect([...new Set(made)].sort()).toEqual(["'a'", "'button'", "'canvas'", "'div'", "'h2'", "'img'", "'input'", "'label'", "'li'", "'p'", "'script'", "'section'", "'span'", "'ul'"]);
     expect(script.match(/createElement(?:NS)?\(/g)).toEqual(['createElement(']);
-    // Every .src assignment is audited: saved pictures (data:), checked online result host, built-in offline diagram SVG (data:), same-origin word_picture_matcher.js, and Wave 61 Draw/Crop local FileReader dataUrl.
+    // Every .src assignment is audited: saved pictures (data:), checked online result host, built-in offline diagram SVG (data:), same-origin word_picture_matcher.js, Wave 61 Draw/Crop local FileReader dataUrl, and Wave 164 literal allowlisted DOCX/ZIP scripts.
     expect(script.match(/[\w$().'-]+\.src = ['\w.]+/g)).toEqual([
       "$('saved-picture').src = picture.dataUri",
       'image.src = picture.show',
@@ -787,6 +787,8 @@ describe('the page as files: the one page that may reach other websites', () => 
       "script.src = 'word_picture_matcher.js'",
       'img.src = uri',
       'img.src = dataUrl',
+      "sc.src = 'packets_zip.js'",
+      "sc.src = 'packets_docx.js'",
     ]);
     expect(script).not.toMatch(/\.(?:href|action|srcset)\s*=[^=]/);
     // Local storage holds one setting, under one key, and only when the teacher asks.
@@ -1021,6 +1023,20 @@ describe('which pictures may be shown', () => {
     const mixed = pictures.fromGlobalSymbols(many, 'cat').pictures;
     expect(mixed.length).toBe(pictures.MOST);
     expect(mixed.slice(0, 5).map((picture) => picture.source.split(',')[0])).toEqual(['OpenMoji', 'OpenMoji', 'OpenMoji', 'Mulberry Symbols', 'Tawasol']);
+    // Fuzzy near-spellings from Global Symbols (e.g. "Duck" for "duct", "Catch" for "cat", "Abduct" for "duct") are dropped,
+    // while exact words, clean inflections ("Ducts"), and whole-word phrases ("Air duct") stay.
+    const fuzzyDuct = [
+      gsRow(60, 'Duck', gsSet('Mulberry Symbols', 'by-sa')),
+      gsRow(61, 'Ducks', gsSet('OpenMoji', 'by-sa')),
+      gsRow(62, 'Abduct', gsSet('Mulberry Symbols', 'by-sa')),
+      gsRow(63, 'Product', gsSet('OpenMoji', 'by-sa')),
+      gsRow(64, 'Air duct', gsSet('OpenMoji', 'by-sa')),
+      gsRow(65, 'Ducts', gsSet('Mulberry Symbols', 'by-sa')),
+      gsRow(66, 'Duct', gsSet('Tawasol', 'by-sa')),
+    ];
+    const ductFound = pictures.fromGlobalSymbols(fuzzyDuct, 'duct');
+    expect(ductFound.pictures.map((p) => p.title)).toEqual(['Duct', 'Air duct', 'Ducts']);
+    expect(ductFound.leftOut).toBe(4);
   });
 
   it('Openverse: open licenses only, and only results the service marks as not mature with no sensitivity note', () => {

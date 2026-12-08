@@ -100,12 +100,34 @@ function _csIsNonEffort(text) {
   }
   return false;
 }
+function _csTokenize(s) {
+  var raw = String(s || '').trim();
+  if (!raw) return [];
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      var seg = new Intl.Segmenter(undefined, {
+        granularity: 'word'
+      });
+      var out = [];
+      for (var part of seg.segment(raw)) {
+        if (part && part.isWordLike) {
+          var tok = String(part.segment || '').toLowerCase().replace(/^['’]+|['’]+$/g, '');
+          if (tok) out.push(tok);
+        }
+      }
+      if (out.length) return out;
+    }
+  } catch (_) {}
+  try {
+    return raw.toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)?/gu) || [];
+  } catch (_) {
+    return raw.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || [];
+  }
+}
 function _csDetectCardEchoOrCopy(text, cats, items, data) {
   var prose = String(text || '').trim();
   var unquoted = prose.replace(/"[^"\n]{3,}"/g, ' ').replace(/\u201c[^\u201d\n]{3,}\u201d/g, ' ').replace(/(^|\s)'[^'\n]{15,}'(?=\s|[.,;!?]|$)/g, ' ');
-  var tokenize = function (s) {
-    return String(s || '').toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || [];
-  };
+  var tokenize = _csTokenize;
   var stuWords = tokenize(unquoted);
   var refParts = [];
   if (data && data.sourceText) refParts.push(String(data.sourceText));
@@ -179,7 +201,7 @@ function _csDetectCardEchoOrCopy(text, cats, items, data) {
 function conceptSortAuditReasoning(reasoningText, data) {
   var text = String(reasoningText || '').trim();
   var lower = text.toLowerCase();
-  var words = text ? text.split(/\s+/).filter(Boolean) : [];
+  var words = text ? _csTokenize(text) : [];
   var cats = Array.isArray(data && data.categories) ? data.categories.filter(Boolean) : [];
   var items = Array.isArray(data && data.items) ? data.items.filter(Boolean) : [];
   var isNonEffort = _csIsNonEffort(text);
@@ -499,7 +521,7 @@ function conceptSortBuildPortfolioHtml(opts) {
   };
   var _csLang = _csLangMap[_csRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_csRawLang) ? _csRawLang : 'en');
   var _csDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_csLang) ? 'rtl' : 'ltr';
-  return '<!DOCTYPE html><html lang="' + esc(_csLang) + '" dir="' + _csDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Concept Sort Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.fg + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0 0 10px;color:' + p.h2 + ';border-left:4px solid ' + p.h2Bar + ';padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:' + bw + ' solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid;color:' + p.fg + '}.override-card{background:' + p.overrideBg + ';border:2px solid ' + p.overrideBorder + '}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:' + p.reasonBg + ';border-left:3px solid ' + p.reasonBorder + ';padding:12px;border-radius:6px;color:' + p.fg + '}.pill{display:inline-block;background:' + p.pillBg + ';border:' + bw + ' solid ' + p.pillBorder + ';color:' + p.pillFg + ';font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#312e81!important;border-left-color:#6366f1!important}.meta,footer{color:#475569!important}.card{background:#ffffff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border:2px solid #059669!important}.reasoning{background:#f8fafc!important;border-left-color:#4f46e5!important;color:#0f172a!important}.pill{background:#eef2ff!important;border:1px solid #c7d2fe!important;color:#3730a3!important}}</style>' + '</head><body><header><h1>&#127183; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Categories Referenced:</strong> ' + audit.matchedCategories.length + '/' + audit.totalCategories + '</span>' + '<span><strong>Cards Referenced:</strong> ' + audit.matchedItems.length + '/' + audit.totalItems + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Sorting Rule &amp; Reasoning</h2><div class="reasoning">' + (reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)') + '</div>' + (audit.verbatimCopyWarning ? '<p style="margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;font-size:12px;color:#78350f"><strong>Originality Notice:</strong> Reasoning repeats card/source wording without explaining a sorting rule in own words.</p>' : audit.isNonEffort && reasoningText ? '<p style="margin-top:8px;padding:8px 10px;background:#fff1f2;border:1px solid #fda4af;border-radius:6px;font-size:12px;color:#881337"><strong>Effort Check:</strong> Reasoning appears to be placeholder or non-effort text.</p>' : '') + '<p style="margin-top:8px"><span class="pill">' + audit.wordCount + ' words</span> <span class="pill">' + (audit.hasRuleOrPattern ? '&#10003; Sorting rule / pattern articulated' : 'Tip: Explain the rule or pattern you used') + '</span></p></section>' + attemptsHtml + keyHtml + '</main><footer>Generated by AlloFlow Concept Sort &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  return '<!DOCTYPE html><html lang="' + esc(_csLang) + '" dir="' + _csDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Concept Sort Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.fg + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0 0 10px;color:' + p.h2 + ';border-inline-start:4px solid ' + p.h2Bar + ';padding-inline-start:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:' + bw + ' solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid;color:' + p.fg + '}.override-card{background:' + p.overrideBg + ';border:2px solid ' + p.overrideBorder + '}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:' + p.reasonBg + ';border-inline-start:3px solid ' + p.reasonBorder + ';padding:12px;border-radius:6px;color:' + p.fg + '}.pill{display:inline-block;background:' + p.pillBg + ';border:' + bw + ' solid ' + p.pillBorder + ';color:' + p.pillFg + ';font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#312e81!important;border-left-color:#6366f1!important}.meta,footer{color:#475569!important}.card{background:#ffffff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border:2px solid #059669!important}.reasoning{background:#f8fafc!important;border-left-color:#4f46e5!important;color:#0f172a!important}.pill{background:#eef2ff!important;border:1px solid #c7d2fe!important;color:#3730a3!important}}</style>' + '</head><body><header><h1>&#127183; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Categories Referenced:</strong> ' + audit.matchedCategories.length + '/' + audit.totalCategories + '</span>' + '<span><strong>Cards Referenced:</strong> ' + audit.matchedItems.length + '/' + audit.totalItems + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Sorting Rule &amp; Reasoning</h2><div class="reasoning">' + (reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)') + '</div>' + (audit.verbatimCopyWarning ? '<p style="margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;font-size:12px;color:#78350f"><strong>Originality Notice:</strong> Reasoning repeats card/source wording without explaining a sorting rule in own words.</p>' : audit.isNonEffort && reasoningText ? '<p style="margin-top:8px;padding:8px 10px;background:#fff1f2;border:1px solid #fda4af;border-radius:6px;font-size:12px;color:#881337"><strong>Effort Check:</strong> Reasoning appears to be placeholder or non-effort text.</p>' : '') + '<p style="margin-top:8px"><span class="pill">' + audit.wordCount + ' words</span> <span class="pill">' + (audit.hasRuleOrPattern ? '&#10003; Sorting rule / pattern articulated' : 'Tip: Explain the rule or pattern you used') + '</span></p></section>' + attemptsHtml + keyHtml + '</main><footer>Generated by AlloFlow Concept Sort &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 function ConceptSortTextEditor({
   value,
@@ -724,7 +746,41 @@ function ConceptSortView(props) {
         var utt = new window.SpeechSynthesisUtterance(clean);
         utt.onend = clearSpeaking;
         utt.onerror = clearSpeaking;
-        window.speechSynthesis.speak(utt);
+        (function (_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {}
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function (k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {}
+                    return;
+                  }
+                }
+              } catch (_) {}
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {}
+          window.speechSynthesis.speak(_u);
+        })(utt);
       } else {
         clearSpeaking();
       }
@@ -735,12 +791,96 @@ function ConceptSortView(props) {
   };
   var ownResp = props.studentResponses && typeof props.studentResponses === 'object' && csResId != null && Object.prototype.hasOwnProperty.call(props.studentResponses, csResId) ? props.studentResponses[csResId] : null;
   var studentReasoning = ownResp && typeof ownResp.reasoning === 'string' ? ownResp.reasoning : _localReasoningState[0];
+  var _csCrisisState = React.useState('');
+  var csCrisisMsg = _csCrisisState[0];
+  var setCsCrisisMsg = _csCrisisState[1];
+  var _csCrisisLastRef = React.useRef('');
+  var _csScreenCrisis = function (raw, emitModal) {
+    var s = String(raw == null ? '' : raw);
+    try {
+      s = s.normalize('NFKC');
+    } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+    if (!s) return null;
+    var hit = null;
+    var flagFn = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : typeof props.handleAiSafetyFlag === 'function' ? props.handleAiSafetyFlag : null;
+    try {
+      if (typeof window !== 'undefined') {
+        if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+          var sr = window.SelHub.safeRehearseCheck(s, {
+            toolId: 'view_concept_sort',
+            onSafetyFlag: emitModal ? flagFn : null
+          });
+          if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+        }
+        if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          var sc = window.SelHub.scanForCrisis(s);
+          if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+        }
+        if (!hit) {
+          var checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker || null;
+          if (checker && typeof checker.check === 'function') {
+            var res = checker.check(s);
+            hit = Array.isArray(res) ? res.find(function (f) {
+              return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others');
+            }) : res && (res.severity === 'critical' || res.action === 'block' || res.blocked === true || res.crisis === true) ? res : null;
+          }
+        }
+      }
+    } catch (_) {}
+    if (!hit) {
+      if (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i.test(s)) hit = {
+        category: 'self_harm',
+        severity: 'critical'
+      };else if (/\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) hit = {
+        category: 'abuse_disclosure',
+        severity: 'critical'
+      };else if (/\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) hit = {
+        category: 'harm_to_others',
+        severity: 'critical'
+      };
+    }
+    if (hit) {
+      var msg = 'It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+      if (emitModal) {
+        if (flagFn) {
+          try {
+            flagFn({
+              tool: 'view_concept_sort',
+              source: 'view_concept_sort',
+              category: hit.category || 'self_harm',
+              severity: 'critical',
+              context: s.slice(0, 120),
+              timestamp: Date.now()
+            });
+          } catch (_) {}
+        }
+        try {
+          if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({
+            toolName: 'Concept Sort',
+            contentSnippet: s.slice(0, 200)
+          });
+        } catch (_) {}
+      }
+      return {
+        blocked: true,
+        category: hit.category || 'self_harm',
+        message: msg
+      };
+    }
+    return null;
+  };
   var updateStudentReasoning = function (val) {
     var nextVal = String(val || '').slice(0, 2000);
     _localReasoningState[1](nextVal);
     if (typeof props.handleStudentInput === 'function' && csResId != null) {
       props.handleStudentInput(csResId, 'reasoning', nextVal);
     }
+    var res = _csScreenCrisis(nextVal, nextVal !== _csCrisisLastRef.current);
+    if (res) {
+      _csCrisisLastRef.current = nextVal;
+      setCsCrisisMsg(res.message);
+    } else if (csCrisisMsg) setCsCrisisMsg('');
   };
   var setConceptSortImageScale = typeof props.setConceptSortImageScale === 'function' ? props.setConceptSortImageScale : function () {};
   var setCsEdit = typeof props.setCsEdit === 'function' ? props.setCsEdit : function () {};
@@ -791,17 +931,31 @@ function ConceptSortView(props) {
   var csDeleteCategory = props.csDeleteCategory;
   var csAddItemManual = props.csAddItemManual;
   // With no AI connected, a typed card is added exactly as written instead of through the AI.
-  var csAiHardBlocked = function () {
-    return typeof window !== 'undefined' && (window._alloQrBlocked === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true);
+  var csAiHardBlocked = function (kind) {
+    try {
+      if (typeof window === 'undefined') return false;
+      if (window.__alloOfflineOnly === true || window._alloQrBlocked === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.hideStudentAiFeatures === true) return true;
+      var qm = window.__alloQrStudentMode;
+      if (qm === true || qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false)) return true;
+      var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || Array.isArray(mp.connections) && mp.connections.length === 0)) return true;
+      var sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+      if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || typeof sp.isAiHidden === 'function' && sp.isAiHidden() || typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind || 'text'))) return true;
+      var fn = kind === 'images' || kind === 'imageEdit' ? window.callImagen : window.callGemini;
+      if (typeof fn === 'function' && fn._alloQrBlocked === true) return true;
+      return false;
+    } catch (_) {
+      return true;
+    }
   };
   var csAiTextOn = function () {
     try {
-      if (csAiHardBlocked()) return false;
-      if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text')) return false;
+      if (csAiHardBlocked('text')) return false;
+      if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', window.callGemini)) return false;
       var resolve = typeof window !== 'undefined' ? window.__alloResolveAiCapability : null;
       return typeof resolve === 'function' ? !!resolve().text : true;
     } catch (_) {
-      return true;
+      return false;
     }
   };
   var csAddTyped = function (catId, text, categories) {
@@ -843,7 +997,7 @@ function ConceptSortView(props) {
   }]) : reviewCategories;
   var csAiDoor = function (kind) {
     try {
-      if (csAiHardBlocked()) return {
+      if (csAiHardBlocked(kind || 'text')) return {
         disabled: true,
         title: _conceptSortText(t, 'ai.setup_required', 'AI setup required')
       };
@@ -855,7 +1009,10 @@ function ConceptSortView(props) {
       }
       return typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function' ? window.__alloAiSetupDoorway(kind, t) : null;
     } catch (_) {
-      return null;
+      return {
+        disabled: true,
+        title: _conceptSortText(t, 'ai.setup_required', 'AI setup required')
+      };
     }
   };
   var csTextDoor = csAiDoor('text');
@@ -890,6 +1047,11 @@ function ConceptSortView(props) {
   var reasoningAudit = conceptSortAuditReasoning(studentReasoning, playableConceptSortData);
   var downloadConceptSortPortfolio = function () {
     if (!studentReasoning.trim()) return;
+    var crisisRes = _csScreenCrisis(studentReasoning, true);
+    if (crisisRes) {
+      setCsCrisisMsg(crisisRes.message);
+      return;
+    }
     var activeTheme = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute('data-reading-theme') || (document.documentElement.classList.contains('theme-contrast') || document.body && document.body.classList.contains('theme-contrast') ? 'highContrast' : document.documentElement.classList.contains('theme-dark') || document.documentElement.classList.contains('dark') || document.body && document.body.classList.contains('theme-dark') ? 'dark' : 'default') : 'default';
     var html = conceptSortBuildPortfolioHtml({
       studentName: props.studentName || '',
@@ -1040,7 +1202,11 @@ function ConceptSortView(props) {
     onChange: e => updateStudentReasoning(e.target.value),
     placeholder: _conceptSortText(t, 'concept_sort.reasoning_placeholder', 'Explain a pattern or rule you used to sort the concepts...'),
     className: "w-full text-sm border border-slate-300 rounded-lg p-2.5 text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }), studentReasoning.trim().length > 0 && /*#__PURE__*/React.createElement("div", {
+  }), csCrisisMsg && /*#__PURE__*/React.createElement("div", {
+    role: "alert",
+    "data-cs-crisis-banner": "true",
+    className: "rounded-lg border-2 border-rose-300 bg-rose-50 p-2.5 text-xs font-semibold leading-relaxed text-rose-950"
+  }, csCrisisMsg), studentReasoning.trim().length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-concept-sort-reasoning-audit": true,
     className: "flex flex-wrap items-center gap-1.5 text-xs"
   }, reasoningAudit.verbatimCopyWarning ? /*#__PURE__*/React.createElement("span", {

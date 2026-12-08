@@ -590,6 +590,18 @@ function AnalysisView(props) {
   const conceptList = (Array.isArray(concepts) ? concepts : [concepts]).map(asText).filter(concept => concept.trim());
   const rawVocabulary = analysisData.vocabulary ?? analysisData.tier2Words ?? reportData.vocabulary;
   const vocabularyList = (Array.isArray(rawVocabulary) ? rawVocabulary : rawVocabulary ? [rawVocabulary] : []).map(asText).filter(term => term.trim());
+  const normTerm = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+  const focusTermSet = new Set(typeof props.sourceVocabulary === 'string' && props.sourceVocabulary.trim() ? props.sourceVocabulary.split(/[,;\n]+/).map(normTerm).filter(Boolean) : []);
+  const allVocabInFocus = vocabularyList.length > 0 && vocabularyList.every(term => focusTermSet.has(normTerm(term)));
+  const existingGlossary = props.existingGlossary && typeof props.existingGlossary === 'object' ? props.existingGlossary : null;
+  const rawExistingGlossaryData = existingGlossary ? existingGlossary.data : null;
+  const existingGlossaryEntries = Array.isArray(rawExistingGlossaryData) ? rawExistingGlossaryData : Array.isArray(rawExistingGlossaryData?.terms) ? rawExistingGlossaryData.terms : Array.isArray(rawExistingGlossaryData?.items) ? rawExistingGlossaryData.items : [];
+  const existingGlossaryTermSet = new Set(existingGlossaryEntries.filter(entry => entry && typeof entry === 'object' && entry.isSelected !== false && entry.selected !== false).map(entry => normTerm(entry.term || entry.word)).filter(Boolean));
+  const hasOpenableExistingGlossary = !!(existingGlossary && typeof props.onOpenExistingGlossary === 'function');
+  const glossaryHasUncoveredTerms = hasOpenableExistingGlossary && existingGlossaryTermSet.size > 0 && vocabularyList.some(term => {
+    const k = normTerm(term);
+    return k && !existingGlossaryTermSet.has(k);
+  });
   const baseReadingLevel = isRecord(analysisData.readingLevel) ? analysisData.readingLevel : null;
   const readingLevel = baseReadingLevel ? {
     ...baseReadingLevel,
@@ -1446,7 +1458,41 @@ function AnalysisView(props) {
           if (passageMountedRef.current) setSpeakingPassage(false);
         };
         setSpeakingPassage(true);
-        window.speechSynthesis.speak(u);
+        (function (_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {}
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function (k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {}
+                    return;
+                  }
+                }
+              } catch (_) {}
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {}
+          window.speechSynthesis.speak(_u);
+        })(u);
       }
     } catch (_) {
       if (passageMountedRef.current) setSpeakingPassage(false);
@@ -1713,26 +1759,36 @@ function AnalysisView(props) {
     className: "flex flex-wrap items-center justify-between gap-2 mb-3"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider"
-  }, analysisLabel('output.analysis_vocabulary', 'Key Vocabulary'), " (", vocabularyList.length, ")"), (typeof props.onSendVocabToFocus === 'function' || typeof props.onGenerateGlossaryFromVocab === 'function') && /*#__PURE__*/React.createElement("div", {
+  }, analysisLabel('output.analysis_vocabulary', 'Key Vocabulary'), " (", vocabularyList.length, ")"), (typeof props.onSendVocabToFocus === 'function' || typeof props.onGenerateGlossaryFromVocab === 'function' || hasOpenableExistingGlossary) && /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, typeof props.onSendVocabToFocus === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-analysis-send-vocab": true,
+    "data-analysis-vocab-in-focus": allVocabInFocus ? 'true' : undefined,
     onClick: () => {
       const added = props.onSendVocabToFocus(vocabularyList);
       if (typeof addToast === 'function') addToast(added === 0 ? analysisLabel('analysis.vocab_already_in_focus', 'Those vocabulary terms are already in Vocabulary Focus.') : fillLabel(analysisLabel('analysis.vocab_sent_to_focus', 'Added {count} vocabulary terms to Vocabulary Focus.'), {
         count: typeof added === 'number' ? added : vocabularyList.length
       }), 'success');
     },
-    className: "min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2"
-  }, analysisLabel('analysis.send_vocab_focus', 'Use as Vocabulary Focus')), typeof props.onGenerateGlossaryFromVocab === 'function' && /*#__PURE__*/React.createElement("button", {
+    className: allVocabInFocus ? 'inline-flex items-center gap-1 min-h-8 rounded-md border border-teal-600 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2'
+  }, allVocabInFocus && /*#__PURE__*/React.createElement(CheckCircle2, {
+    size: 12,
+    className: "shrink-0",
+    "aria-hidden": "true"
+  }), allVocabInFocus ? analysisLabel('analysis.vocab_in_focus', 'In Vocabulary Focus') : analysisLabel('analysis.send_vocab_focus', 'Use as Vocabulary Focus')), hasOpenableExistingGlossary && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-open-glossary": true,
+    onClick: () => props.onOpenExistingGlossary(existingGlossary),
+    className: "min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2"
+  }, analysisLabel('analysis.open_existing_glossary', 'Open Glossary')), typeof props.onGenerateGlossaryFromVocab === 'function' && (!hasOpenableExistingGlossary || glossaryHasUncoveredTerms) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-analysis-build-glossary": true,
     disabled: isProcessing || analysisAiOff,
     title: analysisAiTitle,
     onClick: () => props.onGenerateGlossaryFromVocab(vocabularyList),
-    className: "min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2"
-  }, analysisLabel('analysis.build_glossary_vocab', 'Build Glossary')))), /*#__PURE__*/React.createElement("div", {
+    className: hasOpenableExistingGlossary ? 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2'
+  }, hasOpenableExistingGlossary ? analysisLabel('analysis.rebuild_glossary_vocab', 'Rebuild Glossary') : analysisLabel('analysis.build_glossary_vocab', 'Build Glossary')))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2 content-start"
   }, vocabularyList.map((term, idx) => /*#__PURE__*/React.createElement("span", {
     key: idx,
@@ -1969,6 +2025,27 @@ ${safeErrorList}
 <UNTRUSTED_SOURCE_TEXT>
 ${safeOriginalText}
 </UNTRUSTED_SOURCE_TEXT>`;
+        const _analysisAiPolicyAllowed = (() => {
+          try {
+            if (analysisAiOff) return false;
+            if (typeof window === 'undefined') return false;
+            const qm = window.__alloQrStudentMode;
+            const qrBlocked = qm === true || qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false);
+            if (window.__alloOfflineOnly === true || window.__alloAiSecretsLocked === true || window.__alloStudentAiDisabled === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true || qrBlocked) return false;
+            const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+            if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || Array.isArray(mp.connections) && mp.connections.length === 0)) return false;
+            const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+            if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || typeof sp.isAiHidden === 'function' && sp.isAiHidden() || typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text'))) return false;
+            if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', callGemini)) return false;
+            return true;
+          } catch (_) {
+            return false;
+          }
+        })();
+        if (!_analysisAiPolicyAllowed) {
+          addToast(t('process.grammar_fix_failed') || 'Failed to fix grammar errors.', 'error');
+          return;
+        }
         let raw = '';
         try {
           if (window.ai && window.ai.languageModel && typeof window.ai.languageModel.create === 'function') {
@@ -1986,7 +2063,7 @@ ${safeOriginalText}
           raw = '';
         }
         if (!raw) {
-          const canUseGemini = !analysisAiOff && typeof callGemini === 'function' && !callGemini._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloAiSecretsLocked === true || window.__alloStudentAiDisabled === true)) && !(typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', callGemini));
+          const canUseGemini = _analysisAiPolicyAllowed && typeof callGemini === 'function' && !callGemini._alloQrBlocked;
           if (!canUseGemini) {
             addToast(t('process.grammar_fix_failed') || 'Failed to fix grammar errors.', 'error');
             return;

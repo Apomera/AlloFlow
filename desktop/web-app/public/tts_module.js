@@ -83,7 +83,29 @@ const createTTS = deps => {
     try {
       return typeof window !== 'undefined' && window.__alloStudentAiDisabled === true;
     } catch (_) {
-      return false;
+      return true;
+    }
+  };
+  const _assertTtsNotOffOrMuted = () => {
+    try {
+      if (typeof isGlobalMuted === 'function' && isGlobalMuted()) {
+        const mutedError = new Error('Audio is muted.');
+        mutedError.code = 'TTS_DISABLED';
+        throw mutedError;
+      }
+      if (typeof window !== 'undefined' && (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled())) {
+        const offError = new Error('Text-to-speech is turned off.');
+        offError.code = 'TTS_DISABLED';
+        throw offError;
+      }
+      const cfg = typeof getAiUserConfig === 'function' ? getAiUserConfig() : null;
+      if (cfg && cfg.ttsProvider === 'off') {
+        const offError = new Error('Text-to-speech is turned off.');
+        offError.code = 'TTS_DISABLED';
+        throw offError;
+      }
+    } catch (err) {
+      if (err && err.code === 'TTS_DISABLED') throw err;
     }
   };
   const _studentDeviceVoiceRoute = (fn, voiceName, text) => {
@@ -109,12 +131,30 @@ const createTTS = deps => {
       studentError.studentAiOff = true;
       throw studentError;
     }
-    if (typeof window !== 'undefined' && window.__alloAiSecretsLocked === true) {
-      const lockedError = new Error('Cloud speech is unavailable while AI keys are locked. Use a local or device voice.');
-      lockedError.code = 'BROWSER_TTS_REQUIRED';
-      lockedError.useBrowserTts = true;
-      lockedError.secretsLocked = true;
-      throw lockedError;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true) {
+        const offlineError = new Error('Offline mode is active. Use a local or device voice.');
+        offlineError.code = 'BROWSER_TTS_REQUIRED';
+        offlineError.useBrowserTts = true;
+        offlineError.offlineOnly = true;
+        throw offlineError;
+      }
+      const qr = window.__alloQrStudentMode;
+      const qrBlocked = window._alloQrBlocked === true || qr === true || qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok');
+      if (qrBlocked) {
+        const qrError = new Error('Cloud speech is unavailable in Student QR mode. Use a local or device voice.');
+        qrError.code = 'BROWSER_TTS_REQUIRED';
+        qrError.useBrowserTts = true;
+        qrError.qrBlocked = true;
+        throw qrError;
+      }
+      if (window.__alloAiSecretsLocked === true) {
+        const lockedError = new Error('Cloud speech is unavailable while AI keys are locked. Use a local or device voice.');
+        lockedError.code = 'BROWSER_TTS_REQUIRED';
+        lockedError.useBrowserTts = true;
+        lockedError.secretsLocked = true;
+        throw lockedError;
+      }
     }
     if (typeof window === 'undefined' || window.ALLOFLOW_MANAGED_AI_POLICY == null) return;
     const error = new Error('Cloud speech is not approved by the managed AI deployment. Use a local or device voice.');
@@ -516,6 +556,7 @@ const createTTS = deps => {
     });
     const queuedTask = state[queueSlot].then(async () => {
       _assertCloudTtsAllowed();
+      _assertTtsNotOffOrMuted();
       const taskStartedAt = Date.now();
       // Watchdog: abort the network call after the lane's time budget.
       // Chained with the caller's signal; a watchdog abort is rethrown
@@ -627,9 +668,13 @@ const createTTS = deps => {
           try {
             const fetchStartedAt = Date.now();
             _assertCloudTtsAllowed();
+            _assertTtsNotOffOrMuted();
             const liveKey = _getApiKey();
             const response = await awaitTtsHardDeadline(fetch(url, {
               method: 'POST',
+              credentials: 'omit',
+              referrerPolicy: 'no-referrer',
+              redirect: 'error',
               headers: {
                 'Content-Type': 'application/json',
                 ...(liveKey ? {
@@ -2090,6 +2135,9 @@ const createTTS = deps => {
         if (_isAbortError(e) || _isManagedTtsBlocked(e)) {
           throw e;
         } // cancellation or deployment denial must not retry
+        if (e && e.code === 'TTS_DISABLED') {
+          return null;
+        }
         if (e.message?.includes('Missing API Key')) {
           throw e;
         }
@@ -2226,6 +2274,7 @@ const createTTS = deps => {
             throw new Error('fetchTTSBytes returned empty result');
           } catch (e) {
             if (_isDirectAbortError(e) || _isManagedTtsBlocked(e)) throw e;
+            if (e && e.code === 'TTS_DISABLED') return null;
             const msg = e?.message || '';
             if (msg.includes('429') || msg.includes('Rate Limited')) {
               state.rateLimitedUntil = Date.now() + 60000;
@@ -2430,6 +2479,7 @@ const createTTS = deps => {
         }
         const queuedTask = (state.botQueue || Promise.resolve()).then(async () => {
           _assertCloudTtsAllowed();
+          _assertTtsNotOffOrMuted();
           console.log("[TTS-Bot] 🔄 Queue slot acquired, making API call...");
           const safeDirectModel = _validateTtsModelId(_directModel);
           const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${safeDirectModel}:generateContent`;
@@ -2483,9 +2533,13 @@ const createTTS = deps => {
           let response;
           try {
             _assertCloudTtsAllowed();
+            _assertTtsNotOffOrMuted();
             const liveKey = _getApiKey();
             response = await awaitTtsHardDeadline(fetch(url, {
               method: 'POST',
+              credentials: 'omit',
+              referrerPolicy: 'no-referrer',
+              redirect: 'error',
               headers: {
                 'Content-Type': 'application/json',
                 ...(liveKey ? {
@@ -2599,6 +2653,7 @@ const createTTS = deps => {
         return url;
       } catch (e) {
         if (_isDirectAbortError(e) || _isManagedTtsBlocked(e)) throw e;
+        if (e && e.code === 'TTS_DISABLED') return null;
         if (typeof window !== 'undefined' && window.__ttsGeminiAuthFailed) return null;
         lastError = e;
         const errMsg = String(e?.message || '');

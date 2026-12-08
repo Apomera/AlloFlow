@@ -6989,7 +6989,7 @@
   function downloadPaletteManifest(ids, preparation, title, extraAssets) {
     var manifest = buildPaletteManifest(ids, preparation, title, extraAssets);
     if (!manifest.assets.length || typeof Blob === 'undefined' || !window.URL || !window.URL.createObjectURL) return false;
-    var blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json;charset=utf-8' });
     var url = window.URL.createObjectURL(blob);
     var link = document.createElement('a');
     link.href = url;
@@ -8411,7 +8411,7 @@
 
       function exportPaletteCheckpoint(entry) {
         try {
-          var blob = new Blob([JSON.stringify(entry.manifest, null, 2)], { type: 'application/json' });
+          var blob = new Blob([JSON.stringify(entry.manifest, null, 2)], { type: 'application/json;charset=utf-8' });
           var url = window.URL.createObjectURL(blob);
           var link = document.createElement('a');
           link.href = url;

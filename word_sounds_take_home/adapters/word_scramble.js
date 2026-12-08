@@ -178,11 +178,13 @@ module.exports = {
         var to = Number(boxNode.getAttribute('data-ws-box'));
         if (d.from === 'tray') {
           picked = null; pickedFrom = -1; boxes[to] = d.ti; lastSubmitted = null;
+          matchedBoxes = matchedBoxes.filter(function (x) { return x !== to; });
           draw();
           ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(d.ti), n: to + 1 }));
         } else if (to !== d.bi) {
           var other = boxes[to];
           boxes[to] = d.ti; boxes[d.bi] = other; picked = null; pickedFrom = -1; lastSubmitted = null;
+          matchedBoxes = matchedBoxes.filter(function (x) { return x !== to && x !== d.bi; });
           draw();
           ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(d.ti), n: to + 1 }));
         } else {
@@ -190,6 +192,7 @@ module.exports = {
         }
       } else if (trayNode && d.from === 'box') {
         boxes[d.bi] = null; picked = null; pickedFrom = -1; lastSubmitted = null;
+        matchedBoxes = matchedBoxes.filter(function (x) { return x !== d.bi; });
         draw();
         ctx.announce(ctx.fmt(L.word_scramble_removed, { letter: up(d.ti), n: d.bi + 1 }));
       } else {
@@ -330,7 +333,7 @@ module.exports = {
       }
       var ti = picked;
       picked = null; pickedFrom = -1;
-      boxes[bi] = ti; lastSubmitted = null;
+      boxes[bi] = ti; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== bi; });
       draw();
       ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(ti), n: bi + 1 }));
       if (byKey(e)) nextFocus().focus();
@@ -384,7 +387,7 @@ module.exports = {
         if (k === 'Backspace') {
           if (picked != null && pickedFrom >= 0) {
             var selOut = boxes[pickedFrom], selBi = pickedFrom;
-            boxes[selBi] = null; picked = null; pickedFrom = -1; lastSubmitted = null;
+            boxes[selBi] = null; picked = null; pickedFrom = -1; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== selBi; });
             draw();
             ctx.announce(ctx.fmt(L.word_scramble_removed, { letter: up(selOut), n: selBi + 1 }));
             return true;
@@ -392,7 +395,7 @@ module.exports = {
           for (var bi = n - 1; bi >= 0; bi--) {
             if (boxes[bi] != null) {
               var out = boxes[bi];
-              boxes[bi] = null; picked = null; pickedFrom = -1; lastSubmitted = null;
+              boxes[bi] = null; picked = null; pickedFrom = -1; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== bi; });
               draw();
               ctx.announce(ctx.fmt(L.word_scramble_removed, { letter: up(out), n: bi + 1 }));
               return true;
@@ -414,7 +417,7 @@ module.exports = {
           if (emptyAt < 0) return false;
           for (var ti = 0; ti < item.letters.length; ti++) {
             if (item.letters[ti] === lc && boxes.indexOf(ti) < 0) {
-              picked = null; pickedFrom = -1; boxes[emptyAt] = ti; lastSubmitted = null;
+              picked = null; pickedFrom = -1; boxes[emptyAt] = ti; lastSubmitted = null; matchedBoxes = matchedBoxes.filter(function (x) { return x !== emptyAt; });
               draw();
               ctx.announce(ctx.fmt(L.word_scramble_placed, { letter: up(ti), n: emptyAt + 1 }));
               return true;

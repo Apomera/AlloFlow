@@ -161,10 +161,15 @@ function listLiveShareCodenameChoices(count = 12) {
 }
 
 function sanitizeLiveShareMatchmakerUrl(raw) {
-  const trimmed = String(raw || '').trim();
+  let trimmed = String(raw || '').trim();
   if (!trimmed) return '';
+  // IT will often paste just the host ("signal.district.org"); treat that as wss://host/ws.
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) && /^[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(trimmed)) {
+    trimmed = 'wss://' + trimmed;
+  }
   try {
     const u = new URL(trimmed);
+    if (u.username || u.password) return '';
     const isLocal = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
     if (u.protocol === 'https:') u.protocol = 'wss:';
     else if (u.protocol === 'http:' && isLocal) u.protocol = 'ws:';
@@ -216,6 +221,9 @@ function getStoredLiveShareMatchmakerUrl() {
     const cleanStorage = sanitizeLiveShareMatchmakerUrl(fromStorage);
     const cleanGlobal = sanitizeLiveShareMatchmakerUrl(fromGlobal);
     const defaultClean = sanitizeLiveShareMatchmakerUrl(LIVE_SHARE_DEFAULT_MATCHMAKER_URL);
+    // A district link was saved but is not valid: return it as typed so the setup screen
+    // shows the error, instead of quietly switching this teacher to the shared relay.
+    if (String(fromStorage).trim() && !cleanStorage) return String(fromStorage).trim();
     if (defaultDisabled) {
       const customStorage = cleanStorage && !isCommunityDefaultMatchmakerUrl(cleanStorage) ? cleanStorage : '';
       const customGlobal = cleanGlobal && !isCommunityDefaultMatchmakerUrl(cleanGlobal) ? cleanGlobal : '';
@@ -232,14 +240,62 @@ function getStoredLiveShareMatchmakerUrl() {
 }
 
 function saveLiveShareMatchmakerUrl(url) {
-  const clean = sanitizeLiveShareMatchmakerUrl(url);
+  const raw = String(url || '').trim();
+  const clean = sanitizeLiveShareMatchmakerUrl(raw);
   try {
     if (typeof localStorage !== 'undefined') {
       if (clean) localStorage.setItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, clean);
-      else localStorage.removeItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY);
+      else if (!raw) localStorage.removeItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY);
+      // An invalid link is kept as typed so the teacher sees it and can fix it.
+      else localStorage.setItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, raw);
     }
   } catch (_) {}
   return clean;
+}
+
+// Checks the relay the teacher will actually use: is it reachable, is it an AlloFlow relay,
+// and does it accept this site? Uses the relay's /health page with a bounded timeout (no room opened).
+async function checkLiveShareRelay(matchmakerUrl, options = {}) {
+  const fetchImpl = options.fetchImpl || (typeof fetch === 'function' ? fetch : null);
+  const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : 6000;
+  const clean = sanitizeLiveShareMatchmakerUrl(matchmakerUrl);
+  if (!String(matchmakerUrl || '').trim()) return { status: 'missing', summary: 'No relay link is set.' };
+  if (!clean) return { status: 'invalid', summary: 'This relay link is not valid. It should look like wss://signal.yourdistrict.org/ws.' };
+  if (!fetchImpl) return { status: 'unknown', summary: 'This browser cannot test the relay.' };
+  const u = new URL(clean);
+  u.protocol = u.protocol === 'ws:' ? 'http:' : 'https:';
+  u.pathname = u.pathname.replace(/\/ws$/, '') + '/health';
+  const healthUrl = u.toString();
+  const host = u.host;
+  const fetchWithTimeout = async (url, init) => {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller && typeof setTimeout === 'function'
+      ? setTimeout(() => { try { controller.abort(); } catch (_) {} }, timeoutMs)
+      : null;
+    try {
+      return await fetchImpl(url, controller ? { ...init, signal: controller.signal } : init);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+  try {
+    const resp = await fetchWithTimeout(healthUrl, { cache: 'no-store' });
+    const body = resp && resp.ok ? await resp.json().catch(() => null) : null;
+    if (!body || body.service !== 'alloflow-live-share-matchmaker') {
+      return { status: 'not_relay', host, summary: `${host} answered, but it is not an AlloFlow relay. Check the link with IT.` };
+    }
+    const sealed = Array.isArray(body.features) && body.features.includes('sealed-e2ee');
+    return { status: 'ok', host, sealed, summary: `Relay ${host} is reachable and accepts this site.` };
+  } catch (_) {
+    // A CORS failure and an unreachable host look the same; a no-cors probe tells them apart.
+    try {
+      await fetchWithTimeout(healthUrl, { mode: 'no-cors', cache: 'no-store' });
+      const origin = typeof location !== 'undefined' ? location.origin : 'this site';
+      return { status: 'origin_not_allowed', host, summary: `Relay ${host} answered, but this browser could not read it from ${origin}. Ask IT to add ${origin} to ALLOWED_ORIGINS (or check if a school web filter blocked the response).` };
+    } catch (_) {
+      return { status: 'unreachable', host, summary: `Could not reach ${host}. Check the spelling, or ask IT whether the relay is deployed.` };
+    }
+  }
 }
 
 function getLiveShareRtcConfig(customTurnJson = '') {
@@ -287,9 +343,10 @@ function _lsIsUnreachableStudentHost(urlObj) {
   return false;
 }
 
-function buildLiveShareUrl({ baseUrl = '', code = '', secret = '', matchmakerUrl = '', pinRequired = false, allowFirstNames = false } = {}) {
+function buildLiveShareUrl({ baseUrl = '', code = '', secret = '', teacherPublicKey = '', matchmakerUrl = '', pinRequired = false, allowFirstNames = false } = {}) {
   const cleanCode = String(code || '').toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '');
   const cleanSecret = String(secret || '').trim();
+  const cleanTeacherKey = String(teacherPublicKey || '').trim();
   if (!cleanCode || cleanSecret.length < 16) return '';
 
   let rawBase = String(baseUrl || '').trim();
@@ -336,12 +393,13 @@ function buildLiveShareUrl({ baseUrl = '', code = '', secret = '', matchmakerUrl
 
   // Strip ALL prior params and hashes so Firebase handoff / Canvas config / mailbox URLs
   // can NEVER leak into a Live Class Share QR link.
-  // Privacy hardening: carry room code and join secret exclusively in the URL #hash fragment
-  // (never in ?query) so Cloudflare Pages logs and school HTTP proxies never see them.
+  // Privacy hardening: carry room code, join secret, and teacher public key exclusively in
+  // the URL #hash fragment (never in ?query) so Cloudflare Pages logs and school HTTP proxies never see them.
   u.search = '';
   const frag = new URLSearchParams();
   frag.set('liveShare', cleanCode);
   frag.set('s', cleanSecret);
+  if (cleanTeacherKey) frag.set('tk', cleanTeacherKey);
   if (pinRequired) frag.set('pin', '1');
   if (allowFirstNames) frag.set('fn', '1');
   const cleanMm = sanitizeLiveShareMatchmakerUrl(matchmakerUrl);
@@ -360,13 +418,105 @@ function parseLiveShareParams(locationLike = null) {
     const code = get('liveShare').toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '');
     const secret = get('s').trim();
     if (!code || secret.length < 16) return null;
-    const mm = sanitizeLiveShareMatchmakerUrl(get('mm'));
+    const teacherPublicKey = get('tk').trim();
+    const rawMm = get('mm').trim();
+    const mm = sanitizeLiveShareMatchmakerUrl(rawMm);
     const pinRequired = get('pin') === '1';
     const allowFirstNames = get('fn') === '1';
-    return { code, secret, matchmakerUrl: mm || getStoredLiveShareMatchmakerUrl(), pinRequired, allowFirstNames };
+    // If the link names a relay we cannot use, leave it empty (join shows "blocked")
+    // rather than sending this student through a different relay than the teacher's.
+    const matchmakerUrl = rawMm ? mm : getStoredLiveShareMatchmakerUrl();
+    return { code, secret, teacherPublicKey, matchmakerUrl, pinRequired, allowFirstNames };
   } catch (_) {
     return null;
   }
+}
+
+// Builds a shareable 1-click district relay setup link (#relay=wss://...) for IT admins.
+function buildLiveShareRelaySetupUrl({ baseUrl = '', matchmakerUrl = '' } = {}) {
+  const cleanMm = sanitizeLiveShareMatchmakerUrl(matchmakerUrl);
+  if (!cleanMm) return '';
+  let rawBase = String(baseUrl || '').trim();
+  if (!rawBase && typeof window !== 'undefined') {
+    try {
+      let configured = '';
+      if (typeof window._alloGetConfiguredStudentBaseUrl === 'function') {
+        configured = String(window._alloGetConfiguredStudentBaseUrl() || '').trim();
+      } else if (typeof window.__ALLOFLOW_STUDENT_BASE_URL === 'string' && window.__ALLOFLOW_STUDENT_BASE_URL.trim()) {
+        configured = window.__ALLOFLOW_STUDENT_BASE_URL.trim();
+      }
+      if (configured) {
+        try {
+          const parsedCfg = new URL(configured);
+          if (!_lsIsUnreachableStudentHost(parsedCfg)) rawBase = parsedCfg.toString();
+        } catch (_) {}
+      }
+      if (!rawBase && window.location && window.location.href) {
+        try {
+          const parsedLoc = new URL(window.location.href);
+          if (!_lsIsUnreachableStudentHost(parsedLoc)) rawBase = parsedLoc.toString();
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+  if (!rawBase) rawBase = 'https://alloflow.dev/app/';
+  let u;
+  try {
+    u = new URL(rawBase);
+  } catch (_) {
+    return '';
+  }
+  if (!baseUrl && _lsIsUnreachableStudentHost(u)) {
+    try { u = new URL('https://alloflow.dev/app/'); } catch (_) { return ''; }
+  }
+  u.search = '';
+  const frag = new URLSearchParams();
+  frag.set('relay', cleanMm);
+  u.hash = frag.toString();
+  return u.toString();
+}
+
+// Parses a district IT one-click relay setup link (#relay=wss://signal.district.org/ws).
+// Never saves automatically — LiveSharePanel asks the teacher to confirm first.
+function parseLiveShareRelaySetupParam(locationLike = null) {
+  try {
+    const loc = locationLike || (typeof window !== 'undefined' ? window.location : null);
+    if (!loc) return null;
+    const hash = loc.hash && loc.hash.length > 1 ? new URLSearchParams(loc.hash.replace(/^#/, '')) : null;
+    const search = new URLSearchParams(loc.search || '');
+    const raw = (hash ? hash.get('relay') : '') || search.get('relay') || '';
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return null;
+    const url = sanitizeLiveShareMatchmakerUrl(trimmed);
+    if (!url) return null;
+    if (isDefaultMatchmakerDisabled() && isCommunityDefaultMatchmakerUrl(url)) return null;
+    const host = new URL(url).host;
+    return { url, host };
+  } catch (_) {
+    return null;
+  }
+}
+
+function _lsClearRelaySetupParamFromLocation() {
+  try {
+    if (typeof window === 'undefined' || !window.location || !window.history || typeof window.history.replaceState !== 'function') return;
+    const u = new URL(window.location.href);
+    let changed = false;
+    if (u.searchParams.has('relay')) {
+      u.searchParams.delete('relay');
+      changed = true;
+    }
+    if (u.hash && u.hash.length > 1) {
+      const hp = new URLSearchParams(u.hash.replace(/^#/, ''));
+      if (hp.has('relay')) {
+        hp.delete('relay');
+        const nextHash = hp.toString();
+        u.hash = nextHash ? '#' + nextHash : '';
+        changed = true;
+      }
+    }
+    if (changed) window.history.replaceState(null, '', u.toString());
+  } catch (_) {}
 }
 
 async function _lsOptimizeOneImageDataUri(dataUri, opts = {}) {
@@ -1078,6 +1228,142 @@ function _lsB64ToBytes(b64) {
   return out;
 }
 
+function _lsBytesToB64Url(bytes) {
+  return _lsBytesToB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function _lsB64UrlToBytes(b64u) {
+  const clean = String(b64u || '').trim();
+  if (!clean || !/^[A-Za-z0-9_-]+$/.test(clean)) return null;
+  const padded = clean.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (clean.length % 4)) % 4);
+  try {
+    return _lsB64ToBytes(padded);
+  } catch (_) {
+    return null;
+  }
+}
+
+// ── Ephemeral Teacher Identity Authentication (ECDSA P-256) ────────────────
+// Binds every teacher signaling handshake (SDP offer / DTLS fingerprint + ICE
+// candidates) to an ephemeral teacher-only signing keypair whose 65-byte public
+// key travels in the QR #hash (`tk`). Even a malicious student holding the room
+// secret who colludes with the relay cannot spoof a teacher offer to classmates.
+async function _lsCreateTeacherAuthKeypair(savedJwk = null) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle) return null;
+    if (savedJwk && typeof savedJwk === 'object' && savedJwk.kty === 'EC' && savedJwk.crv === 'P-256' && savedJwk.x && savedJwk.y && savedJwk.d) {
+      try {
+        const privateKey = await subtle.importKey(
+          'jwk',
+          { kty: 'EC', crv: 'P-256', x: savedJwk.x, y: savedJwk.y, d: savedJwk.d, ext: true },
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          true,
+          ['sign']
+        );
+        const publicKey = await subtle.importKey(
+          'jwk',
+          { kty: 'EC', crv: 'P-256', x: savedJwk.x, y: savedJwk.y, ext: true },
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          true,
+          ['verify']
+        );
+        const rawPub = new Uint8Array(await subtle.exportKey('raw', publicKey));
+        if (rawPub.byteLength === 65 && rawPub[0] === 0x04) {
+          return {
+            privateKey,
+            publicKeyB64u: _lsBytesToB64Url(rawPub),
+            privateJwk: { kty: 'EC', crv: 'P-256', x: savedJwk.x, y: savedJwk.y, d: savedJwk.d }
+          };
+        }
+      } catch (_) {}
+    }
+    const pair = await subtle.generateKey(
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      true,
+      ['sign', 'verify']
+    );
+    const [rawPubBuf, jwk] = await Promise.all([
+      subtle.exportKey('raw', pair.publicKey),
+      subtle.exportKey('jwk', pair.privateKey)
+    ]);
+    const rawPub = new Uint8Array(rawPubBuf);
+    if (rawPub.byteLength !== 65 || rawPub[0] !== 0x04) return null;
+    return {
+      privateKey: pair.privateKey,
+      publicKeyB64u: _lsBytesToB64Url(rawPub),
+      privateJwk: { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, d: jwk.d }
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+async function _lsImportTeacherPublicKey(publicKeyB64u) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle) return null;
+    const raw = _lsB64UrlToBytes(publicKeyB64u);
+    if (!raw || raw.byteLength !== 65 || raw[0] !== 0x04) return null;
+    return await subtle.importKey(
+      'raw',
+      raw,
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify']
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+function _lsTeacherSignalTranscript(code, innerObj) {
+  const payload = [
+    'alloflow-ls-teacher-auth-v1',
+    String(code || '').toUpperCase(),
+    String(innerObj && innerObj.type || ''),
+    typeof (innerObj && innerObj.sdp) === 'string' ? innerObj.sdp : '',
+    typeof (innerObj && innerObj.candidate) === 'string' ? innerObj.candidate : '',
+    innerObj && innerObj.sdpMid !== undefined && innerObj.sdpMid !== null ? String(innerObj.sdpMid) : '',
+    innerObj && innerObj.sdpMLineIndex !== undefined && innerObj.sdpMLineIndex !== null ? String(innerObj.sdpMLineIndex) : ''
+  ].join('|');
+  return new TextEncoder().encode(payload);
+}
+
+async function _lsSignTeacherSignal(privateKey, code, innerObj) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle || !privateKey || typeof TextEncoder === 'undefined') return '';
+    const sigBuf = await subtle.sign(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      privateKey,
+      _lsTeacherSignalTranscript(code, innerObj)
+    );
+    const sigBytes = new Uint8Array(sigBuf);
+    if (sigBytes.byteLength !== 64) return '';
+    return _lsBytesToB64Url(sigBytes);
+  } catch (_) {
+    return '';
+  }
+}
+
+async function _lsVerifyTeacherSignal(verifyKey, code, innerObj) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle || !verifyKey || !innerObj || typeof innerObj.sig !== 'string' || typeof TextEncoder === 'undefined') return false;
+    const sigBytes = _lsB64UrlToBytes(innerObj.sig);
+    if (!sigBytes || sigBytes.byteLength !== 64) return false;
+    return await subtle.verify(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      verifyKey,
+      sigBytes,
+      _lsTeacherSignalTranscript(code, innerObj)
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
 async function _lsDeriveSignalKey(code, secret) {
   try {
     const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
@@ -1101,21 +1387,67 @@ async function _lsDeriveSignalKey(code, secret) {
   }
 }
 
-async function _lsSealSignalPayload(keyPromise, code, obj) {
+// The relay must never see the join secret or human room code, because both the signaling
+// key and the PQ DataChannel key are derived from (code, secret). Both browsers send the
+// relay a domain-separated one-way auth hash and an opaque `b_...` room bucket instead, so
+// the relay can route and admit students without being able to derive any encryption key.
+async function _lsDeriveRelayToken(code, secret) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle || typeof TextEncoder === 'undefined' || !secret) return '';
+    const normCode = String(code || '').toUpperCase();
+    const digest = await subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode('alloflow-live-share-relay-auth-v1:' + normCode + ':' + String(secret))
+    );
+    return _lsBytesToB64(new Uint8Array(digest)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch (_) {
+    return '';
+  }
+}
+
+async function _lsDeriveRelayRoom(code, secret) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle || typeof TextEncoder === 'undefined' || !code || !secret) return '';
+    const normCode = String(code || '').toUpperCase();
+    const digest = await subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode('alloflow-live-share-room-bucket-v1:' + normCode + ':' + String(secret))
+    );
+    const b64u = _lsBytesToB64(new Uint8Array(digest)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return 'b_' + b64u.slice(0, 32);
+  } catch (_) {
+    return '';
+  }
+}
+
+const _LS_HANDSHAKE_TYPES = { offer: true, answer: true, candidate: true };
+
+async function _lsSealSignalPayload(keyPromise, code, obj, senderRole, teacherAuthPromise = null) {
   try {
     const key = await keyPromise;
     const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
     if (!key || !subtle || typeof TextEncoder === 'undefined') return null;
     const iv = new Uint8Array(12);
     crypto.getRandomValues(iv);
-    const inner = { type: obj.type };
+    const roleTag = senderRole === 'teacher' ? 't' : 's';
+    const inner = { type: obj.type, r: roleTag };
     if (typeof obj.sdp === 'string') inner.sdp = obj.sdp;
     if (typeof obj.candidate === 'string') inner.candidate = obj.candidate;
     if (obj.sdpMid !== undefined) inner.sdpMid = obj.sdpMid;
     if (obj.sdpMLineIndex !== undefined) inner.sdpMLineIndex = obj.sdpMLineIndex;
+    if (senderRole === 'teacher' && teacherAuthPromise) {
+      const auth = await teacherAuthPromise;
+      const signKey = auth && auth.privateKey ? auth.privateKey : auth;
+      const sig = await _lsSignTeacherSignal(signKey, code, inner);
+      if (!sig) return null;
+      inner.sig = sig;
+    }
     const enc = new TextEncoder();
+    const aad = enc.encode('alloflow-ls-sig:' + String(code || '').toUpperCase() + ':' + roleTag);
     const ctBuf = await subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: enc.encode(String(code || '').toUpperCase()) },
+      { name: 'AES-GCM', iv, additionalData: aad },
       key,
       enc.encode(JSON.stringify(inner))
     );
@@ -1127,22 +1459,37 @@ async function _lsSealSignalPayload(keyPromise, code, obj) {
   }
 }
 
-async function _lsUnsealSignalPayload(keyPromise, code, msg) {
+async function _lsUnsealSignalPayload(keyPromise, code, msg, expectedSenderRole, teacherVerifyKeyPromise = null) {
   try {
     if (!msg || msg.type !== 'sealed' || typeof msg.ct !== 'string' || typeof msg.iv !== 'string') return null;
     const key = await keyPromise;
     const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
     if (!key || !subtle || typeof TextEncoder === 'undefined' || typeof TextDecoder === 'undefined') return null;
+    const expectedRoleTag = expectedSenderRole === 'teacher' ? 't' : 's';
     const enc = new TextEncoder();
+    const aad = enc.encode('alloflow-ls-sig:' + String(code || '').toUpperCase() + ':' + expectedRoleTag);
     const plainBuf = await subtle.decrypt(
-      { name: 'AES-GCM', iv: _lsB64ToBytes(msg.iv), additionalData: enc.encode(String(code || '').toUpperCase()) },
+      { name: 'AES-GCM', iv: _lsB64ToBytes(msg.iv), additionalData: aad },
       key,
       _lsB64ToBytes(msg.ct)
     );
     const inner = _lsSafeJsonParse(new TextDecoder().decode(plainBuf));
     if (!inner || typeof inner !== 'object') return null;
     if (inner.type !== 'offer' && inner.type !== 'answer' && inner.type !== 'candidate') return null;
-    return { ...inner, from: msg.from };
+    // Refuse a handshake bounced back at its own sender (only the other side can send to us).
+    if (inner.r !== expectedRoleTag) return null;
+    if (expectedSenderRole === 'teacher' && teacherVerifyKeyPromise) {
+      const verifyKey = await teacherVerifyKeyPromise;
+      if (!verifyKey) return null;
+      const verified = await _lsVerifyTeacherSignal(verifyKey, code, inner);
+      if (!verified) return null;
+    }
+    const out = { type: inner.type, from: msg.from };
+    if (typeof inner.sdp === 'string') out.sdp = inner.sdp;
+    if (typeof inner.candidate === 'string') out.candidate = inner.candidate;
+    if (inner.sdpMid !== undefined) out.sdpMid = inner.sdpMid;
+    if (inner.sdpMLineIndex !== undefined) out.sdpMLineIndex = inner.sdpMLineIndex;
+    return out;
   } catch (_) {
     return null;
   }
@@ -1451,6 +1798,7 @@ function createLiveShareTeacherHub(options = {}) {
     registerGlobalAdapter = true,
     persistSession = true,
     initialHostToken = '',
+    initialTeacherAuthJwk = null,
     reconnectBaseMs = 1200,
     onStateChange = () => {},
     onResponse = () => {},
@@ -1672,6 +2020,7 @@ function createLiveShareTeacherHub(options = {}) {
   const snapshot = () => ({
     code,
     secret,
+    teacherPublicKey,
     pin,
     allowFirstNames,
     matchmakerUrl,
@@ -1709,26 +2058,42 @@ function createLiveShareTeacherHub(options = {}) {
     try { onStateChange(snapshot()); } catch (_) {}
   };
 
-  let sealedSupported = false;
+  // Handshakes are ALWAYS sealed and teacher-signed. The relay cannot switch this off,
+  // never receives the join secret or plain room code, and any handshake that fails to seal
+  // or sign is dropped.
   const signalKeyPromise = _lsDeriveSignalKey(code, secret);
   const dataKeyPromise = _lsDeriveDataKey(code, secret);
+  const relayTokenPromise = _lsDeriveRelayToken(code, secret);
+  const relayRoomPromise = _lsDeriveRelayRoom(code, secret);
+  const teacherAuthPromise = _lsCreateTeacherAuthKeypair(initialTeacherAuthJwk);
+  let relayToken = '';
+  let relayRoom = '';
+  let teacherPublicKey = '';
+  let teacherAuthJwk = null;
+  let signalSendChain = Promise.resolve();
+  let signalRecvChain = Promise.resolve();
 
   const sendSignal = (obj) => {
     if (!ws || ws.readyState !== 1) return false;
-    if (sealedSupported && obj && (obj.type === 'offer' || obj.type === 'answer' || obj.type === 'candidate')) {
-      const targetWs = ws;
-      _lsSealSignalPayload(signalKeyPromise, code, obj).then((sealed) => {
+    const targetWs = ws;
+    if (obj && _LS_HANDSHAKE_TYPES[obj.type]) {
+      signalSendChain = signalSendChain.catch(() => {}).then(async () => {
+        const sealed = await _lsSealSignalPayload(signalKeyPromise, code, obj, 'teacher', teacherAuthPromise);
+        if (!sealed) {
+          lastError = 'This browser could not encrypt the connection setup, so it was not sent.';
+          notify();
+          return;
+        }
         if (targetWs !== ws || !ws || ws.readyState !== 1) return;
-        try { ws.send(JSON.stringify(sealed || obj)); } catch (_) {}
+        try { ws.send(JSON.stringify(sealed)); } catch (_) {}
       });
       return true;
     }
-    try {
-      ws.send(JSON.stringify(obj));
-      return true;
-    } catch (_) {
-      return false;
-    }
+    signalSendChain = signalSendChain.catch(() => {}).then(() => {
+      if (targetWs !== ws || !ws || ws.readyState !== 1) return;
+      try { ws.send(JSON.stringify(obj)); } catch (_) {}
+    });
+    return true;
   };
 
   const sendToPeer = (peer, obj) => {
@@ -2425,7 +2790,7 @@ function createLiveShareTeacherHub(options = {}) {
   const openSignalSocket = (cleanMm) => {
     if (ended) return;
     try { if (ws && ws.readyState < 2) ws.close(); } catch (_) {}
-    const wsUrl = `${cleanMm}?room=${encodeURIComponent(code)}&role=teacher&secret=${encodeURIComponent(secret)}${hostToken ? `&hostToken=${encodeURIComponent(hostToken)}` : ''}`;
+    const wsUrl = `${cleanMm}?room=${encodeURIComponent(relayRoom)}&role=teacher&secret=${encodeURIComponent(relayToken)}${hostToken ? `&hostToken=${encodeURIComponent(hostToken)}` : ''}`;
     let socket = null;
     if (!useHttpSignalFallback && WebSocketImpl) {
       try {
@@ -2456,78 +2821,81 @@ function createLiveShareTeacherHub(options = {}) {
     }
     ws = socket;
 
-    socket.onmessage = async (ev) => {
-      if (socket !== ws) return;
-      let msg;
-      try { msg = _lsSafeJsonParse(String(ev.data || '')); } catch (_) { return; }
-      if (!msg || typeof msg !== 'object') return;
+    socket.onmessage = (ev) => {
+      signalRecvChain = signalRecvChain.catch(() => {}).then(async () => {
+        if (socket !== ws) return;
+        let msg;
+        try { msg = _lsSafeJsonParse(String(ev.data || '')); } catch (_) { return; }
+        if (!msg || typeof msg !== 'object') return;
 
-      if (msg.type === 'welcome' && msg.role === 'teacher') {
-        hostToken = msg.hostToken || hostToken;
-        expiresAt = msg.expiresAt || 0;
-        sealedSupported = msg.sealedSupported === true;
-        status = 'live';
-        reconnecting = false;
-        reconnectAttempts = 0;
-        lastError = '';
-        if (persistSession) {
-          _lsSaveActiveRoomState({ code, secret, hostToken, matchmakerUrl: cleanMm, pin, allowFirstNames, expiresAt });
-        }
-        if (registerGlobalAdapter && typeof window !== 'undefined') {
-          window.__alloActiveLiveShareAdapter = sessionAdapter;
-        }
-        notify();
-        return;
-      }
-      if (msg.type === 'peer-joined' && msg.peerId) {
-        const existingPeer = peers.get(msg.peerId);
-        if (existingPeer && existingPeer.state === 'open' && existingPeer.dc && existingPeer.dc.readyState === 'open') {
+        if (msg.type === 'welcome' && msg.role === 'teacher') {
+          hostToken = msg.hostToken || hostToken;
+          expiresAt = msg.expiresAt || 0;
+          status = 'live';
+          reconnecting = false;
+          reconnectAttempts = 0;
+          lastError = '';
+          if (persistSession) {
+            _lsSaveActiveRoomState({ code, secret, hostToken, teacherAuthJwk, matchmakerUrl: cleanMm, pin, allowFirstNames, expiresAt });
+          }
+          if (registerGlobalAdapter && typeof window !== 'undefined') {
+            window.__alloActiveLiveShareAdapter = sessionAdapter;
+          }
+          notify();
           return;
         }
-        if (roomLocked) {
-          sendSignal({ type: 'bye', to: msg.peerId, reason: 'room_locked' });
+        if (msg.type === 'peer-joined' && msg.peerId) {
+          const existingPeer = peers.get(msg.peerId);
+          if (existingPeer && existingPeer.state === 'open' && existingPeer.dc && existingPeer.dc.readyState === 'open') {
+            return;
+          }
+          if (roomLocked) {
+            sendSignal({ type: 'bye', to: msg.peerId, reason: 'room_locked' });
+            return;
+          }
+          await attachPeer(msg.peerId);
           return;
         }
-        await attachPeer(msg.peerId);
-        return;
-      }
-      if (msg.type === 'peer-left' && msg.peerId) {
-        const peer = peers.get(msg.peerId);
-        if (peer && peer.state !== 'open') {
-          peers.delete(msg.peerId);
+        if (msg.type === 'peer-left' && msg.peerId) {
+          const peer = peers.get(msg.peerId);
+          if (peer && peer.state !== 'open') {
+            peers.delete(msg.peerId);
+            notify();
+          }
+          return;
+        }
+        if (msg.type === 'sealed' && msg.from) {
+          const unsealed = await _lsUnsealSignalPayload(signalKeyPromise, code, msg, 'student');
+          if (!unsealed) return;
+          msg = unsealed;
+        } else if (_LS_HANDSHAKE_TYPES[msg.type]) {
+          return; // Plaintext handshakes are refused: only the sealed form is trusted.
+        }
+        if (msg.type === 'answer' && msg.from && msg.sdp) {
+          const peer = peers.get(msg.from);
+          if (peer && peer.pc) {
+            try { await peer.pc.setRemoteDescription({ type: 'answer', sdp: msg.sdp }); } catch (_) {}
+          }
+          return;
+        }
+        if (msg.type === 'candidate' && msg.from && typeof msg.candidate === 'string') {
+          const peer = peers.get(msg.from);
+          if (peer && peer.pc) {
+            try {
+              await peer.pc.addIceCandidate({
+                candidate: msg.candidate,
+                sdpMid: msg.sdpMid,
+                sdpMLineIndex: msg.sdpMLineIndex
+              });
+            } catch (_) {}
+          }
+          return;
+        }
+        if (msg.type === 'error') {
+          lastError = msg.code || 'matchmaker_error';
           notify();
         }
-        return;
-      }
-      if (msg.type === 'sealed' && msg.from) {
-        const unsealed = await _lsUnsealSignalPayload(signalKeyPromise, code, msg);
-        if (!unsealed) return;
-        msg = unsealed;
-      }
-      if (msg.type === 'answer' && msg.from && msg.sdp) {
-        const peer = peers.get(msg.from);
-        if (peer && peer.pc) {
-          try { await peer.pc.setRemoteDescription({ type: 'answer', sdp: msg.sdp }); } catch (_) {}
-        }
-        return;
-      }
-      if (msg.type === 'candidate' && msg.from && typeof msg.candidate === 'string') {
-        const peer = peers.get(msg.from);
-        if (peer && peer.pc) {
-          try {
-            await peer.pc.addIceCandidate({
-              candidate: msg.candidate,
-              sdpMid: msg.sdpMid,
-              sdpMLineIndex: msg.sdpMLineIndex
-            });
-          } catch (_) {}
-        }
-        return;
-      }
-      if (msg.type === 'error') {
-        lastError = msg.code || 'matchmaker_error';
-        notify();
-      }
+      });
     };
 
     socket.onerror = () => {
@@ -2582,6 +2950,25 @@ function createLiveShareTeacherHub(options = {}) {
     lastError = '';
     notify();
 
+    const [derivedToken, derivedRoom, derivedSignalKey, derivedDataKey, derivedTeacherAuth] = await Promise.all([
+      relayTokenPromise,
+      relayRoomPromise,
+      signalKeyPromise,
+      dataKeyPromise,
+      teacherAuthPromise
+    ]);
+    if (ended) return snapshot();
+    relayToken = derivedToken;
+    relayRoom = derivedRoom;
+    teacherPublicKey = derivedTeacherAuth && derivedTeacherAuth.publicKeyB64u ? derivedTeacherAuth.publicKeyB64u : '';
+    teacherAuthJwk = derivedTeacherAuth && derivedTeacherAuth.privateJwk ? derivedTeacherAuth.privateJwk : null;
+    if (!relayToken || !relayRoom || !derivedSignalKey || !derivedDataKey || !teacherPublicKey) {
+      status = 'error';
+      lastError = 'This browser cannot encrypt Live Class Share. Open AlloFlow over https in a current browser, or use a Lesson File.';
+      notify();
+      return snapshot();
+    }
+    notify();
     openSignalSocket(cleanMm);
 
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !onlineListener) {
@@ -2986,7 +3373,7 @@ function createLiveShareTeacherHub(options = {}) {
     getSnapshot: snapshot,
     sessionAdapter,
     getResponses: () => responses.slice(),
-    buildJoinUrl: (baseUrl) => buildLiveShareUrl({ baseUrl, code, secret, matchmakerUrl, pinRequired: Boolean(pin), allowFirstNames: Boolean(allowFirstNames) })
+    buildJoinUrl: (baseUrl) => buildLiveShareUrl({ baseUrl, code, secret, teacherPublicKey, matchmakerUrl, pinRequired: Boolean(pin), allowFirstNames: Boolean(allowFirstNames) })
   };
 }
 
@@ -2995,6 +3382,7 @@ function createLiveShareStudentClient(options = {}) {
   const {
     code = '',
     secret = '',
+    teacherPublicKey = '',
     codename = 'Curious Fox',
     pin = '',
     matchmakerUrl = getStoredLiveShareMatchmakerUrl(),
@@ -3082,23 +3470,34 @@ function createLiveShareStudentClient(options = {}) {
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   };
 
-  let sealedSupported = false;
   const signalKeyPromise = _lsDeriveSignalKey(code, secret);
   const dataKeyPromise = _lsDeriveDataKey(code, secret);
+  const relayTokenPromise = _lsDeriveRelayToken(code, secret);
+  const relayRoomPromise = _lsDeriveRelayRoom(code, secret);
+  const rawTeacherPublicKey = String(teacherPublicKey || '').trim();
+  const teacherVerifyKeyPromise = rawTeacherPublicKey ? _lsImportTeacherPublicKey(rawTeacherPublicKey) : null;
+  let signalSendChain = Promise.resolve();
+  let signalRecvChain = Promise.resolve();
   let dcSendChain = Promise.resolve();
   let dcRecvChain = Promise.resolve();
 
   const sendSignal = (obj) => {
     if (!ws || ws.readyState !== 1) return false;
-    if (sealedSupported && obj && (obj.type === 'offer' || obj.type === 'answer' || obj.type === 'candidate')) {
-      const targetWs = ws;
-      _lsSealSignalPayload(signalKeyPromise, code, obj).then((sealed) => {
+    const targetWs = ws;
+    if (obj && _LS_HANDSHAKE_TYPES[obj.type]) {
+      signalSendChain = signalSendChain.catch(() => {}).then(async () => {
+        const sealed = await _lsSealSignalPayload(signalKeyPromise, code, obj, 'student');
+        if (!sealed) return; // never fall back to a plaintext handshake
         if (targetWs !== ws || !ws || ws.readyState !== 1) return;
-        try { ws.send(JSON.stringify(sealed || obj)); } catch (_) {}
+        try { ws.send(JSON.stringify(sealed)); } catch (_) {}
       });
       return true;
     }
-    try { ws.send(JSON.stringify(obj)); return true; } catch (_) { return false; }
+    signalSendChain = signalSendChain.catch(() => {}).then(() => {
+      if (targetWs !== ws || !ws || ws.readyState !== 1) return;
+      try { ws.send(JSON.stringify(obj)); } catch (_) {}
+    });
+    return true;
   };
 
   const sendData = (obj) => {
@@ -3555,7 +3954,7 @@ function createLiveShareStudentClient(options = {}) {
       };
     };
 
-    const wsUrl = `${cleanMm}?room=${encodeURIComponent(code)}&role=student&secret=${encodeURIComponent(secret)}`;
+    let wsUrl = '';
     const attachStudentSignalSocket = () => {
       let localWs = null;
       if (!useHttpSignalFallback && WebSocketImpl) {
@@ -3585,60 +3984,63 @@ function createLiveShareStudentClient(options = {}) {
         return;
       }
       ws = localWs;
-      localWs.onmessage = async (ev) => {
-        if (localWs !== ws) return;
-        let msg;
-        try { msg = _lsSafeJsonParse(String(ev.data || '')); } catch (_) { return; }
-        if (!msg || typeof msg !== 'object') return;
-        if (msg.type === 'welcome' && msg.role === 'student') {
-          sealedSupported = msg.sealedSupported === true;
-          return;
-        }
-        if (msg.type === 'sealed') {
-          const unsealed = await _lsUnsealSignalPayload(signalKeyPromise, code, msg);
-          if (!unsealed) return;
-          msg = unsealed;
-        }
-        if (msg.type === 'offer' && msg.sdp) {
-          try {
-            await localPc.setRemoteDescription({ type: 'offer', sdp: msg.sdp });
-            const answer = await localPc.createAnswer();
-            await localPc.setLocalDescription(answer);
-            sendSignal({ type: 'answer', to: 'teacher', sdp: answer.sdp });
-          } catch (_) {
+      localWs.onmessage = (ev) => {
+        signalRecvChain = signalRecvChain.catch(() => {}).then(async () => {
+          if (localWs !== ws) return;
+          let msg;
+          try { msg = _lsSafeJsonParse(String(ev.data || '')); } catch (_) { return; }
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'welcome' && msg.role === 'student') {
+            return;
+          }
+          if (msg.type === 'sealed') {
+            const unsealed = await _lsUnsealSignalPayload(signalKeyPromise, code, msg, 'teacher', teacherVerifyKeyPromise);
+            if (!unsealed) return;
+            msg = unsealed;
+          } else if (_LS_HANDSHAKE_TYPES[msg.type]) {
+            return; // Plaintext handshakes are refused: only the sealed form is trusted.
+          }
+          if (msg.type === 'offer' && msg.sdp) {
+            try {
+              await localPc.setRemoteDescription({ type: 'offer', sdp: msg.sdp });
+              const answer = await localPc.createAnswer();
+              await localPc.setLocalDescription(answer);
+              sendSignal({ type: 'answer', to: 'teacher', sdp: answer.sdp });
+            } catch (_) {
+              clearTimer();
+              if (hasConnectedOnce) scheduleReconnect();
+              else { status = 'blocked'; notify(); }
+            }
+          } else if (msg.type === 'candidate' && typeof msg.candidate === 'string') {
+            try {
+              await localPc.addIceCandidate({
+                candidate: msg.candidate,
+                sdpMid: msg.sdpMid,
+                sdpMLineIndex: msg.sdpMLineIndex
+              });
+            } catch (_) {}
+          } else if (msg.type === 'bye') {
             clearTimer();
-            if (hasConnectedOnce) scheduleReconnect();
-            else { status = 'blocked'; notify(); }
+            clearReconnectTimer();
+            if (status === 'pin_rejected' || status === 'room_locked') return;
+            // If our direct encrypted DataChannel is STILL open, ignore transient signaling closes
+            // caused by teacher Wi-Fi hiccups — genuine class end arrives over DTLS ('session-ended').
+            if ((msg.reason === 'teacher_closed' || msg.reason === 'teacher_offline') && status === 'connected' && dc && dc.readyState === 'open') {
+              return;
+            }
+            if (msg.reason === 'wrong_pin') {
+              status = 'pin_rejected';
+            } else if (msg.reason === 'room_locked') {
+              status = 'room_locked';
+            } else if ((msg.reason === 'teacher_closed' || msg.reason === 'teacher_offline') && hasConnectedOnce) {
+              scheduleReconnect();
+              return;
+            } else {
+              status = 'ended';
+            }
+            notify();
           }
-        } else if (msg.type === 'candidate' && typeof msg.candidate === 'string') {
-          try {
-            await localPc.addIceCandidate({
-              candidate: msg.candidate,
-              sdpMid: msg.sdpMid,
-              sdpMLineIndex: msg.sdpMLineIndex
-            });
-          } catch (_) {}
-        } else if (msg.type === 'bye') {
-          clearTimer();
-          clearReconnectTimer();
-          if (status === 'pin_rejected' || status === 'room_locked') return;
-          // If our direct encrypted DataChannel is STILL open, ignore transient signaling closes
-          // caused by teacher Wi-Fi hiccups — genuine class end arrives over DTLS ('session-ended').
-          if ((msg.reason === 'teacher_closed' || msg.reason === 'teacher_offline') && status === 'connected' && dc && dc.readyState === 'open') {
-            return;
-          }
-          if (msg.reason === 'wrong_pin') {
-            status = 'pin_rejected';
-          } else if (msg.reason === 'room_locked') {
-            status = 'room_locked';
-          } else if ((msg.reason === 'teacher_closed' || msg.reason === 'teacher_offline') && hasConnectedOnce) {
-            scheduleReconnect();
-            return;
-          } else {
-            status = 'ended';
-          }
-          notify();
-        }
+        });
       };
       localWs.onerror = () => {
         if (localWs !== ws) return;
@@ -3657,7 +4059,24 @@ function createLiveShareStudentClient(options = {}) {
         }
       };
     };
-    attachStudentSignalSocket();
+    const attemptPc = localPc;
+    Promise.all([
+      relayTokenPromise,
+      relayRoomPromise,
+      signalKeyPromise,
+      dataKeyPromise,
+      teacherVerifyKeyPromise || Promise.resolve(null)
+    ]).then(([relayToken, relayRoom, signalKey, dataKey, teacherVerifyKey]) => {
+      if (attemptPc !== pc || manuallyEnded) return;
+      if (!relayToken || !relayRoom || !signalKey || !dataKey || (rawTeacherPublicKey && !teacherVerifyKey)) {
+        clearTimer();
+        status = 'blocked';
+        notify();
+        return;
+      }
+      wsUrl = `${cleanMm}?room=${encodeURIComponent(relayRoom)}&role=student&secret=${encodeURIComponent(relayToken)}`;
+      attachStudentSignalSocket();
+    });
   };
 
   const connect = () => {
@@ -3892,6 +4311,7 @@ function formatLiveShareSelfTestReport(result, matchmakerUrl = '') {
     `DataChannel loopback: ${result.dataChannelOk ? `OK (${result.rttMs || 0} ms)` : 'BLOCKED'}`,
     `ICE candidates: local Wi-Fi (host)=${result.hostCandidate ? 'yes' : 'no'}, Cloudflare STUN (srflx)=${result.srflxCandidate ? 'yes' : 'no'}, district TURN (relay)=${result.relayCandidate ? 'yes' : 'no'}`,
     `Matchmaker host: ${mmHost}`,
+    ...(result.relay ? [`Relay check: ${result.relay.status} — ${result.relay.summary || ''}`] : []),
     `Summary: ${result.summary || ''}`
   ].join('\n');
 }
@@ -3978,6 +4398,7 @@ function LiveSharePanel(props) {
     onSafetyFlag = null,
     createHub = createLiveShareTeacherHub,
     selfTestRunner = runLiveShareSelfTest,
+    relayChecker = checkLiveShareRelay,
     t = () => ''
   } = props || {};
 
@@ -3991,6 +4412,18 @@ function LiveSharePanel(props) {
   };
 
   const [matchmakerInput, setMatchmakerInput] = React.useState(() => getStoredLiveShareMatchmakerUrl());
+  const [pendingRelaySetup, setPendingRelaySetup] = React.useState(() => {
+    const parsed = parseLiveShareRelaySetupParam();
+    if (!parsed) return null;
+    const currentClean = sanitizeLiveShareMatchmakerUrl(getStoredLiveShareMatchmakerUrl());
+    return parsed.url === currentClean ? null : parsed;
+  });
+  const [blurRelayCheck, setBlurRelayCheck] = React.useState({ checking: false, result: null });
+  const lastCheckedRelayRef = React.useRef(null);
+  const blurRelaySeqRef = React.useRef(0);
+  if (lastCheckedRelayRef.current === null) {
+    lastCheckedRelayRef.current = String(matchmakerInput || '').trim();
+  }
   const [turnInput, setTurnInput] = React.useState(() => {
     try { return localStorage.getItem(LIVE_SHARE_TURN_STORAGE_KEY) || ''; } catch (_) { return ''; }
   });
@@ -4021,7 +4454,9 @@ function LiveSharePanel(props) {
   const [confirmEndClass, setConfirmEndClass] = React.useState(false);
   const [savedRoom, setSavedRoom] = React.useState(() => getSavedLiveShareRoomState());
   const [selfTestState, setSelfTestState] = React.useState({ running: false, result: null });
+  const selfTestSeqRef = React.useRef(0);
   const [selfTestCopied, setSelfTestCopied] = React.useState(false);
+  const [relayLinkCopied, setRelayLinkCopied] = React.useState(false);
   const [timerNow, setTimerNow] = React.useState(() => Date.now());
   const hubRef = React.useRef(null);
 
@@ -4119,18 +4554,63 @@ function LiveSharePanel(props) {
   }, [projectorOpen, minimized, isLive, onClose, closeProjector]);
 
   React.useEffect(() => () => {
+    selfTestSeqRef.current += 1;
+    blurRelaySeqRef.current += 1;
     if (hubRef.current) {
       hubRef.current.endSession();
       hubRef.current = null;
     }
   }, []);
 
+  const triggerRelayBlurCheck = (candidateUrl) => {
+    const trimmed = String(candidateUrl || '').trim();
+    const clean = sanitizeLiveShareMatchmakerUrl(trimmed);
+    if (!trimmed || !clean) {
+      lastCheckedRelayRef.current = trimmed;
+      setBlurRelayCheck({ checking: false, result: null });
+      return;
+    }
+    if (trimmed === lastCheckedRelayRef.current) return;
+    lastCheckedRelayRef.current = trimmed;
+    const seq = ++blurRelaySeqRef.current;
+    setBlurRelayCheck({ checking: true, result: null });
+    Promise.resolve(relayChecker(trimmed)).catch(() => null).then((res) => {
+      if (blurRelaySeqRef.current !== seq) return;
+      setBlurRelayCheck({ checking: false, result: res });
+    });
+  };
+
+  const handleAcceptRelaySetup = () => {
+    if (!pendingRelaySetup) return;
+    const nextUrl = saveLiveShareMatchmakerUrl(pendingRelaySetup.url) || pendingRelaySetup.url;
+    setMatchmakerInput(nextUrl);
+    _lsClearRelaySetupParamFromLocation();
+    const host = pendingRelaySetup.host;
+    setPendingRelaySetup(null);
+    lastCheckedRelayRef.current = '';
+    triggerRelayBlurCheck(nextUrl);
+    addToast(tx('live_share.relay_setup_saved', `Live Class Share relay set to ${host}.`), 'success');
+  };
+
+  const handleDismissRelaySetup = () => {
+    _lsClearRelaySetupParamFromLocation();
+    setPendingRelaySetup(null);
+  };
+
   const handleRunSelfTest = async () => {
+    const seq = ++selfTestSeqRef.current;
     setSelfTestState({ running: true, result: null });
+    const relayPromise = Promise.resolve(relayChecker(matchmakerInput)).catch(() => null);
     try {
       const res = await selfTestRunner({ customTurnJson: turnInput });
+      if (selfTestSeqRef.current !== seq) return;
       setSelfTestState({ running: false, result: res });
+      relayPromise.then((relay) => {
+        if (!relay || selfTestSeqRef.current !== seq) return;
+        setSelfTestState((prev) => (prev && prev.result ? { ...prev, result: { ...prev.result, relay } } : prev));
+      });
     } catch (err) {
+      if (selfTestSeqRef.current !== seq) return;
       setSelfTestState({
         running: false,
         result: {
@@ -4156,6 +4636,10 @@ function LiveSharePanel(props) {
     const defaultMmDisabled = isDefaultMatchmakerDisabled();
     if (defaultMmDisabled && (!cleanMm || isCommunityDefaultMatchmakerUrl(cleanMm))) {
       addToast(tx('live_share.default_mm_disabled_toast', 'District policy disables the default community matchmaker. Enter your district\'s self-hosted Matchmaker URL (wss://...) first.'), 'warning');
+      return;
+    }
+    if (!cleanMm && String(matchmakerInput || '').trim()) {
+      addToast(tx('live_share.bad_relay_link', 'That relay link does not look right. It should look like wss://signal.yourdistrict.org/ws. Nothing was started.'), 'error');
       return;
     }
     if (!cleanMm) {
@@ -4195,6 +4679,7 @@ function LiveSharePanel(props) {
       code: savedRoom.code,
       secret: savedRoom.secret,
       initialHostToken: savedRoom.hostToken || '',
+      initialTeacherAuthJwk: savedRoom.teacherAuthJwk || null,
       pin: savedRoom.pin || '',
       allowFirstNames: !!savedRoom.allowFirstNames,
       matchmakerUrl: savedRoom.matchmakerUrl,
@@ -4800,23 +5285,104 @@ function LiveSharePanel(props) {
                   </div>
                 </div>
               )}
+              {pendingRelaySetup && (
+                <div data-live-share-relay-setup-prompt role="region" aria-label={tx('live_share.relay_setup_label', 'District relay setup confirmation')} className="rounded-xl border-2 border-indigo-400 bg-indigo-50 p-3 space-y-2 text-xs text-slate-900">
+                  <div className="space-y-1">
+                    <p className="font-black text-indigo-950">
+                      {tx('live_share.relay_setup_title', `Use ${pendingRelaySetup.host} as your Live Class Share relay?`)}
+                    </p>
+                    <p className="text-[11px] text-slate-700 leading-relaxed">
+                      {tx('live_share.relay_setup_body', 'This setup link points to a district relay. Only ~2-second encrypted handshakes use this relay—lessons and student answers stay end-to-end encrypted directly between browsers.')}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      data-live-share-relay-setup-accept
+                      onClick={handleAcceptRelaySetup}
+                      className="min-h-10 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+                    >
+                      {tx('live_share.relay_setup_use', `Use ${pendingRelaySetup.host}`)}
+                    </button>
+                    <button
+                      type="button"
+                      data-live-share-relay-setup-dismiss
+                      onClick={handleDismissRelaySetup}
+                      className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                    >
+                      {tx('live_share.relay_setup_keep', 'Keep current relay')}
+                    </button>
+                  </div>
+                </div>
+              )}
               {isDefaultMatchmakerDisabled() && (
                 <div data-live-share-policy-notice role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
                   <strong>{tx('live_share.policy_title', 'Managed district policy active:')}</strong>{' '}
-                  {tx('live_share.policy_body', 'The default community matchmaker is disabled. Enter your district\'s self-hosted Cloudflare Worker URL below (or use Class Mailbox).')}
+                  {tx('live_share.policy_body', 'The default shared test relay is disabled. Enter your district\'s self-hosted Cloudflare Worker URL below (or use Class Mailbox).')}
                 </div>
               )}
               <label className="block text-xs font-bold text-slate-700">
-                {tx('live_share.matchmaker_label', 'Handshake Matchmaker URL (Cloudflare Worker wss://...)')}
+                {tx('live_share.matchmaker_label', 'Handshake Relay URL (Cloudflare Worker wss://...)')}
                 <input
                   type="url"
                   data-live-share-matchmaker-input
                   value={matchmakerInput}
-                  onChange={(e) => setMatchmakerInput(e.target.value)}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setMatchmakerInput(nextVal);
+                    if (!String(nextVal || '').trim() || !sanitizeLiveShareMatchmakerUrl(nextVal)) {
+                      setBlurRelayCheck({ checking: false, result: null });
+                    }
+                  }}
+                  onBlur={() => triggerRelayBlurCheck(matchmakerInput)}
                   placeholder="wss://signal.yourdistrict.org/ws"
+                  aria-invalid={Boolean(String(matchmakerInput || '').trim() && !sanitizeLiveShareMatchmakerUrl(matchmakerInput))}
                   className="allo-live-share-input mt-1 w-full min-h-11 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                 />
               </label>
+              {String(matchmakerInput || '').trim() && !sanitizeLiveShareMatchmakerUrl(matchmakerInput) && (
+                <p data-live-share-bad-relay role="alert" className="text-xs font-semibold text-rose-800">
+                  {tx('live_share.bad_relay_inline', 'This relay link is not valid, so Live Class Share will not start. It should look like wss://signal.yourdistrict.org/ws.')}
+                </p>
+              )}
+              {!isDefaultMatchmakerDisabled() && isCommunityDefaultMatchmakerUrl(matchmakerInput) && (
+                <p data-live-share-default-relay-note className="text-[11px] text-slate-600 leading-relaxed">
+                  {tx('live_share.default_relay_note', 'Using the shared test relay (signal.alloflow.dev) — great for trying Live Class Share right away. For regular classroom use, districts can deploy their own 3-minute Cloudflare Worker relay below.')}
+                </p>
+              )}
+              {(blurRelayCheck.checking || blurRelayCheck.result) && (
+                <div data-live-share-blur-relay-status role="status" className="text-xs">
+                  {blurRelayCheck.checking ? (
+                    <span className="font-semibold text-slate-600">{tx('live_share.checking_relay', 'Checking relay…')}</span>
+                  ) : blurRelayCheck.result && blurRelayCheck.result.status === 'ok' ? (
+                    <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-950">
+                      ✓ Relay {blurRelayCheck.result.host} reachable
+                    </span>
+                  ) : blurRelayCheck.result ? (
+                    <p className="font-semibold text-rose-800">✕ {blurRelayCheck.result.summary}</p>
+                  ) : null}
+                </div>
+              )}
+              {sanitizeLiveShareMatchmakerUrl(matchmakerInput) && !isCommunityDefaultMatchmakerUrl(matchmakerInput) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-[11px] text-slate-700">
+                  <span>{tx('live_share.copy_relay_link_hint', 'District IT: share a 1-click setup link so teachers can switch to this relay without typing the URL.')}</span>
+                  <button
+                    type="button"
+                    data-live-share-copy-relay-link
+                    onClick={async () => {
+                      const setupUrl = buildLiveShareRelaySetupUrl({ matchmakerUrl: matchmakerInput });
+                      if (setupUrl && await _lsCopyText(setupUrl)) {
+                        setRelayLinkCopied(true);
+                        addToast(tx('live_share.relay_link_copied_toast', 'Copied 1-click teacher relay setup link.'), 'success');
+                        setTimeout(() => setRelayLinkCopied(false), 2000);
+                      }
+                    }}
+                    className="allo-live-share-soft-btn shrink-0 min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                  >
+                    {relayLinkCopied ? tx('live_share.relay_link_copied', '✓ Setup link copied') : tx('live_share.copy_relay_link', 'Copy teacher setup link')}
+                  </button>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="allo-live-share-card flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
@@ -4848,7 +5414,7 @@ function LiveSharePanel(props) {
                   <div className="text-xs">
                     <strong className="text-slate-900">Browser &amp; network readiness check</strong>
                     <p className="text-[11px] text-slate-600">
-                      Tests WebRTC DataChannel &amp; Cloudflare STUN locally — works inside Gemini Canvas with zero server needed.
+                      Tests WebRTC DataChannel, Cloudflare STUN, and your relay link — zero student data sent.
                     </p>
                   </div>
                   <button
@@ -4858,7 +5424,7 @@ function LiveSharePanel(props) {
                     onClick={handleRunSelfTest}
                     className="allo-live-share-soft-btn min-h-10 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                   >
-                    {selfTestState.running ? 'Testing…' : 'Test WebRTC here'}
+                    {selfTestState.running ? 'Testing…' : 'Test my connection'}
                   </button>
                 </div>
                 {selfTestState.result && (
@@ -4873,7 +5439,15 @@ function LiveSharePanel(props) {
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${selfTestState.result.srflxCandidate ? 'bg-emerald-100 text-emerald-950' : 'bg-amber-100 text-amber-950'}`}>
                         {selfTestState.result.srflxCandidate ? '✓ Cloudflare STUN' : '⚠ STUN blocked'}
                       </span>
+                      {selfTestState.result.relay && (
+                        <span data-live-share-relay-check className={`rounded-full px-2 py-0.5 text-[11px] font-black ${selfTestState.result.relay.status === 'ok' ? 'bg-emerald-100 text-emerald-950' : 'bg-rose-100 text-rose-900'}`}>
+                          {selfTestState.result.relay.status === 'ok' ? `✓ Relay ${selfTestState.result.relay.host}` : '✕ Relay problem'}
+                        </span>
+                      )}
                     </div>
+                    {selfTestState.result.relay && selfTestState.result.relay.status !== 'ok' && (
+                      <p className="font-semibold text-rose-800">{selfTestState.result.relay.summary}</p>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-semibold text-slate-800 leading-relaxed flex-1 min-w-[200px]">{selfTestState.result.summary}</p>
                       <button
@@ -6130,6 +6704,7 @@ function LiveShareStudentJoin(props) {
     const client = createClient({
       code: params.code,
       secret: params.secret,
+      teacherPublicKey: params.teacherPublicKey || '',
       codename: chosenName,
       pin: cleanedPin,
       matchmakerUrl: params.matchmakerUrl,
@@ -6941,7 +7516,9 @@ const LiveShareView = {
   createLiveShareSessionAdapter,
   createLiveShareHttpSignalSocket,
   buildLiveShareUrl,
+  buildLiveShareRelaySetupUrl,
   parseLiveShareParams,
+  parseLiveShareRelaySetupParam,
   generateLiveShareCode,
   generateLiveShareSecret,
   generateLiveSharePin,
@@ -6952,6 +7529,7 @@ const LiveShareView = {
   sanitizeLiveShareMatchmakerUrl,
   isDefaultMatchmakerDisabled,
   getStoredLiveShareMatchmakerUrl,
+  checkLiveShareRelay,
   detectPeerTransportKind,
   formatLiveShareResponsesCsv,
   runLiveShareSelfTest,

@@ -91,27 +91,44 @@
       byLabel[c.label.toLowerCase()] = c.id;
       byLabel[c.id.toLowerCase()] = c.id;
     });
-    var fallback = categories && categories[0] ? categories[0].id : '';
     return splitLines(text).slice(0, 12).map(function (line, i) {
       var parts = line.split('|').map(function (p) { return p.trim(); });
       var catKey = String(parts[1] || '').toLowerCase();
       var cardText = parts[0] || '';
       var icon = parts[3] || (icons && cardText && Object.prototype.hasOwnProperty.call(icons, cardText.toLowerCase()) ? icons[cardText.toLowerCase()] : '');
+      var resolvedCat = (catKey && catKey !== '?' && Object.prototype.hasOwnProperty.call(byLabel, catKey)) ? byLabel[catKey] : '';
       return {
         id: 'c' + (i + 1),
         text: cardText,
-        category: byLabel[catKey] || fallback,
+        category: resolvedCat,
         detail: parts[2] || '',
         icon: icon,
       };
     }).filter(function (c) { return !!c.text && !!c.category; });
   }
 
-  function formatCardsText(cards, categories) {
+  function findInvalidCardLines(text, categories) {
+    var byLabel = Object.create(null);
+    (categories || []).forEach(function (c) {
+      if (!c) return;
+      if (c.label) byLabel[c.label.toLowerCase()] = c.id;
+      if (c.id) byLabel[c.id.toLowerCase()] = c.id;
+    });
+    var bad = [];
+    splitLines(text).slice(0, 12).forEach(function (line, i) {
+      var parts = line.split('|').map(function (p) { return p.trim(); });
+      var catKey = String(parts[1] || '').toLowerCase();
+      if (!parts[0]) return;
+      if (!catKey || catKey === '?' || !Object.prototype.hasOwnProperty.call(byLabel, catKey)) bad.push(i + 1);
+    });
+    return bad;
+  }
+
+  function formatCardsText(cards, categories, markMissing) {
     var labelById = Object.create(null);
     (categories || []).forEach(function (c) { labelById[c.id] = c.label; });
     return (Array.isArray(cards) ? cards : []).map(function (c) {
-      var catLabel = labelById[c.category] || c.category || '';
+      var catLabel = (c.category && labelById[c.category]) || c.category || (markMissing ? '?' : '');
       var cols = [c.text, catLabel];
       if (c.detail || (c.icon && String(c.icon).indexOf('data:') !== 0)) cols.push(c.detail || '');
       if (c.icon && String(c.icon).indexOf('data:') !== 0) cols.push(c.icon);
@@ -610,8 +627,10 @@
     var act = state.activity;
     if (act === 'concept_sort') {
       var cats = parseCategoriesText(state.sort.catsText);
-      var cards = parseCardsText(state.sort.cardsText, cats);
       if (cats.length < 2) return 'Enter at least 2 categories (one per line).';
+      var badSort = findInvalidCardLines(state.sort.cardsText, cats);
+      if (badSort.length) return 'Every card needs a matching category (replace ? or fix unmatched categories on card line ' + badSort.join(', ') + ').';
+      var cards = parseCardsText(state.sort.cardsText, cats);
       if (cards.length < 2) return 'Enter at least 2 cards with matching categories.';
     } else if (act === 'sequence_order') {
       if (String(state.seq.stepsText || '').trim().indexOf('?') === 0) {
@@ -623,6 +642,11 @@
       if (!String(state.write.prompt || '').trim()) return 'Enter a writing prompt.';
       if (!splitLines(state.write.framesText).length) return 'Enter at least 1 Level 1 sentence frame.';
     } else if (act === 'choice_board') {
+      if (state.choice.enabled.concept_sort && state.choice.sort) {
+        var cbCats = parseCategoriesText(state.choice.sort.catsText);
+        var badCbSort = findInvalidCardLines(state.choice.sort.cardsText, cbCats);
+        if (badCbSort.length) return 'Every Concept Sort card needs a matching category (replace ? or fix unmatched categories on card line ' + badCbSort.join(', ') + ').';
+      }
       if (state.choice.enabled.sequence_order && String((state.choice.seq && state.choice.seq.stepsText) || '').trim().indexOf('?') === 0) {
         return 'Check files strip the true step order in the Sequence pathway. Put the steps in order and remove the leading ? before making the file.';
       }
@@ -1228,7 +1252,7 @@
       return { id: c.id || '', label: c.label || '', description: c.description || '' };
     }) : [];
     var rawCards = Array.isArray(data.cards) ? data.cards.map(function (c) {
-      return { id: c.id || '', text: c.text || '', detail: c.detail || '', category: c.category || '' };
+      return { id: c.id || '', text: c.text || '', detail: opts.isCheck ? '' : (c.detail || ''), category: c.category || '' };
     }) : [];
     var cats = opts.form !== 'A' ? shuffleForForm(rawCats, opts.form, seedTag + ':cats') : rawCats;
     var bankCards = opts.form !== 'A'
@@ -1259,8 +1283,17 @@
 
   function prepareSequenceData(data, opts, seedTag) {
     if (!data) return null;
+    var stripOrd = function (s) {
+      var clean = String(s || '').replace(/^(?:step\s*\d+|part\s*\d+|\d+[.)]|first|second|third|fourth|fifth|next|then|finally|last)\s*[:\-\u2013\u2014.]?\s+/i, '').trim();
+      return clean || String(s || '');
+    };
     var steps = (Array.isArray(data.steps) ? data.steps : []).map(function (st, idx) {
-      return { id: st.id || ('s' + (idx + 1)), label: st.label || '', text: st.text || '', order: typeof st.order === 'number' ? st.order : idx };
+      return {
+        id: st.id || ('s' + (idx + 1)),
+        label: opts.isCheck ? '' : (st.label || ''),
+        text: opts.isCheck ? stripOrd(st.text || '') : (st.text || ''),
+        order: typeof st.order === 'number' ? st.order : idx
+      };
     });
     var bankSteps = opts.form !== 'A'
       ? shuffleForForm(steps, opts.form, seedTag + ':steps')
@@ -2568,16 +2601,20 @@
     var first = res.items && res.items[0];
     if (first) {
       if (res.activity === 'concept_sort') {
+        var missingCats = res.mode === 'probe' && Array.isArray(first.cards) && first.cards.some(function (c) { return !c || !c.category; });
         state.sort = {
           topic: first.word || res.title,
           prompt: first.prompt || '',
           hint: first.hint || '',
           workedExample: first.workedExample || '',
           catsText: formatCategoriesText(first.categories),
-          cardsText: formatCardsText(first.cards, first.categories),
+          cardsText: formatCardsText(first.cards, first.categories, missingCats),
           catIcons: extractIcons(first.categories, 'label'),
           cardIcons: extractIcons(first.cards, 'text'),
         };
+        if (missingCats && Array.isArray(res.notes)) {
+          res.notes.push('Check files strip the true card categories. Assign each card to a category and replace ? before saving.');
+        }
       } else if (res.activity === 'sequence_order') {
         var rawSeqText = formatStepsText(first.steps);
         var isUnorderedCheck = res.mode === 'probe' && rawSeqText.length > 0;
@@ -2609,6 +2646,16 @@
       } else if (res.activity === 'choice_board') {
         applyTemplate({ id: '', activity: 'choice_board', title: res.title, item: first });
         state.mode = res.mode || 'practice';
+        if (res.mode === 'probe' && state.choice && state.choice.enabled && state.choice.enabled.concept_sort && state.choice.sort) {
+          var sortPath = Array.isArray(first.pathways) ? first.pathways.filter(function (pw) { return pw && pw.activity === 'concept_sort'; })[0] : null;
+          var cbMissingCats = !!(sortPath && Array.isArray(sortPath.cards) && sortPath.cards.some(function (c) { return !c || !c.category; }));
+          if (cbMissingCats) {
+            state.choice.sort.cardsText = formatCardsText(sortPath.cards, sortPath.categories, true);
+            if (Array.isArray(res.notes)) {
+              res.notes.push('Check files strip the true card categories in the Concept Sort pathway. Replace ? with the right category before saving.');
+            }
+          }
+        }
         if (res.mode === 'probe' && state.choice && state.choice.enabled && state.choice.enabled.sequence_order && state.choice.seq && state.choice.seq.stepsText) {
           state.choice.seq.stepsText = '? ' + state.choice.seq.stepsText;
           if (Array.isArray(res.notes)) {

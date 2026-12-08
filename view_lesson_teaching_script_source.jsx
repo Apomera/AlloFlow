@@ -60,23 +60,34 @@ function _ensureTeachingScriptA11yCss() {
   document.head.appendChild(st);
 }
 _ensureTeachingScriptA11yCss();
+function _ltsIsQrStudentMode() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const qm = window.__alloQrStudentMode;
+    return qm === true || !!(qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false));
+  } catch (_) {
+    return true;
+  }
+}
 function _ltsHardAiBlocked() {
   if (typeof window === 'undefined') return true;
   try {
-    if (window.__alloStudentAiDisabled === true) return true;
-    if (window.__alloAiSecretsLocked === true) return true;
-    if (window.__alloQrStudentMode === true) return true;
-    if (window.__alloOfflineOnly === true) return true;
+    if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.__alloOfflineOnly === true || window.hideStudentAiFeatures === true) return true;
+    if (_ltsIsQrStudentMode()) return true;
     const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
     if (mp && typeof mp === 'object') {
-      if (mp.disabled === true || mp.allowAi === false) return true;
+      if (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off') return true;
       if (Array.isArray(mp.allowedBackends) && mp.allowedBackends.length === 0) return true;
+      if (Array.isArray(mp.connections) && mp.connections.length === 0) return true;
     }
-    const sp = window.AlloModules && window.AlloModules.StudentPolicy;
+    const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
     if (sp && typeof sp === 'object') {
-      if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false) return true;
+      if (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false) return true;
       if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return true;
+      if (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) return true;
+      if (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')) return true;
     }
+    if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text')) return true;
   } catch (_) {
     return true;
   }
@@ -307,10 +318,7 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
         setStatus(tr('downloaded', 'Script text downloaded.'));
         return;
       }
-      const popup = window.open('', '_blank', 'width=800,height=700');
-      if (!popup) throw new Error(tr('print_blocked', 'Allow the print window, then try again.'));
       const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
-      try { popup.opener = null; } catch (_) {}
       const sections = safeSteps.map((step, index) => {
         const spoken = exportSegments.filter(segment => segment.stepIndex === index);
         return spoken.length ? '<section><h2 dir="auto">' + escape((index + 1) + '. ' + _ltsText(step?.title)) + '</h2>' + spoken.map(segment => '<p dir="auto">' + escape(segment.spokenText) + '</p>').join('') + '</section>' : '';
@@ -318,7 +326,38 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
       const safeVersionTitle = _ltsText(version.title);
       const printLang = _ltsResolveLangTag(audioLanguage || version?.inputSnapshot?.settings?.language || document.documentElement.lang);
       const printDir = _ltsIsRtl(printLang, [safeVersionTitle].concat(exportSegments.map(s => s.spokenText)).join(' ')) ? 'rtl' : 'ltr';
-      popup.document.write('<!doctype html><html lang="' + escape(printLang) + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(safeVersionTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escape(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escape(draftLabel) + '</strong><br>' + escape(draftHint) + '</p>' : '') + sections + '</main></body></html>');
+      const spokenPrintHtml = '<!doctype html><html lang="' + escape(printLang) + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(safeVersionTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escape(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escape(draftLabel) + '</strong><br>' + escape(draftHint) + '</p>' : '') + sections + '</main></body></html>';
+      let popup = null;
+      try { popup = window.open('', '_blank', 'width=800,height=700'); } catch (_) { popup = null; }
+      if (popup && popup.document) {
+        try { popup.opener = null; } catch (_) {}
+        popup.document.write(spokenPrintHtml);
+        popup.document.close();
+        try { popup.focus(); popup.print(); } catch (_) {}
+        if (alive.current) setStatus(tr('print_opened', 'The script print view is open.'));
+      } else {
+        let framed = false;
+        try {
+          const frame = document.createElement('iframe');
+          frame.setAttribute('aria-hidden', 'true');
+          frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none';
+          frame.srcdoc = spokenPrintHtml;
+          document.body.appendChild(frame);
+          frame.onload = () => {
+            try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) {}
+            setTimeout(() => { try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (_) {} }, 2000);
+          };
+          framed = true;
+        } catch (_) {}
+        if (!framed && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+          const bUrl = URL.createObjectURL(new Blob([spokenPrintHtml], { type: 'text/html;charset=utf-8' }));
+          const a = document.createElement('a'); a.href = bUrl; a.download = 'teaching-script-spoken-print.html';
+          document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
+          setTimeout(() => { try { URL.revokeObjectURL(bUrl); } catch (_) {} }, 1500);
+        }
+        if (alive.current) setStatus(tr('print_opened', 'The script print view is open.'));
+      }
+      return;
       popup.document.close(); try { popup.focus(); popup.print(); } catch (_) {}
       if (alive.current) setStatus(tr('print_opened', 'The script print view is open.'));
     } catch (error) { if (alive.current) setStatus(_ltsText(error?.message || error) || tr('export_failed', 'The script could not be exported. Please try again.')); }
@@ -562,7 +601,7 @@ function _ltsClearSubmittedDraft(key, scope, planId, submitted) {
 }
 function LessonTeachingScriptView(props) {
   props = props && typeof props === 'object' ? props : {};
-  if (!props.isTeacherMode || props.isParentMode || props.isIndependentMode || (typeof window !== 'undefined' && window.__alloQrStudentMode === true) || !props.generatedContent?.id || props.generatedContent.type !== 'lesson-plan') return null;
+  if (!props.isTeacherMode || props.isParentMode || props.isIndependentMode || _ltsIsQrStudentMode() || !props.generatedContent?.id || props.generatedContent.type !== 'lesson-plan') return null;
   return <LessonTeachingScriptPanel key={JSON.stringify([props.draftScope || '', String(props.generatedContent.id)])} {...props} />;
 }
 function LessonTeachingScriptPanel(props) {
@@ -894,7 +933,7 @@ function LessonTeachingScriptPanel(props) {
         utter.onerror = finishSpeech;
         stepSpeechTimerRef.current = setTimeout(finishSpeech, Math.min(120000, Math.max(15000, speechText.length * 120)));
         setSpeakingStepIdx(index);
-        window.speechSynthesis.speak(utter);
+        (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utter);
       }
     } catch (_) {
       if (stepSpeechTimerRef.current) { clearTimeout(stepSpeechTimerRef.current); stepSpeechTimerRef.current = null; }
@@ -1185,7 +1224,7 @@ function LessonTeachingScriptPanel(props) {
         const _bp = (_bpApi && typeof _bpApi.getActiveBrandProfile === 'function') ? _bpApi.getActiveBrandProfile() : null;
         const _brandHeader = (_bp && _bpApi && typeof _bpApi.brandProfileToHeaderHTML === 'function') ? _bpApi.brandProfileToHeaderHTML(_bp) : '';
         const _brandFooter = (_bp && _bpApi && typeof _bpApi.brandProfileToFooterHTML === 'function') ? _bpApi.brandProfileToFooterHTML(_bp) : '';
-        const printHtml = '<!doctype html><html lang="' + escape(printLang || 'en') + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body>' + _brandHeader + '<main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main>' + _brandFooter + '</body></html>';
+        const printHtml = '<!doctype html><html lang="' + escape(printLang || 'en') + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body>' + _brandHeader + '<main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main>' + _brandFooter + '</body></html>';
         const popup = window.open('', '_blank', 'width=850,height=800');
         if (popup) {
           try { popup.opener = null; } catch (_) {}

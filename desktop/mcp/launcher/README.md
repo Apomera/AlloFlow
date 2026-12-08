@@ -54,7 +54,7 @@ npx -y alloflow-remediation-mcp run -- --http=8765
 npx -y alloflow-remediation-mcp doctor
 ```
 
-Checks Node.js (`>=22.12.0`), local Java (required for bundled `veraPDF` PDF/UA-1 and `EPUBCheck` validation), cached bundle status, and detected/configured hosts.
+Checks Node.js (`>=22.12.0`), local Java (required for bundled `veraPDF` PDF/UA-1/2 and `EPUBCheck` validation), cached bundle status, and detected/configured hosts.
 
 ### 5. Print config without modifying files / Uninstall
 
@@ -72,5 +72,5 @@ npx -y alloflow-remediation-mcp setup --host antigravity,codex --uninstall
 ## Requirements
 
 - **Node.js 22.12+** on `PATH`
-- **Local Java runtime** for independent PDF/UA-1 (`veraPDF`) and EPUB (`EPUBCheck`) validation
+- **Local Java runtime** for independent PDF/UA-1/2 (`veraPDF`) and EPUB (`EPUBCheck`) validation
 - **One-time Chromium download:** after setup, ask your AI host to run `remediation_capabilities` (and `remediation_setup` once if Chromium is missing)

@@ -1505,6 +1505,44 @@ function _htmlToStructuredText(html, markdown) {
       const idx = _cleanSp(_walkMath(ch[1]));
       return (b && idx) ? 'root(' + idx + ', ' + b + ')' : _cleanSp(b);
     }
+    if (t === 'mfenced') {
+      const open = node.getAttribute('open') != null ? node.getAttribute('open') : '(';
+      const close = node.getAttribute('close') != null ? node.getAttribute('close') : ')';
+      const sep = node.getAttribute('separators') != null ? (node.getAttribute('separators')[0] || ',') : ',';
+      return open + ch.map((c) => _cleanSp(_walkMath(c))).join(sep + ' ') + close;
+    }
+    if (t === 'munder' && ch.length >= 2) {
+      return _cleanSp(_walkMath(ch[0])) + '_(' + _cleanSp(_walkMath(ch[1])) + ')';
+    }
+    if (t === 'mover' && ch.length >= 2) {
+      return _cleanSp(_walkMath(ch[0])) + '^(' + _cleanSp(_walkMath(ch[1])) + ')';
+    }
+    if (t === 'munderover' && ch.length >= 3) {
+      return _cleanSp(_walkMath(ch[0])) + '_(' + _cleanSp(_walkMath(ch[1])) + ')^(' + _cleanSp(_walkMath(ch[2])) + ')';
+    }
+    if (t === 'mtable') {
+      const rows = ch.filter((c) => { const ct = String(c.localName || c.tagName || '').toLowerCase(); return ct === 'mtr' || ct === 'mlabeledtr'; });
+      return '[' + rows.map((r) => Array.from(r.children || []).filter((c) => String(c.localName || c.tagName || '').toLowerCase() === 'mtd').map((c) => _cleanSp(_walkMath(c))).join(', ')).join('; ') + ']';
+    }
+    if (t === 'mphantom') return '';
+    if (t === 'menclose') {
+      const notation = String(node.getAttribute('notation') || '').toLowerCase();
+      const inner = _cleanSp(Array.from(node.childNodes || []).map(_walkMath).join(''));
+      return notation.includes('radical') && inner ? ('sqrt(' + inner + ')') : inner;
+    }
+    if (t === 'mmultiscripts' && ch.length >= 1) {
+      const base = _cleanSp(_walkMath(ch[0]));
+      const preIdx = ch.findIndex((c, idx) => idx > 0 && String(c.localName || c.tagName || '').toLowerCase() === 'mprescripts');
+      const readPair = (a, b) => {
+        const sub = (a && String(a.localName || a.tagName || '').toLowerCase() !== 'none') ? _cleanSp(_walkMath(a)) : '';
+        const sup = (b && String(b.localName || b.tagName || '').toLowerCase() !== 'none') ? _cleanSp(_walkMath(b)) : '';
+        return (sub ? '_' + _mathScript(sub) : '') + (sup ? '^' + _mathScript(sup) : '');
+      };
+      const preStr = preIdx !== -1 ? readPair(ch[preIdx + 1], ch[preIdx + 2]) : '';
+      const postSlice = preIdx === -1 ? ch.slice(1) : ch.slice(1, preIdx);
+      const postStr = postSlice.length ? readPair(postSlice[0], postSlice[1]) : '';
+      return preStr + _mathAtom(base) + postStr;
+    }
     return Array.from(node.childNodes || []).map(_walkMath).join('');
   };
   doc.querySelectorAll('math').forEach((mathEl) => {
@@ -1567,6 +1605,7 @@ function _htmlToStructuredText(html, markdown) {
     if (markdown && (tag === 'em' || tag === 'i')) text = '*' + text + '*';
     if (markdown && tag === 'code') text = mdTick + text.split(mdTick).join('\\' + mdTick) + mdTick;
     if (markdown && (tag === 'del' || tag === 's')) text = '~~' + text + '~~';
+    if (markdown && tag === 'mark') text = '==' + text + '==';
     return text;
   };
   const emitTable = (table) => {
@@ -1606,7 +1645,16 @@ function _htmlToStructuredText(html, markdown) {
     if (tag === 'script' || tag === 'style' || tag === 'title') return;
     if (/^h[1-6]$/.test(tag)) lines.push((markdown ? '#'.repeat(Number(tag[1])) + ' ' : '') + clean(inline(child)), '');
     else if (tag === 'p') lines.push(clean(inline(child)), '');
-    else if (tag === 'blockquote') lines.push((markdown ? '> ' : '') + clean(inline(child)), '');
+    else if (tag === 'blockquote') {
+      const bqBlocks = Array.from(child.children || []).filter((el) => /^(P|DIV|BLOCKQUOTE|PRE|LI|H[1-6])$/i.test(el.tagName || ''));
+      if (bqBlocks.length) {
+        const bqLines = bqBlocks.map((el) => clean(inline(el))).filter(Boolean);
+        if (bqLines.length) lines.push(...bqLines.map((l) => (markdown ? '> ' : '') + l), '');
+      } else {
+        const bqSingle = clean(inline(child));
+        if (bqSingle) lines.push((markdown ? '> ' : '') + bqSingle, '');
+      }
+    }
     else if (tag === 'figcaption') lines.push((markdown ? '*' : '') + clean(inline(child)) + (markdown ? '*' : ''), '');
     else if (tag === 'summary') lines.push((markdown ? '**' : '') + clean(inline(child)) + (markdown ? '**' : ''), '');
     else if (tag === 'dt') lines.push((markdown ? '**' : '') + clean(inline(child)) + (markdown ? '**' : ''));
@@ -1614,7 +1662,24 @@ function _htmlToStructuredText(html, markdown) {
     else if (tag === 'ul' || tag === 'ol') emitList(child, depth || 0);
     else if (tag === 'table') emitTable(child);
     else if (tag === 'img') { const value = clean(inline(child)); if (value) lines.push(value, ''); }
-    else if (tag === 'pre') { const value = String(child.textContent || '').replace(/^\s+|\s+$/g, ''); if (value) lines.push(markdown ? mdTick.repeat(3) + 'text\n' + value + '\n' + mdTick.repeat(3) : value, ''); }
+    else if (tag === 'pre') {
+      const value = String(child.textContent || '').replace(/^(?:[ \t]*\r?\n)+|(?:\r?\n[ \t]*)+$/g, '');
+      if (value.trim()) {
+        if (markdown) {
+          const codeEl = child.querySelector && child.querySelector('code');
+          const cls = String((codeEl && codeEl.getAttribute && codeEl.getAttribute('class')) || (child.getAttribute && child.getAttribute('class')) || '');
+          const langMatch = cls.match(/\b(?:language|lang)-([a-z0-9_+#.-]{1,24})\b/i);
+          const fenceLang = langMatch ? langMatch[1].toLowerCase() : 'text';
+          let maxTicks = 2;
+          const tickRuns = value.match(/`+/g);
+          if (tickRuns) for (let ti = 0; ti < tickRuns.length; ti++) if (tickRuns[ti].length > maxTicks) maxTicks = tickRuns[ti].length;
+          const fence = mdTick.repeat(maxTicks + 1);
+          lines.push(fence + fenceLang + '\n' + value + '\n' + fence, '');
+        } else {
+          lines.push(value, '');
+        }
+      }
+    }
     else if (tag === 'hr') lines.push(markdown ? '---' : '----------', '');
     else if (tag === 'details' && child.classList.contains('allo-math-source')) return;
     else {
@@ -1810,6 +1875,25 @@ function _htmlToDocxSpec(html) {
         const idx = _cleanSp(walkMath(ch[1]));
         return (b && idx) ? 'root(' + idx + ', ' + b + ')' : b;
       }
+      if (t === 'mphantom') return '';
+      if (t === 'menclose') {
+        const notation = String(node.getAttribute('notation') || '').toLowerCase();
+        const inner = _cleanSp(Array.from(node.childNodes || []).map(walkMath).join(''));
+        return notation.includes('radical') && inner ? ('sqrt(' + inner + ')') : inner;
+      }
+      if (t === 'mmultiscripts' && ch.length >= 1) {
+        const base = _cleanSp(walkMath(ch[0]));
+        const preIdx = ch.findIndex((c, idx) => idx > 0 && String(c.localName || c.tagName || '').toLowerCase() === 'mprescripts');
+        const readPair = (a, b) => {
+          const sub = (a && String(a.localName || a.tagName || '').toLowerCase() !== 'none') ? _cleanSp(walkMath(a)) : '';
+          const sup = (b && String(b.localName || b.tagName || '').toLowerCase() !== 'none') ? _cleanSp(walkMath(b)) : '';
+          return (sub ? '_' + _mathScript(sub) : '') + (sup ? '^' + _mathScript(sup) : '');
+        };
+        const preStr = preIdx !== -1 ? readPair(ch[preIdx + 1], ch[preIdx + 2]) : '';
+        const postSlice = preIdx === -1 ? ch.slice(1) : ch.slice(1, preIdx);
+        const postStr = postSlice.length ? readPair(postSlice[0], postSlice[1]) : '';
+        return preStr + _mathAtom(base) + postStr;
+      }
       return Array.from(node.childNodes || []).map(walkMath).join('');
     };
     return _cleanSp(walkMath(mathEl)) || _cleanSp(mathEl.getAttribute('data-allo-latex') || '');
@@ -1939,7 +2023,7 @@ function _htmlToDocxSpec(html) {
     return out;
   };
   const _runsText = (runs) => runs.map((r) => r.text || '').join('').trim();
-  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}), ...(opts && opts.quote ? { quote: true } : {}), ...(opts && opts.caption ? { caption: true } : {}) }); counts.paragraphs++; } };
+  const pushParagraph = (runs, opts) => { if (_runsText(runs)) { blocks.push({ type: 'paragraph', runs, ...(opts && opts.hanging ? { hanging: true } : {}), ...(opts && opts.centered ? { centered: true } : {}), ...(opts && opts.indented ? { indented: true } : {}), ...(opts && opts.quote ? { quote: true } : {}), ...(opts && opts.caption ? { caption: true } : {}), ...(opts && opts.codeBlock ? { codeBlock: true } : {}) }); counts.paragraphs++; } };
   const pushMixedParagraph = (el, opts) => {
     let pending = [];
     const flush = () => { if (pending.length) { pushParagraph(inlineRuns({ childNodes: pending }, {}), opts); pending = []; } };
@@ -2127,7 +2211,7 @@ function _htmlToDocxSpec(html) {
           if (idx > 0) preRuns.push({ br: true });
           preRuns.push({ text: line || ' ', code: true });
         });
-        pushParagraph(preRuns, { centered: !!_inTitlePage });
+        pushParagraph(preRuns, { centered: !!_inTitlePage, codeBlock: true });
         continue;
       }
       if (tag === 'P' || tag === 'BLOCKQUOTE' || tag === 'DT' || tag === 'DD' || tag === 'FIGCAPTION' || tag === 'CAPTION') {
@@ -2354,6 +2438,12 @@ function _odtRuns(runs, footnotes) {
       : (r.latex ? String(r.latex) : (r.mathml ? String(r.mathml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null));
     if (typeof _rawText !== 'string') return '';
     let t = _expXmlEsc(_rawText);
+    if (r.code) {
+      t = t
+        .replace(/\t/g, '<text:tab/>')
+        .replace(/^ +/, (m) => '<text:s' + (m.length > 1 ? (' text:c="' + m.length + '"') : '') + '/>')
+        .replace(/ {2,}/g, (m) => ' <text:s' + (m.length > 2 ? (' text:c="' + (m.length - 1) + '"') : '') + '/>');
+    }
     if (r.sub) t = '<text:span text:style-name="T_Sub">' + t + '</text:span>';
     if (r.sup) t = '<text:span text:style-name="T_Sup">' + t + '</text:span>';
     if (r.code) t = '<text:span text:style-name="T_Code">' + t + '</text:span>';
@@ -2533,8 +2623,20 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   const _odtBrand = (opts && opts.brand && !opts.academic && typeof opts.brand === 'object') ? opts.brand : null;
   const _odtBrandHdr = _odtBrand ? String(_odtBrand.headerText || _odtBrand.name || '').trim() : '';
   const _odtBrandFtr = _odtBrand ? String(_odtBrand.footerText || '').trim() : '';
-  if (_odtBrandHdr) {
-    body.push('<text:p text:style-name="' + (_isRtl ? 'P_TableHeader_RTL' : 'P_TableHeader') + '">' + _expXmlEsc(_odtBrandHdr) + '</text:p>');
+  const _odtBrandLogoAsset = (_odtBrand && typeof _odtBrand.logoDataUrl === 'string') ? imageBySrc.get(_odtBrand.logoDataUrl) : null;
+  if (_odtBrandHdr || _odtBrandLogoAsset) {
+    let _brandLogoXml = '';
+    if (_odtBrandLogoAsset) {
+      const _lr = (_odtBrandLogoAsset.width > 0 && _odtBrandLogoAsset.height > 0) ? (_odtBrandLogoAsset.width / _odtBrandLogoAsset.height) : 1;
+      let _lh = 0.42;
+      let _lw = _lh * _lr;
+      if (_lw > 1.6) { _lw = 1.6; _lh = Math.max(0.18, _lw / _lr); }
+      const _logoAlt = _expXmlEsc(String(_odtBrand.logoAlt || _odtBrand.name || 'School logo'));
+      _brandLogoXml = '<draw:frame draw:name="BrandLogo" text:anchor-type="as-char" svg:width="' + _lw.toFixed(3) + 'in" svg:height="' + _lh.toFixed(3) + 'in" draw:z-index="0">'
+        + '<draw:image xlink:href="' + _expXmlEsc(_odtBrandLogoAsset.path) + '" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>'
+        + '<svg:title>' + _logoAlt + '</svg:title><svg:desc>' + _logoAlt + '</svg:desc></draw:frame>';
+    }
+    body.push('<text:p text:style-name="' + (_isRtl ? 'P_TableHeader_RTL' : 'P_TableHeader') + '">' + _brandLogoXml + (_brandLogoXml && _odtBrandHdr ? ' ' : '') + (_odtBrandHdr ? _expXmlEsc(_odtBrandHdr) : '') + '</text:p>');
   }
   try {
   for (const b of (spec.blocks || [])) {
@@ -2543,7 +2645,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
       const _hStyle = _isRtl ? ('Heading_20_' + lvl + '_RTL') : ('Heading_20_' + lvl);
       body.push('<text:h text:style-name="' + _hStyle + '" text:outline-level="' + lvl + '">' + _odtRuns(b.runs, spec.footnotes) + '</text:h>');
     } else if (b.type === 'paragraph') {
-      const _paraStyleName = b.quote ? (_isRtl ? 'P_Quote_RTL' : 'P_Quote') : (b.indented ? _pIndentStyle : _pStyle);
+      const _paraStyleName = b.codeBlock ? 'P_Code' : (b.quote ? (_isRtl ? 'P_Quote_RTL' : 'P_Quote') : (b.caption ? (_isRtl ? 'P_Caption_RTL' : 'P_Caption') : (b.indented ? _pIndentStyle : _pStyle)));
       body.push('<text:p text:style-name="' + _paraStyleName + '">' + _odtRuns(b.runs, spec.footnotes) + '</text:p>');
     } else if (b.type === 'hr') {
       body.push('<text:p text:style-name="P_Hr"/>');
@@ -2663,8 +2765,10 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     '<style:style style:name="P_TableHeader" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style>' +
     '<style:style style:name="P_Indent" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.5in"/></style:style>' +
     '<style:style style:name="P_Quote" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.4in" fo:padding-left="0.12in" fo:border-left="2.5pt solid #6366F1" fo:margin-top="0.06in" fo:margin-bottom="0.06in"/></style:style>' +
+    '<style:style style:name="P_Code" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:background-color="#F8FAFC" fo:border="0.75pt solid #CBD5E1" fo:padding="0.08in" fo:margin-top="0.06in" fo:margin-bottom="0.06in" style:writing-mode="lr-tb"/><style:text-properties style:font-name="Liberation Mono" fo:font-size="10pt"/></style:style>' +
+    '<style:style style:name="P_Caption" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.04in" fo:margin-bottom="0.08in"/><style:text-properties fo:font-style="italic" fo:font-size="10.5pt" fo:color="#475569"/></style:style>' +
     '<style:style style:name="P_Hr" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:border-bottom="0.75pt solid #CBD5E1" fo:margin-top="0.08in" fo:margin-bottom="0.08in"/></style:style>' +
-    (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Quote_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.4in" fo:padding-right="0.12in" fo:border-right="2.5pt solid #6366F1" style:writing-mode="rl-tb" fo:text-align="end"/></style:style>' : '') +
+    (_isRtl ? '<style:style style:name="P_Indent_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.5in" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Quote_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-right="0.4in" fo:padding-right="0.12in" fo:border-right="2.5pt solid #6366F1" style:writing-mode="rl-tb" fo:text-align="end"/></style:style><style:style style:name="P_Caption_RTL" style:family="paragraph" style:parent-style-name="Standard_RTL"><style:paragraph-properties fo:margin-top="0.04in" fo:margin-bottom="0.08in" style:writing-mode="rl-tb" fo:text-align="end"/><style:text-properties fo:font-style="italic" fo:font-size="10.5pt" fo:color="#475569"/></style:style>' : '') +
     _odtRtlStyles +
     '<style:style style:name="TableCell" style:family="table-cell"><style:table-cell-properties fo:border="0.75pt solid #94A3B8" fo:padding="0.06in"/></style:style>' +
     '<style:style style:name="TableHeaderCell" style:family="table-cell"><style:table-cell-properties fo:background-color="#E2E8F0" fo:border="0.75pt solid #64748B" fo:padding="0.06in"/></style:style>' +
@@ -2684,6 +2788,14 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
 function _htmlToOdtPackageParts(html, opts) {
   const spec = _htmlToDocxSpec(html, opts);
   const images = [], seen = new Map();
+  if (opts && opts.brand && !opts.academic && typeof opts.brand.logoDataUrl === 'string' && !seen.has(opts.brand.logoDataUrl)) {
+    const bInfo = _dataImageInfo(opts.brand.logoDataUrl);
+    if (bInfo) {
+      const bAsset = { src: opts.brand.logoDataUrl, path: 'Pictures/brand-logo.' + bInfo.ext, mime: bInfo.mime, base64: bInfo.base64, width: bInfo.width, height: bInfo.height, isBrandLogo: true };
+      images.push(bAsset);
+      seen.set(opts.brand.logoDataUrl, bAsset);
+    }
+  }
   for (const block of (spec.blocks || [])) {
     if (block.type !== 'image' || !block.src || seen.has(block.src)) continue;
     const info = _dataImageInfo(block.src);
@@ -2771,6 +2883,8 @@ function _expDtbookRuns(runs) {
     if (r.sub) t = '<sub>' + t + '</sub>';
     if (r.sup) t = '<sup>' + t + '</sup>';
     if (r.code) t = '<code>' + t + '</code>';
+    if (r.strike) t = '<span class="strikethrough">' + t + '</span>';
+    if (r.highlight) t = '<span class="highlight">' + t + '</span>';
     if (r.italic) t = '<em>' + t + '</em>';
     if (r.bold) t = '<strong>' + t + '</strong>';
     if (r.lang) t = '<span xml:lang="' + _expXmlEsc(r.lang) + '">' + t + '</span>';
@@ -2778,16 +2892,18 @@ function _expDtbookRuns(runs) {
     return t;
   }).join('');
 }
-function _htmlToDtbookXml(html, lang, uid) {
+function _htmlToDtbookXml(html, lang, uid, publisher) {
   const spec = _htmlToDocxSpec(html);
   const L = lang || spec.lang || 'en';
   const title = _expXmlEsc(spec.title || 'Document');
   const out = [];
   let depth = 0;
   let headingSeq = 0; // matches _htmlToDaisyNcx's per-heading index so navPoints resolve (#2)
+  let _lastTableCaption = '';
   const ensureContentLevel = () => { if (depth === 0) { out.push('<level1>'); out.push('<h1>' + title + '</h1>'); depth = 1; } };
   for (const b of (spec.blocks || [])) {
     if (b.type === 'heading') {
+      _lastTableCaption = '';
       const rawLvl = Math.min(6, Math.max(1, b.level || 1));
       const lvl = Math.min(rawLvl, depth + 1);
       while (depth >= lvl) { out.push('</level' + depth + '>'); depth--; }
@@ -2798,16 +2914,39 @@ function _htmlToDtbookXml(html, lang, uid) {
       // counts only spec.blocks headings — NOT the injected title/Notes <h1>. (#2)
       out.push('<h' + lvl + ' id="h' + (++headingSeq) + '">' + (_h || title) + '</h' + lvl + '>');
     } else if (b.type === 'paragraph') {
+      const _pPlain = (b.runs || []).map((r) => (r && r.text) || '').join('').replace(/\s+/g, ' ').trim();
+      if (b.caption && _lastTableCaption && _pPlain === _lastTableCaption) {
+        _lastTableCaption = '';
+        continue;
+      }
+      _lastTableCaption = '';
       ensureContentLevel();
-      out.push('<p>' + _expDtbookRuns(b.runs) + '</p>');
+      if (b.codeBlock) {
+        const _codeLines = [[]];
+        (b.runs || []).forEach((r) => {
+          if (r && r.br) _codeLines.push([]);
+          else _codeLines[_codeLines.length - 1].push(r);
+        });
+        out.push('<linegroup class="code-block">' + _codeLines.map((ln) => '<line>' + (_expDtbookRuns(ln) || ' ') + '</line>').join('') + '</linegroup>');
+      } else {
+        const _pInner = _expDtbookRuns(b.runs);
+        out.push(b.quote ? ('<blockquote><p>' + _pInner + '</p></blockquote>') : ('<p>' + _pInner + '</p>'));
+      }
+    } else if (b.type === 'hr') {
+      _lastTableCaption = '';
+      ensureContentLevel();
+      out.push('<p class="thematic-break">---</p>');
     } else if (b.type === 'list') {
+      _lastTableCaption = '';
       ensureContentLevel();
       out.push(_buildNestedListXml(b.items,
         (it) => '<list type="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'ol' : 'ul') + '">',
         (it) => '<li>' + _expDtbookRuns(it.runs), '</li>', '</list>')); // nested by it.level & per-item ordered
     } else if (b.type === 'table') {
       ensureContentLevel();
-      out.push('<table>' + (b.rows || []).map((r) => '<tr>' + (r.cells || []).map((c) => {
+      const _dtbCap = b.caption ? ('<caption>' + _expXmlEsc(b.caption) + '</caption>') : '';
+      _lastTableCaption = b.caption ? String(b.caption).replace(/\s+/g, ' ').trim() : '';
+      out.push('<table>' + _dtbCap + (b.rows || []).map((r) => '<tr>' + (r.cells || []).map((c) => {
         const tg = c.header ? 'th' : 'td';
         const cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
         const sc = c.header && /^(?:row|col|rowgroup|colgroup)$/i.test(String(c.scope || '').trim())
@@ -2815,6 +2954,7 @@ function _htmlToDtbookXml(html, lang, uid) {
         return '<' + tg + sc + (cs > 1 ? ' colspan="' + cs + '"' : '') + (rs > 1 ? ' rowspan="' + rs + '"' : '') + '>' + _expDtbookRuns(c.runs) + '</' + tg + '>';
       }).join('') + '</tr>').join('') + '</table>');
     } else if (b.type === 'image') {
+      _lastTableCaption = '';
       ensureContentLevel();
       // alt-only degrade as a plain labelled paragraph — a DTBook <imggroup> with no <img> child
       // violates the 2005-3 content model (strict DAISY tools reject it), and no image bytes are
@@ -2841,7 +2981,7 @@ function _htmlToDtbookXml(html, lang, uid) {
     '<head>' +
     '<meta name="dc:Title" content="' + title + '"/>' +
     '<meta name="dc:Language" content="' + _expXmlEsc(L) + '"/>' +
-    '<meta name="dc:Publisher" content="AlloFlow"/>' +
+    '<meta name="dc:Publisher" content="' + _expXmlEsc(publisher || 'AlloFlow') + '"/>' +
     '<meta name="dc:Format" content="ANSI/NISO Z39.86-2005"/>' +
     '<meta name="dtb:uid" content="' + _expXmlEsc(uid || 'alloflow-daisy') + '"/>' +
     '</head>\n' +
@@ -3139,7 +3279,7 @@ function _collectMoSegments(html, opts) {
   const root = doc.body || doc.documentElement;
   const _moLang = (doc.documentElement && doc.documentElement.getAttribute('lang')) || 'en';
   const _moRtl = /<(?:html|body)\b[^>]*\bdir\s*=\s*['"]?rtl\b/i.test(String(html || '')) || /^(?:ar|fa|he|iw|ps|sd|ug|ur|yi)(?:-|$)/i.test(String(_moLang).trim());
-  if (!root) return { segments: [], bodyHtml: '', lang: 'en', rtl: _moRtl };
+  if (!root) return { segments: [], headings: [], bodyHtml: '', lang: 'en', rtl: _moRtl };
   if (!(opts && opts.includeTeacherOnly)) {
     root.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => el.remove());
   }
@@ -3151,8 +3291,9 @@ function _collectMoSegments(html, opts) {
     else sel.remove();
   });
   root.querySelectorAll('.allo-img-controls, [data-alloflow-picker], [data-alloflow-nomsg], annotation, annotation-xml, [data-allo-footnote-backlink], details.allo-math-source, script, style, .allo-block-controls, .allo-block-remove, del[data-allo-change-id],[data-allo-change-kind="structure-delete"], ' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
-  const SEL = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td,pre,.alloflow-cs-strip,.alloflow-cs-card,.alloflow-tl-strip';
+  const SEL = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td,pre,summary,.alloflow-cs-strip,.alloflow-cs-card,.alloflow-tl-strip';
   const segments = [];
+  const headings = [];
   // EPUB requires UNIQUE ids and the read-along SMIL references each segment by id. The AI HTML can
   // carry DUPLICATE ids (a real epubcheck RSC-005 + ambiguous media-overlay), and upstream dedup runs
   // BEFORE the AI passes, so AI-reintroduced dupes survive to here. Keep an id only if it's unique so
@@ -3184,6 +3325,7 @@ function _collectMoSegments(html, opts) {
     if (!_id || _seen.has(_id)) { _id = _freshMoId(); el.setAttribute('id', _id); }
     _seen.add(_id);
     segments.push({ id: _id, text });
+    if (/^h[1-6]$/.test(_tag)) headings.push({ id: _id, level: parseInt(_tag[1], 10), text });
   });
   // Serialize as XML, not innerHTML: the read-along content.xhtml is application/xhtml+xml and MUST
   // be well-formed. innerHTML leaves void elements unclosed (<input data-allo-field>, <col>, <source>,
@@ -3196,7 +3338,7 @@ function _collectMoSegments(html, opts) {
     bodyHtml = Array.from(root.childNodes).map((n) => _xs.serializeToString(n)).join('').replace(/\sxmlns="([^"]+)"(?=[^<>]*\sxmlns="\1")/g, '');
   } catch (_) { bodyHtml = root.innerHTML; }
   bodyHtml = bodyHtml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
-  return { segments, bodyHtml, lang: _moLang, rtl: _moRtl };
+  return { segments, headings, bodyHtml, lang: _moLang, rtl: _moRtl };
 }
 // The shared artifact-audio service serializes vetted clips as base64 so an
 // export can consume the exact bytes without keeping a live object URL alive.
@@ -3255,6 +3397,73 @@ function _buildMoSmil(segments, durations, ext, hasAudio) {
     // it points at the content document this overlay narrates.
     '<body><seq epub:textref="content.xhtml">' + pars + '</seq></body>\n</smil>';
 }
+const _EPUB_NAV_LABELS_MAP = {
+  en: { nav: 'Navigation', toc: 'Table of Contents', landmarks: 'Landmarks', bodymatter: 'Start of Content' },
+  es: { nav: 'Navegación', toc: 'Índice', landmarks: 'Puntos de referencia', bodymatter: 'Inicio del contenido' },
+  fr: { nav: 'Navigation', toc: 'Table des matières', landmarks: 'Repères', bodymatter: 'Début du contenu' },
+  de: { nav: 'Navigation', toc: 'Inhaltsverzeichnis', landmarks: 'Orientierungspunkte', bodymatter: 'Beginn des Inhalts' },
+  pt: { nav: 'Navegação', toc: 'Sumário', landmarks: 'Pontos de referência', bodymatter: 'Início do conteúdo' },
+  it: { nav: 'Navigazione', toc: 'Indice', landmarks: 'Punti di riferimento', bodymatter: 'Inizio del contenuto' },
+  ar: { nav: 'التنقل', toc: 'جدول المحتويات', landmarks: 'معالم المستند', bodymatter: 'بداية المحتوى' },
+  he: { nav: 'ניווט', toc: 'תוכן עניינים', landmarks: 'נקודות ציון', bodymatter: 'תחילת התוכן' },
+  zh: { nav: '导航', toc: '目录', landmarks: '地标', bodymatter: '正文开始' },
+  ja: { nav: 'ナビゲーション', toc: '目次', landmarks: 'ランドマーク', bodymatter: '本文の開始' },
+  ko: { nav: '탐색', toc: '목차', landmarks: '랜드마크', bodymatter: '본문 시작' },
+  vi: { nav: 'Điều hướng', toc: 'Mục lục', landmarks: 'Điểm mốc', bodymatter: 'Bắt đầu nội dung' },
+  ru: { nav: 'Навигация', toc: 'Содержание', landmarks: 'Ориентиры', bodymatter: 'Начало содержания' },
+  uk: { nav: 'Навігація', toc: 'Зміст', landmarks: 'Орієнтири', bodymatter: 'Початок змісту' },
+};
+function _getEpubNavMeta(lang, isRtl) {
+  const key = String(lang || 'en').toLowerCase().split(/[-_]/)[0];
+  const matched = !!_EPUB_NAV_LABELS_MAP[key];
+  return {
+    labels: _EPUB_NAV_LABELS_MAP[key] || _EPUB_NAV_LABELS_MAP.en,
+    langAttr: matched ? _expXmlEsc(lang || 'en') : 'en',
+    dirAttr: matched ? (isRtl ? 'rtl' : 'ltr') : 'ltr',
+  };
+}
+function _buildMoNavXhtml(title, lang, isRtl, headings) {
+  const L = String(lang || 'en').trim() || 'en';
+  const rtl = !!isRtl || /^(?:ar|fa|he|iw|ps|sd|ug|ur|yi)(?:-|$)/i.test(L);
+  const { labels, langAttr, dirAttr } = _getEpubNavMeta(L, rtl);
+  const rtlAttr = rtl ? ' dir="rtl"' : '';
+  const validHeadings = Array.isArray(headings) ? headings.filter((h) => h && h.id && h.text) : [];
+  const tocOl = (() => {
+    if (!validHeadings.length) return '<ol><li><a href="content.xhtml">' + _expXmlEsc(title || 'Document') + '</a></li></ol>';
+    const parts = ['<ol>'];
+    const stack = [];
+    for (const h of validHeadings) {
+      const rawLvl = Math.min(6, Math.max(1, parseInt(h.level, 10) || 1));
+      const curDepth = stack.length;
+      const lvl = Math.min(rawLvl, curDepth + 1);
+      const linkXml = '<a href="content.xhtml#' + _expXmlEsc(h.id) + '">' + _expXmlEsc(h.text) + '</a>';
+      if (lvl > curDepth) {
+        if (curDepth > 0) parts.push('<ol>');
+        parts.push('<li>' + linkXml);
+        stack.push(lvl);
+      } else {
+        while (stack.length > lvl) {
+          parts.push('</li></ol>');
+          stack.pop();
+        }
+        parts.push('</li><li>' + linkXml);
+      }
+    }
+    while (stack.length > 0) {
+      parts.push('</li></ol>');
+      stack.pop();
+    }
+    return parts.join('');
+  })();
+  return '<?xml version="1.0" encoding="utf-8"?>\n' +
+    '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(L) + '" xml:lang="' + _expXmlEsc(L) + '"' + rtlAttr + '>' +
+    '<head><title lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.nav) + '</title></head>' +
+    '<body>' +
+    '<nav epub:type="toc" role="doc-toc"><h1 lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.toc) + '</h1>' + tocOl + '</nav>' +
+    '<nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading"><h2 id="landmarks-heading" lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.landmarks) + '</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">' + _expXmlEsc(labels.bodymatter) + '</a></li></ol></nav>' +
+    '</body></html>';
+}
+
 // OPF for the media-overlay ePub: content references its overlay; manifest lists
 // the SMIL + every audio clip; media:duration (global + per-overlay) is required.
 function _buildMoOpf(title, lang, segments, totalSec, modifiedIso, ext, mime, hasAudio, contentProperties, opts) {
@@ -3273,13 +3482,19 @@ function _buildMoOpf(title, lang, segments, totalSec, modifiedIso, ext, mime, ha
     const remoteAttr = (/^(?:https?:)?\/\//i.test(href) || (opts && opts.remoteAudio)) ? ' properties="remote-resources"' : '';
     return '<item id="aud' + (i + 1) + '" href="' + _expXmlEsc(href) + '" media-type="' + _mime + '"' + remoteAttr + '/>';
   }).filter(Boolean).join('\n');
+  const _moBrand = (opts && opts.brand && typeof opts.brand === 'object')
+    ? opts.brand
+    : (typeof _resolveActiveBrandForOffice === 'function' ? _resolveActiveBrandForOffice(null) : null);
+  const _moCreator = (_moBrand && _moBrand.name) ? _moBrand.name : 'AlloFlow Document Pipeline';
+  const _moPublisherTag = (_moBrand && _moBrand.name) ? ('<dc:publisher>' + _expXmlEsc(_moBrand.name + ' (via AlloFlow)') + '</dc:publisher>') : '';
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="' + _expXmlEsc(lang || 'en') + '"' + (_isRtl ? ' dir="rtl"' : '') + ' prefix="media: http://www.idpf.org/epub/vocab/overlays/#">\n' +
     '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
     '<dc:identifier id="uid">alloflow-mo-' + Date.now() + '</dc:identifier>' +
     '<dc:title>' + _expXmlEsc(title) + '</dc:title>' +
     '<dc:language>' + _expXmlEsc(lang || 'en') + '</dc:language>' +
-    '<dc:creator>AlloFlow Document Pipeline</dc:creator>' +
+    '<dc:creator>' + _expXmlEsc(_moCreator) + '</dc:creator>' +
+    _moPublisherTag +
     '<meta property="dcterms:modified">' + _expXmlEsc(modifiedIso || new Date().toISOString().replace(/\.\d+Z/, 'Z')) + '</meta>' +
     '<meta property="media:duration">' + _moClock(totalSec) + '</meta>' +
     '<meta property="media:duration" refines="#smil">' + _moClock(totalSec) + '</meta>' +
@@ -3290,6 +3505,8 @@ function _buildMoOpf(title, lang, segments, totalSec, modifiedIso, ext, mime, ha
     '<meta property="schema:accessibilityFeature">readingOrder</meta>' +
     '<meta property="schema:accessibilityFeature">synchronizedAudioText</meta>' +
     '<meta property="schema:accessibilityFeature">structuralNavigation</meta>' +
+    '<meta property="schema:accessibilityFeature">tableOfContents</meta>' +
+    (_contentProps.includes('mathml') ? '<meta property="schema:accessibilityFeature">MathML</meta>' : '') +
     '<meta property="schema:accessibilityHazard">none</meta>' +
     '<meta property="schema:accessibilitySummary">Read-along ebook: AlloFlow text-to-speech narration synchronized to the text via EPUB3 Media Overlays.</meta>' +
     '</metadata>\n' +
@@ -3421,6 +3638,24 @@ function validateEpubStructure(files) {
       }
       let am; const aRe = /<audio\b[^>]*?\bsrc\s*=\s*"([^"]+)"/g;
       while ((am = aRe.exec(smil))) { const target = resolveRel(it.resolved, am[1]); if (!has(target)) err('smil-audio-missing', "SMIL audio src '" + am[1] + "' is not in the package (a missing clip invalidates the whole EPUB)."); }
+    }
+    // 5. Nav TOC cross-checks: every internal <a href> target file and #fragment id exists.
+    for (const id of Object.keys(items)) {
+      const it = items[id];
+      if (!/\bnav\b/.test(it.props) || !has(it.resolved)) continue;
+      const navStr = get(it.resolved);
+      let nm; const navRe = /<a\b[^>]*?\bhref\s*=\s*"([^"]+)"/g;
+      while ((nm = navRe.exec(navStr))) {
+        const href = String(nm[1] || '').trim();
+        if (!href || /^(?:https?:|mailto:|tel:)/i.test(href)) continue;
+        const hash = href.indexOf('#');
+        const target = href.startsWith('#') ? it.resolved : resolveRel(it.resolved, href);
+        if (!target || !has(target)) { err('nav-target-missing', "Nav link '" + href + "' points to a file not in the package."); continue; }
+        if (hash >= 0) {
+          const frag = href.slice(hash + 1);
+          if (frag && !idsOf(target).has(frag)) err('nav-id-missing', "Nav link '" + href + "' references id '" + frag + "' absent from " + target + ".");
+        }
+      }
     }
   }
   return { valid: issues.filter((i) => i.severity === 'error').length === 0, issues };
@@ -3613,27 +3848,8 @@ function _buildEpubPackageFiles(html, opts) {
   const propAttr = props.length ? ' properties="' + props.join(' ') + '"' : '';
   const imageManifestItems = imageAssets.map((asset) => '    <item id="' + _expXmlEsc(asset.id) + '" href="' + _expXmlEsc(asset.href) + '" media-type="' + _expXmlEsc(asset.mime) + '"/>').join('\n');
 
-  // Wave 13: Localized EPUB3 Navigation labels matching document language & direction.
-  const _navLangKey = String(lang || 'en').toLowerCase().split(/[-_]/)[0];
-  const _navLabelsMap = {
-    en: { nav: 'Navigation', toc: 'Table of Contents', landmarks: 'Landmarks', bodymatter: 'Start of Content' },
-    es: { nav: 'Navegación', toc: 'Índice', landmarks: 'Puntos de referencia', bodymatter: 'Inicio del contenido' },
-    fr: { nav: 'Navigation', toc: 'Table des matières', landmarks: 'Repères', bodymatter: 'Début du contenu' },
-    de: { nav: 'Navigation', toc: 'Inhaltsverzeichnis', landmarks: 'Orientierungspunkte', bodymatter: 'Beginn des Inhalts' },
-    pt: { nav: 'Navegação', toc: 'Sumário', landmarks: 'Pontos de referência', bodymatter: 'Início do conteúdo' },
-    it: { nav: 'Navigazione', toc: 'Indice', landmarks: 'Punti di riferimento', bodymatter: 'Inizio del contenuto' },
-    ar: { nav: 'التنقل', toc: 'جدول المحتويات', landmarks: 'معالم المستند', bodymatter: 'بداية المحتوى' },
-    he: { nav: 'ניווט', toc: 'תוכן עניינים', landmarks: 'נקודות ציון', bodymatter: 'תחילת התוכן' },
-    zh: { nav: '导航', toc: '目录', landmarks: '地标', bodymatter: '正文开始' },
-    ja: { nav: 'ナビゲーション', toc: '目次', landmarks: 'ランドマーク', bodymatter: '本文の開始' },
-    ko: { nav: '탐색', toc: '목차', landmarks: '랜드마크', bodymatter: '본문 시작' },
-    vi: { nav: 'Điều hướng', toc: 'Mục lục', landmarks: 'Điểm mốc', bodymatter: 'Bắt đầu nội dung' },
-    ru: { nav: 'Навигация', toc: 'Содержание', landmarks: 'Ориентиры', bodymatter: 'Начало содержания' },
-    uk: { nav: 'Навігація', toc: 'Зміст', landmarks: 'Орієнтири', bodymatter: 'Початок змісту' },
-  };
-  const _navLabels = _navLabelsMap[_navLangKey] || _navLabelsMap.en;
-  const _navLangAttr = _navLabelsMap[_navLangKey] ? _expXmlEsc(lang) : 'en';
-  const _navDirAttr = _navLabelsMap[_navLangKey] ? (isRtl ? 'rtl' : 'ltr') : 'ltr';
+  // Wave 13 + Wave 25: Shared 14-language EPUB3 Navigation labels matching document language & direction.
+  const { labels: _navLabels, langAttr: _navLangAttr, dirAttr: _navDirAttr } = _getEpubNavMeta(lang, isRtl);
 
   // Opt-in multi-chapter spine splitting when splitChapters: true and >=2 explicit chapter sections exist.
   let chapterEntries = null;
@@ -3663,13 +3879,21 @@ function _buildEpubPackageFiles(html, opts) {
     ? chapterEntries.map((ch) => '<itemref idref="' + ch.id + '"/>').join('')
     : '<itemref idref="content"/>';
 
+  const _epubBrand = typeof _resolveActiveBrandForOffice === 'function'
+    ? _resolveActiveBrandForOffice(o.brand)
+    : ((o.brand && typeof o.brand === 'object') ? o.brand : null);
+  const _epubCreator = (_epubBrand && _epubBrand.name) ? _epubBrand.name : 'AlloFlow Document Pipeline';
+  const _epubPublisherLine = (_epubBrand && _epubBrand.name)
+    ? ('    <dc:publisher>' + _expXmlEsc(_epubBrand.name + ' (via AlloFlow)') + '</dc:publisher>\n')
+    : '';
   const opf = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="' + _expXmlEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : '') + '>\n' +
     '  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
     '    <dc:identifier id="uid">' + _expXmlEsc(uid) + '</dc:identifier>\n' +
     '    <dc:title>' + xmlTitle + '</dc:title>\n' +
     '    <dc:language>' + _expXmlEsc(lang) + '</dc:language>\n' +
-    '    <dc:creator>AlloFlow Document Pipeline</dc:creator>\n' +
+    '    <dc:creator>' + _expXmlEsc(_epubCreator) + '</dc:creator>\n' +
+    _epubPublisherLine +
     '    <dc:date>' + nowIso.split('T')[0] + '</dc:date>\n' +
     '    <meta property="dcterms:modified">' + nowIso.replace(/\.\d+Z/, 'Z') + '</meta>\n' +
     '    <meta property="schema:accessMode">textual</meta>\n' +
@@ -3736,10 +3960,9 @@ function _buildEpubPackageFiles(html, opts) {
     parts.push('</ol>');
     return parts.join('');
   })();
-  const landmarksNav = '<nav epub:type="landmarks" role="doc-landmarks" aria-labelledby="landmarks-heading">' +
+  const landmarksNav = '<nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading">' +
     '<h2 id="landmarks-heading" lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.landmarks) + '</h2>' +
     '<ol>' +
-    '<li><a epub:type="toc" href="nav.xhtml">' + _expXmlEsc(_navLabels.toc) + '</a></li>' +
     '<li><a epub:type="bodymatter" href="' + firstDocHref + '">' + _expXmlEsc(_navLabels.bodymatter) + '</a></li>' +
     '</ol></nav>';
 
@@ -3789,7 +4012,7 @@ function _buildDaisyPackageFiles(html, opts) {
   const _daisyPublisher = (_daisyBrand && _daisyBrand.name) ? (_daisyBrand.name + ' (via AlloFlow)') : 'AlloFlow';
   return {
     files: {
-      'dtbook.xml': _htmlToDtbookXml(cleanHtml, lang, uid),
+      'dtbook.xml': _htmlToDtbookXml(cleanHtml, lang, uid, _daisyPublisher),
       'navigation.ncx': _htmlToDaisyNcx(cleanHtml, title, uid, lang),
       'book.smil': _htmlToDaisySmil(cleanHtml, uid),
       'package.opf': _DAISY_OPF_XML(title, lang, uid, _daisyPublisher),
@@ -3853,6 +4076,7 @@ function _altFmtHtmlToPlainText(html, opts) {
     });
     d.querySelectorAll('details.allo-chart-data > summary, details.allo-image-desc > summary').forEach((el) => { try { el.remove(); } catch (_) {} });
     d.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((el) => { try { el.insertAdjacentText('beforebegin', '\n\n'); el.appendChild(d.createTextNode('\n')); } catch (_) {} });
+    d.querySelectorAll('hr').forEach((el) => { try { el.replaceWith(d.createTextNode('\n---\n')); } catch (_) {} });
     d.querySelectorAll('pre').forEach((el) => { try { el.insertAdjacentText('beforebegin', '\n'); } catch (_) {} });
     d.querySelectorAll('p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br').forEach((el) => { try { el.appendChild(d.createTextNode('\n')); } catch (_) {} });
     return ((d.body && d.body.textContent) || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -3870,23 +4094,37 @@ const _BRF_DIGIT = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E', '6': 'F',
 const _BRF_PUNCT = {
   ',': '1', ';': '2', ':': '3', '.': '4', '!': '6', '?': '8', '(': '"<', ')': '">', "'": "'", '-': '-', '/': '_/',
   '*': '"9', '&': '@&', '+': '"6', '=': '"7', '<': '@<', '>': '@>', '%': '.0', '^': '^', '~': '@9',
-  '[': '.<', ']': '.>', '{': '_<', '}': '_>', '_': '..-', '@': '@A', '#': '_?', '$': '$', '\\': '_*'
+  '[': '.<', ']': '.>', '{': '_<', '}': '_>', '_': '..-', '@': '@A', '#': '_?', '$': '$', '\\': '_*', '|': '_\\'
 };
 const _BRF_SMART = {
   '\u2018': "'", '\u2019': "'", '\u2013': '-', '\u2014': '-', '\u2011': '-', '\u2026': '...', '\u00a0': ' ',
   '\u202f': ' ', '\u2009': ' ', '\u2002': ' ', '\u2003': ' ', '\u2007': ' ', '\u00ad': '', '\u200b': '', '\ufeff': '',
-  '\u2022': '*', '\u00a9': '(c)', '\u00ae': '(R)', '\u2122': '(TM)', '\u00a7': 'sec. ', '\u20ac': 'EUR ', '\u00a3': 'GBP ', '\u00a2': ' cents',
+  '\u2022': '*', '\u00a9': '(c)', '\u00ae': '(R)', '\u2122': '(TM)', '\u00a7': 'sec. ', '\u20ac': 'EUR ', '\u00a3': 'GBP ', '\u00a2': ' cents', '\u00a5': 'JPY ', '\u2030': ' per mille',
   '\u2032': "'", '\u2033': '"',
   '\u00d7': ' * ', '\u00f7': ' / ', '\u2212': '-', '\u00b1': '+/-', '\u2264': '<=', '\u2265': '>=',
   '\u2260': '!=', '\u2248': '~=', '\u00b0': ' deg', '\u2192': ' -> ', '\u2190': ' <- ',
-  '\u2194': ' <-> ', '\u21cc': ' <-> ', '\u21d2': ' => ',
+  '\u2194': ' <-> ', '\u21cc': ' <-> ', '\u21d2': ' => ', '\u21d4': ' <=> ',
   '\u00b2': '^2', '\u00b3': '^3', '\u00b9': '^1',
   '\u2070': '^0', '\u2074': '^4', '\u2075': '^5', '\u2076': '^6', '\u2077': '^7', '\u2078': '^8', '\u2079': '^9',
+  '\u207a': '^+', '\u207b': '^-', '\u207d': '^(', '\u207e': '^)',
   '\u2080': '0', '\u2081': '1', '\u2082': '2', '\u2083': '3', '\u2084': '4',
   '\u2085': '5', '\u2086': '6', '\u2087': '7', '\u2088': '8', '\u2089': '9',
+  '\u208a': '+', '\u208b': '-', '\u208d': '(', '\u208e': ')',
   '\u03b1': 'alpha', '\u03b2': 'beta', '\u03b3': 'gamma', '\u03b4': 'delta', '\u03b5': 'epsilon',
-  '\u03b8': 'theta', '\u03bb': 'lambda', '\u03bc': 'mu', '\u03c0': 'pi', '\u03c3': 'sigma',
-  '\u03a9': 'Omega', '\u221e': 'infinity', '\u221a': 'sqrt', '\u00bd': '1/2', '\u00bc': '1/4', '\u00be': '3/4'
+  '\u03b6': 'zeta', '\u03b7': 'eta', '\u03b8': 'theta', '\u03ba': 'kappa', '\u03bb': 'lambda',
+  '\u03bc': 'mu', '\u03bd': 'nu', '\u03c0': 'pi', '\u03c1': 'rho', '\u03c3': 'sigma',
+  '\u03c4': 'tau', '\u03c6': 'phi', '\u03c7': 'chi', '\u03c8': 'psi', '\u03c9': 'omega',
+  '\u0393': 'Gamma', '\u0394': 'Delta', '\u0398': 'Theta', '\u039b': 'Lambda', '\u03a0': 'Pi',
+  '\u03a3': 'Sigma', '\u03a6': 'Phi', '\u03a8': 'Psi', '\u03a9': 'Omega',
+  '\u221e': 'infinity', '\u221a': 'sqrt', '\u2211': 'sum ', '\u220f': 'prod ', '\u222b': 'integral ',
+  '\u2202': 'partial ', '\u2207': 'nabla ', '\u22c5': ' * ', '\u00b7': ' * ', '\u221d': ' proportional to ',
+  '\u2261': ' equiv ', '\u2245': ' congruent to ', '\u223c': ' ~ ',
+  '\u2208': ' in ', '\u2209': ' not in ', '\u2282': ' subset ', '\u2286': ' subseteq ',
+  '\u222a': ' union ', '\u2229': ' intersect ', '\u2205': 'empty set',
+  '\u2200': 'for all ', '\u2203': 'there exists ', '\u00ac': 'not ', '\u2227': ' and ', '\u2228': ' or ', '\u2234': 'therefore ',
+  '\u2220': 'angle ', '\u22a5': ' perpendicular to ', '\u2225': ' parallel to ', '\u25b3': 'triangle ',
+  '\u00bd': '1/2', '\u00bc': '1/4', '\u00be': '3/4', '\u2153': '1/3', '\u2154': '2/3',
+  '\u215b': '1/8', '\u215c': '3/8', '\u215d': '5/8', '\u215e': '7/8'
 };
 const _BRF_SMART_RE = new RegExp('[' + Object.keys(_BRF_SMART).map((k) => k.replace(/[\\\]^-]/g, '\\$&')).join('') + ']', 'g');
 // Private-use sentinels: curly quotes carry openness that a straight " does not, and
@@ -4048,6 +4286,48 @@ function _mathmlToOmmlXml(mathmlStr) {
           return '<m:mr>' + cells.map((cellEl) => '<m:e>' + convert(cellEl) + '</m:e>').join('') + '</m:mr>';
         }).join('');
         if (mrXml) return '<m:m>' + mrXml + '</m:m>';
+      }
+      if (tag === 'menclose') {
+        const notation = String(node.getAttribute('notation') || 'longdiv').toLowerCase();
+        const inner = elKids.length ? elKids.map(convert).join('') : emitRun(node.textContent || '', false);
+        if (notation.includes('radical')) {
+          return '<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>' + inner + '</m:e></m:rad>';
+        }
+        if (notation.includes('strike')) {
+          const pr = '<m:borderBoxPr><m:hideTop m:val="1"/><m:hideBot m:val="1"/><m:hideLeft m:val="1"/><m:hideRight m:val="1"/>'
+            + (notation.includes('updiagonalstrike') ? '<m:strikeBLTR m:val="1"/>' : '')
+            + (notation.includes('downdiagonalstrike') ? '<m:strikeTLBR m:val="1"/>' : '')
+            + (notation.includes('horizontalstrike') ? '<m:strikeH m:val="1"/>' : '')
+            + (notation.includes('verticalstrike') ? '<m:strikeV m:val="1"/>' : '')
+            + '</m:borderBoxPr>';
+          return '<m:borderBox>' + pr + '<m:e>' + inner + '</m:e></m:borderBox>';
+        }
+        return '<m:borderBox><m:e>' + inner + '</m:e></m:borderBox>';
+      }
+      if (tag === 'mmultiscripts' && elKids.length >= 1) {
+        const baseXml = convert(elKids[0]);
+        const preIdx = elKids.findIndex((c, idx) => idx > 0 && String(c.localName || c.tagName || '').toLowerCase() === 'mprescripts');
+        const postKids = (preIdx === -1 ? elKids.slice(1) : elKids.slice(1, preIdx)).filter((c) => String(c.localName || c.tagName || '').toLowerCase() !== 'none');
+        const preKids = preIdx === -1 ? [] : elKids.slice(preIdx + 1);
+        let core = baseXml;
+        if (preKids.length >= 2) {
+          const preSub = String(preKids[0].localName || preKids[0].tagName || '').toLowerCase() === 'none' ? '' : convert(preKids[0]);
+          const preSup = String(preKids[1].localName || preKids[1].tagName || '').toLowerCase() === 'none' ? '' : convert(preKids[1]);
+          core = '<m:sPre><m:sub>' + preSub + '</m:sub><m:sup>' + preSup + '</m:sup><m:e>' + core + '</m:e></m:sPre>';
+        }
+        const rawPost = preIdx === -1 ? elKids.slice(1) : elKids.slice(1, preIdx);
+        if (rawPost.length >= 2 && postKids.length > 0) {
+          const postSub = String(rawPost[0].localName || rawPost[0].tagName || '').toLowerCase() === 'none' ? '' : convert(rawPost[0]);
+          const postSup = String(rawPost[1].localName || rawPost[1].tagName || '').toLowerCase() === 'none' ? '' : convert(rawPost[1]);
+          if (postSub && postSup) core = '<m:sSubSup><m:e>' + core + '</m:e><m:sub>' + postSub + '</m:sub><m:sup>' + postSup + '</m:sup></m:sSubSup>';
+          else if (postSup) core = '<m:sSup><m:e>' + core + '</m:e><m:sup>' + postSup + '</m:sup></m:sSup>';
+          else if (postSub) core = '<m:sSub><m:e>' + core + '</m:e><m:sub>' + postSub + '</m:sub></m:sSub>';
+        }
+        return core;
+      }
+      if (tag === 'mphantom') {
+        const inner = elKids.length ? elKids.map(convert).join('') : emitRun(node.textContent || '', false);
+        return '<m:phant><m:phantPr><m:show m:val="0"/></m:phantPr><m:e>' + inner + '</m:e></m:phant>';
       }
       return Array.from(node.childNodes || []).map(convert).join('');
     };
@@ -4266,6 +4546,12 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
       if (b.quote && !academic) {
         const _qSide = _rtl ? 'right' : 'left';
         pp.border = { [_qSide]: { style: (d.BorderStyle && d.BorderStyle.SINGLE) || 'single', size: 18, space: 8, color: (_officeBrand && _officeBrand.headingHex) || '6366F1' } };
+      } else if (b.codeBlock && !academic) {
+        const _cbEdge = { style: (d.BorderStyle && d.BorderStyle.SINGLE) || 'single', size: 4, space: 6, color: 'CBD5E1' };
+        pp.border = { top: _cbEdge, bottom: _cbEdge, left: _cbEdge, right: _cbEdge };
+        pp.shading = { fill: 'F8FAFC' };
+        pp.indent = { left: 240, right: 240 };
+        pp.bidirectional = false;
       }
       // Title-page lines (author/affiliation/course) center in any mode.
       if (b.centered && d.AlignmentType) pp.alignment = d.AlignmentType.CENTER;
@@ -4577,6 +4863,29 @@ function _docxSpecToSlides(spec) {
   let cur = null;
   const MAX_LINES = 13;
   const runsText = (runs) => (runs || []).map((r) => (r.br ? ' ' : r.img ? (r.img.alt ? '[Image: ' + r.img.alt + ']' : '') : (r.text || ''))).join('').replace(/\s+/g, ' ').trim();
+  const extractRichRuns = (runs) => {
+    if (!Array.isArray(runs) || !runs.length) return null;
+    const hasFmt = runs.some((r) => r && (r.bold || r.italic || r.underline || r.strike || r.sup || r.sub || r.highlight || r.code || (r.link && /^https?:\/\/|^mailto:/i.test(String(r.link)))));
+    if (!hasFmt) return null;
+    const out = [];
+    for (const r of runs) {
+      if (!r) continue;
+      const t = r.br ? ' ' : r.img ? (r.img.alt ? '[Image: ' + r.img.alt + ']' : '') : String(r.text || '');
+      if (!t) continue;
+      const seg = { text: t };
+      if (r.bold) seg.bold = true;
+      if (r.italic) seg.italic = true;
+      if (r.underline) seg.underline = true;
+      if (r.strike) seg.strike = true;
+      if (r.sup) seg.sup = true;
+      if (r.sub) seg.sub = true;
+      if (r.highlight) seg.highlight = true;
+      if (r.code) seg.code = true;
+      if (r.link && /^https?:\/\/|^mailto:/i.test(String(r.link))) seg.link = String(r.link);
+      out.push(seg);
+    }
+    return out.length ? out : null;
+  };
   const extractLinks = (runs) => {
     const out = [];
     for (const r of (runs || [])) {
@@ -4640,10 +4949,20 @@ function _docxSpecToSlides(spec) {
       if (b.level <= 2) newSlide(text, false);
       else splitText(text, 420).forEach((part) => pushItem({ kind: 'subhead', text: part }, Math.min(3, estimateLines(part, 70) + 1)));
     } else if (b.type === 'paragraph') {
+      if (b.codeBlock) {
+        const codeRaw = (b.runs || []).map((r) => (r.br ? '\n' : (r.text || ''))).join('').replace(/^\n+|\n+$/g, '');
+        if (codeRaw) {
+          pushItem({ kind: 'code', text: codeRaw }, Math.min(10, estimateLines(codeRaw, 72) + 1));
+          noteFootnoteRefs(b.runs);
+        }
+        continue;
+      }
       const text = runsText(b.runs);
       const links = extractLinks(b.runs);
-      splitText(text, 650).forEach((part, pi) => {
-        pushItem({ kind: 'text', text: part, ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, 76));
+      const parts = splitText(text, 650);
+      const richRuns = parts.length === 1 ? extractRichRuns(b.runs) : null;
+      parts.forEach((part, pi) => {
+        pushItem({ kind: 'text', text: part, ...(b.quote ? { quote: true } : {}), ...(b.caption ? { caption: true } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, b.quote ? 68 : 76));
         if (pi === 0) noteFootnoteRefs(b.runs);
       });
     } else if (b.type === 'list') {
@@ -4651,8 +4970,9 @@ function _docxSpecToSlides(spec) {
         const text = runsText(item.runs);
         const links = extractLinks(item.runs);
         const parts = splitText(text, 480);
+        const richRuns = parts.length === 1 ? extractRichRuns(item.runs) : null;
         parts.forEach((part, pi) => {
-          pushItem({ kind: 'bullet', text: part, level: Math.min(item.level || 0, 4), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
+          pushItem({ kind: 'bullet', text: part, level: Math.min(item.level || 0, 4), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
           if (pi === 0) noteFootnoteRefs(item.runs);
           logicalBullets++;
         });
@@ -4685,6 +5005,8 @@ function _docxSpecToSlides(spec) {
       pushItem({ kind: 'image', src: b.src || null, alt: b.alt || '', decorative: b.decorative === true, width: b.width, height: b.height }, 8);
     } else if (b.type === 'pagebreak') {
       if (cur && cur.items.length) newSlide(cur.title, true);
+    } else if (b.type === 'hr') {
+      if (cur && cur.items.length) pushItem({ kind: 'hr' }, 1);
     }
   }
   const counts = { slides: slides.length, images: logicalImages, tables: logicalTables, bullets: logicalBullets, titled: slides.filter((slide) => !!slide.title).length };
@@ -4757,19 +5079,34 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
   const _pptxFooterLabel = (_pptxBrand && (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name))
     ? ((deck.title || 'Accessible deck') + ' · ' + (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name))
     : (deck.title || 'Accessible deck');
+  const _pptxLogoDataUrl = (_pptxBrand && typeof _pptxBrand.logoDataUrl === 'string' && /^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(_pptxBrand.logoDataUrl))
+    ? _pptxBrand.logoDataUrl : null;
   let hasTitleMaster = false;
   try {
     if (typeof p.defineSlideMaster === 'function') {
+      const masterObjects = [
+        { placeholder: { options: { name: 'slideTitle', type: 'title', x: (_pptxLogoDataUrl && deck.rtl) ? 1.95 : 0.5, y: 0.22, w: _pptxLogoDataUrl ? 7.55 : 8.65, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, valign: 'mid', align: deck.rtl ? 'right' : 'left' }, text: '' } },
+        { line: { x: 0.5, y: 1.02, w: 9, h: 0, line: { color: th.tableBorder, pt: 1 } } },
+        { text: { text: _pptxFooterLabel, options: { x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: 'shrink' } } },
+        { slideNumber: { x: 9.0, y: 5.25, w: 0.45, h: 0.2, fontSize: 9, color: th.body, align: 'right' } },
+      ];
+      if (_pptxLogoDataUrl) {
+        masterObjects.splice(1, 0, {
+          image: {
+            data: _pptxLogoDataUrl.replace(/^data:/, ''),
+            x: deck.rtl ? 0.5 : 8.15,
+            y: 0.24,
+            w: 1.35,
+            h: 0.65,
+            sizing: { type: 'contain', w: 1.35, h: 0.65 },
+          },
+        });
+      }
       p.defineSlideMaster({
         title: 'ALLOFLOW_CONTENT',
         background: { color: th.bg },
         margin: [0.25, 0.5, 0.35, 0.5],
-        objects: [
-          { placeholder: { options: { name: 'slideTitle', type: 'title', x: 0.5, y: 0.22, w: 8.65, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, valign: 'mid', align: deck.rtl ? 'right' : 'left' }, text: '' } },
-          { line: { x: 0.5, y: 1.02, w: 9, h: 0, line: { color: th.tableBorder, pt: 1 } } },
-          { text: { text: _pptxFooterLabel, options: { x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: 'shrink' } } },
-          { slideNumber: { x: 9.0, y: 5.25, w: 0.45, h: 0.2, fontSize: 9, color: th.body, align: 'right' } },
-        ],
+        objects: masterObjects,
       });
       hasTitleMaster = true;
     }
@@ -4786,6 +5123,28 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
       const width = 78 - (run.kind === 'bullet' ? Math.min(run.level || 0, 4) * 7 : 0);
       return Math.max(1, Math.ceil(String(run.text || '').length / Math.max(32, width))) + (run.kind === 'subhead' ? 1 : 0);
     };
+    const pushRichRuns = (targetArr, richRuns, baseOpts, isQuote) => {
+      const lastIdx = richRuns.length - 1;
+      richRuns.forEach((seg, idx) => {
+        const segOpts = {
+          fontSize: baseOpts.fontSize,
+          ...(idx === 0 && baseOpts.bullet ? { bullet: baseOpts.bullet } : {}),
+          ...(idx === 0 && baseOpts.hanging !== undefined ? { hanging: baseOpts.hanging } : {}),
+          ...(seg.bold || baseOpts.bold ? { bold: true } : {}),
+          ...(seg.italic || isQuote ? { italic: true } : {}),
+          ...(seg.underline || seg.link ? { underline: true } : {}),
+          ...(seg.strike ? { strike: true } : {}),
+          ...(seg.sup ? { superscript: true } : {}),
+          ...(seg.sub ? { subscript: true } : {}),
+          ...(seg.highlight ? { highlight: 'FFF59D' } : {}),
+          ...(seg.code ? { fontFace: 'Courier New' } : {}),
+          ...(seg.link ? { hyperlink: { url: seg.link }, color: '0563C1' } : (isQuote ? { color: th.title } : {})),
+          breakLine: idx === lastIdx,
+          ...(idx === lastIdx && baseOpts.paraSpaceAfterPt ? { paraSpaceAfterPt: baseOpts.paraSpaceAfterPt } : {}),
+        };
+        targetArr.push({ text: seg.text, options: segOpts });
+      });
+    };
     const flushText = () => {
       if (!runs.length) return;
       const lineCount = runs.reduce((sum, run) => sum + estimateRunLines(run), 0);
@@ -4793,8 +5152,10 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
       const h = Math.min(available, Math.max(0.55, lineCount * 0.27 + 0.12));
       const textRunsPayload = [];
       for (const r of runs) {
-        const baseOpts = { bullet: r.kind === 'bullet' ? { indent: 16 + Math.min(r.level || 0, 4) * 14 } : undefined, hanging: r.kind === 'bullet' ? 4 : undefined, bold: r.kind === 'subhead', fontSize: r.kind === 'subhead' ? 19 : 15.5, breakLine: true, paraSpaceAfterPt: r.kind === 'subhead' ? 5 : 3 };
-        if (Array.isArray(r.links) && r.links.length === 1 && r.links[0].text === r.text) {
+        const baseOpts = { bullet: r.kind === 'bullet' ? { indent: 16 + Math.min(r.level || 0, 4) * 14 } : undefined, hanging: r.kind === 'bullet' ? 4 : undefined, bold: r.kind === 'subhead', ...(r.caption ? { italic: true } : {}), fontSize: r.kind === 'subhead' ? 19 : (r.caption ? 12.5 : 15.5), breakLine: true, paraSpaceAfterPt: r.kind === 'subhead' ? 5 : (r.caption ? 4 : 3) };
+        if (Array.isArray(r.richRuns) && r.richRuns.length) {
+          pushRichRuns(textRunsPayload, r.richRuns, baseOpts, !!r.caption);
+        } else if (Array.isArray(r.links) && r.links.length === 1 && r.links[0].text === r.text) {
           textRunsPayload.push({ text: r.text, options: Object.assign({}, baseOpts, { hyperlink: { url: r.links[0].url } }) });
         } else {
           textRunsPayload.push({ text: r.text, options: baseOpts });
@@ -4813,9 +5174,53 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
       runs = [];
     };
     for (const it of s.items) {
-      if (it.kind === 'text' || it.kind === 'bullet' || it.kind === 'subhead') { runs.push(it); continue; }
+      if ((it.kind === 'text' && !it.quote) || it.kind === 'bullet' || it.kind === 'subhead') { runs.push(it); continue; }
       flushText();
-      if (it.kind === 'table' && it.rows.length) {
+      if (it.kind === 'text' && it.quote) {
+        const qLines = estimateRunLines(it);
+        const qAvail = Math.max(0.45, 5.12 - y);
+        const qH = Math.min(qAvail, Math.max(0.5, qLines * 0.27 + 0.14));
+        if (typeof slide.addShape === 'function' && p.ShapeType && p.ShapeType.rect) {
+          try {
+            slide.addShape(p.ShapeType.rect, { x: deck.rtl ? 9.39 : 0.55, y, w: 0.06, h: qH, fill: { color: th.title }, line: { color: th.title, width: 0 } });
+          } catch (_) {}
+        }
+        const quotePayload = [];
+        const qOpts = { italic: true, fontSize: 15, color: th.title, breakLine: true, paraSpaceAfterPt: 4 };
+        if (Array.isArray(it.richRuns) && it.richRuns.length) {
+          pushRichRuns(quotePayload, it.richRuns, qOpts, true);
+        } else if (Array.isArray(it.links) && it.links.length === 1 && it.links[0].text === it.text) {
+          quotePayload.push({ text: it.text, options: Object.assign({}, qOpts, { hyperlink: { url: it.links[0].url } }) });
+        } else {
+          quotePayload.push({ text: it.text, options: qOpts });
+          if (Array.isArray(it.links) && it.links.length) {
+            for (const lk of it.links) {
+              quotePayload.push({ text: lk.text + ' (' + lk.url + ')', options: { fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: '0563C1', underline: true } });
+            }
+          }
+        }
+        slide.addText(
+          quotePayload,
+          { x: deck.rtl ? 0.55 : 0.72, y, w: 8.62, h: qH, valign: 'top', color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, align: deck.rtl ? 'right' : 'left', rtlMode: !!deck.rtl }
+        );
+        y += qH + 0.1;
+      } else if (it.kind === 'code') {
+        const cLines = Math.max(1, String(it.text || '').split(/\n/).reduce((sum, ln) => sum + Math.max(1, Math.ceil(ln.length / 72)), 0));
+        const cAvail = Math.max(0.55, 5.12 - y);
+        const cH = Math.min(cAvail, Math.max(0.55, cLines * 0.24 + 0.18));
+        slide.addText(
+          String(it.text || ''),
+          { x: 0.55, y, w: 8.9, h: cH, valign: 'top', fontFace: 'Courier New', fontSize: 12.5, color: th.body, fill: { color: th.tableHeadFill }, line: { color: th.tableBorder, width: 0.75 }, margin: 0.08, fit: 'shrink', align: 'left', rtlMode: false }
+        );
+        y += cH + 0.12;
+      } else if (it.kind === 'hr') {
+        if (typeof slide.addShape === 'function' && p.ShapeType && p.ShapeType.line) {
+          try {
+            slide.addShape(p.ShapeType.line, { x: 0.55, y: y + 0.08, w: 8.9, h: 0, line: { color: th.tableBorder, width: 1 } });
+          } catch (_) {}
+        }
+        y += 0.2;
+      } else if (it.kind === 'table' && it.rows.length) {
         const tableRows = it.rows.map((r) => r.cells.map((c) => {
           const text = (typeof c === 'string') ? c : (c && c.text) || '';
           const colSpan = (c && c.colSpan) || 1, rowSpan = (c && c.rowSpan) || 1;
@@ -4980,6 +5385,25 @@ function _alloLinearizeSpeechMath(mathEl) {
       const idx = cleanSp(walkMath(ch[1], nextDepth));
       return (b && idx) ? 'root(' + idx + ', ' + b + ')' : b;
     }
+    if (t === 'mphantom') return '';
+    if (t === 'menclose') {
+      const notation = String((node.getAttribute && node.getAttribute('notation')) || '').toLowerCase();
+      const inner = cleanSp(Array.from(node.childNodes || []).map((child) => walkMath(child, nextDepth)).join(''));
+      return notation.includes('radical') && inner ? ('sqrt(' + inner + ')') : inner;
+    }
+    if (t === 'mmultiscripts' && ch.length >= 1) {
+      const base = cleanSp(walkMath(ch[0], nextDepth));
+      const preIdx = ch.findIndex((c, idx) => idx > 0 && String(c.tagName || '').toLowerCase() === 'mprescripts');
+      const readPair = (a, b) => {
+        const sub = (a && String(a.tagName || '').toLowerCase() !== 'none') ? cleanSp(walkMath(a, nextDepth)) : '';
+        const sup = (b && String(b.tagName || '').toLowerCase() !== 'none') ? cleanSp(walkMath(b, nextDepth)) : '';
+        return (sub ? '_' + mathScript(sub) : '') + (sup ? '^' + mathScript(sup) : '');
+      };
+      const preStr = preIdx !== -1 ? readPair(ch[preIdx + 1], ch[preIdx + 2]) : '';
+      const postSlice = preIdx === -1 ? ch.slice(1) : ch.slice(1, preIdx);
+      const postStr = postSlice.length ? readPair(postSlice[0], postSlice[1]) : '';
+      return preStr + mathAtom(base) + postStr;
+    }
     return Array.from(node.childNodes || []).map((child) => walkMath(child, nextDepth)).join('');
   };
   return cleanSp(walkMath(mathEl, 0)) || cleanSp((mathEl.getAttribute && mathEl.getAttribute('data-allo-latex')) || '');
@@ -5119,7 +5543,19 @@ function _audioReadyText(html, narrationOptions) {
     const alt = isPres ? '' : (img.getAttribute('alt') || '').trim();
     img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? ('Image: ' + alt + '. ') : ''));
   });
-  root.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip').forEach((el) => { el.appendChild(doc.createTextNode('. ')); });
+  root.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip').forEach((el) => { el.appendChild(doc.createTextNode('. ')); });
+  root.querySelectorAll('tr').forEach((tr) => {
+    const cells = Array.from(tr.children || []).filter((c) => {
+      const t = String(c.tagName || '').toLowerCase();
+      return t === 'td' || t === 'th';
+    });
+    cells.forEach((cell, idx) => {
+      if (idx < cells.length - 1) {
+        const trimmed = (cell.textContent || '').trim();
+        if (trimmed) cell.appendChild(doc.createTextNode(/[.,;:!?]$/.test(trimmed) ? ' ' : ', '));
+      }
+    });
+  });
   if(options.languageRuns)return _narrationMergeRuns([...preambleRuns,..._narrationTextRuns(root,options.language)],true);
   return _preamble + (root.textContent || '')
     .replace(/\s+/g, ' ')
@@ -5335,7 +5771,8 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   let styles = _ODT_STYLES_XML.replace('<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt"/>', '<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt" ' + parsedOdtLang.allAttrs + '/>');
   if (rtl) styles = styles.replace('<style:default-style style:family="paragraph">', '<style:default-style style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb"/>');
   zip.file('styles.xml', styles);
-  zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:title>' + _expXmlEsc(safeTitle) + '</dc:title><dc:language>' + _expXmlEsc(lang) + '</dc:language></office:meta></office:document-meta>');
+  const odtCreator = (resolvedOdtBrand && resolvedOdtBrand.name) ? resolvedOdtBrand.name : 'AlloFlow';
+  zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:creator>' + _expXmlEsc(odtCreator) + '</dc:creator><dc:title>' + _expXmlEsc(safeTitle) + '</dc:title><dc:language>' + _expXmlEsc(lang) + '</dc:language></office:meta></office:document-meta>');
   const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.text' });
   return {
     blob,
@@ -5715,6 +6152,7 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
       if(node.nodeType!==1){if(node.nodeType===3&&node.textContent.trim())add(el,node);continue;}
       const tag=node.tagName.toLowerCase(),txt=readable(node);
       if(/^h[1-6]$/.test(tag)){if(txt)add(node,say(node,'heading','Heading level '+tag[1],tag[1])+'. ',node,'.');continue;}
+      if(tag==='pre'){if(txt&&!node.closest('table'))add(node,say(node,'codeBlock','Code block')+'. ',node,'.');continue;}
       if(tag==='p'||tag==='blockquote'||tag==='figcaption'){if(txt&&!node.closest('table'))add(node,node);continue;}
       if(tag==='dt'||tag==='dd'||node.classList?.contains('alloflow-cs-strip')||node.classList?.contains('alloflow-tl-strip')){if(txt)add(node,node,'.');continue;}
       if(tag==='ul'||tag==='ol'){
@@ -6113,7 +6551,7 @@ function PdfDiagnosticsLog(props) {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 0);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
         downloaded = true;
       } catch (_) { downloaded = false; }
       const copied = await _copyText(bundleJson);
@@ -7484,6 +7922,13 @@ function PdfAuditView(props) {
   // Warmed inside the click gesture (so the popup is allowed) + validated at the end; opt-out persisted.
   const [pdfAutoVeraPdf, setPdfAutoVeraPdf] = useState(() => { try { return localStorage.getItem('alloflow_pdf_auto_verapdf') !== 'false'; } catch (_) { return true; } });
   React.useEffect(() => { try { localStorage.setItem('alloflow_pdf_auto_verapdf', String(pdfAutoVeraPdf)); } catch (_) {} }, [pdfAutoVeraPdf]);
+  // Wave 20: Optional PDF/UA-2 (ISO 14289-2:2024) export & validation standard (default 1 = PDF/UA-1).
+  const [pdfUaPart, setPdfUaPart] = useState(() => { try { return localStorage.getItem('alloflow_pdfua_part') === '2' ? 2 : 1; } catch (_) { return 1; } });
+  const _pdfUaPartRef = useRef(pdfUaPart);
+  _pdfUaPartRef.current = pdfUaPart;
+  React.useEffect(() => { try { localStorage.setItem('alloflow_pdfua_part', String(pdfUaPart)); } catch (_) {} }, [pdfUaPart]);
+  const _pdfUaProfile = () => (_pdfUaPartRef.current === 2 ? 'ua2' : 'ua1');
+  const _pdfUaOpt = () => (_pdfUaPartRef.current === 2 ? { pdfuaPart: 2 } : {});
   const _lastTaggedBytesRef = useRef(null);                   // shipped tagged-PDF bytes, for on-demand veraPDF validation
   const _activeContentFidelityOverrideRef = useRef(false); // one-shot advanced override; reset when the export starts
   const _taggedArtifactGenerationRef = useRef(0);
@@ -7674,7 +8119,7 @@ function PdfAuditView(props) {
                               const lang = (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en';
                               const _author = (_ov.author && _ov.author.trim()) || undefined;
                               let _tagSourceHtml = _exportResult.accessibleHtml;
-                              let _result = await createTaggedPdf(bytes, _exportResult, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_exportResult) });
+                              let _result = await createTaggedPdf(bytes, _exportResult, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_exportResult), ..._pdfUaOpt() });
                               // ── Auto-recovery on export (2026-07-01, Aaron: recovery should run without user
                               // intervention when it safely can) ── The manual "↻ Re-run with restoration" stages
                               // 1–2 are fully DETERMINISTIC (fuzzy word splice + sentence anchor/appendix — no AI,
@@ -7699,7 +8144,7 @@ function PdfAuditView(props) {
                                   if (_placed.length > 0 || _left.length < _td0.missingTokens.length) {
                                     const _txt = _h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
                                     const _fr2 = { ..._exportResult, accessibleHtml: _h, htmlChars: _h.length, finalText: _txt };
-                                    const _r2 = await createTaggedPdf(bytes, _fr2, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr2) });
+                                    const _r2 = await createTaggedPdf(bytes, _fr2, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr2), ..._pdfUaOpt() });
                                     const _td2 = _r2 && _r2.roundTrip && _r2.roundTrip.textDiff;
                                     const _res2 = _td2 && typeof _td2.residualMissingCount === 'number' ? _td2.residualMissingCount : null;
                                     if (_r2 && _r2.bytes && _alloTaggedPdfDeliveryVerdict(_r2).ok && _res2 != null && _res2 <= _res0) {
@@ -7853,11 +8298,29 @@ function PdfAuditView(props) {
                               }
                               if (summary && typeof summary.reachableLeaves === 'number' && summary.reachableLeaves > 0) {
                                 const _linked = summary.reachableLeaves - (summary.orphanedLeaves || 0);
+                                const _uaStd = (summary.pdfuaPart === 2 || (postExportValidator && postExportValidator.uaClaim && postExportValidator.uaClaim.pdfuaPart === 2)) ? 'PDF/UA-2' : 'PDF/UA-1';
                                 _rpt.push(summary.uaDeclared
-                                  ? { tone: 'success', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked to page content — PDF/UA-1 declared. Confirm in PAC 2024 or veraPDF before claiming compliance.' }
-                                  : { tone: 'info', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked — PDF/UA-1 declaration withheld until full linkage. Still far more accessible than untagged.' + (summary.symbolRunsExcluded > 0 ? (' (' + summary.symbolRunsExcluded + ' decorative symbol-font runs — bullets/dingbats — excluded from the count.)') : '') });
+                                  ? { tone: 'success', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked to page content — ' + _uaStd + ' declared. Confirm in PAC 2024 or veraPDF before claiming compliance.' }
+                                  : { tone: 'info', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked — ' + _uaStd + ' declaration withheld until full linkage. Still far more accessible than untagged.' + (summary.symbolRunsExcluded > 0 ? (' (' + summary.symbolRunsExcluded + ' decorative symbol-font runs — bullets/dingbats — excluded from the count.)') : '') });
                               } else if (pdfAuditResult?.hasSearchableText === true) {
                                 _rpt.push({ tone: 'info', text: t('pdf_audit.tagged.born_digital_note') || 'For text-layer PDFs the semantic tags use ActualText associations rather than full content linkage. Verify in PAC 2024 or Acrobat before claiming PDF/UA conformance.' });
+                              }
+                              if (postExportValidator && postExportValidator.uaClaim && postExportValidator.uaClaim.pdfuaPart === 2 && postExportValidator.pdfUa2Checks) {
+                                const _u2 = postExportValidator.pdfUa2Checks;
+                                const _mmlCount = (postExportValidator.cellChecks && postExportValidator.cellChecks.formulasWithMathMlAf) || (summary && summary.mathMlAfCount) || 0;
+                                _rpt.push({
+                                  tone: (_u2.hasPdf2SsnNamespace && _u2.rootDocumentHasPdf2Namespace) ? 'success' : 'warn',
+                                  text: 'PDF/UA-2 (ISO 14289-2): PDF 2.0 namespace ' + ((_u2.hasPdf2SsnNamespace && _u2.rootDocumentHasPdf2Namespace) ? 'bound' : 'incomplete')
+                                    + '; /SD destinations on ' + _u2.outlineItemsWithSd + '/' + _u2.outlineItemsTotal + ' outline(s) and ' + _u2.internalLinksWithSd + '/' + _u2.internalLinksTotal + ' internal link(s)'
+                                    + (_mmlCount > 0 ? '; ' + _mmlCount + ' MathML /AF equation(s) embedded' : '') + '.',
+                                });
+                              }
+                              if (postExportValidator && postExportValidator.widgetAnnots && postExportValidator.widgetAnnots.total > 0) {
+                                const _wa = postExportValidator.widgetAnnots;
+                                _rpt.push({
+                                  tone: (_wa.withTu === _wa.total && _wa.withStructParent === _wa.total) ? 'success' : 'warn',
+                                  text: 'Interactive form widgets: ' + _wa.withTu + '/' + _wa.total + ' with /TU tooltip, ' + _wa.withStructParent + '/' + _wa.total + ' linked to structure tree.',
+                                });
                               }
                               if (summary && typeof summary.fontsRepaired === 'number' && (summary.fontsRepaired > 0 || (summary.fontsUnrepairable || []).length > 0)) {
                                 _rpt.push({ tone: summary.fontsUnrepairable && summary.fontsUnrepairable.length ? 'warn' : 'success', text: summary.fontsRepaired + ' non-embedded font(s) repaired with metric-compatible substitutes' + (summary.fontsUnrepairable && summary.fontsUnrepairable.length ? '; left untouched: ' + summary.fontsUnrepairable.slice(0, 4).join('; ') : '') + '.' });
@@ -7996,7 +8459,8 @@ function PdfAuditView(props) {
       if (doc && doc.body) doc.body.style.cursor = _regionArmed ? 'crosshair' : '';
     } catch (_) {}
   }, [_regionArmed]);
-  const runVeraPdfValidation = (bytes) => new Promise((resolve, reject) => {
+  const runVeraPdfValidation = (bytes, profile) => new Promise((resolve, reject) => {
+    const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
     let win = null;
     try { win = window.open(VERAPDF_VALIDATOR_URL, 'alloflow-verapdf', 'width=480,height=380'); } catch (e) {}
     if (!win) { reject(new Error('Popup blocked — allow pop-ups so AlloFlow can run veraPDF validation.')); return; }
@@ -8014,7 +8478,7 @@ function PdfAuditView(props) {
       if (d.type === 'verapdf-loading') { gotIdentity = true; clearTimeout(identityTimer); return; }
       const reportedError = _veraPdfReportedError(d);
       if (reportedError) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(reportedError); }
-      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-validate', bytes: bytes }, VERAPDF_ORIGIN); } catch (e) {} }
+      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) {} }
       else if (d.type === 'verapdf-result') { done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
     }
     window.addEventListener('message', onMsg);
@@ -8083,7 +8547,8 @@ function PdfAuditView(props) {
     return handle;
   };
   // Validate bytes on an ALREADY-OPEN warm window (no new popup). Closes the window on completion.
-  const validateOnWarmWindow = (handle, bytes) => new Promise((resolve, reject) => {
+  const validateOnWarmWindow = (handle, bytes, profile) => new Promise((resolve, reject) => {
+    const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
     if (!handle || !handle.win || handle.win.closed) { reject(new Error('validator window unavailable')); return; }
     const win = handle.win;
     let done = false;
@@ -8105,7 +8570,7 @@ function PdfAuditView(props) {
     handle.ready.then(() => {
       if (done) return;
       if (!handle.warmed) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(handle.error || new Error('veraPDF validator did not start (boot/CDN failure)')); return; }
-      try { win.postMessage({ type: 'verapdf-validate', bytes: bytes }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
+      try { win.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
     });
   });
   // ── Embedded veraPDF, popup-free when possible (2026-06-21, Aaron's progressive-enhancement idea) ──
@@ -8190,7 +8655,8 @@ function PdfAuditView(props) {
     return handle;
   };
   // Validate bytes on the warm iframe (no popup, no teardown — the iframe stays warm for reuse).
-  const validateOnIframe = (handle, bytes) => new Promise((resolve, reject) => {
+  const validateOnIframe = (handle, bytes, profile) => new Promise((resolve, reject) => {
+    const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
     if (!handle || !handle.frame || !handle.frame.contentWindow) { reject(new Error('validator iframe unavailable')); return; }
     const cw = handle.frame.contentWindow;
     let done = false;
@@ -8207,7 +8673,7 @@ function PdfAuditView(props) {
     handle.ready.then((ok) => {
       if (done) return;
       if (!ok) { done = true; cleanup(); reject(handle.error || new Error('validator iframe not ready')); return; }
-      try { cw.postMessage({ type: 'verapdf-validate', bytes: bytes }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
+      try { cw.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
     });
   });
   // Pre-boot the embedded validator as soon as a PDF is loaded (not known-blocked) — so it's READY by
@@ -8501,7 +8967,9 @@ function PdfAuditView(props) {
     try {
       const title = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '');
       const zip = new window.JSZip();
-      const odtParts = _htmlToOdtPackageParts(html);
+      const preparedOdtHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === 'function' ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+      const _dlOdtBrand = typeof _resolveActiveBrandForOffice === 'function' ? _resolveActiveBrandForOffice(null) : null;
+      const odtParts = _htmlToOdtPackageParts(preparedOdtHtml, _dlOdtBrand ? { brand: _dlOdtBrand } : undefined);
       zip.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' });
       zip.file('META-INF/manifest.xml', _buildOdtManifestXml(odtParts.images));
       zip.file('content.xml', odtParts.contentXml);
@@ -8525,7 +8993,8 @@ function PdfAuditView(props) {
       let _odtStyles = _ODT_STYLES_XML.replace('<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt"/>', '<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt" ' + _odtLangAttrs + '/>');
       if (_odtRtl) _odtStyles = _odtStyles.replace('<style:default-style style:family="paragraph">', '<style:default-style style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb"/>');
       zip.file('styles.xml', _odtStyles);
-      zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:title>' + _expXmlEsc(title) + '</dc:title><dc:language>' + _expXmlEsc(_odtLang) + '</dc:language></office:meta></office:document-meta>');
+      const _dlOdtCreator = (_dlOdtBrand && _dlOdtBrand.name) ? _dlOdtBrand.name : 'AlloFlow';
+      zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:creator>' + _expXmlEsc(_dlOdtCreator) + '</dc:creator><dc:title>' + _expXmlEsc(title) + '</dc:title><dc:language>' + _expXmlEsc(_odtLang) + '</dc:language></office:meta></office:document-meta>');
       const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.text' });
       const _odtUrl = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = _odtUrl; a.download = title + '.odt';
@@ -8565,7 +9034,7 @@ function PdfAuditView(props) {
     if (!window.JSZip) { addToast(t('toasts.zip_library_loading') || 'Compression library loading — try again in a moment.', 'info'); return; }
     if (typeof callTTS !== 'function') { addToast(t('toasts.mo_no_voice') || 'The voice service is unavailable, so read-along audio can’t be generated right now.', 'error'); return; }
     if (moExport && moExport.status === 'running') { addToast(t('toasts.mo_busy') || 'A read-along export is already running.', 'info'); return; }
-    const { segments, bodyHtml, lang, rtl } = _collectMoSegments(html);
+    const { segments, headings, bodyHtml, lang, rtl } = _collectMoSegments(html);
     if (!segments.length) { addToast(t('toasts.mo_no_text') || 'No readable text found to narrate.', 'error'); return; }
     const _confirm = (t('pdf_audit.mo.confirm') || 'Build a read-along ebook? This narrates {n} text sections with text-to-speech — about {n} voice calls, which can take a few minutes.').replace(/\{n\}/g, String(segments.length));
     if (!(await askPdfConfirmation({
@@ -8681,7 +9150,9 @@ function PdfAuditView(props) {
       if (/<math\b/i.test(bodyHtml)) _moContentProperties.push('mathml');
       if (/<(?:img|audio|video|source|object|iframe)\b[^>]*(?:src|data)\s*=\s*["']?(?:https?:)?\/\//i.test(bodyHtml)) _moContentProperties.push('remote-resources');
       const _opfXml = _buildMoOpf(title, epubLang, segments, totalSec, null, ext, mime, _hasAudio, _moContentProperties, { rtl });
-      const _navXhtml = '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(epubLang) + '" xml:lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><title lang="en" dir="ltr">Navigation</title></head><body><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Contents</h1><ol><li><a href="content.xhtml">' + _expXmlEsc(title) + '</a></li></ol></nav></body></html>';
+      const _navXhtml = typeof _buildMoNavXhtml === 'function'
+        ? _buildMoNavXhtml(title, epubLang, rtl, headings)
+        : ('<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(epubLang) + '" xml:lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><title lang="en" dir="ltr">Navigation</title></head><body><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Contents</h1><ol><li><a href="content.xhtml">' + _expXmlEsc(title) + '</a></li></ol></nav></body></html>');
       zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
       zip.file('META-INF/container.xml', _containerXml);
       zip.file('OEBPS/content.xhtml', xhtml);
@@ -12210,7 +12681,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           for (let _i = 0; _i < _binV.length; _i++) _bytesV[_i] = _binV.charCodeAt(_i);
                           const _dmV = _deriveDocMeta(_autoSourceHtml, pendingPdfFile?.name);
                           const _ovV = pdfMetaOverride || {};
-                          const _resV = await createTaggedPdf(_bytesV, _fr, { title: (_ovV.title && _ovV.title.trim()) || _dmV.title, lang: (_ovV.lang && _ovV.lang.trim()) || _dmV.lang || 'en', author: (_ovV.author && _ovV.author.trim()) || undefined, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr) });
+                          const _resV = await createTaggedPdf(_bytesV, _fr, { title: (_ovV.title && _ovV.title.trim()) || _dmV.title, lang: (_ovV.lang && _ovV.lang.trim()) || _dmV.lang || 'en', author: (_ovV.author && _ovV.author.trim()) || undefined, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr), ..._pdfUaOpt() });
                           if (!_oneClickDocumentIsCurrent()) return;
                           const _tbV = _resV && _resV.bytes ? _resV.bytes : _resV;
                           if (_tbV && _autoSetupOperation === _veraPdfValidationGenerationRef.current
@@ -12727,7 +13198,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 pageCount: pdfAuditResult.pageCount,
                               };
                               const _bm = pdfMetaOverride || {};
-                              const _result = await createTaggedPdf(bytes, shim, { title: (_bm.title && _bm.title.trim()) || baseTitle, lang: (_bm.lang && _bm.lang.trim()) || 'en', author: (_bm.author && _bm.author.trim()) || undefined, subject: 'Tagged baseline by AlloFlow (pre-remediation)' });
+                              const _result = await createTaggedPdf(bytes, shim, { title: (_bm.title && _bm.title.trim()) || baseTitle, lang: (_bm.lang && _bm.lang.trim()) || 'en', author: (_bm.author && _bm.author.trim()) || undefined, subject: 'Tagged baseline by AlloFlow (pre-remediation)', ..._pdfUaOpt() });
                               const taggedBytes = _result && _result.bytes ? _result.bytes : _result;
                               const summary = (_result && _result.summary) || null;
                               if (!taggedBytes) { addToast(t('toasts.tagged_pdf_generation_returned_bytes'), 'error'); return; }
@@ -17508,7 +17979,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!currentResult || !currentResult.accessibleHtml) return { error: 'current remediation content is unavailable' };
                                 const _dm = _deriveDocMeta(currentResult.accessibleHtml, pendingPdfFile?.name);
                                 const _ov = pdfMetaOverride || {};
-                                const _result = await createTaggedPdf(bytes, currentResult, { title: (_ov.title && _ov.title.trim()) || _dm.title, lang: (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en', subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(currentResult) });
+                                const _result = await createTaggedPdf(bytes, currentResult, { title: (_ov.title && _ov.title.trim()) || _dm.title, lang: (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en', subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(currentResult), ..._pdfUaOpt() });
                                 if (!_compareRequestMatches(request) || !_compareIsCurrent()) return { error: 'comparison belongs to a different or changed document' };
                                 const tBytes = _result && _result.bytes ? _result.bytes : _result;
                                 if (!tBytes) return { error: 'tagged PDF generation returned no bytes' };
@@ -18438,10 +18909,38 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               const _pass = _checks.filter(c => c && c.status === 'pass').length;
                               const _fail = _checks.filter(c => c && c.status === 'fail').length;
                               const _warn = _checks.filter(c => c && c.status === 'warn').length;
+                              const _isUa2Self = !!(_pev && _pev.uaClaim && _pev.uaClaim.pdfuaPart === 2);
+                              const _u2Info = _pev && _pev.pdfUa2Checks ? _pev.pdfUa2Checks : null;
+                              const _mmlAfCount = (_pev && _pev.cellChecks && _pev.cellChecks.formulasWithMathMlAf) || 0;
+                              const _waInfo = _pev && _pev.widgetAnnots && _pev.widgetAnnots.total > 0 ? _pev.widgetAnnots : null;
                               return (
                                 <details className="mt-1 mx-2 px-3 py-2 text-xs border border-emerald-100 rounded-lg bg-emerald-50/40">
-                                  <summary data-help-ignore="true" className="cursor-pointer font-bold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 rounded">🔎 {t('pdf_audit.selfcheck.title') || 'PDF/UA-1 self-check (exported bytes)'} — {_pass}/{_checks.length} {t('pdf_audit.selfcheck.pass') || 'rules pass'}{_fail ? ` · ${_fail} ${t('pdf_audit.selfcheck.failed') || 'failed'}` : ''}{_warn ? ` · ${_warn} ${t('pdf_audit.selfcheck.warn') || 'warn'}` : ''}</summary>
-                                  <p className="text-[11px] text-slate-600 italic mt-1 mb-2">{t('pdf_audit.selfcheck.note') || "AlloFlow's own PDF/UA-1 (ISO 14289-1) rules, re-parsed from the exported PDF bytes — a self-check, not certification. For an ISO verdict, validate in veraPDF or PAC 2024."}</p>
+                                  <summary data-help-ignore="true" className="cursor-pointer font-bold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 rounded">🔎 {_isUa2Self ? 'PDF/UA-2 self-check (exported bytes)' : (t('pdf_audit.selfcheck.title') || 'PDF/UA-1 self-check (exported bytes)')} — {_pass}/{_checks.length} {t('pdf_audit.selfcheck.pass') || 'rules pass'}{_fail ? ` · ${_fail} ${t('pdf_audit.selfcheck.failed') || 'failed'}` : ''}{_warn ? ` · ${_warn} ${t('pdf_audit.selfcheck.warn') || 'warn'}` : ''}</summary>
+                                  <p className="text-[11px] text-slate-600 italic mt-1 mb-2">{_isUa2Self ? "AlloFlow's own PDF/UA-2 (ISO 14289-2) rules, re-parsed from the exported PDF bytes — a self-check, not certification. For an ISO verdict, validate in veraPDF." : (t('pdf_audit.selfcheck.note') || "AlloFlow's own PDF/UA-1 (ISO 14289-1) rules, re-parsed from the exported PDF bytes — a self-check, not certification. For an ISO verdict, validate in veraPDF or PAC 2024.")}</p>
+                                  {(_isUa2Self || _mmlAfCount > 0 || _waInfo) && (
+                                    <div className="flex flex-wrap gap-1.5 mb-2 text-[10px]">
+                                      {_isUa2Self && _u2Info && (
+                                        <span className={'px-2 py-0.5 rounded font-medium ' + (_u2Info.hasPdf2SsnNamespace && _u2Info.rootDocumentHasPdf2Namespace ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')}>
+                                          PDF 2.0 NS: {_u2Info.hasPdf2SsnNamespace && _u2Info.rootDocumentHasPdf2Namespace ? 'OK' : 'Missing'}
+                                        </span>
+                                      )}
+                                      {_isUa2Self && _u2Info && (
+                                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-medium">
+                                          /SD: {_u2Info.outlineItemsWithSd}/{_u2Info.outlineItemsTotal} outlines · {_u2Info.internalLinksWithSd}/{_u2Info.internalLinksTotal} links
+                                        </span>
+                                      )}
+                                      {_mmlAfCount > 0 && (
+                                        <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-medium">
+                                          MathML /AF: {_mmlAfCount}
+                                        </span>
+                                      )}
+                                      {_waInfo && (
+                                        <span className={'px-2 py-0.5 rounded font-medium ' + (_waInfo.withTu === _waInfo.total && _waInfo.withStructParent === _waInfo.total ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')}>
+                                          Form widgets: {_waInfo.withTu}/{_waInfo.total} /TU · {_waInfo.withStructParent}/{_waInfo.total} tagged
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
                                   <ul className="space-y-1">
                                     {_checks.map((c, i) => (
                                       <li key={i} className="flex items-start gap-1.5 leading-snug">
@@ -18469,7 +18968,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     const _manualRun = _beginVeraPdfValidation(_manualArtifact, _manualSourceHtml);
                                     setVeraPdfBusy(true); setVeraPdfResult(null);
                                     try {
-                                      const _vr = await runVeraPdfValidation(_manualRun.bytes);
+                                      const _manualProfile = (_manualValidation && _manualValidation.postExportValidator && _manualValidation.postExportValidator.uaClaim && _manualValidation.postExportValidator.uaClaim.pdfuaPart === 2) ? 'ua2' : _pdfUaProfile();
+                                      const _vr = await runVeraPdfValidation(_manualRun.bytes, _manualProfile);
                                       // Hash the exact buffer passed to the validator, then commit only if neither
                                       // the artifact, bound validation, HTML, nor a newer validation request changed.
                                       const _vbh = await _sha256OfBytes(_manualRun.bytes);
@@ -18491,24 +18991,38 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   className="font-bold text-indigo-700 hover:underline disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 rounded">
                                   {veraPdfBusy
                                     ? '⏳ ' + (t('pdf_audit.verapdf.running') || 'Validating with veraPDF… (first run downloads ~25 MB, ~15s)')
-                                    : '🔎 ' + (t('pdf_audit.verapdf.btn') || 'Independently validate with veraPDF (ISO 14289-1)')}
+                                    : '🔎 ' + (pdfUaPart === 2 ? 'Independently validate with veraPDF (ISO 14289-2 · PDF/UA-2)' : (t('pdf_audit.verapdf.btn') || 'Independently validate with veraPDF (ISO 14289-1)'))}
                                 </button>
                                 <label className="flex items-start gap-1.5 mt-1 text-[10px] text-slate-600 cursor-pointer" title={t('pdf_audit.verapdf.auto_toggle_title') || 'When on, AlloFlow opens + warms the veraPDF validator during Make Accessible and validates the tagged output automatically — no extra click. Turn off to validate only on demand.'}>
                                   <input type="checkbox" checked={pdfAutoVeraPdf} onChange={(e) => setPdfAutoVeraPdf(e.target.checked)} className="mt-0.5 rounded" aria-label={t('pdf_audit.verapdf.auto_toggle_aria') || 'Auto-validate with veraPDF after Make Accessible'} />
                                   <span>{t('pdf_audit.verapdf.auto_toggle') || 'Auto-validate with veraPDF after every Make Accessible (recommended)'}</span>
                                 </label>
+                                <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-700">
+                                  <label htmlFor="alloflow-pdfua-standard" className="font-semibold">Tagged PDF standard:</label>
+                                  <select
+                                    id="alloflow-pdfua-standard"
+                                    value={pdfUaPart}
+                                    onChange={(e) => setPdfUaPart(Number(e.target.value) === 2 ? 2 : 1)}
+                                    aria-label="Tagged PDF accessibility standard (PDF/UA-1 or PDF/UA-2)"
+                                    className="px-1.5 py-0.5 rounded border border-indigo-200 bg-white text-slate-800 text-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-700">
+                                    <option value={1}>PDF/UA-1 (ISO 14289-1 · default)</option>
+                                    <option value={2}>PDF/UA-2 (ISO 14289-2 · PDF 2.0 + MathML)</option>
+                                  </select>
+                                </div>
                                 {_currentVeraPdfResult && _currentVeraPdfResult.error && (
-                                  <p className="text-amber-700 mt-1">{t('pdf_audit.verapdf.unavailable') || 'veraPDF validation unavailable'} ({_currentVeraPdfResult.error}) — {t('pdf_audit.verapdf.fallback') || 'rely on the self-check above and verify in PAC 2024.'}</p>
+                                  <p className="text-amber-700 mt-1">{t('pdf_audit.verapdf.unavailable') || 'veraPDF validation unavailable'} ({_currentVeraPdfResult.error}) — {t('pdf_audit.verapdf.fallback') || 'rely on the self-check above and verify externally in PAC 2024.'}</p>
                                 )}
                                 {_currentVeraPdfResult && !_currentVeraPdfResult.error && (
                                   <div className="mt-1">
                                     <p className="font-bold">{_currentVeraPdfResult.compliant
-                                      ? '✅ ' + ((t("pdf_audit.verapdf.automated_checks_pass") || "No failures in veraPDF's automated PDF/UA-1 checks (some PDF/UA checks need a person)"))
+                                      ? '✅ ' + (_currentVeraPdfResult.profile === 'ua2'
+                                        ? "No failures in veraPDF's automated PDF/UA-2 checks (some PDF/UA checks need a person)"
+                                        : (t("pdf_audit.verapdf.automated_checks_pass") || "No failures in veraPDF's automated PDF/UA-1 checks (some PDF/UA checks need a person)"))
                                       : '❌ ' + ((_currentVeraPdfResult.failedRules ? _currentVeraPdfResult.failedRules.length : 0) + ' ' + (t('pdf_audit.verapdf.failed') || 'rule(s) failed (veraPDF)'))}</p>
                                     {_currentVeraPdfResult.failedRules && _currentVeraPdfResult.failedRules.length > 0 && (
                                       <ul className="space-y-1 mt-1">
                                         {_currentVeraPdfResult.failedRules.map((f, i) => (
-                                          <li key={i} className="text-red-700 leading-snug">{__t("pdf_audit.ui.iso_14289_1", "ISO 14289-1 §")}{f.clause} {__t("pdf_audit.ui.test", "(test")} {f.testNumber}): {f.message}{f.count > 1 ? ' ×' + f.count : ''}</li>
+                                          <li key={i} className="text-red-700 leading-snug">{_currentVeraPdfResult.profile === 'ua2' ? 'ISO 14289-2 §' : __t("pdf_audit.ui.iso_14289_1", "ISO 14289-1 §")}{f.clause} {__t("pdf_audit.ui.test", "(test")} {f.testNumber}): {f.message}{f.count > 1 ? ' ×' + f.count : ''}</li>
                                         ))}
                                       </ul>
                                     )}
@@ -18649,7 +19163,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       const _bytes = pendingPdfBase64 ? Uint8Array.from(atob(pendingPdfBase64.includes(',') ? pendingPdfBase64.split(',')[1] : pendingPdfBase64), c => c.charCodeAt(0)) : null;
                                       if (_bytes && createTaggedPdf) {
                                         const _tbm = pdfMetaOverride || {};
-                                        const _re = await createTaggedPdf(_bytes, _freshFixResult, { title: (_tbm.title && _tbm.title.trim()) || pdfFixResult.title || (pendingPdfFile?.name || 'document.pdf'), lang: (_tbm.lang && _tbm.lang.trim()) || 'en', author: (_tbm.author && _tbm.author.trim()) || undefined, subject: 'Restored via Tier B re-run' });
+                                        const _re = await createTaggedPdf(_bytes, _freshFixResult, { title: (_tbm.title && _tbm.title.trim()) || pdfFixResult.title || (pendingPdfFile?.name || 'document.pdf'), lang: (_tbm.lang && _tbm.lang.trim()) || 'en', author: (_tbm.author && _tbm.author.trim()) || undefined, subject: 'Restored via Tier B re-run', ..._pdfUaOpt() });
                                         const afterTd = _re && _re.roundTrip && _re.roundTrip.textDiff;
                                         const afterResidual = afterTd && typeof afterTd.residualMissingCount === 'number' ? afterTd.residualMissingCount : null;
                                         // These are NEW bytes (the restored content was re-tagged) that veraPDF never validated.
@@ -19843,7 +20357,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!_requireFreshCompanion(pdfFixResult._translation, 'This translation')) return;
                                 let _translatedReaderHtml;
                                 try { _translatedReaderHtml = _viewSanitizeMarkupForExport(pdfFixResult._translation.html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The translated HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
-                                const blob = new Blob([_wrapAsReaderApp(_translatedReaderHtml)], { type: 'text/html' });
+                                const blob = new Blob([_wrapAsReaderApp(_translatedReaderHtml)], { type: 'text/html;charset=utf-8' });
                                 safeDownloadBlob(blob, (pendingPdfFile?.name || 'document').replace(/\.(pdf|docx|pptx)$/i, '') + '-' + (pdfFixResult._translation.langCode || 'translated') + '.html');
                                 addToast('🌐 ' + (t('toasts.translated_html_dl') || 'Translated HTML downloaded.'), 'success');
                               }} className="px-3 py-2 bg-sky-100 border border-sky-300 text-sky-800 rounded-xl font-bold text-xs hover:bg-sky-200">
@@ -19939,7 +20453,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!_requireFreshCompanion(pdfFixResult._plainLanguage, 'This plain-language version')) return;
                                 let _plainReaderHtml;
                                 try { _plainReaderHtml = _viewSanitizeMarkupForExport(pdfFixResult._plainLanguage.html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The plain-language HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
-                                const blob = new Blob([_wrapAsReaderApp(_plainReaderHtml)], { type: 'text/html' });
+                                const blob = new Blob([_wrapAsReaderApp(_plainReaderHtml)], { type: 'text/html;charset=utf-8' });
                                 safeDownloadBlob(blob, (pendingPdfFile?.name || 'document').replace(/\.(pdf|docx|pptx)$/i, '') + '-plain-language.html');
                                 addToast('🪶 ' + (t('toasts.plain_html_dl') || 'Plain-language HTML downloaded.'), 'success');
                               }} className="px-3 py-2 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-xl font-bold text-xs hover:bg-emerald-200">
@@ -23563,7 +24077,7 @@ Return ONLY the plain-language summary.`, false));
                           const _dm = { title: (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, ''), lang: _deriveDocMeta(pdfFixResult?.accessibleHtml, pendingPdfFile?.name).lang };
                           let outBytes = fielded.bytes, tagNote = '';
                           try {
-                            const tagged = await createTaggedPdf(fielded.bytes, pdfFixResult, _dm);
+                            const tagged = await createTaggedPdf(fielded.bytes, pdfFixResult, { ..._dm, ..._pdfUaOpt() });
                             const tBytes = tagged && tagged.bytes ? tagged.bytes : tagged;
                             const _fillableVerdict = _alloTaggedPdfDeliveryVerdict(tagged);
                             if (tBytes && _fillableVerdict.ok) {

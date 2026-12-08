@@ -54,7 +54,7 @@ function _alloParsePreviewMarkdown(text) {
             if (lists.length && indent === lists[lists.length - 1].indent && kind !== lists[lists.length - 1].kind) closeList();
             let list = lists[lists.length - 1];
             if (!list || indent > list.indent) {
-                html += '<' + kind + (match[3] ? ' start="' + Number(match[3]) + '"' : '') + ' style="margin: 5px 0; padding-left: 20px; list-style-type: ' + (match[3] ? 'decimal' : 'disc') + ';">';
+                html += '<' + kind + (match[3] ? ' start="' + Number(match[3]) + '"' : '') + ' style="margin: 5px 0; padding-inline-start: 20px; list-style-type: ' + (match[3] ? 'decimal' : 'disc') + ';">';
                 list = { kind, indent, itemOpen: false };
                 lists.push(list);
             }
@@ -93,8 +93,8 @@ function _alloParseGfmTableBlock(tableLines, cellFmt) {
   const alignStyle = (i) => {
     const tok = aligns[i] || '';
     if (tok.startsWith(':') && tok.endsWith(':')) return 'text-align:center;';
-    if (tok.endsWith(':')) return 'text-align:right;';
-    return 'text-align:left;';
+    if (tok.endsWith(':')) return 'text-align:end;';
+    return 'text-align:start;';
   };
   const _tblEsc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fmt = typeof cellFmt === 'function' ? cellFmt : _tblEsc;
@@ -432,7 +432,7 @@ function _alloStructureOnlyEdit(original, replacement) {
   if (!r.trim()) return { ok: false, reason: 'empty-replacement' };
   if (r === o) return { ok: false, reason: 'unchanged' };
   if (r.length > o.length * 3 + 400) return { ok: false, reason: 'grew-too-much' };
-  if (/<(?:script|iframe|frame|object|embed|style|link|meta|base|svg|template|annotation-xml|maction)\b/i.test(r) || /[\s/"']on[a-z]+\s*=/i.test(r) || /\bsrcdoc\s*=/i.test(r) || /(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/i.test(r)) return { ok: false, reason: 'executable-markup' };
+  if (/<(?:script|iframe|frame|object|embed|style|link|meta|base|svg|template|annotation-xml|maction)\b/i.test(r) || /[\s/"']on[a-z]+\s*=/i.test(r) || /\bsrcdoc\s*=/i.test(r) || /(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml|application\/xhtml\+xml|application\/javascript|text\/javascript)/i.test(r)) return { ok: false, reason: 'executable-markup' };
   var _tagCount = function (m, tag) { return (m.match(new RegExp('<' + tag + '\\b', 'gi')) || []).length; };
   if (_tagCount(r, 'math') > _tagCount(o, 'math') || _tagCount(r, 'form') > _tagCount(o, 'form')) return { ok: false, reason: 'executable-markup' };
   if (typeof DOMParser !== 'undefined') {
@@ -462,7 +462,7 @@ function _alloStructureOnlyEdit(original, replacement) {
         for (var _j = 0; _j < _attrs.length; _j++) {
           var _an = String(_attrs[_j].name || '').toLowerCase();
           var _av = String(_attrs[_j].value || '').replace(/[\u0000-\u0020]+/g, '');
-          if (/^on/.test(_an) || _an === 'srcdoc' || _an === 'formaction' || (/^(?:href|src|action|data|xlink:href)$/.test(_an) && /^(?:javascript:|vbscript:|data:text\/html)/i.test(_av))) {
+          if (/^on/.test(_an) || _an === 'srcdoc' || _an === 'formaction' || (/^(?:href|src|action|data|xlink:href)$/.test(_an) && /^(?:javascript:|vbscript:|data:(?:text\/html|image\/svg\+xml|application\/xhtml\+xml|application\/javascript|text\/javascript))/i.test(_av))) {
             return { ok: false, reason: 'executable-markup' };
           }
         }
@@ -3671,7 +3671,7 @@ var _alloHelpDirectoryHtml = function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var out = '<section aria-labelledby="allo-help-directory-h" style="margin-top:0.75rem"><h2 id="allo-help-directory-h" style="font-size:14px;margin:0 0 0.25rem">Where to get expert help</h2>';
   ALLO_HELP_DIRECTORY.groups.forEach(function (g) {
-    out += '<h3 style="font-size:12px;margin:0.5rem 0 0.2rem">' + esc(g.title) + '</h3><ul style="margin:0;padding-left:1.1rem;font-size:11px">';
+    out += '<h3 style="font-size:12px;margin:0.5rem 0 0.2rem">' + esc(g.title) + '</h3><ul style="margin:0;padding-inline-start:1.1rem;font-size:11px">';
     _alloHelpDirectorySorted(g.entries).forEach(function (e) {
       out += '<li><a href="' + esc(e.url) + '" style="color:#1d4ed8">' + esc(e.name) + '</a>: ' + esc(e.desc) + '</li>';
     });
@@ -5045,7 +5045,7 @@ function _emitAccessibleTableHtml(grid, opts) {
   // data-allo-reconstructed attribute below), NOT baked into the document caption — that inline text
   // was leaking into the exported/saved file and read as unpolished (user report 2026-06-16).
   const capText = (grid.caption || '').trim();
-  const cap = capText ? '<caption style="font-weight:bold;text-align:left;margin-bottom:0.5rem;color:' + headColor + '">' + esc(capText) + '</caption>' : '';
+  const cap = capText ? '<caption style="font-weight:bold;text-align:start;margin-bottom:0.5rem;color:' + headColor + '">' + esc(capText) + '</caption>' : '';
   const cellHtml = function (cellRaw, rowIdx) {
     const c = cellRaw || {};
     const isH = !!c.isHeader;
@@ -5065,7 +5065,7 @@ function _emitAccessibleTableHtml(grid, opts) {
     const cs = Math.max(1, parseInt(c.colspan, 10) || 1); if (cs > 1) attrs += ' colspan="' + cs + '"';
     const rs = Math.max(1, parseInt(c.rowspan, 10) || 1); if (rs > 1) attrs += ' rowspan="' + rs + '"';
     const style = isH
-      ? ' style="background:' + headBg + ';border:1px solid ' + border + ';padding:8px 12px;font-weight:bold;text-align:left' + (thColor ? ';color:' + thColor : '') + '"'
+      ? ' style="background:' + headBg + ';border:1px solid ' + border + ';padding:8px 12px;font-weight:bold;text-align:start' + (thColor ? ';color:' + thColor : '') + '"'
       : ' style="border:1px solid ' + border + ';padding:8px 12px"';
     return '<' + tag + attrs + style + '>' + esc(c.text) + '</' + tag + '>';
   };
@@ -5103,7 +5103,7 @@ function _alloCellRichText(raw, esc) {
     if (_bullets.length >= 2 && /[•▪◦]/.test(s)) {
       var _lead = /^\s*[•▪◦]/.test(s) ? '' : _bullets.shift();
       return (_lead ? '<p style="margin:0 0 0.4em">' + esc(_lead) + '</p>' : '')
-        + '<ul style="margin:0;padding-left:1.2em">' + _bullets.map(function (b) { return '<li style="margin:0.2em 0">' + esc(b) + '</li>'; }).join('') + '</ul>';
+        + '<ul style="margin:0;padding-inline-start:1.2em">' + _bullets.map(function (b) { return '<li style="margin:0.2em 0">' + esc(b) + '</li>'; }).join('') + '</ul>';
     }
     return esc(s);
   }
@@ -5124,7 +5124,7 @@ function _alloCellRichText(raw, esc) {
   }
   var tag = ordered ? 'ol' : 'ul';
   return (introTxt ? '<p style="margin:0 0 0.4em">' + esc(introTxt) + '</p>' : '')
-    + '<' + tag + ' style="margin:0;padding-left:1.2em">'
+    + '<' + tag + ' style="margin:0;padding-inline-start:1.2em">'
     + items.map(function (it) { return '<li style="margin:0.2em 0">' + esc(it) + '</li>'; }).join('')
     + '</' + tag + '>';
 }
@@ -8056,7 +8056,7 @@ function _restyleToCallout(blockHtml, opts) {
   // Decorative left-border only (no background fill) → the original ink is untouched, so contrast cannot
   // regress. role="note" gives the callout a landmark; the optional label is its accessible name. Wrapping
   // is content-additive (the whole original block, incl. its inline style, is preserved inside).
-  var html = '<aside class="allo-callout" role="note"' + aria + ' style="border-left:4px solid #4f46e5;padding:8px 12px;margin:12px 0;">' + labelHtml + wrap.innerHTML + '</aside>';
+  var html = '<aside class="allo-callout" role="note"' + aria + ' style="border-inline-start:4px solid #4f46e5;padding:8px 12px;margin:12px 0;">' + labelHtml + wrap.innerHTML + '</aside>';
   var g = _restyleGate(blockHtml, html);
   if (!g.ok) return g;
   var _r = { ok: true, html: html, kind: 'callout', reason: 'ok' };
@@ -8107,7 +8107,7 @@ function _restyleToList(blockHtml, opts) {
     for (var pi = 0; pi < parts.length; pi++) { var li2 = doc.createElement('li'); li2.textContent = parts[pi]; items.push(li2); }
   }
   var ul = doc.createElement('ul');
-  ul.setAttribute('style', 'margin:8px 0;padding-left:24px;');
+  ul.setAttribute('style', 'margin:8px 0;padding-inline-start:24px;');
   _restyleCarryColor(block, ul);                       // preserve contrast the source had (R8)
   for (var ii = 0; ii < items.length; ii++) ul.appendChild(items[ii]);
   _restyleScrubHandlers(ul);
@@ -8147,7 +8147,7 @@ function listifyTableCellBullets(html) {
     }
     if (items.length < 2) continue;                                  // need a real list, not a single stray bullet
     var ul = doc.createElement('ul');
-    ul.setAttribute('style', 'margin:4px 0;padding-left:20px;');
+    ul.setAttribute('style', 'margin:4px 0;padding-inline-start:20px;');
     for (var ii = 0; ii < items.length; ii++) { var li = doc.createElement('li'); li.innerHTML = items[ii]; ul.appendChild(li); }
     var newInner = (lead.length ? lead.join('<br>') : '') + ul.outerHTML;
     var tag = cell.tagName.toLowerCase();
@@ -8446,7 +8446,7 @@ function fixLandmarkFoundations(html) {
   var _hasSkipLink = /<a\b[^>]*\bhref\s*=\s*["']#[^"']+["'][^>]*>[\s\S]*?skip\b/i.test(out)
     || /<a\b[^>]*\bclass\s*=\s*["'][^"']*(?:skip[-_]?link|skip[-_]?nav|skipnav)[^"']*["']/i.test(out);
   if (_skipTargetId && !_hasSkipLink) {
-    out = out.replace(/<body([^>]*)>/i, '<body$1>\n<a href="#' + _skipTargetId + '" class="sr-only" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999">Skip to main content</a>');
+    out = out.replace(/<body([^>]*)>/i, '<body$1>\n<a href="#' + _skipTargetId + '" class="sr-only" style="position:absolute;inset-inline-start:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999">Skip to main content</a>');
   }
 
   // 3) <title> — derive from the first <h1> (else first heading) if <head> exists with no non-empty <title>.

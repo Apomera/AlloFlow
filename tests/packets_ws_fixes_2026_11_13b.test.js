@@ -150,7 +150,8 @@ describe('O2 Choices: Easy, Medium, All', () => {
     expect(html).toMatch(/<details class="why stage-key" id="about-levels">[\s\S]*?<p class="stage-key-head">Answer choices \(Step 1\)<\/p>\s*<ul class="stage-key-list">\s*<li>Easy: 3 choices[^<]*<\/li>\s*<li>Medium: 4 choices in Find Sounds and Rhyme Time, 6 in Blend Sounds;[^<]*<\/li>\s*<li>All: every choice[^<]*<\/li>/);
     const js = readFileSync('packets-make.js', 'utf8');
     // 2026-11-18 (owner): Break it Down; 2026-11-19 (Wave 8B): Sight & Spell (orthography) Easy letter bank.
-    expect(js).toContain("var CHOICE_ACTIVITIES = ['isolation', 'blending', 'rhyming', 'counting', 'segmentation', 'orthography'];");
+    // 2026-12-07: Blend Syllables and Read Real Words joined the list (the builder applies the choice level to both).
+    expect(js).toContain("var CHOICE_ACTIVITIES = ['isolation', 'blending', 'rhyming', 'counting', 'segmentation', 'orthography', 'syllable_blending', 'decoding'];");
     expect(js).toContain("choices: 'medium',");
     expect(js).toContain("var leveled = state.activities.some(function (id) { return CHOICE_ACTIVITIES.indexOf(id) >= 0; });");
     expect(js).toContain("show('choice-level-field', leveled);");

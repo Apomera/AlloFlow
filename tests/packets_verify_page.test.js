@@ -874,8 +874,10 @@ describe('the pages as files', () => {
 
   it('say "AI" only to say that none runs here', () => {
     const allowed = { [PAGE]: ['This page runs without AI.', 'This page runs without AI.', 'Runs without AI.'], [GUIDE]: ['This page runs without AI.',
-      // 2026-11-16 (updated 2026-11-22): the guide names the TWO pages that use AI (packets-voice.html and packets-read-along.html) and both hosts (alloflow-cdn.pages.dev + huggingface.co).
-      "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co) and runs it on the device.",
+      // 2026-11-16 (updated 2026-12-07 Wave 164): the guide names the TWO pages that use AI (packets-voice.html and packets-read-along.html) and all CSP hosts (alloflow-cdn.pages.dev + huggingface.co, *.huggingface.co and *.hf.co).
+      "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device.",
+      // 2026-12-07: one more sentence holds the word, and says there is none: Dynamic practice (Word Sounds) teaches from fixed text and recordings in the file.
+      'Dynamic practice in Word Sounds needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.',
       'Runs without AI.'] };
     const sentences = (text) => text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter((sentence) => /\bAI\b/.test(sentence));
     const BLOCK = 'title, h1, h2, h3, p, li, span, legend, label, button, option, td, th';
@@ -1068,6 +1070,9 @@ describe('the guide for school IT', () => {
     expect(fact['What is collected']).toBe('A label the student types (a code name or a first name; it can be left blank). For each item: each answer, the number of tries, the time on the item, '
       + 'how often each help was used (a count for each, such as hearing a word again, and the reading tools: bigger text and exact text size, contrast and custom colors, spacing, bold start, reading focus, the magnifier, read aloud, slower audio (0.75x) and switch auto-scan), '
       + 'and a note when an item was skipped, ran out of time or was open when the file was opened again. '
+      // 2026-12-07: what the help modes of Word Sounds add to a results file (docs/packets-file-formats.md, 2.2).
+      + 'In a Word Sounds file made with Guided practice, Dynamic practice, Check or Choose myself, each item also records the help mode, how much help the answer needed (0 to 5) and which help steps were shown. '
+      + 'When the file taught a sound after a miss, it records the sound taught, the sound picked instead, the teaching supports shown, whether the teaching was full or short or left for an adult, and how the follow-up items went. '
       + 'On UDL Choice Boards, the pathway the student chose is noted for instructional planning. '
       + 'On non-scored Focus and UDL Toolkits, private reflection notes and mood ratings stay off local storage and off saved files unless the student turns on the opt-in share box; on AAC boards, optional carryover logs record only non-scored button tap counts. '
       + 'Literacy CBM paper and live examiner scoring stays on the device and exports signed JSON only when the educator clicks export. '
@@ -1076,6 +1081,8 @@ describe('the guide for school IT', () => {
       + 'or had its clock set back. Listening choices inside a file (voice speed and spoken directions) stay on the device and are not written to the results file. Nothing else: no email address, no account, no details of the device or the browser, no location.');
     expect(fact['Where it is stored']).toBe("In the browser's local storage on the student's device, and in any results file the student saves. "
       + 'In Shared-Device Station Mode, up to 15 encrypted QR codes are kept in tab memory only and are never written to browser storage; closing the tab clears the deck. '
+      + 'On Open a practice file or check (packets-open.html), an optional device shelf (IndexedDB: alloflow-packets-shelf) and an opt-in score log (local storage: alloflow-packets-progress/1) stay off unless turned on. '
+      + 'On Collect by sealed QR (packets-qr.html), scanned results stay in tab-scoped session storage (alloflow-packets-qr-collected/1) and are cleared when the tab closes or Clear list is pressed. '
       + 'In the Offline Draw / Crop Picture Studio, drawn or cropped custom PNGs stay in local IndexedDB (alloflow-packets-my-words) only and are never uploaded.');
     expect(read('packets_station_bilingual.js')).toContain('STATION_MAX_QUEUE = 15');
     const loaderText = read('word_sounds_take_home_loader.js');
@@ -1129,8 +1136,13 @@ describe('the guide for school IT', () => {
     expect(fact["What this site's server can see"]).toBe('When someone uses these pages: ordinary web requests for the pages, their scripts and, on the maker pages, the sound files and the vocabulary word list, '
       + 'with what every web request carries, such as the IP address and the time. Most sound files are the same whatever is chosen, and so is the word list. '
       + 'Some words have their sounds in small files of about 40 words each, and the Word Sounds and vocabulary makers ask only for the ones they need: the server can see which of those files were asked for, not which words. '
+      // 2026-12-07: a help choice that teaches on a miss makes the maker ask for two more sound files, the same two whatever the words (packets-make.js: TEACH_AUDIO_FILE, NONWORD_AUDIO_FILE).
+      + 'Dynamic practice in Word Sounds needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file. '
+      + 'On the maker page, a help choice that teaches on a miss asks this site for two more sound files (audio_bank_teach.json and audio_bank_nonwords.json), the same two whatever words are chosen: the server can see that they were asked for. '
+      // 2026-12-07: spoken directions in Portuguese are one more sound file, asked for only when that choice is made (packets-make.js: DIRECTION_BANKS).
+      + 'Asking for spoken directions in Portuguese fetches one more sound file (audio_bank_directions_pt_br.json): the server can see that it was asked for, and so that a file with Portuguese directions is being made. '
       + 'On a site deployed with pre-recorded meanings (packets_meaning_audio/), the vocabulary maker likewise asks only for the small bucket files it needs: the server can see which bucket files were asked for, not which meanings. '
-      + 'Never the words or the choices, and never results. If a school puts a packet on its own web server, that server sees requests for the file and nothing the student does in it.');
+      + 'Never the words or the other choices, and never results. If a school puts a packet on its own web server, that server sees requests for the file and nothing the student does in it.');
     expect(require('../dev-tools/repack_word_sounds_word_audio.cjs').DEFAULT_MAX).toBe(40);
     expect(text('section[aria-labelledby="flow-title"] li')[0]).toContain('The maker page puts the file together in the browser. The words and the choices are not uploaded.');
     // Every address the maker asks for is in a fixed list in its own script, or is the word store's index, or is a file name that
@@ -1144,7 +1156,7 @@ describe('the guide for school IT', () => {
     expect(parse('packets-results.html').querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("connect-src 'none'");
     // 2026-11-13 (teacher-journey pass): four maker pages, each keeping its last choices.
     // 2026-11-14 (T1): packets-open.html is named "Open a practice file or check".
-    expect(fact['Accounts, cookies, analytics']).toContain("each maker page keeps the teacher's last choices (the Word Sounds maker also keeps the sound files, and the vocabulary maker the teacher's changes to the questions), the results page keeps results only if a switch is turned on, Open a practice file or check keeps the place of each file it runs, and this page and Look inside a file keep nothing");
+    expect(fact['Accounts, cookies, analytics']).toContain("each maker page keeps the teacher's last choices (the Word Sounds maker also keeps the sound files, and the vocabulary maker the teacher's changes to the questions), the results page keeps results only if a switch is turned on, Open a practice file or check keeps the place of each file it runs (plus an optional device shelf in IndexedDB, alloflow-packets-shelf, and an opt-in local score log, alloflow-packets-progress/1), and this page and Look inside a file keep nothing");
     expect(read('packets_vocab_media.js')).not.toMatch(/caches\.|indexedDB|localStorage/);
     // A teacher's own words (sounds, recording, picture): kept in the browser for this site, never uploaded; the microphone only on Record;
     // and the one page that can reach other sites, with its three services named. Each is true of the code.
@@ -1157,8 +1169,8 @@ describe('the guide for school IT', () => {
       + 'It sends them the word searched for and asks them for the pictures it shows. '
       // 2026-11-12, deliberately: the vocabulary lookup page (packets-vocab-lookup.html, tests/packets_vocab_pictures.test.js).
       + 'One more page, Look up a word online (packets-vocab-lookup.html), can send one word that is not in the vocabulary word list to the Free Dictionary API (api.dictionaryapi.dev), after the teacher allows it and presses Look it up. '
-      // 2026-11-16 (updated 2026-11-22): disclose alloflow-cdn.pages.dev alongside huggingface.co, plus opt-in local Read-Along Device Voice and Student Voice Practice.
-      + "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co) and runs it on the device. "
+      // 2026-11-16 (updated 2026-12-07 Wave 164): disclose alloflow-cdn.pages.dev alongside huggingface.co, *.huggingface.co and *.hf.co, plus opt-in local Read-Along Device Voice and Student Voice Practice.
+      + "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device. "
       + 'They send no words: those hosts see only that the browser asked for the runtime and the voice. '
       // 2026-11-23: Send feedback (packets-feedback.html), the one more page that can reach an address, and what it sends.
       + "And one page, Send feedback (packets-feedback.html), sends a teacher's short feedback message to AlloFlow's feedback inbox (api.alloflow.dev), only when the teacher checks the box saying they have read it and presses Send. "

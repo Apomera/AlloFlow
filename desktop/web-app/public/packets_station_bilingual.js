@@ -866,7 +866,7 @@
     words.forEach(function (rawWord) {
       if (isBlockedKey(rawWord)) return;
       var word = cleanText(rawWord, 80);
-      if (!word) return;
+      if (!word || isBlockedKey(word)) return;
       var map = rawGlossary[rawWord];
       if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
@@ -1168,10 +1168,16 @@
       });
     }
 
+    var wordCharRe = null;
+    try { wordCharRe = new RegExp('[\\p{L}\\p{N}_]', 'u'); } catch (_) { wordCharRe = null; }
     var isGlossaryWordChar = function (ch) {
       if (!ch) return false;
+      if (wordCharRe) return wordCharRe.test(ch);
       var code = ch.charCodeAt(0);
-      return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95 || code >= 192;
+      if ((code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95) return true;
+      if (code < 192 || code === 0x00D7 || code === 0x00F7) return false;
+      if ((code >= 0x2000 && code <= 0x206F) || (code >= 0x2E00 && code <= 0x2E7F) || (code >= 0x3000 && code <= 0x303F) || (code >= 0xFE10 && code <= 0xFE6F) || (code >= 0xFF00 && code <= 0xFF65)) return false;
+      return true;
     };
     var hasGlossaryWord = function (hayStr, needleStr) {
       if (!hayStr || !needleStr) return false;

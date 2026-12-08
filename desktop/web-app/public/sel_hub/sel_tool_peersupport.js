@@ -268,7 +268,7 @@ window.SelHub = window.SelHub || {
     return { raw: trimmed, stripped: stripped, spaced: spaced, variants: variants };
   }
 
-  var _PE_CRISIS_L4_RE = /\b(suicid\w*|kill\w*\s+(?:my\s*self|myself)|end\w*\s+(?:my\s*life|it\s*all)|want\w*\s+to\s+die|wish\w*\s+i\s+(?:was|were)\s+dead|hurt\w*\s+(?:my\s*self|myself)|cut\w*\s+(?:my\s*self|myself)|self[\s-]*harm\w*|overdos\w*|no\s+reason\s+to\s+live|goodbye\s+letter\w*|take\s+my\s+(?:own\s+)?life|don'?t\s+want\s+to\s+(?:be\s+alive|live)|parent\w*\s+hit\w*\s+me|scared\s+to\s+go\s+home|won'?t\s+stop\s+touching\s+me|bring\w*\s+a\s+(?:gun|knife|weapon)|shoot\w*\s+(?:up|them|school))\b/i;
+  var _PE_CRISIS_L4_RE = /\b(suicid\w*|kill\w*\s+(?:my\s*self|myself)|end\w*\s+(?:my\s*life|it\s*all)|want\w*\s+to\s+die|wish\w*\s+i\s+(?:was|were)\s+dead|hurt\w*\s+(?:my\s*self|myself)|cut\w*\s+(?:my\s*self|myself)|self[\s-]*harm\w*|overdos\w*|no\s+reason\s+to\s+live|goodbye\s+letter\w*|take\s+my\s+(?:own\s+)?life|don'?t\s+want\s+to\s+(?:be\s+alive|live)|(?:my\s+)?(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\w*\s+(?:hit|beat|hurt|abus|touch|molest)\w*\s+me|being\s+(?:abused|beaten|molested|hurt)\s+at\s+home|(?:scared|afraid)\s+to\s+go\s+home|touched\s+me\s+(?:inappropriately|badly|where)|won'?t\s+stop\s+touching\s+me|sexually\s+abused?|bring\w*\s+a\s+(?:gun|knife|weapon)|shoot\w*\s+(?:up|them|school))\b/i;
   var _PE_CRISIS_L4_COMPACT_RE = /suicid|killmyself|wanttodie|hurtmyself|cutmyself|selfharm|endmylife|dontwanttobealive/i;
 
   function _peInspectCheckerResult(res) {
@@ -2020,7 +2020,7 @@ window.SelHub = window.SelHub || {
         return h('div', { className: 'selh-peersupport', style: { maxWidth: '650px', margin: '0 auto', padding: '20px' } },
           h('div', { className: 'no-print', style: { marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' } },
             h('button', { type: 'button', onClick: function() { setMode('menu'); }, style: btn(_peC('#f1f5f9'), _peC('#374151'), false) }, '← Back'),
-            h('button', { type: 'button', onClick: function() { try { window.print(); } catch (e) {} }, style: { padding: '8px 18px', minHeight: 44, borderRadius: 8, border: _peCHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _peCHC ? '#000000' : 'linear-gradient(135deg, #065f46 0%, #047857 100%)', color: _peCHC ? '#ffff00' : '#fff', fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF')
+            h('button', { type: 'button', onClick: function() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }, style: { padding: '8px 18px', minHeight: 44, borderRadius: 8, border: _peCHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _peCHC ? '#000000' : 'linear-gradient(135deg, #065f46 0%, #047857 100%)', color: _peCHC ? '#ffff00' : '#fff', fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF')
           ),
           h('div', { className: 'no-print', style: { padding: 12, borderRadius: 10, background: _peC('#ecfdf5'), borderTop: '1px solid #6ee7b7', borderRight: '1px solid #6ee7b7', borderBottom: '1px solid #6ee7b7', borderLeft: '3px solid #059669', marginBottom: 14, fontSize: 12.5, color: _peC('#065f46'), lineHeight: 1.65 } },
             h('strong', null, '🖨 OARS pocket card. '),

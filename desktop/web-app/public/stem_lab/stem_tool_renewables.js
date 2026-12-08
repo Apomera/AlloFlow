@@ -2168,7 +2168,7 @@ if (typeof window !== 'undefined') {
     function exportSave() {
       if (!state || typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
       try {
-        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
         var url = URL.createObjectURL(blob), link = document.createElement('a');
         link.href = url; link.download = 'north-harbor-month-' + state.month + '.json'; document.body.appendChild(link); link.click(); link.remove();
         if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') {
@@ -8241,7 +8241,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         experiments:RN_ENERGY_SPECS.map(function(c){var saved=state.experiments&&state.experiments[c.id];var result=saved&&saved.run?rnEnergySweep(c.id,saved.run):null;return result?{result:result,conclusion:typeof saved.conclusion==='string'?saved.conclusion.slice(0,3000):''}:null;}).filter(Boolean),
         designMaps:RN_ENERGY_SPECS.map(function(c){var saved=state.designMaps&&state.designMaps[c.id],result=saved&&saved.run?rnEnergyMap(c.id,saved.run):null;return result?{result:result,view:{open:saved.open===true,selected:Math.floor(rnNumber(saved.selected,0,0,result.rows.length-1))},explanation:saved.explanation?{analysis:rnEnergyMapExplanation(result,saved.selected),open:saved.explanation.open===true,observation:saved.explanation.selected===Math.floor(rnNumber(saved.selected,0,0,result.rows.length-1))&&typeof saved.explanation.observation==='string'?saved.explanation.observation.slice(0,2000):''}:null,conclusion:typeof saved.conclusion==='string'?saved.conclusion.slice(0,3000):''}:null;}).filter(Boolean),
         notebooks:RN_ENERGY_SPECS.map(function(c){return {id:c.id,name:c.name,readings:(state.readings&&Array.isArray(state.readings[c.id])?state.readings[c.id]:[]).filter(function(r){return r&&r.settings;}).slice(-3).map(function(r){var resolved=rnEnergyResolveReading(c.id,r);return {name:r.name||'',note:r.note||'',profileId:resolved.profileId,phase:resolved.phase,baseSettings:resolved.baseSettings,result:resolved.run,accumulatedEnergy:resolved.energy,scenarioTotals:resolved.totals};})};})};
-      var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='renewables-mechanisms.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);noticeState[1]('Exported this mechanism and all saved technology readings.');
+      var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='renewables-mechanisms.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);noticeState[1]('Exported this mechanism and all saved technology readings.');
     }
     function inspectExperiment(inputs,profileId,minute){playingState[1](false);clearInputUndo();modeState[1]('3d');var next=Object.assign({},state.settings),scenarios=Object.assign({},state.scenarios),phases=Object.assign({},state.phases);next[id]=inputs;scenarios[id]={profileId:profileId,minute:minute};if(profileId==='steady')phases[id]=minute;change({settings:next,scenarios:scenarios,phases:phases});setTimeout(function(){var stage=document.getElementById(uid+'workbench');if(stage){stage.scrollIntoView({block:'start'});stage.focus({preventScroll:true});}},0);}
     function flow(){
@@ -9448,7 +9448,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
     function download(){
       var payload={title:'Renewables Lab: US transition investigation',modelVersion:2,assumptions:'Six illustrative regions, hourly dispatch, capacity-limited hub links with explicit end-to-end losses and timed outages, energy-conserving demand shifts, empty starting storage, 88% round-trip storage efficiency. Not calibrated to the US grid; not a forecast.',result:result,stressSuite:stressState[0]&&stressState[0].key===key?stressState[0].items:null,pathway:pathwayState[0]&&pathwayState[0].key===JSON.stringify(Object.assign({},s,{year:2025}))?pathwayState[0].items:null,experiment:rnSweepFresh(sweepState[0],s,sweepVariable[0])?sweepState[0]:null,challenge:challengeAssessment,selectedHour:rnExplainHour(result,hourIndex,selected),comparisons:snapshots,prediction:state.prediction||'',reflection:state.reflection||''};
-      var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=document.createElement('a');
+      var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');
       a.href=url;a.download='renewables-investigation.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
       noticeState[1]('Investigation exported with settings, hourly results, and notes.');
     }

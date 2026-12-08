@@ -155,15 +155,16 @@
     };
     for (var i = 0; i < n; i++) {
       if (at + 46 > cdStart + cdSize || r32(at) !== 0x02014b50) break;
+      var cdFlags = r16(at + 8);
       var method = r16(at + 10);
-      if (method !== 0) break;
       var size = r32(at + 20), uncompSize = r32(at + 24), nameLength = r16(at + 28), extra = r16(at + 30), note = r16(at + 32), local = r32(at + 42), crc = r32(at + 16);
-      if (uncompSize !== size) break;
       var nextAt = at + 46 + nameLength + extra + note;
-      if (nextAt > cdStart + cdSize || local + 30 > cdStart || r32(local) !== 0x04034b50) break;
-      if (r16(local + 8) !== 0) break;
+      if (nextAt > cdStart + cdSize) break;
+      if (method !== 0 || (cdFlags & 1) || uncompSize !== size) { at = nextAt; continue; }
+      if (local + 30 > cdStart || r32(local) !== 0x04034b50) break;
       var localFlags = r16(local + 6);
-      if ((localFlags & 0x0008) === 0 && (r32(local + 18) !== size || r32(local + 22) !== size)) break;
+      if (r16(local + 8) !== 0 || (localFlags & 1)) { at = nextAt; continue; }
+      if ((localFlags & 0x0008) === 0 && (r32(local + 18) !== size || r32(local + 22) !== size)) { at = nextAt; continue; }
       var name = decode(b.subarray(at + 46, at + 46 + nameLength));
       var from = local + 30 + r16(local + 26) + r16(local + 28);
       if (from > cdStart || from + size > cdStart || totalBytes + size > maxTotalBytes) break;

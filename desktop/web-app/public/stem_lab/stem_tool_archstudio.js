@@ -7437,7 +7437,7 @@ function __alloAST(k, fb) {
       var project = makeArchProject(d), url = null;
       try {
         var fileName = (project.project.name.trim() || 'architecture-project').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').slice(0, 80);
-        url = URL.createObjectURL(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }));
+        url = URL.createObjectURL(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' }));
         var link = document.createElement('a'); link.href = url; link.download = fileName + '.archstudio.json';
         document.body.appendChild(link); link.click(); link.remove();
         if (announceToSR) announceToSR(t('stem.archstudio.project_downloaded', 'Project file prepared for download.'));

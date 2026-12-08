@@ -196,7 +196,8 @@ describe('3. matching and conflicting items of Symbol Runner', () => {
         expect(scored.length, mode).toBeGreaterThan(3);
         for (const it of scored) {
           expect(typeof it.congruent, mode + ' ' + it.id).toBe('boolean');
-          expect(it.id, mode).toMatch(it.congruent ? /^symbol_runner-\d\d-match(?:-new|-known)?$/ : /^symbol_runner-\d\d-conflict(?:-new|-known)?$/);
+          // 2026-12-07: a one-minute check now has 102 cards (wave 52: at least 100, so no ceiling), so the number is 2 or 3 digits.
+          expect(it.id, mode).toMatch(it.congruent ? /^symbol_runner-\d{2,3}-match(?:-new|-known)?$/ : /^symbol_runner-\d{2,3}-conflict(?:-new|-known)?$/);
         }
         for (const it of items.filter((x) => /-sample$/.test(x.id))) expect(it.id).not.toMatch(/match|conflict/);
       }

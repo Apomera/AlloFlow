@@ -19910,7 +19910,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            setTimeout(function() { URL.revokeObjectURL(objectUrl); }, 0);
+            setTimeout(function() { URL.revokeObjectURL(objectUrl); }, 1500);
             addToast('Service log downloaded');
             arAnnounce(__alloT('stem.autorepair.sr_service_log_csv_downloaded', 'Service log CSV downloaded.'));
           } catch (err) {

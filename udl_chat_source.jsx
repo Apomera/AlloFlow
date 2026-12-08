@@ -629,6 +629,14 @@ const _UDL_FALLBACK_CRISIS_PATTERNS = [
   { category: 'harm_to_others', re: /\b(?:going\s+to\s+(?:shoot|kill|stab|hurt)\s+(?:everyone|people|students|classmates|my\s+teacher|at\s+school)|bring\s+a\s+gun\s+to\s+school|shoot\s+up\s+(?:the\s+)?school)\b/i },
 ];
 
+// The Lesson Map sends Blueprint requests as objects; their typed text must reach the crisis gate too.
+const _udlBlueprintActionText = (input) => {
+  if (!input || typeof input !== 'object') return '';
+  if (input.action === 'lesson-map-create-blueprint') return String(input.focus || '');
+  if (input.action === 'lesson-map-revise-blueprint') return String(input.instruction || '');
+  return '';
+};
+
 const _runUdlLearnerCrisisGate = (rawCandidate, deps = {}) => {
   const { isTeacherMode, isParentMode, isIndependentMode, setUdlMessages, setUdlInput, onSafetyFlag } = deps || {};
   const isQrStudent = typeof window !== 'undefined' && Boolean(window.__alloQrStudentMode);
@@ -888,7 +896,7 @@ ${toolList}
 };
 
 const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
-  const _crisisCandidate = typeof manualText === 'string' ? manualText : (manualText == null ? deps?.udlInput : '');
+  const _crisisCandidate = typeof manualText === 'string' ? manualText : (manualText == null ? deps?.udlInput : _udlBlueprintActionText(manualText));
   if (_runUdlLearnerCrisisGate(_crisisCandidate, deps).blocked) return { ok: false, safetyBlocked: true };
   if (_handleStoreRecognitionBoundary(manualText != null ? manualText : deps.udlInput, deps)) return { ok: false, localOnly: true };
   // Phase E hotfix: comprehensive deps list (was missing isShowMeMode, isBotVisible,
@@ -3280,7 +3288,7 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
   const recognitionCandidate = manualText != null ? manualText : deps.udlInput;
   const _planCrisisCandidate = typeof recognitionCandidate === 'string'
     ? recognitionCandidate
-    : (recognitionCandidate && typeof recognitionCandidate === 'object' && recognitionCandidate.action === 'command-choice' ? String(recognitionCandidate.value || '') : '');
+    : (recognitionCandidate && typeof recognitionCandidate === 'object' && recognitionCandidate.action === 'command-choice' ? String(recognitionCandidate.value || '') : _udlBlueprintActionText(recognitionCandidate));
   if (_runUdlLearnerCrisisGate(_planCrisisCandidate, deps).blocked) return { ok: false, safetyBlocked: true };
   if (!_isApprovedBlueprintAction(recognitionCandidate) && _handleStoreRecognitionBoundary(recognitionCandidate, deps)) return { ok: false, localOnly: true };
   if (_isLessonRevisionMessage(manualText, deps) && await _handleLessonRevisionMessage(manualText, deps)) return { handled: true, localOnly: true };

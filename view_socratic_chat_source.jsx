@@ -107,6 +107,7 @@ function SocraticChat({
   isSocraticDragging,
   isSocraticExpanded,
   isSocraticThinking,
+  onSafetyFlag = null,
   recognitionRef,
   renderFormattedText,
   setIsSocraticDictating,
@@ -206,12 +207,18 @@ function SocraticChat({
   };
   const readSocraticAiAvailable = () => {
     try {
-      if (typeof window === 'undefined') return true;
-      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', window.callGemini);
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+      if (typeof window === 'undefined') return false;
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      const qm = window.__alloQrStudentMode;
+      if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false;
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false;
       if (typeof window.callGemini === 'function' && window.callGemini._alloQrBlocked === true) return false;
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', window.callGemini);
       return true;
-    } catch (_) { return true; }
+    } catch (_) { return false; }
   };
   const [socraticAiAvailable, setSocraticAiAvailable] = React.useState(readSocraticAiAvailable);
   React.useEffect(() => {
@@ -274,7 +281,7 @@ function SocraticChat({
         const utter = new window.SpeechSynthesisUtterance(cleanText);
         utter.onend = () => { spokeViaSynthRef.current = false; };
         utter.onerror = () => { spokeViaSynthRef.current = false; };
-        window.speechSynthesis.speak(utter);
+        (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utter);
       }
     } catch (err) {
       spokeViaSynthRef.current = false;
@@ -296,17 +303,41 @@ function SocraticChat({
     e.preventDefault();
     const trimmed = String(socraticInput || '').trim();
     if (!socraticAiAvailable || !trimmed || isSocraticThinking) return;
+    let clean = String(trimmed || '');
+    try { clean = clean.normalize('NFKC'); } catch (_) {}
+    clean = clean.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+    let crisisHit = null;
     try {
       const selHub = typeof window !== 'undefined' ? window.SelHub : null;
-      const safetyChecker = typeof window !== 'undefined' ? window.SafetyContentChecker : null;
-      const checkRes = (selHub && typeof selHub.safeRehearseCheck === 'function')
-        ? selHub.safeRehearseCheck(trimmed, { toolId: 'socratic_chat' })
-        : (safetyChecker && typeof safetyChecker.check === 'function' ? safetyChecker.check(trimmed) : null);
-      if (checkRes && (checkRes.action === 'block' || checkRes.tier >= 3 || checkRes.blocked === true)) {
-        setCrisisNotice(socraticLabel('socratic.crisis_support', 'It sounds like you may be going through a hard time. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline) or text HOME to 741741 (Crisis Text Line).'));
-        return;
+      if (selHub && typeof selHub.safeRehearseCheck === 'function') {
+        const sr = selHub.safeRehearseCheck(clean, { toolId: 'socratic_chat', onSafetyFlag });
+        if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) crisisHit = sr;
+      }
+      if (!crisisHit && selHub && typeof selHub.scanForCrisis === 'function') {
+        const sc = selHub.scanForCrisis(clean);
+        if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) crisisHit = sc;
+      }
+      if (!crisisHit && typeof window !== 'undefined') {
+        const safetyChecker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || null;
+        if (safetyChecker && typeof safetyChecker.check === 'function') {
+          const checkRes = safetyChecker.check(clean);
+          crisisHit = Array.isArray(checkRes)
+            ? checkRes.find(f => f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'))
+            : (checkRes && (checkRes.action === 'block' || checkRes.tier >= 3 || checkRes.blocked === true || checkRes.severity === 'critical' || checkRes.crisis === true) ? checkRes : null);
+        }
       }
     } catch (_) {}
+    if (!crisisHit) {
+      if (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i.test(clean)) crisisHit = { category: 'self_harm', severity: 'critical' };
+      else if (/\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(clean)) crisisHit = { category: 'abuse_disclosure', severity: 'critical' };
+      else if (/\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(clean)) crisisHit = { category: 'harm_to_others', severity: 'critical' };
+    }
+    if (crisisHit) {
+      setCrisisNotice(socraticLabel('socratic.crisis_support', 'It sounds like you may be going through a hard time. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.'));
+      if (typeof onSafetyFlag === 'function') { try { onSafetyFlag({ tool: 'socratic_chat', source: 'socratic_chat', category: crisisHit.category || 'self_harm', severity: 'critical', context: clean.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Socratic Chat', contentSnippet: clean.slice(0, 200) }); } catch (_) {}
+      return;
+    }
     if (crisisNotice) setCrisisNotice('');
     if (typeof handleSocraticSubmit === 'function') handleSocraticSubmit();
   };

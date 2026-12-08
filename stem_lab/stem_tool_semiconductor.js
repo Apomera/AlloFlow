@@ -6149,7 +6149,7 @@ window.StemLab = window.StemLab || {
                 else if (showResult && isSelected) optClass += 'bg-red-600 text-white';
                 else optClass += 'bg-slate-700 text-slate-200 hover:bg-slate-600';
 
-                return h('button', { key: opt, disabled: showResult,
+                return h('button', { type: 'button', key: opt, disabled: showResult,
                   onClick: function() {
                     var hit = opt === currentRound.answer;
                     var newLog = log.concat([{
@@ -6351,6 +6351,7 @@ window.StemLab = window.StemLab || {
       }
 
       var backBtn = h('button', Object.assign({
+        type: 'button',
         onClick: function() { setStemLabTool(null); if (announceToSR) announceToSR(__alloT('stem.semiconductor.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools')); },
         className: 'semi-action flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-900/80 px-3 py-2 text-xs font-bold text-slate-100 hover:border-cyan-400 hover:bg-slate-800 hover:text-white transition-colors mb-3'
       }, a11yClick ? a11yClick(function() { setStemLabTool(null); }) : {}),
@@ -6513,7 +6514,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex gap-2' },
               ['Si', 'Ge', 'GaAs'].map(function(m) {
                 var active = iq.material === m;
-                return h('button', { key: m, onClick: function() { setIQ({ material: m }); }, className: 'px-2 py-1 rounded text-[0.6875rem] font-bold border ' + (active ? 'bg-amber-300 text-slate-950 border-amber-400' : 'bg-slate-900/70 text-slate-300 border-slate-700') }, m);
+                return h('button', { type: 'button', key: m, onClick: function() { setIQ({ material: m }); }, className: 'px-2 py-1 rounded text-[0.6875rem] font-bold border ' + (active ? 'bg-amber-300 text-slate-950 border-amber-400' : 'bg-slate-900/70 text-slate-300 border-slate-700') }, m);
               })
             ),
             h('div', { className: 'grid grid-cols-2 gap-3' },
@@ -6528,8 +6529,8 @@ window.StemLab = window.StemLab || {
             ),
             semiCarrierLadderFigure(h, t, semiCarrierLadder({ nd: donors, ni: discoveryNi, n: carriers.n, p: carriers.p, valid: discoveryValid, limit: 0.1 * densityStates }), { hc: isContrast }),
             h('div', { className: 'flex gap-2 items-center flex-wrap' },
-              h('button', { onClick: function() { setIQ({ log: (iq.log || []).concat([{ donors: donors, t: iq.tempK, m: iq.material, st: state, n: discoveryValid?carriers.n:null, p: discoveryValid?carriers.p:null }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-700 text-[0.6875rem] font-bold text-slate-100 border border-slate-600' }, t('stem.semiconductor.log', '📋 Log')),
-              h('button', { onClick: function() { setIQ({ donorLog: 15, intrinsic:false, tempK: 300, material: 'Si', log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-slate-900/70 text-[0.6875rem] font-semibold text-slate-300 border border-slate-700' }, t('stem.semiconductor.reset', '↺ Reset'))
+              h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ donors: donors, t: iq.tempK, m: iq.material, st: state, n: discoveryValid?carriers.n:null, p: discoveryValid?carriers.p:null }]).slice(-8) }); }, className: 'px-2 py-1 rounded bg-slate-700 text-[0.6875rem] font-bold text-slate-100 border border-slate-600' }, t('stem.semiconductor.log', '📋 Log')),
+              h('button', { type: 'button', onClick: function() { setIQ({ donorLog: 15, intrinsic:false, tempK: 300, material: 'Si', log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, className: 'px-2 py-1 rounded bg-slate-900/70 text-[0.6875rem] font-semibold text-slate-300 border border-slate-700' }, t('stem.semiconductor.reset', '↺ Reset'))
             ),
             (iq.log || []).length > 0 && h('div',{className:'semi-study'},h('table',null,
               h('caption',null,'Recent comparisons (up to 8)'),
@@ -6541,7 +6542,7 @@ window.StemLab = window.StemLab || {
             h('textarea', { value: iq.hypothesis || '', onChange: function(e) { var val = e.target.value; var scr = semiScreenSafety(val, onSafetyFlag); setIQ({ hypothesis: val, safetyAlert: scr.crisis ? scr.message : '' }); }, 'aria-label': t('stem.semiconductor.hypothesis_input', 'Semiconductor carrier concentration hypothesis'), placeholder: t('stem.semiconductor.hypothesis_how_does_temperature_affect', 'Hypothesis: How does temperature affect carrier concentration?'),
               className: 'w-full text-[0.75rem] border border-slate-700 bg-slate-950/70 text-slate-100 placeholder:text-slate-400 rounded p-2 font-mono leading-snug', rows: 3 }),
             iq.safetyAlert && h('p', { role: 'alert', className: 'p-2 rounded border-2 border-amber-400 bg-stone-900 text-amber-100 text-xs' }, iq.safetyAlert),
-            !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-900/30 text-[0.6875rem] font-bold text-amber-200 border border-amber-700' }, t('stem.semiconductor.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
+            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-900/30 text-[0.6875rem] font-bold text-amber-200 border border-amber-700' }, t('stem.semiconductor.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
             iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-900/20 border border-amber-700 text-[0.6875rem] text-amber-100 leading-relaxed' },
               h('ul', { className: 'list-disc pl-5 space-y-1' },
                 h('li', null, t('stem.semiconductor.compare_si_and_gaas_at_same_concentrat', 'Compare Si and GaAs at same concentration. Why differ?')),
@@ -6563,7 +6564,7 @@ window.StemLab = window.StemLab || {
       var snapshotLabel = t('stem.semiconductor.snapshot', '\uD83D\uDCF8 Snapshot');
       var snapshotButtonCount = Array.isArray(toolSnapshots) ? toolSnapshots.filter(function(item) { return item && item.tool === 'semiconductor'; }).length : 0;
       if (snapshotButtonCount > 0) snapshotLabel += ' (' + snapshotButtonCount + ')';
-      var snapshotBtn = h('button', { onClick: function() {
+      var snapshotBtn = h('button', { type: 'button', onClick: function() {
           var rows=tab==='explore'?experimentEvidence(d):[];
           var label='Semi: '+(tab==='explore'?getSubtoolLabel(subtool):tab)+(rows.length?' — '+rows.slice(0,2).map(function(row){return row[0]+': '+String(row[1]).slice(0,100);}).join(' · '):' session');
           var entry=semiCapture(Object.assign({},d,{subtool:subtool,mode:tab}),label,rows);

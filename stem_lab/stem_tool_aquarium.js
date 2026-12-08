@@ -907,7 +907,7 @@ window.StemLab = window.StemLab || {
       var changed = exp.changedSetting || (descriptor ? formatFactor(descriptor, exp.value) : String(exp.value));
       var limitations = 'Simplified aquarium model; time is compressed and bacteria start pre-seeded. Shared initial conditions and random streams support a controlled model comparison, not a universal species care rule. Other processes and later biological events can affect the readings.';
       var packet = { schema: 'aquarium-paired-evidence-v1', model: 'aquarium-hour-model/inquiry-v10', habitat: exp.tank, elapsedHours: exp.elapsed, startingModelHour: exp.baseline.simTick || 0, control: original, intervention: changed, prediction: exp.prediction, reflection: exp.reflection || '', limitations: limitations, trial: exp };
-      if (format === 'json') return { extension: 'json', mime: 'application/json', body: JSON.stringify(packet, null, 2) };
+      if (format === 'json') return { extension: 'json', mime: 'application/json;charset=utf-8', body: JSON.stringify(packet, null, 2) };
       if (format === 'csv') {
         var rows = [['trial_hour','model_hour','parameter','unit','baseline','tank_a','tank_b','b_minus_a']];
         exp.series.forEach(function (point) { metrics.forEach(function (m) { var av = point.a[m[0]], bv = point.b[m[0]]; if (Number.isFinite(av) && Number.isFinite(bv)) rows.push([point.hour, (exp.baseline.simTick || 0) + point.hour, m[1], m[2], exp.baseline.waterChem[m[0]], av, bv, Number((bv-av).toFixed(6))]); }); });
@@ -24898,7 +24898,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                 document.body.appendChild(evidenceLink);
                 evidenceLink.click();
                 document.body.removeChild(evidenceLink);
-                setTimeout(function () { URL.revokeObjectURL(evidenceUrl); }, 0);
+                setTimeout(function () { URL.revokeObjectURL(evidenceUrl); }, 1500);
                 if (addToast) addToast('Aquarium evidence exported as ' + safeFormat.toUpperCase() + '.', 'success');
               }
 

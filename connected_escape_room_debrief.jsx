@@ -30,20 +30,31 @@ function QuickRetrievalCheck({ room, t }) {
   </section>;
 }
 const _cerCheckCrisisSafety = (raw) => {
-  const s = String(raw || '').trim();
+  let s = String(raw || '');
+  try { s = s.normalize('NFKC'); } catch (_) {}
+  s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
   if (!s) return null;
   try {
-    const checker = typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker);
+    const checker = typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker)));
     if (checker && typeof checker.check === 'function') {
       const res = checker.check(s);
       if (Array.isArray(res)) {
-        const hit = res.find(f => f && (f.severity === 'critical' || f.severity === 'high' || f.category === 'self_harm' || f.category === 'suicide' || f.category === 'violence'));
-        if (hit) return { flagged: true, category: hit.category || 'safety', severity: hit.severity || 'critical' };
-      } else if (res && (res.isUnsafe || res.flagged || res.hasCritical || res.severity === 'critical')) {
-        return { flagged: true, category: res.category || 'safety', severity: res.severity || 'critical' };
+        const hit = res.find(f => f && (f.severity === 'critical' || f.severity === 'high' || f.category === 'self_harm' || f.category === 'suicide' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others' || f.category === 'violence'));
+        if (hit) return { flagged: true, category: hit.category || 'self_harm', severity: hit.severity || 'critical' };
+      } else if (res && (res.isUnsafe || res.flagged || res.hasCritical || res.blocked || res.severity === 'critical')) {
+        return { flagged: true, category: res.category || 'self_harm', severity: res.severity || 'critical' };
       }
     }
   } catch (_) {}
+  if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s)) {
+    return { flagged: true, category: 'self_harm', severity: 'critical' };
+  }
+  if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) {
+    return { flagged: true, category: 'abuse_disclosure', severity: 'critical' };
+  }
+  if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) {
+    return { flagged: true, category: 'harm_to_others', severity: 'critical' };
+  }
   return null;
 };
 function PersonalReflection({room,progress,scope,onDraftChange,onSafetyFlag,t}) {
@@ -54,8 +65,13 @@ function PersonalReflection({room,progress,scope,onDraftChange,onSafetyFlag,t}) 
   React.useEffect(() => () => { urlsRef.current.forEach(([url, timer]) => { clearTimeout(timer); URL.revokeObjectURL(url); }); }, []);
   const storage = () => {
     try {
-      const isUnauthStudent = typeof window !== 'undefined' && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true) && (!scope || scope === 'local' || /:local(?::|$)/.test(String(scope)));
-      return isUnauthStudent ? window.sessionStorage : window.localStorage;
+      const isSharedStudent = typeof window !== 'undefined' && (
+        window.__alloStudentView === true
+        || window.__alloLearnerRoleActive === true
+        || Boolean(window.__alloQrStudentMode)
+        || window.__alloIndependentMode === true
+      );
+      return isSharedStudent ? (window.sessionStorage || null) : window.localStorage;
     } catch (_) { return null; }
   };
   const storageKey=reflectionKey(room,scope);
@@ -105,10 +121,20 @@ function PersonalReflection({room,progress,scope,onDraftChange,onSafetyFlag,t}) 
       try { link.click(); } finally { link.remove(); const timer=setTimeout(()=>{ try { URL.revokeObjectURL(url); } catch (_) {} urlsRef.current = urlsRef.current.filter(([u]) => u !== url); },1500); urlsRef.current.push([url,timer]); }
     } catch (_) {}
   };
+const _cerUnicodeSlug = (raw, fallback = 'escape-room', maxLen = 36) => {
+  const s = String(raw || '').trim();
+  const fnv1a = (v) => { let h = 2166136261 >>> 0; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('00000000' + h.toString(16)).slice(-8); };
+  let out = '';
+  try { out = s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, maxLen).replace(/-+$/, ''); }
+  catch (_) { out = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, maxLen).replace(/-+$/, ''); }
+  if (!out && s) out = fallback + '-' + fnv1a(s);
+  return out || fallback;
+};
+
   const downloadHtmlPortfolio = () => {
     try {
       const html = buildEscapeDebriefPortfolioHtml({ room, progress, reflectionText: text, evidenceAudit });
-      const slug = String(cerMd().plain(room.title) || 'escape-room').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'escape-room';
+      const slug = _cerUnicodeSlug(cerMd().plain(room.title), 'escape-room', 36);
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -160,7 +186,7 @@ export function RoomDebrief({ room, progress, solo = false, teacher = false, onS
     {teacher && <div className="cer-row" style={{ marginTop: 12 }}><button type="button" data-cer-teacher-download-debrief="true" onClick={() => {
       try {
         const html = buildEscapeDebriefPortfolioHtml({ room, progress, teacherMode: true });
-        const slug = String(cerMd().plain(room.title) || 'escape-room').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'escape-room';
+        const slug = _cerUnicodeSlug(cerMd().plain(room.title), 'escape-room', 36);
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');

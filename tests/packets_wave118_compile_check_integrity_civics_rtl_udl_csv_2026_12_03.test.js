@@ -220,7 +220,7 @@ describe('Wave 118: Compile Activity Check-Mode & Docx Parity, Civics ES+VI+AR R
   });
 
   it('upgrades oer_civics_branches_g68 to ES+VI+AR (RTL) for 44/50 RTL kits and advertises Arabic/RTL in the Starter Pack search placeholder', () => {
-    expect(SP.PACKS.length).toBe(64);
+    expect(SP.PACKS.length).toBe(65);
     const civ = SP.packById('oer_civics_branches_g68');
     expect(civ.buildConfig.homeLanguages).toEqual(['es', 'vi', 'ar']);
     for (const term of ['Legislative', 'Executive', 'Judicial', 'Constitution', 'Veto', 'Congress']) {
@@ -230,7 +230,7 @@ describe('Wave 118: Compile Activity Check-Mode & Docx Parity, Civics ES+VI+AR R
     }
 
     const rtlPacks = SP.filterPacks({ query: 'rtl' });
-    expect(rtlPacks.length).toBe(44);
+    expect(rtlPacks.length).toBe(45);
     expect(rtlPacks.some((p) => p.id === 'oer_civics_branches_g68')).toBe(true);
 
     const { d } = mountPage('packets-packs.html');

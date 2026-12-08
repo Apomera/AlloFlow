@@ -32,6 +32,7 @@ function fixture(extra = {}) {
     guidedStep: 0, guidedSelectedIds: null, guidedCompletedIds: [],
     resetGuidedProgress: vi.fn(), setGuidedSelectedIds: vi.fn(), setGuidedStep: vi.fn(),
     setGuidedMode: vi.fn(), setShowSetupPathMenu: vi.fn(), setShowWizard: vi.fn(), addToast: vi.fn(),
+    lessonMapMode: false, onToggleLessonMap: vi.fn(),
     t: () => '', ...extra,
   };
   const api = new Function(...Object.keys(ctx), handlers + '\nreturn { canUseTeacherGuidedMode, _guidedHasProgress, startGuidedModeFromHeader, restartGuidedModeFromHeader };')(...Object.values(ctx));
@@ -73,5 +74,32 @@ describe('header Guided entry belongs only to the ordinary Teacher workspace', (
     expect(ctx.setGuidedMode).toHaveBeenCalledWith(true);
     api.restartGuidedModeFromHeader();
     expect(ctx.resetGuidedProgress).toHaveBeenCalledTimes(1);
+  });
+  // The Lesson Map hides the sidebar, and the Guided banner lives in the sidebar.
+  // Starting Guided Mode from the map used to show a toast and nothing else.
+  it.each([
+    ['a fresh start', {}, 'startGuidedModeFromHeader'],
+    ['a resume', { guidedStep: 2, guidedSelectedIds: ['source-input', 'analysis'] }, 'startGuidedModeFromHeader'],
+    ['a restart', { guidedStep: 2, guidedSelectedIds: ['source-input', 'analysis'] }, 'restartGuidedModeFromHeader'],
+  ])('leaves the Lesson Map once on %s', (_, state, action) => {
+    const { ctx, api } = fixture({ ...state, lessonMapMode: true });
+    api[action]();
+    expect(ctx.setGuidedMode).toHaveBeenCalledWith(true);
+    expect(ctx.onToggleLessonMap).toHaveBeenCalledTimes(1);
+  });
+  it('does not touch the Lesson Map toggle when the map is already off', () => {
+    const { ctx, api } = fixture({ guidedStep: 2, guidedSelectedIds: ['source-input', 'analysis'] });
+    api.startGuidedModeFromHeader(); api.restartGuidedModeFromHeader();
+    expect(ctx.onToggleLessonMap).not.toHaveBeenCalled();
+  });
+  it('still starts Guided Mode on a host that passes no Lesson Map toggle', () => {
+    const { ctx, api } = fixture({ lessonMapMode: true, onToggleLessonMap: null });
+    expect(() => api.startGuidedModeFromHeader()).not.toThrow();
+    expect(ctx.setGuidedMode).toHaveBeenCalledWith(true);
+  });
+  it('does not leave the Lesson Map for a role that cannot use Guided Mode', () => {
+    const { ctx, api } = fixture({ isParentMode: true, lessonMapMode: true });
+    api.startGuidedModeFromHeader(); api.restartGuidedModeFromHeader();
+    expect(ctx.onToggleLessonMap).not.toHaveBeenCalled();
   });
 });

@@ -113,6 +113,25 @@
   // ── Consent ──
   // ══════════════════════════════════════════════════════════════
 
+  window.SelHub.isAiUsable = function(kind, fn) {
+    try {
+      if (typeof fn !== 'function') return false;
+      if (fn._alloQrBlocked === true) return false;
+      if (typeof window !== 'undefined') {
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+        var qm = window.__alloQrStudentMode;
+        if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false;
+        var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false;
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind || 'text')))) return false;
+        if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable(kind || 'text', fn)) return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
   window.SelHub.hasCoachConsent = function() { return _consentGiven; };
   window.SelHub.giveCoachConsent = function() { _consentGiven = true; };
 
@@ -776,8 +795,47 @@
     }
   }
 
+  function _injectSelBrandIntoPrintHtml(rawHtml, opts) {
+    var s = String(rawHtml || '');
+    if (!s || (opts && opts.brandProfile === false)) return s;
+    try {
+      var BP = window.AlloModules && window.AlloModules.BrandProfile;
+      if (!BP) return s;
+      var bp = (opts && opts.brandProfile && typeof opts.brandProfile === 'object')
+        ? opts.brandProfile
+        : (typeof BP.getActiveBrandProfile === 'function' ? BP.getActiveBrandProfile() : null);
+      if (!bp) return s;
+      var headerHtml = (typeof BP.brandProfileToHeaderHTML === 'function' && s.indexOf('class="brand-header"') === -1)
+        ? String(BP.brandProfileToHeaderHTML(bp) || '') : '';
+      var footerHtml = (typeof BP.brandProfileToFooterHTML === 'function' && s.indexOf('class="brand-footer"') === -1)
+        ? String(BP.brandProfileToFooterHTML(bp) || '') : '';
+      if (!headerHtml && !footerHtml) return s;
+      if (headerHtml.indexOf('<img') !== -1) {
+        s = s.replace(
+          /(<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=["'])([^"']+)(["'])/i,
+          function(m, p1, csp, p3) {
+            if (/\bimg-src\b/i.test(csp)) return m;
+            return p1 + csp.replace(/;\s*$/, '') + '; img-src data:;' + p3;
+          }
+        );
+      }
+      var brandCss = '<style data-allo-sel-brand="1">.brand-header{display:flex;align-items:center;gap:12px;border-bottom:2px solid #cbd5e1;padding-bottom:10px;margin-bottom:16px;font-size:13px;font-weight:700;color:#1e293b}.brand-header img{max-height:40px;width:auto;object-fit:contain}.brand-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #cbd5e1;margin-top:20px;padding-top:8px;font-size:11px;color:#475569}</style>';
+      if (/<\/head>/i.test(s)) s = s.replace(/<\/head>/i, brandCss + '</head>');
+      if (headerHtml) {
+        if (/<body\b[^>]*>/i.test(s)) s = s.replace(/<body\b[^>]*>/i, function(m) { return m + headerHtml; });
+        else s = headerHtml + s;
+      }
+      if (footerHtml) {
+        if (/<\/body>/i.test(s)) s = s.replace(/<\/body>/i, footerHtml + '</body>');
+        else s = s + footerHtml;
+      }
+    } catch (_) {}
+    return s;
+  }
+
   window.SelHub.openSafePrintHtml = function(html, fallbackFilename, opts) {
     opts = opts || {};
+    var brandedHtml = _injectSelBrandIntoPrintHtml(html, opts);
     var features = opts.features || 'width=800,height=920';
     var w = null;
     try { w = window.open('', '_blank', features); } catch (_) { w = null; }
@@ -785,7 +843,7 @@
       try { w.opener = null; } catch (_) {}
       try {
         w.document.open();
-        w.document.write(String(html || ''));
+        w.document.write(brandedHtml);
         w.document.close();
         try {
           var printBtn = w.document.getElementById('sel-print-now');
@@ -801,11 +859,11 @@
         return { opened: true, downloaded: false };
       } catch (writeErr) {
         try { w.close(); } catch (_) {}
-        var dlAfterErr = _downloadPrintHtmlFallback(html, fallbackFilename);
+        var dlAfterErr = _downloadPrintHtmlFallback(brandedHtml, fallbackFilename);
         return { opened: false, downloaded: dlAfterErr, error: writeErr };
       }
     }
-    var downloaded = _downloadPrintHtmlFallback(html, fallbackFilename);
+    var downloaded = _downloadPrintHtmlFallback(brandedHtml, fallbackFilename);
     return { opened: false, downloaded: downloaded };
   };
 
@@ -840,7 +898,7 @@
     var generatedLabel = _sT('sel.safety.print_generated', 'Generated');
     var titleText = opts.title || _sT('sel.safety.print_title_default', 'Print');
 
-    var html = '<!DOCTYPE html><html lang="' + _esc(docLang) + '" dir="' + _esc(docDir) + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + _esc(titleText) + '</title>'
+    var html = '<!DOCTYPE html><html lang="' + _esc(docLang) + '" dir="' + _esc(docDir) + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + _esc(titleText) + '</title>'
       + '<style>'
       + ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
       + '@page{margin:16mm}'
@@ -867,7 +925,8 @@
     var fallbackSlug = String(opts.filename || titleText || 'sel-document').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'sel-document';
     var res = window.SelHub.openSafePrintHtml(html, (opts.confidential ? 'CONFIDENTIAL-' : '') + fallbackSlug + '.html', {
       features: 'width=760,height=920',
-      autoPrint: true
+      autoPrint: true,
+      brandProfile: opts.brandProfile
     });
     if (!res.opened) {
       if (res.downloaded) {
@@ -875,6 +934,69 @@
       } else {
         _showPrintPopupAlert(_sT('sel.safety.print_popup_blocked', 'Please allow pop-ups to print this document, then select Print again.'));
       }
+    }
+  };
+
+  window.SelHub.printCurrentPage = function(fallbackTitle) {
+    try {
+      if (!_isCanvasHost() && typeof window !== 'undefined' && typeof window.print === 'function') {
+        window.print();
+        return true;
+      }
+    } catch (_) {}
+    try {
+      var root = (typeof document !== 'undefined')
+        ? (document.querySelector('[data-sel-tool-root], [data-sel-hub-tool], [role="dialog"] main, main') || document.body)
+        : null;
+      var text = root ? String(root.innerText || root.textContent || '').trim() : '';
+      var lines = text ? text.split(/\n+/).map(function(s) { return s.trim(); }).filter(Boolean).slice(0, 120) : [];
+      window.SelHub.printDoc({
+        title: fallbackTitle || (typeof document !== 'undefined' && document.title) || 'SEL Hub Reflection',
+        sections: [{ heading: fallbackTitle || 'Summary', paragraphs: lines.length ? lines : ['(printed from SEL Hub)'] }]
+      });
+      return true;
+    } catch (_) {
+      try { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } catch (__) {}
+      return false;
+    }
+  };
+
+  window.SelHub.speakFallback = function(text, opts) {
+    opts = opts || {};
+    try {
+      if (typeof window === 'undefined') return false;
+      if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return false;
+      if (window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return false;
+      if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return false;
+      if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return false;
+      try {
+        var rawCfg = window.localStorage && window.localStorage.getItem('alloflow_ai_config');
+        if (rawCfg) {
+          var cfg = JSON.parse(rawCfg, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+          if (cfg && cfg.ttsProvider === 'off') return false;
+        }
+      } catch (_) {}
+      var synth = window.speechSynthesis;
+      var phrase = String(text == null ? '' : text).trim();
+      if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) return false;
+      var u = new SpeechSynthesisUtterance(phrase);
+      var rawLang = opts.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+      u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(rawLang)) ? String(rawLang) : 'en';
+      var rateIn = Number(opts.rate) > 0 ? Number(opts.rate) : (Number(window.__alloPlaybackRate) > 0 ? Number(window.__alloPlaybackRate) : 1);
+      u.rate = Math.max(0.5, Math.min(2, rateIn));
+      if (typeof opts.pitch === 'number' && isFinite(opts.pitch)) u.pitch = Math.max(0.5, Math.min(2, opts.pitch));
+      if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) {
+        u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+      } else if (typeof opts.volume === 'number' && isFinite(opts.volume)) {
+        u.volume = Math.max(0, Math.min(1, opts.volume));
+      }
+      if (typeof opts.onend === 'function') u.onend = opts.onend;
+      if (typeof opts.onerror === 'function') u.onerror = opts.onerror;
+      if (opts.cancel !== false && typeof synth.cancel === 'function') synth.cancel();
+      synth.speak(u);
+      return true;
+    } catch (_) {
+      return false;
     }
   };
 

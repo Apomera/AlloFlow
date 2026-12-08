@@ -79,7 +79,9 @@ describe('the Packets Present page uses the shared setup', () => {
     const mount = SCRIPT.indexOf('controller = wp.mount(host, {');
     expect(start).toBeGreaterThan(0);
     expect(mount).toBeGreaterThan(start);
-    expect(SCRIPT).toContain("if (!(root.AlloModules && root.AlloModules.AnnotationSuite) && annoAssets && typeof annoAssets.run === 'function') {");
+    // 2026-12-07: the same guard, written with the page's isFn helper since 2026-11-29.
+    expect(SCRIPT).toContain("if (!(root.AlloModules && root.AlloModules.AnnotationSuite) && annoAssets && isFn(annoAssets.run)) {");
+    expect(SCRIPT).toContain("function isFn(f) { return typeof f === 'function'; }");
     expect(SCRIPT).not.toMatch(/\beval\s*\(|new\s+Function/);
   });
 

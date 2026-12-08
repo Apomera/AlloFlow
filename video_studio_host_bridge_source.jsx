@@ -20,10 +20,12 @@ const _videoStudioReducedMotion = () => (
 );
 const _videoStudioAiTextUsable = (callGemini) => {
   if (typeof window !== 'undefined') {
+    const _qrMode = window.__alloQrStudentMode;
+    const _qrBlocked = _qrMode === true || (_qrMode && typeof _qrMode === 'object' && (_qrMode.active === true || _qrMode.aiEnabled === false || _qrMode.allowAi === false || _qrMode.aiDisabled === true || _qrMode.aiPolicy === 'off'));
     if (
       window.__alloStudentAiDisabled === true ||
       window.__alloAiSecretsLocked === true ||
-      window.__alloQrStudentMode === true ||
+      _qrBlocked ||
       window._alloQrBlocked === true ||
       window.__alloOfflineOnly === true ||
       window.hideStudentAiFeatures === true ||

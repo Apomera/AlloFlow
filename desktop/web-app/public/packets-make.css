@@ -43,6 +43,8 @@
 .mix-field .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin: 0; }
 .mix-field .row .radio { margin: 0; }
 .mix-field .hint { display: block; margin-top: 0.25rem; }
+/* 2026-12-07: the line under the help choices that says how many chosen activities the teaching on a miss works with. */
+.help-applies { margin: 0.5rem 0 0; max-width: 38rem; font-weight: 600; }
 
 /* 2026-11-21: compact checkbox pills for Sound patterns and multi-level selection in step 2. */
 .stage-pick-field { margin-top: 1.5rem; }

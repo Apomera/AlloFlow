@@ -643,59 +643,107 @@ function lastToken(line) {
 }
 
 function wrapUntaggedPrefix(content) {
-  let markIdx = -1;
-  for (const token of ['BDC', 'BMC']) {
-    const idx = content.indexOf(token);
-    if (idx >= 0 && (markIdx < 0 || idx < markIdx)) markIdx = idx;
-  }
-  if (markIdx < 0) return null;
-  const lineStart = content.lastIndexOf('\n', markIdx) + 1;
-  const prefix = content.slice(0, lineStart);
-  const rest = content.slice(lineStart);
+  // Wrap any unmarked painting operations outside marked-content sequences
+  // (BDC/BMC ... EMC) — covering both the untagged prefix AND mid-stream/trailing
+  // gaps where Chromium Skia emits unmarked form controls (<select> text,
+  // whitespace glyphs between <label> and <input>/<textarea>, or borders).
+  if (!/(?:^|[\s>])(?:BDC|BMC)\b/.test(content)) return null;
 
-  const lines = prefix.split('\n');
+  const lines = content.split('\n');
   const out = [];
-  let depth = 0;
-  let groupStart = -1;
-  let groupPaints = false;
+  let mcDepth = 0;
+  let btStart = -1;
+  let btPaints = false;
+  const qStack = [];
   let changed = false;
+
+  const markAncestorsHasMc = () => {
+    for (let i = 0; i < qStack.length; i += 1) qStack[i].hasMc = true;
+  };
+
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed === 'q') {
-      if (depth === 0) {
-        groupStart = out.length;
-        groupPaints = false;
+    const isMcOpen = /(?:^|[\s>])(?:BDC|BMC)\s*$/.test(trimmed);
+    const isMcClose = trimmed === 'EMC';
+
+    if (isMcOpen) {
+      mcDepth += 1;
+      markAncestorsHasMc();
+      if (btStart >= 0) {
+        btStart = -1;
+        btPaints = false;
       }
-      depth += 1;
+      out.push(line);
+      continue;
+    }
+    if (isMcClose) {
+      mcDepth = Math.max(0, mcDepth - 1);
+      out.push(line);
+      continue;
+    }
+
+    if (mcDepth > 0) {
+      out.push(line);
+      continue;
+    }
+
+    // Outside any marked-content sequence (mcDepth === 0):
+    if (trimmed === 'q') {
+      qStack.push({ startIdx: out.length, paints: false, hasMc: false });
       out.push(line);
       continue;
     }
     if (trimmed === 'Q') {
-      depth -= 1;
       out.push(line);
-      if (depth === 0 && groupStart >= 0) {
-        if (groupPaints) {
-          out.splice(groupStart, 0, '/Artifact BMC');
+      if (qStack.length) {
+        const frame = qStack.pop();
+        if (frame.paints && !frame.hasMc) {
+          out.splice(frame.startIdx, 0, '/Artifact BMC');
           out.push('EMC');
           changed = true;
+          markAncestorsHasMc();
         }
-        groupStart = -1;
       }
       continue;
     }
+    if (trimmed === 'BT') {
+      btStart = out.length;
+      btPaints = false;
+      out.push(line);
+      continue;
+    }
+    if (trimmed === 'ET') {
+      out.push(line);
+      if (btStart >= 0) {
+        if (btPaints) {
+          out.splice(btStart, 0, '/Artifact BMC');
+          out.push('EMC');
+          changed = true;
+          markAncestorsHasMc();
+        }
+        btStart = -1;
+        btPaints = false;
+      }
+      continue;
+    }
+
     out.push(line);
     if (trimmed && PAINTING_OPS.has(lastToken(trimmed))) {
-      if (depth > 0) {
-        groupPaints = true;
+      if (btStart >= 0) {
+        btPaints = true;
+      } else if (qStack.length && !qStack[qStack.length - 1].hasMc) {
+        qStack[qStack.length - 1].paints = true;
       } else {
         out.splice(out.length - 1, 0, '/Artifact BMC');
         out.push('EMC');
         changed = true;
+        markAncestorsHasMc();
       }
     }
   }
+
   if (!changed) return null;
-  return out.join('\n') + rest;
+  return out.join('\n');
 }
 
 /**
@@ -867,6 +915,7 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
   const contentNums = new Set();
   const toUnicodeNums = new Set();
   const pageStructParents = new Map();
+  const pageToContentNums = new Map();
   for (const [objNum, span] of objectSpans) {
     const body = text.slice(span.start, span.end);
     const tuRef = /\/ToUnicode\s+(\d+)\s+0\s+R\b/.exec(body);
@@ -874,41 +923,65 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     if (!/\/Type\s*\/Page\b/.test(body) || /\/Type\s*\/Pages\b/.test(body)) continue;
     const spMatch = /\/StructParents\s+(\d+)\b/.exec(body);
     if (spMatch) pageStructParents.set(objNum, Number(spMatch[1]));
+    const pageStreams = [];
     const direct = /\/Contents\s+(\d+)\s+0\s+R/.exec(body);
     if (direct) {
-      contentNums.add(Number(direct[1]));
+      const sNum = Number(direct[1]);
+      contentNums.add(sNum);
+      pageStreams.push(sNum);
+      pageToContentNums.set(objNum, pageStreams);
       continue;
     }
     const array = /\/Contents\s*\[([^\]]*)\]/.exec(body);
     if (array) {
-      for (const ref of array[1].matchAll(/(\d+)\s+0\s+R/g)) contentNums.add(Number(ref[1]));
+      for (const ref of array[1].matchAll(/(\d+)\s+0\s+R/g)) {
+        const sNum = Number(ref[1]);
+        contentNums.add(sNum);
+        pageStreams.push(sNum);
+      }
+      if (pageStreams.length) pageToContentNums.set(objNum, pageStreams);
     }
   }
   if (!contentNums.size) throw new Error('Finalize found no page content streams.');
 
-  let wrappedStreams = 0;
-  for (const num of contentNums) {
+  const inflatedContentStreams = new Map();
+  const readInflatedStream = (num) => {
+    if (inflatedContentStreams.has(num)) return inflatedContentStreams.get(num);
     const span = objectSpans.get(num);
-    if (!span) throw new Error(`Finalize could not locate content stream object ${num}.`);
+    if (!span) return null;
     const body = text.slice(span.start, span.end);
-    if (!/\/Filter\s*\/FlateDecode\b/.test(body)) continue;
+    if (!/\/Filter\s*\/FlateDecode\b/.test(body)) return null;
     const streamIdx = body.indexOf('stream');
-    if (streamIdx < 0) continue;
+    if (streamIdx < 0) return null;
     let dataStart = streamIdx + 'stream'.length;
     if (body[dataStart] === '\r') dataStart += 1;
     if (body[dataStart] === '\n') dataStart += 1;
     const dataEnd = body.lastIndexOf('endstream');
-    if (dataEnd < 0) continue;
+    if (dataEnd < 0) return null;
     const raw = original.subarray(span.start + dataStart, span.start + dataEnd);
     const inflated = zlib.inflateSync(raw, { maxOutputLength: 64 * 1024 * 1024 }).toString('latin1');
-    const rewritten = wrapUntaggedPrefix(inflated);
-    if (rewritten === null) continue;
-    const deflated = zlib.deflateSync(Buffer.from(rewritten, 'latin1'));
+    inflatedContentStreams.set(num, inflated);
+    return inflated;
+  };
+  const writeInflatedStream = (num, newContent) => {
+    inflatedContentStreams.set(num, newContent);
+    const deflated = zlib.deflateSync(Buffer.from(newContent, 'latin1'));
     setReplacement(num, Buffer.concat([
       Buffer.from(`${num} 0 obj\n<</Filter /FlateDecode /Length ${deflated.length}>>\nstream\n`, 'latin1'),
       deflated,
       Buffer.from('\nendstream\nendobj\n', 'latin1'),
     ]));
+  };
+
+  let wrappedStreams = 0;
+  for (const num of contentNums) {
+    const span = objectSpans.get(num);
+    if (!span) throw new Error(`Finalize could not locate content stream object ${num}.`);
+    const inflated = readInflatedStream(num);
+    if (inflated === null) continue;
+    const rewritten = wrapUntaggedPrefix(inflated);
+    if (rewritten === null) continue;
+    writeInflatedStream(num, rewritten);
     wrappedStreams += 1;
   }
 
@@ -1031,6 +1104,65 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     const found = /\/S\s*\/(\w+)/.exec(src);
     return found ? found[1] : null;
   };
+  // Normalize invalid /NonStruct or /Div direct children inside /L (e.g., <ol><li> inside
+  // role="doc-endnotes") to /LI so both ISO 14289-1 §7.2-19 and ISO 32005 Table 5 (<L>) pass,
+  // and so the immediately following /LI -> /LBody normalizer wraps their body cleanly.
+  let listItemsNormalized = 0;
+  let listNumberingAdded = 0;
+  for (const [num] of objectSpans) {
+    const body = getObjectText(num);
+    if (!/\/S\s*\/L\b/.test(body)) continue;
+    const childRefs = [];
+    const arrayKids = /\/K\s*\[([^\]]*)\]/.exec(body);
+    if (arrayKids) {
+      if (arrayKids[1].includes('<<')) continue;
+      for (const m of arrayKids[1].matchAll(/(\d+)\s+0\s+R/g)) childRefs.push(Number(m[1]));
+    } else {
+      const singleRef = /\/K\s+(\d+)\s+0\s+R\b/.exec(body);
+      if (singleRef) childRefs.push(Number(singleRef[1]));
+    }
+    let hasLblChild = false;
+    for (const childRef of childRefs) {
+      let childType = structTypeOf(childRef);
+      if (childType === 'NonStruct' || childType === 'Div') {
+        const childBody = getObjectText(childRef);
+        if (childBody) {
+          setReplacement(childRef, Buffer.from(childBody.replace(/\/S\s*\/(?:NonStruct|Div)\b/, '/S /LI') + '\n', 'latin1'));
+          listItemsNormalized += 1;
+          childType = 'LI';
+        }
+      }
+      if (childType === 'LI' && !hasLblChild) {
+        const liBody = getObjectText(childRef);
+        const liArr = /\/K\s*\[([^\]]*)\]/.exec(liBody || '');
+        const liRefs = liArr
+          ? [...liArr[1].matchAll(/(\d+)\s+0\s+R/g)].map((m) => Number(m[1]))
+          : (() => { const sr = /\/K\s+(\d+)\s+0\s+R\b/.exec(liBody || ''); return sr ? [Number(sr[1])] : []; })();
+        if (liRefs.some((r) => structTypeOf(r) === 'Lbl')) hasLblChild = true;
+      }
+    }
+    // ISO 14289-2:2024 Clause 8.2.5.25: when /LI children carry /Lbl elements,
+    // the parent /L must specify a non-None /ListNumbering attribute.
+    if (hasLblChild) {
+      const curLBody = getObjectText(num);
+      if (/\/ListNumbering\s*\/None\b/.test(curLBody)) {
+        setReplacement(num, Buffer.from(curLBody.replace(/\/ListNumbering\s*\/None\b/, '/ListNumbering /Decimal') + '\n', 'latin1'));
+        listNumberingAdded += 1;
+      } else if (!/\/ListNumbering\b/.test(curLBody)) {
+        let updatedL;
+        if (/\/A\s*\[/.test(curLBody)) {
+          updatedL = curLBody.replace(/\/A\s*\[/, '/A [<</O /List /ListNumbering /Decimal>> ');
+        } else if (/\/A\s*<<[\s\S]*?>>/.test(curLBody)) {
+          updatedL = curLBody.replace(/\/A\s*(<<[\s\S]*?>>)/, '/A [$1 <</O /List /ListNumbering /Decimal>>]');
+        } else {
+          updatedL = curLBody.replace(/\/S\s*\/L\b/, '/S /L\n/A [<</O /List /ListNumbering /Decimal>>]');
+        }
+        setReplacement(num, Buffer.from(updatedL + '\n', 'latin1'));
+        listNumberingAdded += 1;
+      }
+    }
+  }
+
   const movedMcids = [];
   for (const [num] of objectSpans) {
     const body = getObjectText(num);
@@ -1111,109 +1243,117 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     }
   }
 
-  // Keep /ParentTree synchronized with direct integer MCIDs moved from /LI into synthesized /LBody (ISO 32000-1 §14.7.4.4).
-  if (movedMcids.length && structNum !== null) {
+  // Reusable helper to synchronize /ParentTree when MCIDs are re-parented (e.g. /LI -> /LBody)
+  // or detached as /Artifact (e.g. graphics-only CSS table borders on /Table in PDF/UA-2).
+  const applyParentTreeMoves = (movesList) => {
+    if (!movesList.length || structNum === null) return;
     const movesByStructParents = new Map();
-    for (const move of movedMcids) {
+    for (const move of movesList) {
       const spKey = pageStructParents.get(move.pgNum);
       if (spKey === undefined) continue;
       if (!movesByStructParents.has(spKey)) movesByStructParents.set(spKey, []);
       movesByStructParents.get(spKey).push(move);
     }
-    if (movesByStructParents.size) {
-      const patchMcidArrayText = (arrText, moves) => {
-        const entries = [];
-        const entryRe = /(\d+\s+0\s+R|\bnull\b)/g;
-        let em;
-        while ((em = entryRe.exec(arrText)) !== null) entries.push(em[1]);
-        let changed = false;
-        for (const move of moves) {
-          const fromRef = `${move.liNum} 0 R`;
-          const toRef = `${move.bodyNum} 0 R`;
-          for (const mcid of move.mcids) {
-            if (mcid >= 0 && mcid < entries.length && entries[mcid] === fromRef) {
-              entries[mcid] = toRef;
-              changed = true;
-            }
+    if (!movesByStructParents.size) return;
+    const patchMcidArrayText = (arrText, moves) => {
+      const entries = [];
+      const entryRe = /(\d+\s+0\s+R|\bnull\b)/g;
+      let em;
+      while ((em = entryRe.exec(arrText)) !== null) entries.push(em[1]);
+      let changed = false;
+      for (const move of moves) {
+        const fromRef = `${move.liNum} 0 R`;
+        const toRef = move.toRef !== undefined ? move.toRef : `${move.bodyNum} 0 R`;
+        for (const mcid of move.mcids) {
+          if (mcid >= 0 && mcid < entries.length && entries[mcid] === fromRef) {
+            entries[mcid] = toRef;
+            changed = true;
           }
         }
-        return changed ? entries.join(' ') : null;
-      };
-      const structSource = getObjectText(structNum);
-      const ptRef = /\/ParentTree\s+(\d+)\s+0\s+R\b/.exec(structSource);
-      const queue = ptRef ? [Number(ptRef[1])] : [];
-      const visited = new Set();
-      while (queue.length) {
-        const nodeNum = queue.shift();
-        if (visited.has(nodeNum)) continue;
-        visited.add(nodeNum);
-        let nodeText = getObjectText(nodeNum);
-        if (!nodeText) continue;
-        const kidsM = /\/Kids\s*\[([^\]]*)\]/.exec(nodeText);
-        if (kidsM) {
-          for (const km of kidsM[1].matchAll(/(\d+)\s+0\s+R/g)) queue.push(Number(km[1]));
+      }
+      return changed ? entries.join(' ') : null;
+    };
+    const structSource = getObjectText(structNum);
+    const ptRef = /\/ParentTree\s+(\d+)\s+0\s+R\b/.exec(structSource);
+    const queue = ptRef ? [Number(ptRef[1])] : [];
+    const visited = new Set();
+    while (queue.length) {
+      const nodeNum = queue.shift();
+      if (visited.has(nodeNum)) continue;
+      visited.add(nodeNum);
+      let nodeText = getObjectText(nodeNum);
+      if (!nodeText) continue;
+      const kidsM = /\/Kids\s*\[([^\]]*)\]/.exec(nodeText);
+      if (kidsM) {
+        for (const km of kidsM[1].matchAll(/(\d+)\s+0\s+R/g)) queue.push(Number(km[1]));
+      }
+      const numsIdx = nodeText.search(/\/Nums\s*\[/);
+      if (numsIdx < 0) continue;
+      const openBracket = nodeText.indexOf('[', numsIdx);
+      if (openBracket < 0) continue;
+      let depth = 0;
+      let closeBracket = -1;
+      for (let ci = openBracket; ci < nodeText.length; ci += 1) {
+        if (nodeText[ci] === '[') depth += 1;
+        else if (nodeText[ci] === ']') {
+          depth -= 1;
+          if (depth === 0) { closeBracket = ci; break; }
         }
-        const numsIdx = nodeText.search(/\/Nums\s*\[/);
-        if (numsIdx < 0) continue;
-        const openBracket = nodeText.indexOf('[', numsIdx);
-        if (openBracket < 0) continue;
-        let depth = 0;
-        let closeBracket = -1;
-        for (let ci = openBracket; ci < nodeText.length; ci += 1) {
-          if (nodeText[ci] === '[') depth += 1;
-          else if (nodeText[ci] === ']') {
-            depth -= 1;
-            if (depth === 0) { closeBracket = ci; break; }
-          }
-        }
-        if (closeBracket < 0) continue;
-        const numsInner = nodeText.slice(openBracket + 1, closeBracket);
-        const pairRe = /(\d+)\s+(?:(\d+)\s+0\s+R|\[([^\]]*)\])/g;
-        let nodeChanged = false;
-        const updatedNumsInner = numsInner.replace(pairRe, (full, keyStr, refStr, inlineArr) => {
-          const spKey = Number(keyStr);
-          const moves = movesByStructParents.get(spKey);
-          if (!moves) return full;
-          if (refStr !== undefined) {
-            const arrNum = Number(refStr);
-            const arrObjText = getObjectText(arrNum);
-            const arrMatch = /\[([^\]]*)\]/.exec(arrObjText);
-            if (arrMatch) {
-              const patched = patchMcidArrayText(arrMatch[1], moves);
-              if (patched !== null) {
-                setReplacement(arrNum, Buffer.from(arrObjText.replace(/\[[^\]]*\]/, `[${patched}]`) + '\n', 'latin1'));
-              }
-            }
-            return full;
-          }
-          if (inlineArr !== undefined) {
-            const patched = patchMcidArrayText(inlineArr, moves);
+      }
+      if (closeBracket < 0) continue;
+      const numsInner = nodeText.slice(openBracket + 1, closeBracket);
+      const pairRe = /(\d+)\s+(?:(\d+)\s+0\s+R|\[([^\]]*)\])/g;
+      let nodeChanged = false;
+      const updatedNumsInner = numsInner.replace(pairRe, (full, keyStr, refStr, inlineArr) => {
+        const spKey = Number(keyStr);
+        const moves = movesByStructParents.get(spKey);
+        if (!moves) return full;
+        if (refStr !== undefined) {
+          const arrNum = Number(refStr);
+          const arrObjText = getObjectText(arrNum);
+          const arrMatch = /\[([^\]]*)\]/.exec(arrObjText);
+          if (arrMatch) {
+            const patched = patchMcidArrayText(arrMatch[1], moves);
             if (patched !== null) {
-              nodeChanged = true;
-              return `${keyStr} [${patched}]`;
+              setReplacement(arrNum, Buffer.from(arrObjText.replace(/\[[^\]]*\]/, `[${patched}]`) + '\n', 'latin1'));
             }
           }
           return full;
-        });
-        if (nodeChanged) {
-          nodeText = nodeText.slice(0, openBracket + 1) + updatedNumsInner + nodeText.slice(closeBracket);
-          setReplacement(nodeNum, Buffer.from(nodeText + '\n', 'latin1'));
         }
+        if (inlineArr !== undefined) {
+          const patched = patchMcidArrayText(inlineArr, moves);
+          if (patched !== null) {
+            nodeChanged = true;
+            return `${keyStr} [${patched}]`;
+          }
+        }
+        return full;
+      });
+      if (nodeChanged) {
+        nodeText = nodeText.slice(0, openBracket + 1) + updatedNumsInner + nodeText.slice(closeBracket);
+        setReplacement(nodeNum, Buffer.from(nodeText + '\n', 'latin1'));
       }
     }
-  }
+  };
+  applyParentTreeMoves(movedMcids);
 
   /*
-   * PDF/UA-1 clause 7.3-1: every /Figure StructElem must carry /Alt or /ActualText.
-   * For standard HTML <figure><img alt="..."><figcaption>...</figcaption></figure>,
-   * Chromium emits an inner /Figure WITH /Alt wrapped inside an outer /Figure
-   * WITHOUT /Alt. Re-tag only such wrapper /Figure elements as /Div (leaving real
-   * alt-less figures untouched so missing alt text is never silently masked).
+   * PDF/UA-1 clause 7.3-1 & ISO 32005 / PDF/UA-2 §8.2.5.27:
+   * 1) For HTML <figure><img alt="..."><figcaption>...</figcaption></figure>,
+   *    Chromium emits an inner /Figure WITH /Alt wrapped inside an outer /Figure
+   *    WITHOUT /Alt. Re-tag such wrapper /Figure elements as /Sect (non-transparent
+   *    in ISO 32005:2023 so a sibling /Caption stays bound to the figure section rather
+   *    than leaking to /Document; leaves real alt-less figures untouched).
+   * 2) Similarly, upgrade any existing /Div that directly owns a /Caption child to /Sect.
    */
   let figureWrappersNormalized = 0;
+  let captionContainersNormalized = 0;
+  let middleCaptionsReordered = 0;
   for (const [num] of objectSpans) {
     const body = getObjectText(num);
-    if (!/\/S\s*\/Figure\b/.test(body) || /\/(?:Alt|ActualText)\b/.test(body)) continue;
+    const isAltlessFigure = /\/S\s*\/Figure\b/.test(body) && !/\/(?:Alt|ActualText)\b/.test(body);
+    const isDiv = /\/S\s*\/Div\b/.test(body);
+    if (!isAltlessFigure && !isDiv) continue;
     const childRefs = [];
     const arrayKids = /\/K\s*\[([^\]]*)\]/.exec(body);
     if (arrayKids) {
@@ -1224,13 +1364,54 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       if (singleRef) childRefs.push(Number(singleRef[1]));
     }
     if (!childRefs.length) continue;
-    const hasChildFigureWithAlt = childRefs.some((refNum) => {
-      const childBody = getObjectText(refNum);
-      return Boolean(childBody && /\/S\s*\/Figure\b/.test(childBody) && /\/Alt\b/.test(childBody));
-    });
-    if (!hasChildFigureWithAlt) continue;
-    setReplacement(num, Buffer.from(body.replace(/\/S\s*\/Figure\b/, '/S /Div') + '\n', 'latin1'));
-    figureWrappersNormalized += 1;
+    if (isAltlessFigure) {
+      const hasChildFigureWithAlt = childRefs.some((refNum) => {
+        const childBody = getObjectText(refNum);
+        return Boolean(childBody && /\/S\s*\/Figure\b/.test(childBody) && /\/Alt\b/.test(childBody));
+      });
+      if (!hasChildFigureWithAlt) continue;
+      const hasCaptionChild = childRefs.some((refNum) => structTypeOf(refNum) === 'Caption');
+      setReplacement(num, Buffer.from(body.replace(/\/S\s*\/Figure\b/, hasCaptionChild ? '/S /Sect' : '/S /Div') + '\n', 'latin1'));
+      figureWrappersNormalized += 1;
+      if (hasCaptionChild) captionContainersNormalized += 1;
+    } else if (isDiv) {
+      const hasCaptionChild = childRefs.some((refNum) => structTypeOf(refNum) === 'Caption');
+      if (!hasCaptionChild) continue;
+      setReplacement(num, Buffer.from(body.replace(/\/S\s*\/Div\b/, '/S /Sect') + '\n', 'latin1'));
+      captionContainersNormalized += 1;
+    }
+  }
+  // ISO 14289-2:2024 Clause 8.2.5.27: when present, /Caption must be the first or last child
+  // of its parent structure element (e.g., <figure><img/><figcaption/><img/></figure>).
+  for (const [num] of objectSpans) {
+    const body = getObjectText(num);
+    if (!/\/S\s*\/(?:Sect|Figure|Table|Part|Art)\b/.test(body)) continue;
+    const arrayKids = /\/K\s*\[([^\]]*)\]/.exec(body);
+    if (!arrayKids || arrayKids[1].includes('<<')) continue;
+    const tokens = [];
+    const tokRe = /(\d+)\s+0\s+R|\b(\d+)\b/g;
+    let tm;
+    while ((tm = tokRe.exec(arrayKids[1])) !== null) {
+      if (tm[1] !== undefined) tokens.push({ kind: 'ref', ref: Number(tm[1]), raw: `${tm[1]} 0 R` });
+      else tokens.push({ kind: 'mcid', raw: tm[2] });
+    }
+    if (tokens.length < 3) continue;
+    const midCaptionIdxs = [];
+    for (let i = 1; i < tokens.length - 1; i += 1) {
+      if (tokens[i].kind === 'ref' && structTypeOf(tokens[i].ref) === 'Caption') {
+        midCaptionIdxs.push(i);
+      }
+    }
+    if (!midCaptionIdxs.length) continue;
+    const moved = [];
+    const remaining = [];
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (midCaptionIdxs.includes(i)) moved.push(tokens[i].raw);
+      else remaining.push(tokens[i].raw);
+    }
+    const reordered = [...moved, ...remaining].join(' ');
+    setReplacement(num, Buffer.from(body.replace(/\/K\s*\[[^\]]*\]/, `/K [${reordered}]`) + '\n', 'latin1'));
+    middleCaptionsReordered += moved.length;
   }
 
   /*
@@ -1403,6 +1584,8 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
   //    structure destinations (/SD [<structElemRef> /Fit]) alongside their /D fallback.
   let pdf2NamespaceAdded = false;
   let structDestinationsConverted = 0;
+  let tableBorderMcidsArtifacted = 0;
+  let transparentDocLeavesPromoted = 0;
   if (effectivePdfuaPart === 2 && structNum !== null) {
     const pdf2NsNum = nextObjectNumber++;
     setReplacement(pdf2NsNum, Buffer.from(
@@ -1528,6 +1711,138 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       if (convertedNamedDestLink && destsObjNum !== null) {
         setReplacement(destsObjNum, Buffer.from(`${destsObjNum} 0 obj\n<<>>\nendobj\n`, 'latin1'));
       }
+
+      // 3) ISO 32005:2023 Table 5 (Table-content): Chromium Skia tags CSS border-collapse
+      //    grid rectangles as direct graphics-only MCIDs on /Table. Re-tag those pure-graphics
+      //    MCIDs as /Artifact BMC and detach them from /Table and /ParentTree (never dropping text).
+      const tableArtifactMoves = [];
+      for (const [tableNum] of objectSpans) {
+        const tBody = getObjectText(tableNum);
+        if (!/\/S\s*\/Table\b/.test(tBody)) continue;
+        const pgMatch = /\/Pg\s+(\d+)\s+0\s+R\b/.exec(tBody);
+        if (!pgMatch) continue;
+        const pgNum = Number(pgMatch[1]);
+        const streamNums = pageToContentNums.get(pgNum) || [];
+        if (!streamNums.length) continue;
+        const arrayKids = /\/K\s*\[([^\]]*)\]/.exec(tBody);
+        if (!arrayKids || arrayKids[1].includes('<<')) continue;
+        const tokens = [];
+        const tokRe = /(\d+)\s+0\s+R|\b(\d+)\b/g;
+        let tm;
+        while ((tm = tokRe.exec(arrayKids[1])) !== null) {
+          if (tm[1] !== undefined) tokens.push({ kind: 'ref', raw: `${tm[1]} 0 R` });
+          else tokens.push({ kind: 'mcid', mcid: Number(tm[2]), raw: tm[2] });
+        }
+        const removedMcids = new Set();
+        const keptRaw = [];
+        for (const tok of tokens) {
+          if (tok.kind !== 'mcid') {
+            keptRaw.push(tok.raw);
+            continue;
+          }
+          let artifacted = false;
+          const mcidRe = new RegExp(`(\\/\\w+\\s*<<\\s*\\/MCID\\s+${tok.mcid}\\s*>>\\s*BDC)([\\s\\S]*?)(EMC)`);
+          for (const sNum of streamNums) {
+            const curStream = readInflatedStream(sNum);
+            if (!curStream) continue;
+            const hit = mcidRe.exec(curStream);
+            if (!hit) continue;
+            // Only artifact if the marked-content block has zero text objects (pure borders/fills).
+            if (!/\bBT\b/.test(hit[2])) {
+              const updatedStream = curStream.slice(0, hit.index)
+                + '/Artifact BMC'
+                + hit[2]
+                + hit[3]
+                + curStream.slice(hit.index + hit[0].length);
+              writeInflatedStream(sNum, updatedStream);
+              artifacted = true;
+              break;
+            }
+          }
+          if (artifacted) {
+            removedMcids.add(tok.mcid);
+            tableBorderMcidsArtifacted += 1;
+          } else {
+            keptRaw.push(tok.raw);
+          }
+        }
+        if (removedMcids.size) {
+          setReplacement(tableNum, Buffer.from(
+            tBody.replace(/\/K\s*\[[^\]]*\]/, `/K [${keptRaw.join(' ')}]`) + '\n',
+            'latin1',
+          ));
+          tableArtifactMoves.push({ pgNum, liNum: tableNum, toRef: 'null', mcids: removedMcids });
+        }
+      }
+      if (tableArtifactMoves.length) {
+        applyParentTreeMoves(tableArtifactMoves);
+      }
+
+      // 4) ISO 32005:2023 Table 5 (Document/Part/Art/Sect/Aside/BlockQuote-content):
+      //    /NonStruct and /Div are transparent in PDF 2.0, so nested /NonStruct chains
+      //    (e.g. HTML <dl><dt><dd>, <details><summary>, or bare <div> text inside
+      //    <main>/<article>/<section>/<aside>/<blockquote>) leak bare content items into
+      //    grouping containers that forbid direct content. Promote leaf transparent wrappers
+      //    that directly own MCID/MCR content items to /P.
+      {
+        const extractChildInfo = (objText) => {
+          const refs = [];
+          let hasDirectContent = false;
+          const arrM = /\/K\s*\[([^\]]*)\]/.exec(objText);
+          if (arrM) {
+            if (/\/Type\s*\/MCR\b/.test(arrM[1])) hasDirectContent = true;
+            const tokRe = /(\d+)\s+0\s+R|\b(\d+)\b/g;
+            let tm;
+            while ((tm = tokRe.exec(arrM[1])) !== null) {
+              if (tm[1] !== undefined) refs.push(Number(tm[1]));
+              else hasDirectContent = true;
+            }
+            return { refs, hasDirectContent };
+          }
+          const singleRef = /\/K\s+(\d+)\s+0\s+R\b/.exec(objText);
+          if (singleRef) {
+            refs.push(Number(singleRef[1]));
+            return { refs, hasDirectContent: false };
+          }
+          if (/\/K\s+\d+\b/.test(objText) || /\/K\s*<<[\s\S]*?\/Type\s*\/MCR\b/.test(objText)) {
+            hasDirectContent = true;
+          }
+          return { refs, hasDirectContent };
+        };
+        const GROUPING_NO_CONTENT = new Set(['Document', 'Part', 'Art', 'Sect', 'Aside', 'BlockQuote']);
+        const bfs = [];
+        const seen = new Set();
+        for (const [grpNum] of objectSpans) {
+          const grpType = structTypeOf(grpNum);
+          if (!GROUPING_NO_CONTENT.has(grpType)) continue;
+          const grpText = getObjectText(grpNum);
+          if (!grpText) continue;
+          seen.add(grpNum);
+          const grpInfo = extractChildInfo(grpText);
+          for (const r of grpInfo.refs) bfs.push(r);
+        }
+        while (bfs.length) {
+          const curNum = bfs.shift();
+          if (seen.has(curNum)) continue;
+          seen.add(curNum);
+          const curType = structTypeOf(curNum);
+          if (curType !== 'NonStruct' && curType !== 'Div') continue;
+          const curText = getObjectText(curNum);
+          if (!curText) continue;
+          const info = extractChildInfo(curText);
+          if (info.hasDirectContent) {
+            setReplacement(curNum, Buffer.from(
+              curText.replace(/\/S\s*\/(?:NonStruct|Div)\b/, '/S /P') + '\n',
+              'latin1',
+            ));
+            transparentDocLeavesPromoted += 1;
+          } else {
+            for (const r of info.refs) {
+              if (!seen.has(r)) bfs.push(r);
+            }
+          }
+        }
+      }
     }
   }
   const metadataNum = nextObjectNumber++;
@@ -1620,7 +1935,13 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       cmapEntriesFixed,
       metadataAdded: true,
       linkContentsAdded,
+      listItemsNormalized,
+      listNumberingAdded,
       figureWrappersNormalized,
+      captionContainersNormalized,
+      middleCaptionsReordered,
+      tableBorderMcidsArtifacted,
+      transparentDocLeavesPromoted,
       mathMlAfAttached,
       pdf2NamespaceAdded,
       structDestinationsConverted,

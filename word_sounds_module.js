@@ -8841,6 +8841,14 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       } catch (_) { return false; }
     };
     const WS_DI_SOUND_TOKEN = /(\/[\p{L}_]{1,5}\/)/u;
+    // A script writes a few sounds with a label that is not the sound's own ("/oo/ (as in book)" is oo_short).
+    // script.soundLabels maps each such label to its sound, so the whole label is one button and plays that sound.
+    const wsDiSoundSplitter = (labels) => {
+      const special = labels ? Object.keys(labels).filter((key) => typeof labels[key] === "string" && labels[key]) : [];
+      if (!special.length) return WS_DI_SOUND_TOKEN;
+      const escaped = special.sort((a, b) => b.length - a.length).map((key) => key.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"));
+      return new RegExp("(" + escaped.join("|") + "|\\/[\\p{L}_]{1,5}\\/)", "u");
+    };
     const WS_DI_DELIVERY_MODES = ["app", "present", "paper", "oral", "mixed"];
     const WS_DI_DELIVERY_STORE = "allo_ws_di_delivery";
     const WS_DI_DELIVERY_LABELS = { app: "In the app", present: "With Present to class", paper: "On paper", oral: "Out loud only", mixed: "Mixed" };
@@ -8870,20 +8878,24 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         return () => document.removeEventListener("mousedown", outside, true);
       }, [soundPop]);
       if (!script) return null;
+      const soundLabels = script.soundLabels && typeof script.soundLabels === "object" ? script.soundLabels : null;
+      const soundSplitter = wsDiSoundSplitter(soundLabels);
+      const soundOfLabel = (part) => (soundLabels && Object.prototype.hasOwnProperty.call(soundLabels, part) && typeof soundLabels[part] === "string" && soundLabels[part])
+        ? soundLabels[part] : part.slice(1, -1);
       const withSounds = (text) => {
         if (typeof text !== "string" || typeof onPlaySound !== "function" || text.indexOf("/") < 0) return text;
-        return text.split(WS_DI_SOUND_TOKEN).map((part, i) => (i % 2 === 1
+        return text.split(soundSplitter).map((part, i) => (i % 2 === 1
           ? /*#__PURE__*/ React.createElement("button", {
             key: i,
             type: "button",
-            "data-ws-di-sound": part.slice(1, -1),
+            "data-ws-di-sound": soundOfLabel(part),
             "aria-haspopup": "dialog",
             "aria-expanded": !!(soundPop && soundPop.anchorKey === part + ":" + i + ":" + text),
             onClick: (event) => {
               const anchor = event.currentTarget, rect = anchor.getBoundingClientRect();
               const width = 256, height = 200;
               const viewW = window.innerWidth || 1024, viewH = window.innerHeight || 768;
-              setSoundPop({ sound: part.slice(1, -1), anchor, anchorKey: part + ":" + i + ":" + text,
+              setSoundPop({ sound: soundOfLabel(part), label: part, anchor, anchorKey: part + ":" + i + ":" + text,
                 top: rect.bottom + height + 8 > viewH ? Math.max(8, rect.top - height - 8) : rect.bottom + 8,
                 left: Math.max(8, Math.min(rect.left, viewW - width - 8)) });
             },
@@ -8991,13 +9003,13 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             {
               ref: popRef,
               role: "dialog",
-              "aria-label": label("word_sounds.di_sound_popup", "Sound {{sound}}").replace("{{sound}}", "/" + soundPop.sound + "/").replace("{sound}", "/" + soundPop.sound + "/"),
+              "aria-label": label("word_sounds.di_sound_popup", "Sound {{sound}}").replace("{{sound}}", () => soundPop.label || "/" + soundPop.sound + "/").replace("{sound}", () => soundPop.label || "/" + soundPop.sound + "/"),
               "data-ws-di-sound-popup": soundPop.sound,
               className: "ws-di-no-print fixed z-[60] w-64 rounded-2xl border border-slate-300 bg-white p-4 text-slate-900 shadow-2xl",
               style: { top: soundPop.top, left: soundPop.left },
               onKeyDown: (event) => { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closePop(); } },
             },
-            /*#__PURE__*/ React.createElement("p", { className: "text-center text-3xl font-black" }, "/" + soundPop.sound + "/"),
+            /*#__PURE__*/ React.createElement("p", { className: "text-center text-3xl font-black" }, soundPop.label || "/" + soundPop.sound + "/"),
             popTeach ? /*#__PURE__*/ React.createElement("p", {
               "data-ws-di-sound-teach-tip": "true",
               className: "mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-center text-xs text-slate-800",

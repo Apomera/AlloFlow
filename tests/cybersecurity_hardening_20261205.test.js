@@ -167,4 +167,32 @@ describe('Cybersecurity hardening (2026-12-05) — Electron Fuses, Nginx API Iso
       expect(edgeRo, `Report-Only missing ${origin}`).toContain(origin);
     }
   });
+
+  it('7. enforces daily-HMAC IP rate-limiting, SSRF parity, Electron device denial, Desktop API headers, and Remote MCP JSON reviver', () => {
+    // Electron denies WebUSB/WebHID/WebSerial/WebBluetooth device permissions fail-closed
+    const electronMain = read('desktop/electron/main.cjs');
+    expect(electronMain).toContain('session.defaultSession.setDevicePermissionHandler(() => false)');
+
+    // Desktop runtime API JSON/text responses carry strict framing + CSP headers
+    const desktopRuntime = read('desktop/runtime/alloflow-desktop-runtime.cjs');
+    expect(desktopRuntime).toContain("'Content-Security-Policy': \"default-src 'none'; frame-ancestors 'none'\"");
+    expect(desktopRuntime).toContain("'X-Frame-Options': 'DENY'");
+
+    // Firebase Functions rate-limiter uses daily-rotated HMAC-SHA256 instead of unsalted static SHA-256
+    const fbFunc = read('desktop/web-app/functions/index.js');
+    expect(fbFunc).toContain('crypto.createHmac("sha256", salt + ":" + day)');
+
+    // Web source fetchers stay in exact parity across Functions and Desktop Runtime and block .localdomain/.arpa/metadata.goog
+    const fnFetch = read('desktop/web-app/functions/web_source_fetch.js');
+    const rtFetch = read('desktop/runtime/web-source-fetch.cjs');
+    expect(fnFetch).toBe(rtFetch);
+    for (const badHost of ['http://localhost.localdomain/', 'http://1.0.0.127.in-addr.arpa/', 'http://metadata.goog/computeMetadata/v1/']) {
+      const { validatePublicHttpUrl } = require('../desktop/runtime/web-source-fetch.cjs');
+      expect(() => validatePublicHttpUrl(badHost)).toThrow(/Local and internal network addresses/);
+    }
+
+    // Remote MCP readJson strips prototype-polluting keys
+    const mcpSec = read('services/alloflow-remote-mcp/src/security.ts');
+    expect(mcpSec).toContain('key === "__proto__" || key === "constructor" || key === "prototype"');
+  });
 });

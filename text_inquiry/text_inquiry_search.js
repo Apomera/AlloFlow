@@ -85,12 +85,17 @@
 
   function compareMetadataField(expected, observed) {
     var cleanObserved = clean(observed || '', 320);
-    var left=clean(expected||'',240).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-    var right=cleanObserved.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    var normMeta = function (v, max) {
+      var s = clean(v || '', max);
+      try { s = s.normalize('NFKC'); } catch (_) {}
+      try { return s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim(); } catch (_) { return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+    };
+    var left = normMeta(expected, 240);
+    var right = normMeta(cleanObserved, 320);
     if(!left)return {kind:'neutral',label:'Not provided',observed:cleanObserved||'Not recorded'};
     if(!right)return {kind:'warn',label:'Not found',observed:'Not returned by the page'};
     if(left===right||left.indexOf(right)>=0||right.indexOf(left)>=0)return {kind:'ok',label:'Likely match',observed:cleanObserved};
-    var words=left.split(' ').filter(function(word){return word.length>2;});
+    var words=left.split(' ').filter(function(word){return word.length>2 || /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(word);});
     var hits=words.filter(function(word){return right.indexOf(word)>=0;}).length;
     if(words.length&&hits/words.length>=0.5)return {kind:'warn',label:'Partial match',observed:cleanObserved};
     return {kind:'error',label:'Possible mismatch',observed:cleanObserved};
@@ -202,29 +207,78 @@
     return 'Metadata verification returned an unexpected response.';
   }
 
+  var _policyState = {
+    initialized: false,
+    desktopOffline: false,
+    managedSearchDisabled: false,
+    studentBlocked: false,
+  };
+  function _applyPolicyMessage(p) {
+    if (!p || typeof p !== 'object') return;
+    _policyState.initialized = true;
+    if (p.desktopOffline === true || p.offlineOnly === true) _policyState.desktopOffline = true;
+    else if (p.desktopOffline === false && p.offlineOnly !== true) _policyState.desktopOffline = false;
+    if (p.allowExternalSearch === false || p.managedSearchDisabled === true) _policyState.managedSearchDisabled = true;
+    else if (p.allowExternalSearch === true && p.managedSearchDisabled !== true) _policyState.managedSearchDisabled = false;
+    if (p.studentBlocked === true || p.qrStudentMode === true) _policyState.studentBlocked = true;
+    else if (p.studentBlocked === false && p.qrStudentMode !== true) _policyState.studentBlocked = false;
+  }
+  function _isTrustedPolicyOrigin(origin) {
+    try {
+      if (!origin || origin === 'null') return false;
+      if (root.location && root.location.origin && origin === root.location.origin) return true;
+      var u = new URL(origin);
+      var h = (u.hostname || '').toLowerCase();
+      if ((u.protocol === 'http:' || u.protocol === 'https:') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)) return true;
+      if (u.protocol !== 'https:') return false;
+      if (h.endsWith('.usercontent.goog') || h.endsWith('.googleusercontent.com') || h.endsWith('.idx.google.com') || h.endsWith('.idx.google')) {
+        var declared = root.location && root.location.search && typeof URLSearchParams === 'function' ? new URLSearchParams(root.location.search).get('host') : '';
+        return !!declared && origin === declared;
+      }
+      return h === 'alloflow-cdn.pages.dev' || h.endsWith('.alloflow-cdn.pages.dev') || h === 'alloflow.org' || h.endsWith('.alloflow.org');
+    } catch (_) { return false; }
+  }
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'allotextinquiry-policy') return;
+      if (root.opener && ev.source !== root.opener) return;
+      if (!_isTrustedPolicyOrigin(ev.origin)) return;
+      _applyPolicyMessage(ev.data);
+    });
+  }
+
   function isDesktopOffline() {
-    var scopes = [root];
-    try { if (root.opener && root.opener !== root) scopes.push(root.opener); } catch (_) {}
-    for (var i = 0; i < scopes.length; i += 1) {
+    if (_policyState.desktopOffline) return true;
+    if (root && (root._isDesktopBundledApp === true || root.__ALLOFLOW_DESKTOP_OFFLINE__ === true || root.__alloOfflineOnly === true)) return true;
+    if (root.opener && root.opener !== root) {
       try {
-        if (scopes[i] && (scopes[i]._isDesktopBundledApp === true || scopes[i].__ALLOFLOW_DESKTOP_OFFLINE__ === true)) {
-          return true;
-        }
-      } catch (_) {}
+        if (root.opener._isDesktopBundledApp === true || root.opener.__ALLOFLOW_DESKTOP_OFFLINE__ === true || root.opener.__alloOfflineOnly === true) return true;
+      } catch (_) {
+        // Cross-origin opener cannot be inspected synchronously: fail closed unless policy handshake cleared it.
+        if (!_policyState.initialized) return true;
+      }
     }
     return false;
   }
 
   function isManagedSearchDisabled() {
-    var scopes = [root];
-    try { if (root.opener && root.opener !== root) scopes.push(root.opener); } catch (_) {}
-    for (var i = 0; i < scopes.length; i += 1) {
+    if (_policyState.managedSearchDisabled || _policyState.studentBlocked) return true;
+    if (root) {
+      var qr = root.__alloQrStudentMode;
+      if (qr === true || (qr && typeof qr === 'object' && (qr.active === true || qr.allowExternalSearch === false || qr.aiEnabled === false))) return true;
+      var localManaged = root.ALLOFLOW_MANAGED_AI_POLICY;
+      if (localManaged != null && (localManaged.version !== 1 || localManaged.allowExternalSearch !== true || localManaged.enabled === false)) return true;
+    }
+    if (root.opener && root.opener !== root) {
       try {
-        var managed = scopes[i] && scopes[i].ALLOFLOW_MANAGED_AI_POLICY;
-        if (managed != null && (managed.version !== 1 || managed.allowExternalSearch !== true)) {
-          return true;
-        }
-      } catch (_) {}
+        var opQr = root.opener.__alloQrStudentMode;
+        if (opQr === true || (opQr && typeof opQr === 'object' && (opQr.active === true || opQr.allowExternalSearch === false || opQr.aiEnabled === false))) return true;
+        var managed = root.opener.ALLOFLOW_MANAGED_AI_POLICY;
+        if (managed != null && (managed.version !== 1 || managed.allowExternalSearch !== true || managed.enabled === false)) return true;
+      } catch (_) {
+        // Cross-origin opener cannot be inspected synchronously: fail closed until explicit policy handshake arrives.
+        if (!_policyState.initialized) return true;
+      }
     }
     return false;
   }

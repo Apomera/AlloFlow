@@ -80,13 +80,14 @@
   // may drive the bridge. Opaque origins (file://) report "null", which postMessage
   // rejects as a target, so those fall back to '*' and rely on the source check.
   var CIRCUIT_SHELF_ORIGIN = (function () {
-    try { var o = new URL(CIRCUIT_SHELF_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : '*'; } catch (_) { return '*'; }
+    try { var o = new URL(CIRCUIT_SHELF_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : 'null'; } catch (_) { return 'null'; }
   })();
+  var CIRCUIT_SHELF_POST_TARGET = CIRCUIT_SHELF_ORIGIN !== 'null' ? CIRCUIT_SHELF_ORIGIN : '*';
   var _circuitshelfPopup = null; // module scope: a still-open pop-up keeps working after a remount
   function _circuitshelfBridgeTrusted(ev, win) {
     var src = ev && ev.source;
     if (!src || (src !== win && src !== _circuitshelfPopup)) return false;
-    return CIRCUIT_SHELF_ORIGIN === '*' || ev.origin === CIRCUIT_SHELF_ORIGIN;
+    return ev.origin === CIRCUIT_SHELF_ORIGIN;
   }
 
   function buildDebriefPrompt(challenge, prediction, explanation) {
@@ -168,7 +169,7 @@
         if (!popup || popup.closed) return;
         _win.current = popup;
         var activeTheme = (ctx.isContrast || ctx.theme === 'contrast') ? 'contrast' : (ctx.theme === 'light' ? 'light' : 'dark');
-        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, CIRCUIT_SHELF_ORIGIN); } catch (_) {}
+        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, CIRCUIT_SHELF_POST_TARGET); } catch (_) {}
       }, [ctx.theme]);
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _sel = React.useState(''); var selectedId = _sel[0], setSelectedId = _sel[1];
@@ -201,7 +202,7 @@
         if (activePopup && !_win.current) _win.current = activePopup;
         if (!_circuitshelfBridgeTrusted(ev, activePopup)) return;
         if (data.type === 'alloccircuit-hello') {
-          try { if (ev.source) ev.source.postMessage({ type: 'alloccircuit-ready', ai: aiOn }, CIRCUIT_SHELF_ORIGIN); } catch (_) {}
+          try { if (ev.source) ev.source.postMessage({ type: 'alloccircuit-ready', ai: aiOn }, CIRCUIT_SHELF_POST_TARGET); } catch (_) {}
           setPopupState('open');
           return;
         }
@@ -210,7 +211,7 @@
         if (data.type !== 'alloccircuit-ai-request' || !data.id) return;
         var replyTo = ev.source || activePopup;
         var respond = function (payload) {
-          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'alloccircuit-ai-response', id: data.id }, payload), CIRCUIT_SHELF_ORIGIN); } catch (_) {}
+          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'alloccircuit-ai-response', id: data.id }, payload), CIRCUIT_SHELF_POST_TARGET); } catch (_) {}
         };
         if (!aiOn) { respond({ error: 'ai-disabled' }); return; }
         var _csScreen = (window.StemLab && typeof window.StemLab.screenCrisisText === 'function') ? window.StemLab.screenCrisisText : null;

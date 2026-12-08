@@ -155,7 +155,96 @@
     return mp3 ? toDataUri(mp3, 'audio/mpeg') : null;
   }
 
-  var api = Object.freeze({ wavInfo: wavInfo, wavMs: wavMs, toDataUri: toDataUri, fromDataUri: fromDataUri, getMp3: getMp3, wavToMp3: wavToMp3, wavUriToMp3Uri: wavUriToMp3Uri });
+  // 2026-12-07: MP3 encoding away from the page's main thread. Measured in the Word Sounds maker, the first "make" of
+  // a Dynamic practice file spent about two thirds of its time encoding about 220 recordings one after another on the
+  // main thread, and the page could not respond meanwhile. wavUriToMp3UriAsync gives the same bytes from up to three
+  // background workers. The worker is this same file (no new file to host): it loads the encoder beside it.
+  // Anything that goes wrong (no Worker, the page opened from a folder, the worker cannot load the encoder, no answer
+  // in time) falls back to the main thread, once, for every recording still waiting.
+  var IN_WORKER = !!(_win && typeof _win.document === 'undefined' && typeof _win.importScripts === 'function');
+  var SELF_URL = '';
+  try { if (!IN_WORKER && _win && _win.document && _win.document.currentScript && _win.document.currentScript.src) SELF_URL = String(_win.document.currentScript.src); } catch (_) { SELF_URL = ''; }
+  var WORKER_ANSWER_MS = 30000;
+  var pool = [], poolDead = false, waiting = [], jobs = Object.create(null), jobSeq = 0;
+  var isWavUri = function (uri) { return typeof uri === 'string' && /^data:audio\/(?:wav|x-wav|wave)(?:;[^,]*)?;base64,/i.test(uri); };
+  function onMainThread(uri, kbps) {
+    return getMp3().then(function (ok) { return ok ? wavUriToMp3Uri(uri, kbps) : null; }, function () { return null; });
+  }
+  function poolSize() {
+    var cores = 0;
+    try { cores = Number(_win.navigator && _win.navigator.hardwareConcurrency) || 0; } catch (_) { cores = 0; }
+    return Math.max(1, Math.min(3, (cores || 2) - 1));
+  }
+  function stopPool() {
+    if (poolDead) return;
+    poolDead = true;
+    var left = waiting.slice();
+    Object.keys(jobs).forEach(function (id) { left.push(jobs[id]); });
+    waiting = []; jobs = Object.create(null);
+    pool.forEach(function (slot) { try { slot.worker.terminate(); } catch (_) {} });
+    pool = [];
+    left.sort(function (a, b) { return a.id - b.id; }).forEach(function (job) {
+      if (job.timer && typeof _win.clearTimeout === 'function') _win.clearTimeout(job.timer);
+      onMainThread(job.uri, job.kbps).then(job.resolve);
+    });
+  }
+  function pump() {
+    if (poolDead) return;
+    while (waiting.length) {
+      var slot = null;
+      for (var i = 0; i < pool.length; i++) if (!pool[i].busy) { slot = pool[i]; break; }
+      if (!slot && pool.length < poolSize()) {
+        try {
+          slot = { worker: new _win.Worker(SELF_URL), busy: false };
+          slot.worker.onmessage = answered(slot);
+          slot.worker.onerror = function (e) { try { if (e && e.preventDefault) e.preventDefault(); } catch (_) {} stopPool(); };
+          pool.push(slot);
+        } catch (_) { stopPool(); return; }
+      }
+      if (!slot) return;
+      var job = waiting.shift();
+      slot.busy = true;
+      jobs[job.id] = job;
+      job.timer = typeof _win.setTimeout === 'function' ? _win.setTimeout(stopPool, WORKER_ANSWER_MS) : 0;
+      try { slot.worker.postMessage({ kind: 'mp3', id: job.id, uri: job.uri, kbps: job.kbps }); } catch (_) { stopPool(); return; }
+    }
+  }
+  function answered(slot) {
+    return function (event) {
+      var data = event && event.data;
+      if (!data || data.kind !== 'mp3' || !Object.prototype.hasOwnProperty.call(jobs, data.id)) return;
+      var job = jobs[data.id];
+      delete jobs[data.id];
+      if (job.timer && typeof _win.clearTimeout === 'function') _win.clearTimeout(job.timer);
+      slot.busy = false;
+      // The worker has no encoder: this recording, and every one after it, is done on the main thread.
+      if (data.ok !== true) { stopPool(); onMainThread(job.uri, job.kbps).then(job.resolve); return; }
+      job.resolve(typeof data.uri === 'string' && /^data:audio\/mpeg;base64,[A-Za-z0-9+/]*=*$/.test(data.uri) ? data.uri : null);
+      pump();
+    };
+  }
+  // A WAV data: address as an MP3 data: address, or null, as wavUriToMp3Uri gives, in a Promise.
+  function wavUriToMp3UriAsync(uri, kbps) {
+    if (!isWavUri(uri)) return Promise.resolve(null);
+    if (IN_WORKER || poolDead || !_win || typeof _win.Worker !== 'function' || !/^https?:/i.test(SELF_URL)) return onMainThread(uri, kbps);
+    return new Promise(function (resolve) {
+      waiting.push({ id: ++jobSeq, uri: uri, kbps: kbps, resolve: resolve, timer: 0 });
+      pump();
+    });
+  }
+  if (IN_WORKER) {
+    var encoderHere = false;
+    try { _win.importScripts(MP3_ENCODER); encoderHere = !!(_win.lamejs && _win.lamejs.Mp3Encoder); } catch (_) { encoderHere = false; }
+    _win.onmessage = function (event) {
+      var data = event && event.data;
+      if (!data || data.kind !== 'mp3') return;
+      var out = null;
+      try { out = encoderHere ? wavUriToMp3Uri(data.uri, data.kbps) : null; } catch (_) { out = null; }
+      _win.postMessage({ kind: 'mp3', id: data.id, ok: encoderHere, uri: out });
+    };
+  }
+
+  var api = Object.freeze({ wavInfo: wavInfo, wavMs: wavMs, toDataUri: toDataUri, fromDataUri: fromDataUri, getMp3: getMp3, wavToMp3: wavToMp3, wavUriToMp3Uri: wavUriToMp3Uri, wavUriToMp3UriAsync: wavUriToMp3UriAsync });
   if (typeof module === 'object' && module && module.exports) module.exports = api;
   if (_win) {
     try { _win.AlloPacketAudioKit = api; } catch (_) {}

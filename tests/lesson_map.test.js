@@ -94,11 +94,23 @@ describe('LessonMapView progressive disclosure, Grab-and-Go, Packets, and AlloBo
       setInputText,
       aiTextAvailable: true,
     });
-    expect(host.querySelector('[data-lesson-map-branch="lesson"]')).toBeTruthy();
-    expect(host.querySelector('[data-lesson-map-branch="grab"]')).toBeTruthy();
-    expect(host.querySelector('[data-lesson-map-branch="packets"]')).toBeTruthy();
+    const lessonBox = host.querySelector('[data-lesson-map-branch="lesson"]');
+    const grabBox = host.querySelector('[data-lesson-map-branch="grab"]');
+    const packetsBox = host.querySelector('[data-lesson-map-branch="packets"]');
+    const botBox = host.querySelector('[data-lesson-map-allobot]');
+    const finderBox = host.querySelector('[data-lesson-map-tool-finder]');
+    expect(lessonBox).toBeTruthy();
+    expect(grabBox).toBeTruthy();
+    expect(packetsBox).toBeTruthy();
+    expect(botBox).toBeTruthy();
+    expect(finderBox).toBeTruthy();
+    // All three path boxes appear above "Or just tell AlloBot...", followed by the quiet tool finder.
+    expect(lessonBox.compareDocumentPosition(botBox) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(grabBox.compareDocumentPosition(botBox) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(packetsBox.compareDocumentPosition(botBox) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(botBox.compareDocumentPosition(finderBox) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    act(() => host.querySelector('[data-lesson-map-branch="lesson"]').click());
+    act(() => lessonBox.click());
     expect(host.querySelector('[data-lesson-map-step="1"]')).toBeTruthy();
     expect(host.querySelector('[data-lesson-map-step="2"]')).toBeNull();
     expect(host.querySelector('[data-lesson-map-step="3"]')).toBeNull();
@@ -155,6 +167,7 @@ describe('LessonMapView progressive disclosure, Grab-and-Go, Packets, and AlloBo
       'chlorophyll, stomata, glucose',
       {
         rethrowErrors: true,
+        inlineFailure: true,
         seed: { kind: 'word-list', terms: ['chlorophyll', 'stomata', 'glucose'], termLanguage: 'English' }
       }
     );
@@ -198,7 +211,7 @@ describe('LessonMapView progressive disclosure, Grab-and-Go, Packets, and AlloBo
     await act(async () => {
       host.querySelector('[data-lesson-map-build-pack]').click();
     });
-    expect(host.textContent).toContain('1 box(es) did not finish: quiz');
+    expect(host.textContent).toContain('1 box(es) did not finish: Check Understanding');
     expect(host.textContent).toContain('Retry failed');
   });
 
@@ -584,7 +597,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     await act(async () => {
       host.querySelector('[data-lesson-map-coach-build="glossary"]').click();
     });
-    expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, { rethrowErrors: true, inlineFailure: true });
 
     // 3. Keyboard Tool Finder (Enter picks active match and saves to Recent tools)
     const finder = host.querySelector('[data-lesson-map-tool-finder-input]');
@@ -607,7 +620,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     await act(async () => {
       host.querySelector('[data-lesson-map-grab-chain-btn="quiz"]').click();
     });
-    expect(handleGenerate).toHaveBeenCalledWith('quiz', null, false, null, { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenCalledWith('quiz', null, false, null, { rethrowErrors: true, inlineFailure: true });
 
     // 5. LessonMapRail shows version count (2) when differentiated copies exist
     act(() => root.unmount());
@@ -677,6 +690,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     });
     expect(handleGenerate).toHaveBeenCalledWith('glossary', 'Spanish', false, expect.stringContaining('photosynthesis'), {
       rethrowErrors: true,
+      inlineFailure: true,
       seed: {
         kind: 'word-list',
         terms: ['photosynthesis', 'chlorophyll', 'stomata', 'glucose', 'oxygen', 'cellular respiration'],
@@ -900,7 +914,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     const scaffoldBtn = host.querySelector('[data-lesson-map-quick-scaffold="3rd Grade"]');
     expect(scaffoldBtn).toBeTruthy();
     await act(async () => { scaffoldBtn.click(); });
-    expect(handleGenerate).toHaveBeenCalledWith('simplified', null, false, null, { rethrowErrors: true, grade: '3rd Grade' });
+    expect(handleGenerate).toHaveBeenCalledWith('simplified', null, false, null, { rethrowErrors: true, inlineFailure: true, grade: '3rd Grade' });
 
     // 3. Step 1 Paste detects broken PDF line wraps and cleans them cleanly while preserving paragraphs
     act(() => root.unmount());
@@ -997,7 +1011,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     const langBtn = host.querySelector('[data-lesson-map-quick-lang="Spanish"]');
     expect(langBtn).toBeTruthy();
     await act(async () => { langBtn.click(); });
-    expect(handleGenerate).toHaveBeenCalledWith('simplified', 'Spanish', false, null, { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenCalledWith('simplified', 'Spanish', false, null, { rethrowErrors: true, inlineFailure: true });
 
     // 3. Grab & Go shows cleaned unique term count in Built-in Dictionary mode & 1-click Clear button
     act(() => host.querySelector('[data-lesson-map-branch="grab"]').click());
@@ -1192,14 +1206,16 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     await act(async () => { host.querySelector('[data-lesson-map-bot-submit]').click(); });
     expect(host.querySelector('[data-lesson-map-bot-format-pill]').textContent).toContain('Narrative');
     await act(async () => { host.querySelector('[data-lesson-map-bot-apply-build]').click(); });
-    expect(handleGenerate).toHaveBeenCalledWith('simplified', 'Spanish', true, null, {
+    expect(handleGenerate).toHaveBeenCalledWith('simplified', 'Spanish', false, null, {
       rethrowErrors: true,
+      inlineFailure: true,
       grade: '3rd Grade',
       textFormat: 'Narrative',
       studentInterests: ['Space']
     });
     expect(handleGenerate).toHaveBeenCalledWith('glossary', 'Spanish', false, null, {
       rethrowErrors: true,
+      inlineFailure: true,
       grade: '3rd Grade',
       textFormat: 'Narrative',
       studentInterests: ['Space']
@@ -1223,8 +1239,8 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     expect(tieredBtn.textContent).toContain('3rd · 5th · 7th');
     await act(async () => { tieredBtn.click(); });
     expect(tieredGen).toHaveBeenCalledTimes(2); // 5th already exists -> builds 3rd and 7th only!
-    expect(tieredGen).toHaveBeenNthCalledWith(1, 'simplified', null, true, null, { rethrowErrors: true, grade: '3rd Grade' });
-    expect(tieredGen).toHaveBeenNthCalledWith(2, 'simplified', null, false, null, { rethrowErrors: true, grade: '7th Grade' });
+    expect(tieredGen).toHaveBeenNthCalledWith(1, 'simplified', null, false, null, { rethrowErrors: true, inlineFailure: true, grade: '3rd Grade' });
+    expect(tieredGen).toHaveBeenNthCalledWith(2, 'simplified', null, false, null, { rethrowErrors: true, inlineFailure: true, grade: '7th Grade' });
 
     // 3. Stopping a Pack build mid-run reveals "Resume remaining (2)" which completes only the unfinished boxes
     act(() => root.unmount());
@@ -1348,7 +1364,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     expect(biBtn.textContent).toContain('EN + Spanish');
     await act(async () => { biBtn.click(); });
     expect(biGen).toHaveBeenCalledTimes(1); // English already ready -> builds Spanish only!
-    expect(biGen).toHaveBeenCalledWith('simplified', 'Spanish', false, null, { rethrowErrors: true, grade: '5th Grade' });
+    expect(biGen).toHaveBeenCalledWith('simplified', 'Spanish', false, null, { rethrowErrors: true, inlineFailure: true, grade: '5th Grade' });
 
     // 3. Step 2 classroom defaults save to localStorage, auto-apply on next mount, and clear cleanly on Reset
     act(() => host.querySelector('[data-lesson-map-more-tune]').click());
@@ -1609,11 +1625,11 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       act(() => host.querySelector('[data-lesson-map-diff-toggle="glossary"]').click());
       expect(host.querySelector('[data-lesson-map-diff-menu="glossary"]')).toBeTruthy();
       await act(async () => { host.querySelector('[data-lesson-map-diff-grade-low="glossary"]').click(); });
-      expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, { rethrowErrors: true, grade: '3rd Grade' });
+      expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, { rethrowErrors: true, inlineFailure: true, grade: '3rd Grade' });
 
       act(() => host.querySelector('[data-lesson-map-diff-toggle="glossary"]').click());
       await act(async () => { host.querySelector('[data-lesson-map-diff-lang="Spanish"]').click(); });
-      expect(handleGenerate).toHaveBeenCalledWith('glossary', 'Spanish', false, null, { rethrowErrors: true });
+      expect(handleGenerate).toHaveBeenCalledWith('glossary', 'Spanish', false, null, { rethrowErrors: true, inlineFailure: true });
 
       await act(async () => { host.querySelector('[data-lesson-map-copy-summary]').click(); });
       expect(copiedText).toContain('AlloFlow Lesson Summary — Volcanoes');
@@ -1658,8 +1674,9 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     const onSendToReadAlongPacket = vi.fn();
     const resolvePacketsPageUrl = vi.fn((href) => `https://packets.example.test/${href}`);
     const origOpen = window.open;
-    const openSpy = vi.fn();
-    window.open = openSpy;
+      const fakeWin = { opener: window };
+      const openSpy = vi.fn(() => fakeWin);
+      window.open = openSpy;
     try {
       const builtHistory = [
         { id: 'r1', type: 'glossary', title: 'Photosynthesis Vocab', gradeLevel: '5th Grade', language: 'English', data: [{ term: 'photosynthesis', def: 'How plants make food' }, { term: 'chlorophyll', def: 'Green pigment' }] },
@@ -1707,7 +1724,8 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
 
       act(() => host.querySelector('[data-lesson-map-packet="packets-hub"]').click());
       expect(resolvePacketsPageUrl).toHaveBeenCalledWith('packets.html');
-      expect(openSpy).toHaveBeenCalledWith('https://packets.example.test/packets.html', '_blank', 'noopener,noreferrer');
+      expect(openSpy).toHaveBeenCalledWith('https://packets.example.test/packets.html', '_blank');
+      expect(fakeWin.opener).toBeNull();
 
       act(() => host.querySelector('[data-lesson-map-packet="read-along-handoff"]').click());
       expect(onSendToReadAlongPacket).toHaveBeenCalledOnce();
@@ -1950,6 +1968,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     });
     expect(handleGenerate).toHaveBeenCalledWith('outline', null, false, null, {
       rethrowErrors: true,
+      inlineFailure: true,
       outlineType: 'Frayer Model',
       customInstructions: 'Focus on chlorophyll and stomata',
     });
@@ -2000,6 +2019,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     await act(async () => { host.querySelector('[data-lesson-map-generate="brainstorm"]').click(); });
     expect(handleGenerate).toHaveBeenLastCalledWith('brainstorm', null, false, null, {
       rethrowErrors: true,
+      inlineFailure: true,
       activityMode: 'discussion',
       activityConfig: { protocol: 'socratic-seminar', groupSize: 4 },
     });
@@ -2010,6 +2030,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     await act(async () => { host.querySelector('[data-lesson-map-generate="brainstorm"]').click(); });
     expect(handleGenerate).toHaveBeenLastCalledWith('gemini-bridge', null, false, null, {
       rethrowErrors: true,
+      inlineFailure: true,
       bridgeSimType: 'physics',
       bridgeStepCount: 5,
     });
@@ -2028,6 +2049,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     await act(async () => { host.querySelector('[data-lesson-map-generate="note-taking"]').click(); });
     expect(handleGenerate).toHaveBeenLastCalledWith('note-taking', null, false, null, {
       rethrowErrors: true,
+      inlineFailure: true,
       templateType: 'lab-report',
     });
 
@@ -2035,6 +2057,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     await act(async () => { host.querySelector('[data-lesson-map-generate="anchor-chart"]').click(); });
     expect(handleGenerate).toHaveBeenLastCalledWith('anchor-chart', null, false, null, {
       rethrowErrors: true,
+      inlineFailure: true,
       chartType: 'misconception',
     });
 
@@ -2091,13 +2114,15 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     expect(host.querySelector('[data-lesson-map-bot-subtype-pill="discussionProtocol"]').textContent).toContain('socratic seminar');
 
     await act(async () => { host.querySelector('[data-lesson-map-bot-apply-build]').click(); });
-    expect(handleGenerate).toHaveBeenCalledWith('outline', null, true, null, expect.objectContaining({
+    expect(handleGenerate).toHaveBeenCalledWith('outline', null, false, null, expect.objectContaining({
       rethrowErrors: true,
+      inlineFailure: true,
       grade: '7th Grade',
       outlineType: 'Frayer Model',
     }));
     expect(handleGenerate).toHaveBeenCalledWith('brainstorm', null, false, null, expect.objectContaining({
       rethrowErrors: true,
+      inlineFailure: true,
       grade: '7th Grade',
       activityMode: 'discussion',
       activityConfig: { protocol: 'socratic-seminar', groupSize: 4 },
@@ -2124,7 +2149,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     expect(host.querySelector('[data-lesson-map-step4-reaudit]')).toBeNull();
 
     await act(async () => { auditBtn.click(); });
-    expect(handleGenerate).toHaveBeenCalledWith('alignment-report', null, false, null, { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenCalledWith('alignment-report', null, false, null, { rethrowErrors: true, inlineFailure: true });
 
     // Once an audit exists, Step 4 displays its score, opens it on click, and offers Re-audit
     act(() => root.unmount());
@@ -2156,7 +2181,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     const reauditBtn = host.querySelector('[data-lesson-map-step4-reaudit]');
     expect(reauditBtn).toBeTruthy();
     await act(async () => { reauditBtn.click(); });
-    expect(handleGenerate).toHaveBeenLastCalledWith('alignment-report', null, false, null, { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenLastCalledWith('alignment-report', null, false, null, { rethrowErrors: true, inlineFailure: true });
 
     // Hidden in Family and Independent modes
     act(() => root.unmount());
@@ -2745,7 +2770,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     expect(fixGapBtn).toBeTruthy();
     expect(fixGapBtn.textContent).toContain('Vocabulary');
     await act(async () => { fixGapBtn.click(); });
-    expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, { rethrowErrors: true });
+    expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, { rethrowErrors: true, inlineFailure: true });
 
     // LessonMapRail also respects activeUnitId filtering
     act(() => root.unmount());
@@ -2873,7 +2898,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
       expect(stored.own).toContain('chlorophyll');
       expect(stored.own).toContain('stomata');
       expect(stored.own).toContain('glucose');
-      expect(openSpy).toHaveBeenCalledWith('https://alloflow.dev/packets-make.html', '_blank', 'noopener,noreferrer');
+      expect(openSpy).toHaveBeenCalledWith('https://alloflow.dev/packets-make.html', '_blank');
 
       // Dismissing Resumed banner hides it cleanly
       act(() => host.querySelector('[data-lesson-map-resumed-dismiss]').click());
@@ -2940,7 +2965,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
       expect(staleBtn).toBeTruthy();
       expect(host.querySelector('[data-lesson-map-stale-badge="quiz"]')).toBeNull();
       await act(async () => { staleBtn.click(); });
-      expect(handleGenerate).toHaveBeenCalledWith('simplified', null, false, null, { rethrowErrors: true });
+      expect(handleGenerate).toHaveBeenCalledWith('simplified', null, false, null, { rethrowErrors: true, inlineFailure: true });
 
       // Save custom Pack routine & apply it
       act(() => host.querySelector('[data-lesson-map-mode="pack"]').click());
@@ -3931,7 +3956,7 @@ describe('Track A — Lesson Map dispatch parity, pack hardening, Step 2 control
       const buildPackBtn = host.querySelector('[data-lesson-map-build-pack]');
       expect(buildPackBtn.disabled).toBe(false);
       await act(async () => { buildPackBtn.click(); });
-      expect(handleGenerate).toHaveBeenCalledWith('glossary', null, true, null, expect.objectContaining({ builtInDictionary: true }));
+      expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, expect.objectContaining({ builtInDictionary: true, inlineFailure: true }));
       expect(onLaunchMathFluency).toHaveBeenCalledOnce();
 
       // lessonMapGenerateRef invokes runSingleBox (preserving builtInDictionary even from LessonMapRail!)
@@ -3950,5 +3975,251 @@ describe('Track A — Lesson Map dispatch parity, pack hardening, Step 2 control
     } finally {
       window.AlloModules.ReadingSourceChoice = origReadingChoice;
     }
+  });
+});
+
+describe('Lesson Map hardening pass — flow, batch, bilingual, intent, popup & host wiring', () => {
+  it('keeps Step 1 Paste-or-Type open past word #5 until the user confirms Use this material', () => {
+    const Wrapper = () => {
+      const [txt, setTxt] = React.useState('');
+      return React.createElement(Mod.LessonMapView, {
+        inputText: txt,
+        setInputText: setTxt,
+        aiTextAvailable: true,
+      });
+    };
+    mount(Wrapper, {});
+    act(() => host.querySelector('[data-lesson-map-branch="lesson"]').click());
+    act(() => host.querySelector('[data-lesson-map-source="paste"]').click());
+    const ta = host.querySelector('[data-lesson-map-paste-textarea]');
+    expect(ta).toBeTruthy();
+
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+      setter.call(ta, 'One two three four five six seven words typed here');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Textarea MUST remain mounted while typing past word #5!
+    expect(host.querySelector('[data-lesson-map-paste-textarea]')).toBeTruthy();
+    const useBtn = host.querySelector('[data-lesson-map-use-material]');
+    expect(useBtn).toBeTruthy();
+    expect(useBtn.disabled).toBe(false);
+
+    act(() => useBtn.click());
+    expect(host.querySelector('[data-lesson-map-paste-textarea]')).toBeNull();
+    expect(host.querySelector('[data-lesson-map-edit-source]')).toBeTruthy();
+  });
+
+  it('parses ordinal/hyphenated/word grades without Graduate Level false positives and expands box/grab aliases', () => {
+    expect(Mod.parseLessonMapIntent({ branch: 'lesson', gradeLevel: '4th-grade', boxes: ['CER', 'cornell notes', 'math practice'] })).toMatchObject({
+      gradeLevel: '4th Grade',
+      boxes: ['outline', 'note-taking', 'math'],
+    });
+    expect(Mod.parseLessonMapIntent({ branch: 'lesson', gradeLevel: '3rd grader', boxes: ['character interview', 'formative'] })).toMatchObject({
+      gradeLevel: '3rd Grade',
+      boxes: ['persona', 'quiz'],
+    });
+    expect(Mod.parseLessonMapIntent({ branch: 'lesson', gradeLevel: 'Fifth Grade' }).gradeLevel).toBe('5th Grade');
+    expect(Mod.parseLessonMapIntent({ branch: 'lesson', gradeLevel: 'middle school' }).gradeLevel).toBe('7th Grade');
+    expect(Mod.parseLessonMapIntent({ branch: 'lesson', gradeLevel: 'high school' }).gradeLevel).toBe('10th Grade');
+    expect(Mod.parseLessonMapIntent({ branch: 'lesson', gradeLevel: 'Graduate School' }).gradeLevel).toBe('Graduate Level');
+    expect(Mod.parseLessonMapIntent({ branch: 'grab', grabTool: 'fluency maze' }).grabTool).toBe('math-fluency-maze');
+  });
+
+  it('hardens offline AlloBot planning (bilingual topic preservation, colon word lists, standards, and voice refinements)', async () => {
+    const handleGenerate = vi.fn(async () => {});
+    mount(Mod.LessonMapView, {
+      inputText: '',
+      handleGenerate,
+      aiTextAvailable: false,
+    });
+    const setBot = (val) => {
+      const inp = host.querySelector('#lesson-map-bot-input');
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(inp, val);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    // Bilingual offline prompt keeps topic & bilingual-pair pill instead of returning empty topic
+    act(() => setBot('5th grade water cycle in Arabic and English'));
+    await act(async () => { host.querySelector('[data-lesson-map-bot-submit]').click(); });
+    expect(host.querySelector('[data-lesson-map-bot-pack-action-pill="bilingual-pair"]')).toBeTruthy();
+    expect(host.textContent).toContain('Arabic');
+    expect(host.textContent).toMatch(/water cycle/i);
+
+    // Offline colon glossary routes to Grab & Go Glossary with builtInDictionary: true on Apply & Build
+    act(() => setBot('offline glossary: habitat, shelter, predator'));
+    await act(async () => { host.querySelector('[data-lesson-map-bot-submit]').click(); });
+    await act(async () => { host.querySelector('[data-lesson-map-bot-apply-build]').click(); });
+    expect(handleGenerate).toHaveBeenCalledWith(
+      'glossary',
+      null,
+      false,
+      'habitat, shelter, predator',
+      expect.objectContaining({
+        builtInDictionary: true,
+        inlineFailure: true,
+        seed: expect.objectContaining({ kind: 'word-list', dictionary: true }),
+      })
+    );
+
+    // Voice refinement ignores 2-letter tokens ("in it"), handles combined add+remove, and clears packAction
+    const refine = window.AlloModules.applyLessonMapPlanVoiceRefinement;
+    const basePlan = { branch: 'lesson', gradeLevel: '5th Grade', language: 'Spanish', packAction: 'bilingual-pair', boxes: ['simplified', 'quiz'] };
+    const noBogusLang = refine(basePlan, 'put it in it');
+    expect(noBogusLang).toBeNull();
+    const combined = refine(basePlan, 'add timeline and remove quiz');
+    expect(combined.updatedPlan.boxes).toEqual(['simplified', 'timeline']);
+    expect(combined.updatedPlan.packAction).toBeNull();
+  });
+
+  it('passes explicit English on Bilingual Pair and Quick Differentiate English copy and shows Stop feedback', async () => {
+    const handleGenerate = vi.fn(async () => {});
+    mount(Mod.LessonMapView, {
+      inputText: 'Photosynthesis converts sunlight and water into glucose and oxygen inside leaves.',
+      gradeLevel: '5th Grade',
+      leveledTextLanguage: 'Spanish',
+      history: [{ id: 's5-es', type: 'simplified', title: 'Lectura (ES)', gradeLevel: '5th Grade', language: 'Spanish' }],
+      handleGenerate,
+      onOpenViewer: vi.fn(),
+      aiTextAvailable: true,
+    });
+
+    // Bilingual Pair with Spanish already built MUST pass explicit 'English' (not null!)
+    const biBtn = host.querySelector('[data-lesson-map-bilingual-pair="Spanish"]');
+    expect(biBtn).toBeTruthy();
+    await act(async () => { biBtn.click(); });
+    expect(handleGenerate).toHaveBeenCalledWith('simplified', 'English', false, null, expect.objectContaining({
+      rethrowErrors: true,
+      inlineFailure: true,
+      grade: '5th Grade',
+    }));
+
+    // Quick Differentiate "English copy" on built Spanish box MUST also pass explicit 'English'
+    handleGenerate.mockClear();
+    act(() => host.querySelector('[data-lesson-map-diff-toggle="simplified"]').click());
+    await act(async () => { host.querySelector('[data-lesson-map-diff-lang="English"]').click(); });
+    expect(handleGenerate).toHaveBeenCalledWith('simplified', 'English', false, null, expect.objectContaining({
+      rethrowErrors: true,
+      inlineFailure: true,
+    }));
+  });
+
+  it('opens offline packet pages without false popup-blocked warnings, nulls opener, clears stale homeLanguages, and exposes Reading Maze card', () => {
+    const addToast = vi.fn();
+    const fakeWin = { opener: window };
+    const origOpen = window.open;
+    const openSpy = vi.fn(() => fakeWin);
+    window.open = openSpy;
+    try {
+      localStorage.setItem('alloflow-packets-maker/1', JSON.stringify({ v: 1, homeLanguages: ['es'] }));
+      mount(Mod.LessonMapView, {
+        inputText: 'Photosynthesis allows plants to convert sunlight and water into glucose.',
+        leveledTextLanguage: 'English',
+        history: [{ id: 'g1', type: 'glossary', data: [{ term: 'chlorophyll', def: 'Green pigment' }] }],
+        addToast,
+        resolvePacketsPageUrl: (h) => `https://packets.test/${h}`,
+        aiTextAvailable: true,
+      });
+
+      act(() => host.querySelector('[data-lesson-map-step4-offline-packet]').click());
+      expect(openSpy).toHaveBeenCalledWith('https://packets.test/packets-make.html', '_blank');
+      expect(fakeWin.opener).toBeNull();
+      expect(addToast).toHaveBeenCalledWith(expect.stringContaining('lesson terms ready'), 'success');
+      expect(addToast).not.toHaveBeenCalledWith(expect.stringContaining('Pop-up was blocked'), 'warning');
+      const stored = JSON.parse(localStorage.getItem('alloflow-packets-maker/1') || 'null');
+      expect(stored.homeLanguages).toEqual([]);
+
+      // Branch 3 exposes direct Reading Maze Packet Maker card targeting packets-maze.html
+      act(() => host.querySelector('[data-lesson-map-branch="packets"]').click());
+      const mazeCard = host.querySelector('[data-lesson-map-packet="maze-maker"]');
+      expect(mazeCard).toBeTruthy();
+      act(() => mazeCard.click());
+      expect(openSpy).toHaveBeenCalledWith('https://packets.test/packets-maze.html', '_blank');
+
+      // Real popup block (window.open returns null) surfaces warning toast cleanly
+      openSpy.mockReturnValueOnce(null);
+      addToast.mockClear();
+      act(() => mazeCard.click());
+      expect(addToast).toHaveBeenCalledWith(expect.stringContaining('Pop-up was blocked'), 'warning');
+    } finally {
+      window.open = origOpen;
+      localStorage.removeItem('alloflow-packets-maker/1');
+    }
+  });
+
+  it('guards hidden / shortcut, makes aria-controls conditional, enables zero-input Grab Math Fluency, and does not clobber existing built lessons with defaults', () => {
+    const onLaunchMathFluency = vi.fn();
+    const setGradeLevel = vi.fn();
+    localStorage.setItem('alloflow_lesson_map_defaults', JSON.stringify({ gradeLevel: '3rd Grade', language: 'Spanish' }));
+    try {
+      // Saved defaults do NOT overwrite gradeLevel when an existing built lesson (history.length > 0) is open
+      mount(Mod.LessonMapView, {
+        inputText: 'Photosynthesis converts sunlight and water into glucose inside chloroplasts.',
+        gradeLevel: '8th Grade',
+        leveledTextLanguage: 'French',
+        setGradeLevel,
+        history: [{ id: 's1', type: 'simplified', title: 'Reading', gradeLevel: '8th Grade', language: 'French' }],
+        onLaunchMathFluency,
+        aiTextAvailable: false,
+      });
+      expect(setGradeLevel).not.toHaveBeenCalled();
+
+      // Tool Finder omits dangling aria-controls when listbox is not rendered
+      const finder = host.querySelector('[data-lesson-map-tool-finder-input]');
+      expect(finder.getAttribute('aria-controls')).toBeNull();
+
+      // Global '/' shortcut does NOT steal focus when Lesson Map wrapper is aria-hidden="true"
+      host.setAttribute('aria-hidden', 'true');
+      const otherBtn = document.createElement('button');
+      document.body.appendChild(otherBtn);
+      otherBtn.focus();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
+      expect(document.activeElement).not.toBe(finder);
+      otherBtn.remove();
+      host.removeAttribute('aria-hidden');
+
+      // Grab & Go Math Practice -> Fluency Probes stays enabled with zero input even when AI is off
+      act(() => host.querySelector('[data-lesson-map-branch="grab"]').click());
+      act(() => host.querySelector('[data-lesson-map-grab-tool="math"]').click());
+      const mathSub = host.querySelector('[data-lesson-map-subtype="math"]');
+      act(() => {
+        mathSub.value = 'Fluency Probes';
+        mathSub.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      const runBtn = host.querySelector('[data-lesson-map-grab-run]');
+      expect(runBtn.disabled).toBe(false);
+      act(() => runBtn.click());
+      expect(onLaunchMathFluency).toHaveBeenCalledOnce();
+    } finally {
+      localStorage.removeItem('alloflow_lesson_map_defaults');
+    }
+  });
+
+  it('tracks gemini-bridge under Brainstorm card, shows human Rail labels, and wires host viewer transitions in AlloFlowANTI.txt', () => {
+    const fs = require('node:fs');
+    const hostSrc = fs.readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
+    expect(hostSrc).toContain("onOpenWordSounds: typeof handleOpenWordSounds === 'function' ? () => { handleOpenWordSounds(); setLessonMapSurface('viewer'); } : null");
+    expect(hostSrc).toContain("openSourceView: (opts) => { openSourceView(opts); setLessonMapSurface('viewer'); }");
+    expect(hostSrc).toContain("localStorage.setItem('alloflow_lesson_map_mode', 'off')");
+    expect(hostSrc).toContain('handlePreviewBlueprintStep(...args)');
+
+    mount(Mod.LessonMapView, {
+      inputText: 'Photosynthesis converts sunlight and water into glucose inside plant chloroplasts.',
+      history: [{ id: 'sim-1', type: 'gemini-bridge', title: 'Chloroplast Simulator' }],
+      aiTextAvailable: true,
+    });
+    act(() => host.querySelector('[data-lesson-map-more-activities-toggle]').click());
+    expect(host.querySelector('[data-lesson-map-ready-badge="brainstorm"]')).toBeTruthy();
+
+    act(() => root.unmount());
+    host.remove();
+    mount(Mod.LessonMapRail, {
+      history: [{ id: 'sim-1', type: 'gemini-bridge' }, { id: 'mf-1', type: 'math-fluency-probe' }],
+      activeResourceId: 'sim-1',
+      aiTextAvailable: true,
+    });
+    expect(host.querySelector('[data-lesson-map-rail-item="gemini-bridge"]').textContent).toContain('Interactive Simulation');
+    expect(host.querySelector('[data-lesson-map-rail-item="math-fluency-probe"]').textContent).toContain('Math Fluency');
   });
 });

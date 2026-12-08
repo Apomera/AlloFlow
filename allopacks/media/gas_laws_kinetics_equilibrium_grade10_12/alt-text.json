@@ -1,0 +1,74 @@
+{
+  "gke-term-kinetic-energy": {
+    "file": "gke-term-kinetic-energy.webp",
+    "alt": "A circular split badge comparing three slow cool-blue spheres with short motion tails on the left against three fast glowing orange-red spheres with long curved speed streaks on the right.",
+    "altSource": "vision",
+    "altHash": "img-4mf-28804f1d"
+  },
+  "gke-term-gas-pressure": {
+    "file": "gke-term-gas-pressure.webp",
+    "alt": "A sealed cobalt-framed glass chamber containing bouncing golden spheres striking the inner walls with crisp orange impact bursts.",
+    "altSource": "vision",
+    "altHash": "img-77j-257ed251"
+  },
+  "gke-term-activation-energy": {
+    "file": "gke-term-activation-energy.webp",
+    "alt": "A smooth slate-navy curve rising from a left shelf over a tall peak down to a lower right shelf, with a glowing golden vertical arrow spanning from the left shelf to the peak.",
+    "altSource": "vision",
+    "altHash": "img-347-666e5f0b"
+  },
+  "gke-term-catalyst": {
+    "file": "gke-term-catalyst.webp",
+    "alt": "A tall dashed gray barrier overlaid with a lower glowing emerald shortcut path carrying a rolling amber sphere from the left shelf to the lower right shelf.",
+    "altSource": "vision",
+    "altHash": "img-3on-15ccd2bb"
+  },
+  "gke-term-collision-orientation": {
+    "file": "gke-term-collision-orientation.webp",
+    "alt": "A split circular emblem showing two aligned diatomic molecules meeting head-on with a golden spark on top versus two misaligned angled molecules bouncing apart below.",
+    "altSource": "vision",
+    "altHash": "img-84n-7dbc39eb"
+  },
+  "gke-term-dynamic-equilibrium": {
+    "file": "gke-term-dynamic-equilibrium.webp",
+    "alt": "Two balanced glass flasks holding steady populations of amber and teal spheres linked by equal-width opposing amber and teal curved arrows.",
+    "altSource": "vision",
+    "altHash": "img-7o3-62e5fe4f"
+  },
+  "gke-term-le-chatelier": {
+    "file": "gke-term-le-chatelier.webp",
+    "alt": "A laboratory balance beam tipping left under an added golden weight with a glowing emerald self-correcting curved arrow arching toward the right pan.",
+    "altSource": "vision",
+    "altHash": "img-51n-1a13e2e8"
+  },
+  "gke-term-reaction-quotient": {
+    "file": "gke-term-reaction-quotient.webp",
+    "alt": "An unmarked horizontal slider track with a glowing emerald target goalpost pin at the center and a coral marker with an arrow advancing rightward toward center.",
+    "altSource": "vision",
+    "altHash": "img-1u3-a91b6bbe"
+  },
+  "gke-panel-gas-laws-piston": {
+    "file": "gke-panel-gas-laws-piston.webp",
+    "alt": "Three gas cylinders comparing 8 cool blue particles at low pressure (left), half-volume compression with doubled pressure (center), and flame-heated orange-red particles at high pressure (right).",
+    "altSource": "vision",
+    "altHash": "img-gyb-568e28f2"
+  },
+  "gke-panel-activation-catalyst": {
+    "file": "gke-panel-activation-catalyst.webp",
+    "alt": "Reaction-coordinate graph comparing a tall navy uncatalyzed barrier against a lower glowing emerald catalyzed curve sharing identical starting reactant and lower product energy shelves.",
+    "altSource": "vision",
+    "altHash": "img-5lr-fb79d4a8"
+  },
+  "gke-panel-dynamic-equilibrium-rates": {
+    "file": "gke-panel-dynamic-equilibrium-rates.webp",
+    "alt": "Diagram pairing a sealed glass chamber showing equal opposing coral and teal reaction flows on the left with a graph on the right where descending coral and rising teal rate curves meet at a dashed gold line and merge into a flat horizontal plateau.",
+    "altSource": "vision",
+    "altHash": "img-caf-fe46028b"
+  },
+  "gke-panel-le-chatelier-shifts": {
+    "file": "gke-panel-le-chatelier-shifts.webp",
+    "alt": "Three stress diagrams: a tilted balance shifting right from an added coral drop (left), a downward piston favoring paired teal spheres (center), and a flame-heated flask forming indigo crystals (right).",
+    "altSource": "vision",
+    "altHash": "img-fb7-bd90be7c"
+  }
+}

@@ -12,3 +12,9 @@ You should have received a copy of the GNU Affero General Public License along w
 `SPDX-License-Identifier: AGPL-3.0-or-later`
 
 The verbatim text of the GNU Affero General Public License version 3 is in [LICENSE](./LICENSE).
+
+## Educational Content & Media
+
+AlloFlow's software, web app, interactive STEM/SEL simulations, and build tooling are licensed under `AGPL-3.0-or-later` above.
+
+Published educational lesson packs (`allopacks/current/*.allopack.json` listed in `catalog/published_allopacks.json`) and their original illustrations in `allopacks/media/` are educational content licensed separately under **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)**, as declared in each pack's `allopack.license` metadata. See [allopacks/LICENSE.md](./allopacks/LICENSE.md) for details, and see individual asset `NOTICE.md` files or `catalog/` entry metadata where third-party or community-submitted content carries its own license notice.

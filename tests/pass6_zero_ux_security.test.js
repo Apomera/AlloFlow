@@ -287,7 +287,7 @@ describe('Pass-6 F-84 & F-87..F-94: XSS/CSV/Packaging/Worker/Kernel/AgentCore/Pr
     const pluginListSrc = sliceBetween(workerSrc, 'async function handlePluginList(', '// PD completion credentials');
     expect(pluginListSrc).toMatch(/Authorization[\s\S]*Bearer[\s\S]*timingSafeTokenEq/i);
     expect(workerSrc).not.toMatch(/url\.searchParams\.get\(['"]token['"]\)/);
-    expect(workerSrc).toContain("'alloflow-search-rate:' + cleanIp");
+    expect(workerSrc).toContain('const hashed = await hmacDailyIp(request, env);');
     expect(workerSrc).toContain('function safeMetadataCodePoint');
     expect(workerSrc).toContain(".replace(/&amp;/gi, '&')");
   });

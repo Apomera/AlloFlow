@@ -3963,7 +3963,9 @@
   ];
 
   function clone(v) {
-    return JSON.parse(JSON.stringify(v));
+    return JSON.parse(JSON.stringify(v), function (k, val) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : val;
+    });
   }
 
   function str(v, max) {
@@ -3992,8 +3994,16 @@
   }
 
   function slug(text, max) {
-    var out = String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return (out || 'maze').slice(0, max || 48).replace(/-+$/, '') || 'maze';
+    var raw = String(text || '').trim();
+    var lim = max || 48;
+    var out = '';
+    try {
+      out = raw.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+    } catch (_) {
+      out = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    if (!out && raw) out = 'maze-' + fnv1a(raw);
+    return (out || 'maze').slice(0, lim).replace(/-+$/, '') || 'maze';
   }
 
   function codeName(value) {
@@ -4082,7 +4092,7 @@
       var w = String(r.word).toLowerCase();
       if (Number(r.zipf) > 0) zipf[w] = Number(r.zipf);
       if (r.blocked || r.nearBlocked || r.dropBlocked || r.british || r.soft) continue;
-      if (!/^[a-z]{3,12}$/.test(w)) continue;
+      if (!/^[\p{L}\p{M}]{3,12}$/u.test(w)) continue;
       if (EXCLUDE_DISTRACTORS[w]) continue;
       if (!((Number(r.books) || 0) >= 25 || (Number(r.rank) > 0 && Number(r.rank) <= 3000))) continue;
       var cls = classifyWord(w);
@@ -4347,14 +4357,14 @@
 
   function tokenizePassage(rawText) {
     var text = String(rawText || '').replace(/\r\n?/g, '\n').trim();
-    var re = /([A-Za-z]+(?:['’-][A-Za-z]+)*|\d+(?:[.,]\d+)*|\s+|[^\sA-Za-z0-9]+)/g;
+    var re = /([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+(?:[.,]\d+)*|\s+|[^\s\p{L}\p{M}0-9]+)/gu;
     var tokens = [];
     var m;
     while ((m = re.exec(text))) {
       var val = m[0];
-      var isWord = /^[A-Za-z]+(?:['’-][A-Za-z]+)*$/.test(val);
+      var isWord = /^[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*$/u.test(val);
       var isSpace = /^\s+$/.test(val);
-      var isSentEnd = !isWord && !isSpace && /[.!?]/.test(val);
+      var isSentEnd = !isWord && !isSpace && /[.!?。！？؟]/.test(val);
       tokens.push({
         text: val,
         isWord: isWord,

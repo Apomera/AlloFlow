@@ -25,7 +25,15 @@ export function roomFileCompatibility(pack, source, language) {
   return 'compatible';
 }
 export function roomFileName(title) {
-  const stem = title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+  const raw = String(title || '').trim();
+  const fnv1a = (s) => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('00000000' + h.toString(16)).slice(-8); };
+  let stem = '';
+  try {
+    stem = raw.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+  } catch (_) {
+    stem = raw.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+  }
+  if (!stem && raw) stem = 'room-' + fnv1a(raw);
   return 'escape-room-' + (stem || 'export') + '.alloroom.json';
 }
 export function readRoomFile(file) {

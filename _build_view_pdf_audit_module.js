@@ -159,7 +159,7 @@ window.AlloModules.AltFormatExports = {
 window.AlloModules.DocumentNarrationExports = {
   naturalText: _audioReadyText, accessibleText: _srStyleTextFromHtml,
   sanitize: _viewSanitizeMarkupForExport, concat: _concatAudioBlobs,
-  epubAudio: _epubCoreAudioBlob, smil: _buildMoSmil, opf: _buildMoOpf,
+  epubAudio: _epubCoreAudioBlob, smil: _buildMoSmil, opf: _buildMoOpf, nav: _buildMoNavXhtml,
 };
 window.AlloModules.ViewPdfAuditModule = true;
 console.log('[CDN] ViewPdfAuditModule loaded — PdfAuditView registered');

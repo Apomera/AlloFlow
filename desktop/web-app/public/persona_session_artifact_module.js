@@ -475,7 +475,7 @@ const PersonaSessionArtifact = (() => {
             throw runtimeError('download-unavailable', 'This environment cannot download a private Persona artifact.');
         }
         const serialized = contract.serializeReadAloudArtifact(validated, options.limits);
-        const blobUrl = urlApi.createObjectURL(new BlobCtor([serialized], { type: 'application/json' }));
+        const blobUrl = urlApi.createObjectURL(new BlobCtor([serialized], { type: 'application/json;charset=utf-8' }));
         const anchor = doc.createElement('a');
         anchor.href = blobUrl;
         anchor.download = safeFilename(options.filename || validated.title || validated.artifactId);
@@ -637,7 +637,7 @@ const PersonaSessionArtifact = (() => {
         }
         const filename = safeFilename(options.filename || artifact.title || artifact.artifactId)
             .replace(new RegExp(FILE_EXTENSION.replace(/\./g, '\\.') + '$'), '') + '.html';
-        const blobUrl = urlApi.createObjectURL(new BlobCtor([built.html], { type: 'text/html' }));
+        const blobUrl = urlApi.createObjectURL(new BlobCtor([built.html], { type: 'text/html;charset=utf-8' }));
         const anchor = doc.createElement('a');
         anchor.href = blobUrl;
         anchor.download = filename;

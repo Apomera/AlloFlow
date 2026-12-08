@@ -54,6 +54,7 @@ describe('actions wait for their module instead of throwing', () => {
     const run = vi.fn(() => 'ran');
     const h = harness(slice('  const blueprintCreationRequestRef = useRef(', '  // Stage 5'), ['handleExecuteBlueprint'], {
       activeBlueprint: { id: 'plan' }, _alloPhaseOHandlersDeps: () => ({}), useRef: value => ({ current: value }),
+      _lmKeepMap: (key, fn) => fn, // 2026-12-07: the run is wrapped so a Blueprint started from the Lesson Map keeps the map up
       gradeLevel: '6', leveledTextLanguage: 'English', standardsInput: '', studentInterests: [],
     });
     Object.assign(h.window.AlloModules, { AgentCoreContracts: {}, AgentCoreBlueprintService: {}, GenerationMatrix: {}, PhaseOHandlers: { handleExecuteBlueprint: run } });

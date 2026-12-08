@@ -151,7 +151,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('circlesOfSupport
       }
       var view = COS_VIEWS.indexOf(d.view) !== -1 ? d.view : 'circles';
       function goto(v) { setCOS({ view: COS_VIEWS.indexOf(v) !== -1 ? v : 'circles' }); }
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       function rings() {
         return normalizeRings(d.rings);

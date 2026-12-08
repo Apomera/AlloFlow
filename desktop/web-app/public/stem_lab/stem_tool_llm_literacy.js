@@ -6876,6 +6876,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               NEXT_TOKEN_EXAMPLES.map(function(_, i) {
                 var on = i === ntExIdx;
                 return h('button', {
+                  type: 'button',
                   key: i,
                   onClick: function() { setNtExIdx(i); },
                   style: {
@@ -8024,9 +8025,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             )
           ),
           h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'space-between', marginTop: '12px' } },
-            h('button', { onClick: prev, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.previous', '\u2190 Previous')),
+            h('button', { type: 'button', onClick: prev, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.previous', '\u2190 Previous')),
             h('div', { style: { fontSize: '12px', color: COLORS.muted, alignSelf: 'center' } }, (idx + 1) + ' / ' + HALLUCINATION_GALLERY.length),
-            h('button', { onClick: next, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.next', 'Next \u2192'))
+            h('button', { type: 'button', onClick: next, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.next', 'Next \u2192'))
           ),
 
           // Confidence-vs-accuracy scatter: the core insight of the section
@@ -8814,6 +8815,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           // Collapsed by default so it doesn't overwhelm; expands to a grid.
           h('div', { id: 'llm-lit-s3-cookbook', className: 'llm-lit-anchor', style: Object.assign({}, cardStyle, { borderLeft: '4px solid #0d9488' }) },
             h('button', {
+              type: 'button',
               onClick: function() { setCookbookOpen(!cookbookOpen); },
               style: {
                 background: 'transparent', border: 'none', cursor: 'pointer',
@@ -8889,11 +8891,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     h('strong', { style: { color: '#0f766e' } }, __alloT('stem.llm_literacy.why_this_works', 'Why this works: ')), r.why),
                   h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                     h('button', {
+                      type: 'button',
                       onClick: function() { copyToClipboard(r.prompt, 'Recipe'); },
                       style: btn('#0d9488', '#fff', false),
                       title: __alloT('stem.llm_literacy.copy_to_use_in_your_own_ai_tool', 'Copy to use in your own AI tool')
                     }, __alloT('stem.llm_literacy.copy', '\uD83D\uDCCB Copy')),
                     h('button', {
+                      type: 'button',
                       onClick: function() {
                         setUserPrompt(r.prompt);
                         setLiveOutput('');
@@ -9026,6 +9030,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 ),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
                   h('button', {
+                    type: 'button',
                     onClick: function() {
                       setUserPrompt(composed);
                       setLiveOutput('');
@@ -9041,11 +9046,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     title: __alloT('stem.llm_literacy.load_into_the_workshop_below_to_run_it', 'Load into the workshop below to run it live or keep iterating')
                   }, __alloT('stem.llm_literacy.load_into_workshop', '\u2193 Load into workshop')),
                   h('button', {
+                    type: 'button',
                     onClick: function() { copyToClipboard(composed, 'Prompt'); },
                     disabled: !ready,
                     style: btn('#e2e8f0', COLORS.text, !ready)
                   }, __alloT('stem.llm_literacy.copy_2', '\uD83D\uDCCB Copy')),
                   h('button', {
+                    type: 'button',
                     onClick: function() { setTplIdx(-1); setTplVals({}); },
                     style: btn('#fee2e2', '#991b1b', false)
                   }, __alloT('stem.llm_literacy.clear_template', '\u21BA Clear template'))
@@ -9061,6 +9068,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               PROMPT_PAIRS.map(function(_, i) {
                 var on = i === pairIdx;
                 return h('button', {
+                  type: 'button',
                   key: i,
                   onClick: function() { setPairIdx(i); setShowStrong(false); },
                   style: {
@@ -9078,7 +9086,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('div', { style: { fontSize: '11px', color: COLORS.bad, fontWeight: 700, marginBottom: '3px' } }, __alloT('stem.llm_literacy.weak_prompt', '\u2717 WEAK PROMPT')),
               h('div', { style: { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text } }, pair.weak)
             ),
-            !showStrong && h('button', { onClick: function() { setShowStrong(true); bump('promptIterations', 1); }, style: btn(COLORS.accent2, '#fff', false) }, __alloT('stem.llm_literacy.show_strong_version', 'Show strong version \u2192')),
+            !showStrong && h('button', { type: 'button', onClick: function() { setShowStrong(true); bump('promptIterations', 1); }, style: btn(COLORS.accent2, '#fff', false) }, __alloT('stem.llm_literacy.show_strong_version', 'Show strong version \u2192')),
             showStrong && h('div', null,
               h('div', { style: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '10px 12px', marginBottom: '8px', position: 'relative' } },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px', gap: '6px', flexWrap: 'wrap' } },
@@ -9374,6 +9382,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             // students can star, re-load, or delete individual entries.
             h('div', { style: { marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed ' + COLORS.border } },
               h('button', {
+                type: 'button',
                 onClick: function() { setJournalShown(!journalShown); },
                 style: {
                   background: 'transparent', border: 'none', cursor: 'pointer',
@@ -9420,16 +9429,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       ),
                       h('div', { style: { display: 'flex', gap: '4px', flexShrink: 0 } },
                         h('button', {
+                          type: 'button',
                           onClick: function() { setUserPrompt(entry.p); setLiveOutput(entry.o || ''); setCritique(null); announceToSR(__alloT('stem.llm_literacy.sr_loaded_prompt_from_journal', 'Loaded prompt from journal')); },
                           title: __alloT('stem.llm_literacy.load_into_workshop_3', 'Load into workshop'),
                           style: { background: '#e0e7ff', border: 'none', borderRadius: '6px', padding: '4px 8px', fontSize: '11px', fontWeight: 600, color: COLORS.accent, cursor: 'pointer' }
                         }, __alloT('stem.llm_literacy.load', '\u2191 Load')),
                         h('button', {
+                          type: 'button',
                           onClick: function() { copyToClipboard(entry.p, 'Saved prompt'); },
                           'aria-label': __alloT('stem.llm_literacy.copy_6', 'Copy'), title: __alloT('stem.llm_literacy.copy_6', 'Copy'),
                           style: { background: '#e2e8f0', border: 'none', borderRadius: '6px', padding: '4px 6px', fontSize: '11px', cursor: 'pointer', color: COLORS.text }
                         }, '\uD83D\uDCCB'),
                         h('button', {
+                          type: 'button',
                           onClick: function() { journalDelete(i); },
                           title: __alloT('stem.llm_literacy.delete_this_entry', 'Delete this entry'),
                           'aria-label': __alloT('stem.llm_literacy.delete_saved_prompt', 'Delete saved prompt'),
@@ -9441,11 +9453,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 ),
                 journal.length > 0 && h('div', { style: { marginTop: '8px', display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
                   h('button', {
+                    type: 'button',
                     onClick: journalExport,
                     style: btn('#e0e7ff', COLORS.accent, false),
                     title: __alloT('stem.llm_literacy.save_your_journal_as_a_markdown_file', 'Save your journal as a Markdown file')
                   }, __alloT('stem.llm_literacy.export_as_markdown', '\u2B07\uFE0F Export as Markdown')),
                   h('button', {
+                    type: 'button',
                     onClick: journalClearAll,
                     style: btn('#fee2e2', '#991b1b', false)
                   }, __alloT('stem.llm_literacy.clear_all', '\uD83D\uDDD1\uFE0F Clear all'))
@@ -9718,6 +9732,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               )
             ),
             h('button', {
+              type: 'button',
               onClick: startRound,
               style: { padding: '12px 18px', background: '#9333ea', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 800, fontSize: '13px', cursor: 'pointer', width: '100%' }
             }, __alloT('stem.llm_literacy.start_phrase_1_of_12', '🧩 Start — phrase 1 of 12')),
@@ -9755,6 +9770,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 bg = r.color + '10'; border = r.color + '60'; color = COLORS.text;
               }
               return h('button', {
+                type: 'button',
                 key: r.id, role: 'radio',
                 'aria-checked': picked ? 'true' : 'false',
                 disabled: paAnswered,
@@ -9795,11 +9811,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     ' — these distinctions take practice. Re-read the six role definitions, then retake. Once you can parse other people\'s prompts, you can write better ones yourself.'
                   ),
                   h('button', {
+                    type: 'button',
                     onClick: function() { paUpd({ paIdx: -1, paShown: [], paScore: 0, paRounds: 0, paStreak: 0 }); },
                     style: { marginTop: '10px', padding: '8px 14px', background: '#9333ea', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
                   }, __alloT('stem.llm_literacy.restart', '🔄 Restart'))
                 )
               : h('button', {
+                  type: 'button',
                   onClick: startRound,
                   style: { padding: '10px 16px', background: '#9333ea', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }
                 }, __alloT('stem.llm_literacy.next_phrase', '➡️ Next phrase'))
@@ -10087,13 +10105,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           ),
           checked && visSpotterStrip(passage, picks),
           h('div', { style: { display: 'flex', gap: '8px', marginBottom: '10px', alignItems: 'center', flexWrap: 'wrap' } },
-            !checked && h('button', { onClick: check, style: btn(COLORS.good, '#fff', false) }, __alloT('stem.llm_literacy.check_my_answers', 'Check my answers')),
+            !checked && h('button', { type: 'button', onClick: check, style: btn(COLORS.good, '#fff', false) }, __alloT('stem.llm_literacy.check_my_answers', 'Check my answers')),
             !checked && h('button', {
+              type: 'button',
               onClick: useHint,
               style: btn('#fde68a', '#78350f', false),
               title: __alloT('stem.llm_literacy.reveal_one_error_using_any_hints_forfe', 'Reveal one error. Using any hints forfeits the perfect-score bonus \u2014 but helps if you\'re stuck.')
             }, '\uD83D\uDCA1 Hint' + (hintsUsed > 0 ? ' (' + hintsUsed + ' used)' : '')),
-            checked && h('button', { onClick: reset, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.try_again', 'Try again')),
+            checked && h('button', { type: 'button', onClick: reset, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.try_again', 'Try again')),
             !checked && hintsUsed > 0 && h('span', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } }, __alloT('stem.llm_literacy.hints_used_perfect_bonus_forfeited_on_', 'Hints used \u2014 perfect bonus forfeited on this attempt. Reset and retry without hints to earn it.'))
           ),
           checked && score && (function() {
@@ -10240,6 +10259,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               ),
               h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                 h('button', {
+                  type: 'button',
                   onClick: function() {
                     // Build a shareable text that preserves the bracket syntax.
                     copyToClipboard(authorDraft, 'Your trap passage');
@@ -10247,6 +10267,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   style: btn(COLORS.warn, '#fff', false)
                 }, __alloT('stem.llm_literacy.copy_to_share', '\uD83D\uDCCB Copy to share')),
                 h('button', {
+                  type: 'button',
                   onClick: function() {
                     saveAuthorDraft('');
                   },
@@ -10601,6 +10622,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             UDL_SCENARIOS.map(function(_, i) {
               var on = i === idx;
               return h('button', {
+                type: 'button',
                 key: i,
                 onClick: function() { setIdx(i); setRevealed(false); setChoice(null); },
                 style: {
@@ -10623,6 +10645,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
 
             !revealed && h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' } },
               h('button', {
+                type: 'button',
                 onClick: function() { commit('scaffold'); },
                 className: 'llm-lit-tile',
                 style: {
@@ -10637,6 +10660,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 h('div', { style: { fontSize: '12px', color: COLORS.text, lineHeight: 1.5 } }, __alloT('stem.llm_literacy.use_ai_in_a_way_that_helps_you_do_the_', 'Use AI in a way that helps you DO the work yourself.'))
               ),
               h('button', {
+                type: 'button',
                 onClick: function() { commit('substitute'); },
                 className: 'llm-lit-tile',
                 style: {
@@ -10693,9 +10717,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             )
           ),
           h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px' } },
-            h('button', { onClick: prev, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.previous_2', '\u2190 Previous')),
+            h('button', { type: 'button', onClick: prev, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.previous_2', '\u2190 Previous')),
             h('div', { style: { fontSize: '12px', color: COLORS.muted, alignSelf: 'center' } }, (idx + 1) + ' / ' + UDL_SCENARIOS.length),
-            h('button', { onClick: next, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.next_2', 'Next \u2192'))
+            h('button', { type: 'button', onClick: next, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.next_2', 'Next \u2192'))
           ),
 
           // ── Bring your own scenario ──
@@ -10739,6 +10763,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               ].map(function(opt) {
                 var on = myBarrier === opt.key;
                 return h('button', {
+                  type: 'button',
                   key: opt.key,
                   onClick: function() { setMyBarrier(opt.key); },
                   style: {
@@ -10979,6 +11004,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('div', { style: { width: '30px', height: '30px', borderRadius: '8px', background: hexToRGBA(color, 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' } }, icon),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: color, letterSpacing: '-.01em', flex: 1 } }, title),
               target && h('button', {
+                type: 'button',
                 className: 'llm-lit-no-print',
                 onClick: function() { enterSection(target.id, target.title); },
                 style: {
@@ -11011,11 +11037,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             ),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               h('button', {
+                type: 'button',
                 onClick: exportSessionReport,
                 style: btn('#e0e7ff', COLORS.accent, false),
                 title: __alloT('stem.llm_literacy.download_a_markdown_report_of_your_pro', 'Download a Markdown report of your progress, checks passed, and saved prompts. Hand to a teacher.')
               }, __alloT('stem.llm_literacy.export_session_report', '\uD83D\uDCDD Export session report')),
               h('button', {
+                type: 'button',
                 onClick: function() { window.print && window.print(); },
                 style: btn('#0f766e', '#fff', false)
               }, __alloT('stem.llm_literacy.print', '\uD83D\uDDA8\uFE0F Print'))
@@ -11192,6 +11220,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 else if (picked)     { bg = '#fef2f2'; border = '#fecaca'; color = COLORS.bad; }
               }
               return h('button', {
+                type: 'button',
                 key: i,
                 onClick: function() { pick(i); },
                 disabled: done && !picked,
@@ -11305,11 +11334,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         var next = (i >= 0 && i < SECTION_ORDER.length - 1) ? SECTION_ORDER[i + 1] : null;
         return h('div', { style: { marginTop: '24px', paddingTop: '16px', borderTop: '1px solid ' + COLORS.border, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
           h('button', {
+            type: 'button',
             onClick: goHome,
             style: btn('#f1f5f9', COLORS.subtext, false)
           }, __alloT('stem.llm_literacy.all_sections', '\uD83C\uDFE0 All sections')),
           next
             ? h('button', {
+                type: 'button',
                 onClick: function() { enterSection(next.id, next.title); window.scrollTo && window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }); },
                 style: {
                   // Round 2: white on the inquiry teal (#14b8a6) was 2.5:1; deepen the same hue to 4.5:1+.
@@ -11456,14 +11487,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               var ts = new Date().toISOString().slice(11, 19);
               setIQ({ log: iq.log.concat([{ t: ts, f: iq.taskFamiliarity, s: iq.stakes, sq: iq.sourceQuality, mc: iq.modelConfidence, gap: trustGap.toFixed(0), state: sm.label }]) });
             }, style: { flex: 1, padding: 6, fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.llm_literacy.log_this_calibration', '📋 Log this calibration')),
-            h('button', { onClick: function() { setIQ({ taskFamiliarity: 5, stakes: 5, sourceQuality: 5, modelConfidence: 50 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.llm_literacy.reset_2', 'Reset'))
+            h('button', { type: 'button', onClick: function() { setIQ({ taskFamiliarity: 5, stakes: 5, sourceQuality: 5, modelConfidence: 50 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.llm_literacy.reset_2', 'Reset'))
           ),
           iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
             iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · fam' + e.f + ' stk' + e.s + ' sq' + e.sq + ' mc' + e.mc + ' → gap ' + e.gap); })
           ),
           h('label', { style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, __alloT('stem.llm_literacy.your_hypothesis_which_slider_should_we', 'Your hypothesis (which slider should weigh MOST in the threshold? Does stated confidence even belong here?)')),
           h('textarea', { value: iq.hypothesis, onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, rows: 2, 'aria-label': __alloT('stem.llm_literacy.hypothesis_input', 'LLM trust hypothesis'), placeholder: __alloT('stem.llm_literacy.e_g_stakes_should_dominate_everything_', 'e.g., stakes should dominate everything else — confidently wrong on low stakes < uncertainly right on high stakes...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 11, marginBottom: 10, resize: 'vertical' } }),
-          !iq.stuckRevealed && h('button', { onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '6px 10px', fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: sm.color, cursor: 'pointer', marginBottom: 10 } }, __alloT('stem.llm_literacy.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
+          !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '6px 10px', fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: sm.color, cursor: 'pointer', marginBottom: 10 } }, __alloT('stem.llm_literacy.i_m_stuck_show_open_questions', "🤔 I'm stuck — show open questions")),
           iq.stuckRevealed && h('div', { style: { padding: 10, borderRadius: 6, background: '#0a0a1a', border: '1px dashed ' + sm.border, fontSize: 11, marginBottom: 10, lineHeight: 1.5 } },
             h('div', { style: { fontWeight: 700, color: sm.color, marginBottom: 4 } }, __alloT('stem.llm_literacy.open_questions_no_answer_key', 'Open questions (no answer key)')),
             h('ul', { style: { margin: 0, paddingLeft: 16 } },
@@ -11507,7 +11538,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         console.error('[llmLiteracy] Render error:', err);
         return h('div', { style: { padding: '20px', color: COLORS.bad } },
           h('p', null, __alloT('stem.llm_literacy.something_went_wrong_rendering_this_se', 'Something went wrong rendering this section. Check the console for details.')),
-          h('button', { onClick: goHome, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.back_to_home_2', '\u2190 Back to home'))
+          h('button', { type: 'button', onClick: goHome, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.back_to_home_2', '\u2190 Back to home'))
         );
       }
     }

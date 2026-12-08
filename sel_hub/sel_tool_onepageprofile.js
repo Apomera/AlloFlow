@@ -221,7 +221,7 @@
       var VALID_VIEWS = ['profile', 'edit', 'print', 'about'];
       var view = VALID_VIEWS.indexOf(d.view) !== -1 ? d.view : 'profile';
       function goto(v) { setOPP({ view: v }); }
-      function printNow() { try { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } catch (e) { /* print not available */ } }
+      function printNow() { try { if (typeof window !== 'undefined' && typeof window.print === 'function') (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) { /* print not available */ } }
 
       // ── Header ──
       function header() {

@@ -348,19 +348,19 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           } else if (/^>\s?/.test(rawTrimmed)) {
               closeList();
               if (!inQuote) {
-                  html += '<blockquote style="margin:12px 0;padding:8px 14px;border-left:4px solid #6366f1;background:#f8fafc;color:#334155;border-radius:0 8px 8px 0;">';
+                  html += '<blockquote style="margin:12px 0;padding:8px 14px;border-inline-start:4px solid #6366f1;background:#f8fafc;color:#334155;border-start-end-radius:8px;border-end-end-radius:8px;">';
                   inQuote = true;
               }
               html += `<p style="margin:4px 0;line-height:1.6;">${content.replace(/^&gt;\s?/, '')}</p>`;
           } else if (/^\d+[.)]\s+/.test(rawTrimmed)) {
               closeQuote();
               if (listType === 'ul') closeList();
-              if (!listType) { html += '<ol style="margin: 5px 0; padding-left: 22px;">'; listType = 'ol'; }
+              if (!listType) { html += '<ol style="margin: 5px 0; padding-inline-start: 22px;">'; listType = 'ol'; }
               html += `<li style="margin-bottom: 5px;">${content.replace(/^\d+[.)]\s+/, '')}</li>`;
           } else if (content.startsWith('- ') || content.startsWith('* ') || content.startsWith('• ')) {
               closeQuote();
               if (listType === 'ol') closeList();
-              if (!listType) { html += '<ul style="margin: 5px 0; padding-left: 20px;">'; listType = 'ul'; }
+              if (!listType) { html += '<ul style="margin: 5px 0; padding-inline-start: 20px;">'; listType = 'ul'; }
               const listText = content.replace(/^[-*•]\s+/, '');
               html += `<li style="margin-bottom: 5px;">${listText}</li>`;
           } else {
@@ -554,7 +554,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       + (clip ? '<div>' + (passage.locatorLabel?.includes(clip.label) ? '' : _escTxt(clipLabel) + ' ')
                           + '<a href="' + _escTxt(clip.url) + '">' + _escTxt(label('sources_open_clip_start', 'Open clip start')) + '</a></div>' : '')
                       + (caution ? '<div style="font-size:0.85em;color:#475569;">' + _escTxt(caution) + '</div>' : '')
-                      + '<' + tag + ' style="white-space:pre-wrap;margin:6px 0 8px;padding-left:12px;border-left:2px solid #94a3b8;">' + _escTxt(passage.text) + '</' + tag + '></div>';
+                      + '<' + tag + ' style="white-space:pre-wrap;margin:6px 0 8px;padding-inline-start:12px;border-inline-start:2px solid #94a3b8;">' + _escTxt(passage.text) + '</' + tag + '></div>';
               }).join('') + '</section>').join('');
           return '<aside class="reading-source-excerpts" aria-label="' + _escTxt(title) + '" style="margin:16px 0;padding-top:12px;border-top:1px solid #cbd5e1;"><h3>' + _escTxt(title) + '</h3>' + entries + '</aside>';
       };
@@ -931,13 +931,13 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               if (_keyBuilt.answers.length === 0) {
                   // Say so rather than printing an empty key. A silent no-op here
                   // is how a teacher finds out at the photocopier.
-                  return `<div class="section" id="${_escTxt(item.id)}-cloze-key" style="border-left:4px solid #2563eb;border-radius:12px;">
-                      <h2 class="resource-header" role="heading" aria-level="2" style="border-left:4px solid #2563eb;background:#eff6ff;"><span aria-hidden="true">🔑</span> ${_keyTitle}</h2>
+                  return `<div class="section" id="${_escTxt(item.id)}-cloze-key" style="border-inline-start:4px solid #2563eb;border-radius:12px;">
+                      <h2 class="resource-header" role="heading" aria-level="2" style="border-inline-start:4px solid #2563eb;background:#eff6ff;"><span aria-hidden="true">🔑</span> ${_keyTitle}</h2>
                       <p style="padding:8px 4px;color:#475569;">${_escTxt(t('export.cloze_no_blanks') || 'No glossary terms appear in this passage, so no blanks were made.')}</p>
                   </div>`;
               }
-              return `<div class="section" id="${_escTxt(item.id)}-cloze-key" style="border-left:4px solid #2563eb;border-radius:12px;">
-                  <h2 class="resource-header" role="heading" aria-level="2" style="border-left:4px solid #2563eb;background:#eff6ff;"><span aria-hidden="true">🔑</span> ${_keyTitle}</h2>
+              return `<div class="section" id="${_escTxt(item.id)}-cloze-key" style="border-inline-start:4px solid #2563eb;border-radius:12px;">
+                  <h2 class="resource-header" role="heading" aria-level="2" style="border-inline-start:4px solid #2563eb;background:#eff6ff;"><span aria-hidden="true">🔑</span> ${_keyTitle}</h2>
                   <ol style="columns:2;column-gap:32px;padding:8px 4px 8px 28px;margin:0;line-height:1.9;color:#1e293b;">${_keyBuilt.answers.map(a => `<li style="break-inside:avoid;">${_escTxt(a.text)}${String(a.text).toLowerCase() === String(a.term).toLowerCase() ? '' : ` <span style="color:#64748b;font-size:0.88em;">(${_escTxt(a.term)})</span>`}</li>`).join('')}</ol>
               </div>`;
           }
@@ -962,10 +962,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   return `<li style="margin-bottom:8px;break-inside:avoid;"><strong>${_escTxt(frameTxt)}</strong>${sample ? `<div style="color:#065f46;margin-top:2px;">${_uiL('export.model_answer', 'Model response')}: ${_escTxt(sample)}</div>` : ''}</li>`;
               }).filter(Boolean).join('');
               const standaloneSamples = (!rowsHtml && samples.length) ? samples.map(s => `<li style="margin-bottom:6px;">${_escTxt(s)}</li>`).join('') : '';
-              return `<div class="section" id="${_escTxt(item.id)}-sf-key" style="border-left:4px solid #4f46e5;border-radius:12px;">
-                  <h2 class="resource-header" role="heading" aria-level="2" style="border-left:4px solid #4f46e5;background:#eef2ff;"><span aria-hidden="true">🔑 </span>${sfTitle}</h2>
+              return `<div class="section" id="${_escTxt(item.id)}-sf-key" style="border-inline-start:4px solid #4f46e5;border-radius:12px;">
+                  <h2 class="resource-header" role="heading" aria-level="2" style="border-inline-start:4px solid #4f46e5;background:#eef2ff;"><span aria-hidden="true">🔑 </span>${sfTitle}</h2>
                   ${sfData.teacherReference ? `<div style="padding:8px 12px;background:#f8fafc;border-radius:6px;margin-bottom:10px;">${parseMarkdownToHTML(String(sfData.teacherReference), { minHeadingLevel: 3 })}</div>` : ''}
-                  ${(rowsHtml || standaloneSamples) ? `<ol style="padding-left:24px;margin:8px 0;color:#1e293b;">${rowsHtml || standaloneSamples}</ol>` : ''}
+                  ${(rowsHtml || standaloneSamples) ? `<ol style="padding-inline-start:24px;margin:8px 0;color:#1e293b;">${rowsHtml || standaloneSamples}</ol>` : ''}
                   ${sfData.rubric ? `<div style="margin-top:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><strong>${_uiL('scaffolds.rubric', 'Grading Rubric')}</strong>${typeof sfData.rubric === 'string' ? parseMarkdownToHTML(sfData.rubric, { minHeadingLevel: 3 }) : `<pre style="white-space:pre-wrap;margin:4px 0 0;font-family:inherit;">${_escTxt(JSON.stringify(sfData.rubric, null, 2))}</pre>`}</div>` : ''}
               </div>`;
           }
@@ -8607,11 +8607,12 @@ function projectStudentGuideData(data, mode) {
                     var btn = document.getElementById('alloflow-save-submission-btn');
                     var keyEl = document.getElementById('alloflow-class-public-key');
                     if (!btn || !keyEl) return;
+                    var _safeJsonRev = function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
                     var publicJwk;
-                    try { publicJwk = JSON.parse(keyEl.textContent); }
+                    try { publicJwk = JSON.parse(keyEl.textContent, _safeJsonRev); }
                     catch (e) { btn.disabled = true; btn.textContent = window.__alloflowText('saveUnavailable', 'Save unavailable (key missing)'); return; }
                     var identity = {};
-                    try { var identityEl = document.getElementById('alloflow-submission-identity'); identity = identityEl ? JSON.parse(identityEl.textContent) : {}; }
+                    try { var identityEl = document.getElementById('alloflow-submission-identity'); identity = identityEl ? JSON.parse(identityEl.textContent, _safeJsonRev) : {}; }
                     catch (e) { identity = {}; }
                     var _esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
                     var _collectResponses = function() {
@@ -8679,7 +8680,7 @@ function projectStudentGuideData(data, mode) {
                             var mailboxTarget = null;
                             try {
                                 var mtEl = document.getElementById('alloflow-mailbox-target');
-                                mailboxTarget = mtEl ? JSON.parse(mtEl.textContent) : null;
+                                mailboxTarget = mtEl ? JSON.parse(mtEl.textContent, _safeJsonRev) : null;
                             } catch (mtErr) { mailboxTarget = null; }
                             if (mailboxTarget && (!mailboxTarget.url || (mailboxTarget.expiresAt && Date.parse(mailboxTarget.expiresAt) <= Date.now()))) {
                                 mailboxTarget = null;
@@ -10634,7 +10635,7 @@ function projectStudentGuideData(data, mode) {
             var runtimeCopy = {};
             try {
               var runtimeCopyEl = document.getElementById('alloflow-runtime-copy');
-              runtimeCopy = runtimeCopyEl && runtimeCopyEl.textContent ? JSON.parse(runtimeCopyEl.textContent) : {};
+              runtimeCopy = runtimeCopyEl && runtimeCopyEl.textContent ? JSON.parse(runtimeCopyEl.textContent, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : {};
             } catch (e) { runtimeCopy = {}; }
             var documentId = '';
             try {
@@ -11292,7 +11293,7 @@ function projectStudentGuideData(data, mode) {
               return Math.max(0, Math.min(len - 1, n));
             }
             try {
-              var sv = JSON.parse(localStorage.getItem(KEY));
+              var sv = JSON.parse(localStorage.getItem(KEY), function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               if (sv && typeof sv === 'object') {
                 st.s = typeof sv.s === 'number' ? sv.s : st.s;
                 st.l = typeof sv.l === 'number' ? sv.l : st.l;
@@ -11669,10 +11670,11 @@ function projectStudentGuideData(data, mode) {
 
             // Load teacher annotations from embedded script tag.
             var teacherAnno = [];
+            var _annoSafeRev = function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
             try {
               var slot = document.getElementById('alloflow-teacher-annotations');
               if (slot && slot.textContent) {
-                var parsed = JSON.parse(slot.textContent);
+                var parsed = JSON.parse(slot.textContent, _annoSafeRev);
                 if (Array.isArray(parsed)) teacherAnno = parsed;
               }
             } catch (e) { /* malformed — render none */ }
@@ -11680,7 +11682,7 @@ function projectStudentGuideData(data, mode) {
             try {
               var mapSlot = document.getElementById('alloflow-teacher-annotations-by-resource');
               if (mapSlot && mapSlot.textContent) {
-                var parsedMap = JSON.parse(mapSlot.textContent);
+                var parsedMap = JSON.parse(mapSlot.textContent, _annoSafeRev);
                 if (parsedMap && typeof parsedMap === 'object' && !Array.isArray(parsedMap)) teacherAnnoByResource = parsedMap;
               }
             } catch (e) { teacherAnnoByResource = {}; }
@@ -11699,7 +11701,7 @@ function projectStudentGuideData(data, mode) {
                 }
               }
               if (saved) {
-                var arr = JSON.parse(saved);
+                var arr = JSON.parse(saved, _annoSafeRev);
                 if (Array.isArray(arr)) studentAnno = arr;
               }
             } catch (e) {}
@@ -11741,7 +11743,7 @@ function projectStudentGuideData(data, mode) {
                   }
                   return a;
                 });
-                undoStack.push(JSON.parse(JSON.stringify(lite)));
+                undoStack.push(JSON.parse(JSON.stringify(lite), _annoSafeRev));
                 if (undoStack.length > 20) undoStack.shift();
                 updateUndoBtnState();
               } catch (e) {}
@@ -13280,7 +13282,7 @@ function projectStudentGuideData(data, mode) {
               var _annoIdentity = {};
               try {
                 var _idEl = document.getElementById('alloflow-submission-identity');
-                if (_idEl && _idEl.textContent) _annoIdentity = JSON.parse(_idEl.textContent) || {};
+                if (_idEl && _idEl.textContent) _annoIdentity = JSON.parse(_idEl.textContent, _annoSafeRev) || {};
               } catch (e) { _annoIdentity = {}; }
               var _resolvedAnnoDocId = String(window.__alloflowDocumentId || (typeof _annoDocId !== 'undefined' ? _annoDocId : '') || '');
               var payload = Object.assign({
@@ -13295,11 +13297,16 @@ function projectStudentGuideData(data, mode) {
               _annoIdentity.studentId ? { studentId: _annoIdentity.studentId } : {},
               _annoIdentity.dueDate ? { dueDate: _annoIdentity.dueDate } : {});
               try {
-                var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var link = document.createElement('a');
                 link.href = url;
-                link.download = (docTitle || 'annotations').replace(/[^a-z0-9-_]+/gi, '_') + '_annotations.json';
+                var _rawDocTitle = String(docTitle || '').trim();
+                var _docSlug = '';
+                try { _docSlug = _rawDocTitle.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60); }
+                catch (_e) { _docSlug = _rawDocTitle.replace(/[^a-z0-9-_]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 60); }
+                if (!_docSlug && _rawDocTitle) { var _dh = 2166136261 >>> 0; for (var _di = 0; _di < _rawDocTitle.length; _di++) { _dh ^= _rawDocTitle.charCodeAt(_di); _dh = Math.imul(_dh, 16777619) >>> 0; } _docSlug = 'annotations_' + ('00000000' + _dh.toString(16)).slice(-8); }
+                link.download = (_docSlug || 'annotations') + '_annotations.json';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -14022,7 +14029,7 @@ function projectStudentGuideData(data, mode) {
                     const type = String(controls[0]?.type || '').toLowerCase();
                     if (type === 'checkbox') {
                         let selected = [];
-                        try { selected = JSON.parse(saved); } catch (e) { selected = []; }
+                        try { selected = JSON.parse(saved, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { selected = []; }
                         controls.forEach((control) => { control.checked = Array.isArray(selected) && selected.includes(control.value); });
                     } else if (type === 'radio') {
                         controls.forEach((control) => { control.checked = control.value === saved; });
@@ -14132,7 +14139,7 @@ function projectStudentGuideData(data, mode) {
                             });
                         } else if (control.hasAttribute('data-allo-value-labels')) {
                             try {
-                                const parsedLabels = JSON.parse(control.getAttribute('data-allo-value-labels') || '{}');
+                                const parsedLabels = JSON.parse(control.getAttribute('data-allo-value-labels') || '{}', function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                                 if (parsedLabels && typeof parsedLabels === 'object' && !Array.isArray(parsedLabels)) {
                                     Object.keys(parsedLabels).slice(0, 80).forEach((k) => {
                                         const vk = clean(k, 120);
@@ -14305,7 +14312,7 @@ function projectStudentGuideData(data, mode) {
                     const decodeKeyAttr = (q, attr) => {
                         const raw = q.getAttribute(attr);
                         if (!raw) return null;
-                        try { return JSON.parse(decodeURIComponent(raw)); } catch (e) { return null; }
+                        try { return JSON.parse(decodeURIComponent(raw), function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
                     };
                     let hasChecked = false;
                     const clearQuestionFeedback = (q) => {
@@ -15026,7 +15033,7 @@ function projectStudentGuideData(data, mode) {
                         var applySavedOrder = function() {
                             if (!response || !response.value) return false;
                             var ids = [];
-                            try { ids = JSON.parse(response.value); } catch (e) { ids = []; }
+                            try { ids = JSON.parse(response.value, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { ids = []; }
                             if (!Array.isArray(ids) || ids.length === 0) return false;
                             var strips = Array.prototype.slice.call(container.querySelectorAll('.alloflow-tl-strip'));
                             var byId = Object.create(null);
@@ -15170,7 +15177,7 @@ function projectStudentGuideData(data, mode) {
                     var pbtn = document.getElementById('alloflow-savejson-btn');
                     if (!pbtn) return;
                     var identity = {};
-                    try { var identityEl = document.getElementById('alloflow-submission-identity'); identity = identityEl ? JSON.parse(identityEl.textContent) : {}; }
+                    try { var identityEl = document.getElementById('alloflow-submission-identity'); identity = identityEl ? JSON.parse(identityEl.textContent, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : {}; }
                     catch (e) { identity = {}; }
                     var pcta = document.getElementById('alloflow-savejson-cta');
                     if (document.getElementById('alloflow-save-submission-btn')) { if (pcta) pcta.style.display = 'none'; return; }
@@ -15198,7 +15205,7 @@ function projectStudentGuideData(data, mode) {
                         var _savedAnnotations = typeof window.__alloflowCollectAnnotations === 'function' ? window.__alloflowCollectAnnotations() : (typeof window.__alloflowGetStudentAnnotations === 'function' ? window.__alloflowGetStudentAnnotations() : []);
                         var payload = { schemaVersion: 3, storageVersion: 2, kind: 'alloflow-student-submission', documentId: _documentId, nickname: nick, docTitle: document.title || 'Worksheet', timestamp: new Date().toISOString(), responses: _pcollect(), responseManifest: _collectResponseManifest(), annotations: _savedAnnotations, ...(identity.classId ? { classId: identity.classId } : {}), ...(identity.assignmentId ? { assignmentId: identity.assignmentId } : {}), ...(identity.studentId ? { studentId: identity.studentId } : {}), ...(identity.dueDate ? { dueDate: identity.dueDate } : {}) };
                         try {
-                            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
                             var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
                             var filePart = function(value, fallback) {
                                 var out = String(value || '');
@@ -15475,7 +15482,7 @@ function projectStudentGuideData(data, mode) {
                             var example = tbtn.getAttribute('data-allo-example') || '';
                             var trList = [];
                             var rawTrans = tbtn.getAttribute('data-allo-trans');
-                            if (rawTrans) { try { var parsedTr = JSON.parse(rawTrans); if (Array.isArray(parsedTr)) trList = parsedTr; } catch (err) {} }
+                            if (rawTrans) { try { var parsedTr = JSON.parse(rawTrans, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); if (Array.isArray(parsedTr)) trList = parsedTr; } catch (err) {} }
                             if (meaning || example || trList.length) {
                                 if (meaning) {
                                     var defP = document.createElement('p'); defP.className = 'alloflow-term-popover-def'; defP.setAttribute('dir', 'auto'); defP.textContent = meaning;

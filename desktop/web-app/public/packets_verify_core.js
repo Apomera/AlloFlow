@@ -1032,9 +1032,15 @@
     var lessonCheck = isObject(L.check) ? L.check : null;
     var diagMeta = isObject(m.pictures) && isObject(m.pictures.diagram) ? m.pictures.diagram : null;
     var diagramCount = diagMeta ? (Array.isArray(diagMeta.words) ? diagMeta.words.length : (Number(diagMeta.words) || 0)) : 0;
+    var catPool = isObject(L.cat) && typeof L.cat.poolId === 'string' && /^[\w.-]{1,40}$/.test(L.cat.poolId) ? L.cat.poolId : '';
+    var catKeyStated = Boolean(lesson && catPool)
+      && /\bvar\s+storageKey\s*=\s*'alloflow-take-home:'\s*\+\s*lesson\.lessonId\s*\+\s*':'\s*\+\s*lesson\.revision\s*\+\s*':'\s*\+\s*CFG\.poolId\s*;/.test(scriptText)
+      && /\bvar\s+CFG\s*=\s*\{/.test(scriptText)
+      && scriptText.indexOf('"poolId":' + JSON.stringify(catPool)) >= 0
+      && (scriptText.match(/\bstorageKey\s*=(?!=)/g) || []).length === 1;
     report.data = !lesson ? null : {
       id: show(L.lessonId, 120), version: show(L.revision, 120), title: show(L.title, 200), mode: isCheckMode(L.mode) ? 'check' : 'practice', form: show(L.form, 60),
-      storageName: 'alloflow-take-home:' + show(L.lessonId, 120) + ':' + show(L.revision, 120), items: items.length,
+      storageName: 'alloflow-take-home:' + show(L.lessonId, 120) + ':' + show(L.revision, 120) + (catKeyStated ? ':' + show(catPool, 40) : ''), items: items.length,
       mailboxAddress: show(address, 300), teacherCode: !!(lessonCheck && isObject(lessonCheck.lock)),
       scrambled: isCheckMode(L.mode) ? items.length > 0 && items.every(function (item) { return typeof item.key === 'string' && !('answer' in item); }) : null,
       timeLimitS: Number(L.timeLimitS) > 0 ? Number(L.timeLimitS) : null,
@@ -1071,7 +1077,7 @@
       && lesson && !isCheckMode(L.mode) && L.studentMic === true
       && !/\bvideo\s*:/.test(codeOnly)
     );
-    var keyStated = /\bvar\s+storageKey\s*=\s*'alloflow-take-home:'\s*\+\s*lesson\.lessonId\s*\+\s*':'\s*\+\s*lesson\.revision\s*;/.test(scriptText) && (scriptText.match(/\bstorageKey\s*=(?!=)/g) || []).length === 1;
+    var keyStated = (/\bvar\s+storageKey\s*=\s*'alloflow-take-home:'\s*\+\s*lesson\.lessonId\s*\+\s*':'\s*\+\s*lesson\.revision\s*;/.test(scriptText) && (scriptText.match(/\bstorageKey\s*=(?!=)/g) || []).length === 1) || catKeyStated;
     // Two copies of one file (the take-home loader, 2026-11-13): a copy that opens tells the others through a BroadcastChannel named
     // after the storage name, or with none, through that name with "|tab" added, set and removed at once. Found exactly, like the
     // bridge: one channel, one message on it, one such name. Any other use stays for a person to look at.
@@ -1080,7 +1086,11 @@
       && /\bchannel\.postMessage\(\s*message\s*\)/.test(scriptText) && (scriptText.match(/\bbusKey\s*=(?!=)/g) || []).length === 1 && /\bbusKey\s*=\s*storageKey\s*\+\s*'\|tab'\s*[,;]/.test(scriptText);
     // The bridge to the "Open a practice file or check" page: one postMessage, to the parent, used only with that page's block.
     var bridge = (scriptText.match(/\bpostMessage\b/g) || []).length === 1 + (tabBus ? 1 : 0) && /\bwin\.parent\s*!==\s*win\b/.test(scriptText)
-      && scriptText.indexOf("('packet-store-snapshot')") >= 0 && /\bwin\.parent\.postMessage\(\s*message\s*,\s*'\*'\s*\)/.test(scriptText);
+      && scriptText.indexOf("('packet-store-snapshot')") >= 0 && (
+        /\bwin\.parent\.postMessage\(\s*message\s*,\s*'\*'\s*\)/.test(scriptText)
+        || (/\bvar\s+targetOrigin\s*=\s*validParentOrigin\(\s*snap\.parentOrigin\s*\)\s*\|\|\s*'\*'\s*;/.test(scriptText)
+          && /\bwin\.parent\.postMessage\(\s*message\s*,\s*targetOrigin\s*\)/.test(scriptText))
+      );
     var navListener = bridge
       && /\bvar\s+navGate\s*=\s*false\s*;\s*try\s*\{\s*readPlace\(\)\s*;\s*\}\s*catch\s*\(\s*_\s*\)\s*\{\s*navGate\s*=\s*true\s*;\s*\}\s*var\s+navToken\s*=\s*navGate\s*&&\s*linked\(\)\s*&&\s*link\.nav\s*\?\s*link\.nav\s*:\s*['"]['"]\s*;/.test(codeOnly)
       && (codeOnly.match(/\bnavToken\s*=(?!=)/g) || []).length === 1;

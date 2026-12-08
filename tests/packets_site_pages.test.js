@@ -120,8 +120,12 @@ describe('the pages as files', () => {
     // The loosened page loads one script, keeps nothing, and is reached only from the maker.
     const tryPage = parse('packets-try.html');
     expect([...tryPage.querySelectorAll('script')].map((script) => script.getAttribute('src'))).toEqual(['packets-try.js']);
-    expect(read('packets-try.js')).not.toMatch(/localStorage|sessionStorage|indexedDB|cookie|allow-same-origin/);
-    expect(read('packets-try.js')).toContain("frame.setAttribute('sandbox', 'allow-scripts allow-downloads')");
+    const tryJs = read('packets-try.js');
+    expect(tryJs).not.toMatch(/localStorage|sessionStorage|indexedDB|cookie/);
+    expect(tryJs).toContain("frame.setAttribute('sandbox', 'allow-scripts allow-downloads')");
+    // Never combine allow-scripts with allow-same-origin on any sandboxed frame (scriptless print frame uses allow-same-origin allow-modals only).
+    const sandboxes = [...tryJs.matchAll(/setAttribute\(\s*'sandbox'\s*,\s*'([^']+)'/g)].map((m) => m[1]);
+    expect(sandboxes.every((s) => !(s.includes('allow-scripts') && s.includes('allow-same-origin')))).toBe(true);
     expect(read('packets.html')).not.toContain('packets-try');
   });
 
@@ -337,7 +341,9 @@ describe('the pages as files', () => {
       // 2026-11-28: Adaptive Word Reading Check (CAT) with pre-loaded mixed-tier audio pools.
       'packets-cat.html',
       // 2026-12-01 (Decision 1): Dedicated 1-minute Literacy CBM checks (ORF, NWF, LNF, RAN).
-      'packets-literacy-cbm.html'].sort());
+      'packets-literacy-cbm.html',
+      // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
+      'packets-make.html#help=dynamic'].sort());
     expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
@@ -544,12 +550,12 @@ const STAND_IN_STORE = (() => {
 // What a page asks the stand-in store for when it makes a file of these words: the index, then one file for each first letter that needs one.
 const storeRequests = (words) => { const need = words.filter(storeWord); return need.length ? [STORE_INDEX, ...new Set(need.map((word) => 'word_audio_shards/' + word[0] + '.json'))] : []; };
 // The line under step 2, by the rule the page states: the fixed files, and at most one store file (the largest) for each word that needs one.
-// 2026-11-14 (R1): word_audio_kokoro_bank.json grew to 10.19 MB at 64 kbps fp32, shifting SOUND_BYTES from ~11 MB to ~15 MB.
+// 2026-12-07: fixed sound banks total 13,000,870 bytes (~13.0 MB -> "about 13 MB") after phonemes/isolation/instructions/kokoro bank compression.
 const soundsNoteFor = (words) => {
   const n = words.filter(storeWord).length, audio = wordlist.meta.wordAudio;
-  if (!n) return 'The next step gets the sounds: about 15 MB, one time.';
+  if (!n) return 'The next step gets the sounds: about 13 MB, one time.';
   const bytes = Math.min(n * audio.largestFileBytes, audio.bytes);
-  return 'The next step gets the sounds: about 15 MB one time, plus up to about ' + (bytes >= 10e6 ? String(Math.ceil(bytes / 1e6)) : (Math.ceil(bytes / 1e5) / 10).toFixed(1)) + ' MB for these words.';
+  return 'The next step gets the sounds: about 13 MB one time, plus up to about ' + (bytes >= 10e6 ? String(Math.ceil(bytes / 1e6)) : (Math.ceil(bytes / 1e5) / 10).toFixed(1)) + ' MB for these words.';
 };
 // A stand-in for the browser's audio decoder: any clip becomes a short buffer that depends on its bytes.
 class FakeOffline {
@@ -1487,8 +1493,8 @@ describe('the maker and the word store', { timeout: 25000 }, () => {
     const rows = Object.fromEntries([...page.$('own-list').children].map((row) => [row.querySelector('.w').textContent, row.className + ': ' + row.querySelector('.s').textContent]));
     for (const word of [W1, W2, W3]) expect(rows[word], word).toMatch(/^is-ok: Ready\. 3 sounds: /);
     expect(page.$('own-line').textContent).toBe('4 of 4 words can be used.');
-    // 2026-11-14 (R1): fixed sound banks total ~14.5 MB ("about 15 MB") after 64 kbps fp32 re-voicing.
-    expect(page.$('sounds-note').textContent).toBe('The next step gets the sounds: about 15 MB one time, plus up to about ' + upTo(3 * flagged.meta.wordAudio.largestFileBytes) + ' MB for these words.');
+    // 2026-12-07: fixed sound banks total ~13.0 MB ("about 13 MB") after slimming audio_bank_phonemes.json.
+    expect(page.$('sounds-note').textContent).toBe('The next step gets the sounds: about 13 MB one time, plus up to about ' + upTo(3 * flagged.meta.wordAudio.largestFileBytes) + ' MB for these words.');
     expect(page.asked).toEqual([]);
     page.$('next-2').click();
     await ready(page);
@@ -1572,8 +1578,8 @@ describe('the maker and the word store', { timeout: 25000 }, () => {
     expect(listed.slice(0, 10)).toEqual(direct.words);
     const needed = listed.filter((word) => STORE_WORDS.includes(word));
     expect(needed.length).toBeGreaterThanOrEqual(inStore.length);
-    // 2026-11-14 (R1): fixed sound banks total ~14.5 MB ("about 15 MB") after 64 kbps fp32 re-voicing.
-    expect(page.$('sounds-note').textContent).toBe('The next step gets the sounds: about 15 MB one time, plus up to about ' + upTo(Math.min(needed.length * flagged.meta.wordAudio.largestFileBytes, flagged.meta.wordAudio.bytes)) + ' MB for these words.');
+    // 2026-12-07: fixed sound banks total ~13.0 MB ("about 13 MB") after slimming audio_bank_phonemes.json.
+    expect(page.$('sounds-note').textContent).toBe('The next step gets the sounds: about 13 MB one time, plus up to about ' + upTo(Math.min(needed.length * flagged.meta.wordAudio.largestFileBytes, flagged.meta.wordAudio.bytes)) + ' MB for these words.');
     page.$('next-2').click();
     page.choose('length', 'long');
     await page.until(() => !page.seen('summary'), 'the file of another length to start');
@@ -1671,8 +1677,8 @@ describe('the maker and the word store', { timeout: 25000 }, () => {
     expect(SMALL.source).toMatch(/,"wordAudio":\{[^}]*\}/);
     bare.$('next-1').click();
     await typeWords(bare, ['cat', W1]);
-    // 2026-11-14 (R1): fixed sound banks total ~14.5 MB ("about 15 MB") after 64 kbps fp32 re-voicing.
-    expect(bare.$('sounds-note').textContent).toBe('The next step gets the sounds: about 15 MB one time, plus the sounds for these words.');
+    // 2026-12-07: fixed sound banks total 13,000,870 bytes ("about 13 MB").
+    expect(bare.$('sounds-note').textContent).toBe('The next step gets the sounds: about 13 MB one time, plus the sounds for these words.');
     bare.dom.window.close();
   });
 });

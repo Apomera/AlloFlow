@@ -220,7 +220,7 @@ describe('Wave 109 Task 3: 46/64 In-Place Bilingual Family Kits (100% of Word So
     ]);
     const SP = ctx.AlloPacketStarterPacks;
     const VERIFY = ctx.AlloPacketVerify;
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
 
     const kits = SP.filterPacks({ features: ['Bilingual Family Kit'] });
     expect(kits.length).toBeGreaterThanOrEqual(46);

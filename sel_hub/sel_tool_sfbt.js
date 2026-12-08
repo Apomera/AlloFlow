@@ -169,7 +169,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
       }
       var view = SF_VIEWS.indexOf(d.view) !== -1 ? d.view : 'home';
       function goto(v) { setSF({ view: SF_VIEWS.indexOf(v) !== -1 ? v : 'home' }); }
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },

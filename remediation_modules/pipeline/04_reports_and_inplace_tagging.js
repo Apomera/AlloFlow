@@ -5379,6 +5379,16 @@ tr { page-break-inside: avoid; }
             fieldElemRefs.push(fieldElemRef);
             __formRecs.push({ ref: fieldElemRef, label: String(fieldLabelText || ''), ft: (() => { try { return String(field.acroField.dict.get(PDFName.of('FT')) || ''); } catch (_) { return ''; } })(), x: (() => { try { const r = context.lookup(info.annotDict.get(PDFName.of('Rect'))) || info.annotDict.get(PDFName.of('Rect')); return Math.min(r.get(0).asNumber(), r.get(2).asNumber()); } catch (_) { return 0; } })(), used: false });
             try { info.annotDict.set(PDFName.of('StructParent'), PDFNumber.of(key)); } catch(_) {}
+            // ISO 14289-2:2024 Clause 8.10.2.3: supply /Contents on /Widget annotations
+            // lacking one so PDF/UA-2 screen readers and veraPDF --flavour ua2 have a
+            // description/context even when no <Lbl> structure element is bound to the widget.
+            try {
+              const _curWContents = info.annotDict.get(PDFName.of('Contents'));
+              const _hasWContents = _curWContents && typeof _curWContents.decodeText === 'function' && _curWContents.decodeText().trim().length > 0;
+              if (!_hasWContents && fieldLabelText) {
+                info.annotDict.set(PDFName.of('Contents'), PDFHexString.fromText(fieldLabelText));
+              }
+            } catch (_) {}
             parentTreeNums.push(PDFNumber.of(key));
             parentTreeNums.push(fieldElemRef);
           }

@@ -464,6 +464,17 @@
   // (countingChoices). All (and no level) leaves every board as built. Seeded by the version and the word, so a file
   // is the same each time.
   var CHOICE_LEVELS = ['easy', 'medium', 'all'];
+  // Never a follow-up word after a teaching moment: function words (said weakly in a sentence, and their vowel
+  // changes with the accent) and common words whose vowel is not the one their spelling suggests.
+  var TRANSFER_SKIP_WORDS = (function () {
+    var out = Object.create(null);
+    ('a an the and or but nor so of to at as on by for from with into onto upon than then that this these those '
+      + 'i me my we us our you your he him his she her they them their who whom whose what which where when why how '
+      + 'am is are was were be been being do does did done have has had can could will would shall should may might must '
+      + 'not no yes there here some any many one once two said says again because about want come gone give live love '
+      + 'put push pull full bull wash watch water father what was of').split(' ').forEach(function (w) { if (w) out[w] = true; });
+    return out;
+  })();
   // A row of consecutive numbers that holds the count n, slid by h (a hash): the row keeps its length, starts at 1 or
   // more, ends at 6 or at n + 1 at most (so the answer is not always the largest), and holds n.
   function slideCount(numbers, n, h) {
@@ -475,7 +486,31 @@
     for (var v = low; v < low + w; v++) out.push(v);
     return out;
   }
-  function fewerChoices(boards, level, word, phonemes, core, seed) {
+  // 2026-12-07: a list picked for one sound ("words with /sh/"). Find Sounds asked for whatever sound the choice
+  // level and the seed landed on, so a /sh/ packet mostly asked about other sounds. Now the question asks for the
+  // chosen sound, at the place the word has it. Returns true when the board asks for it.
+  function focusIsolation(boards, focus, wantPosition, word, phonemes, core, seed) {
+    var iso = boards && boards.isolation;
+    var want = String(focus == null ? '' : focus).trim().toLowerCase();
+    if (!want || !iso || !Array.isArray(iso.options) || !Array.isArray(phonemes)) return false;
+    var sounds = phonemes.map(function (p) { return core.phonemeLabel(p, true); });
+    if (!sounds.length || sounds.some(function (s) { return !s; })) return false;
+    var places = [];
+    sounds.forEach(function (s, i) { if (String(s).toLowerCase() === want) places.push(i); });
+    if (!places.length) return false;
+    if (places.indexOf(iso.position) >= 0 && iso.correctSound === sounds[iso.position]) return true;
+    var position = places[0];
+    if (wantPosition === 'last' && places.indexOf(sounds.length - 1) >= 0) position = sounds.length - 1;
+    else if (wantPosition === 'middle') { var mid = places.filter(function (i) { return i > 0 && i < sounds.length - 1; }); if (mid.length) position = mid[0]; }
+    var correct = sounds[position];
+    var random = mulberry32(seedFor(seed, 'isolation-focus|' + word));
+    var options = [correct].concat(iso.options.filter(function (o) { return o !== correct; })).slice(0, iso.options.length);
+    for (var i = options.length - 1; i > 0; i--) { var j = Math.floor(random() * (i + 1)); var t = options[i]; options[i] = options[j]; options[j] = t; }
+    boards.isolation = { position: position, correctSound: correct, options: options };
+    return true;
+  }
+  // keepIsolation: the Find Sounds question was set for the list's chosen sound (focusIsolation); leave its place alone.
+  function fewerChoices(boards, level, word, phonemes, core, seed, keepIsolation) {
     var trim = function (options, answer, same, closeness) {
       var count = core.choiceLimit(level, options.length);
       if (!(count < options.length)) return options;
@@ -485,7 +520,7 @@
     var sounds = (Array.isArray(phonemes) ? phonemes : []).map(function (p) { return core.phonemeLabel(p, true); }).filter(Boolean);
     if (iso && Array.isArray(iso.options) && iso.options.indexOf(iso.correctSound) >= 0) {
       var allowed = sounds.length ? core.isolationPositions(level, sounds.length) : [0];
-      if (sounds.length && allowed.indexOf(iso.position) < 0) {
+      if (sounds.length && allowed.indexOf(iso.position) < 0 && !keepIsolation) {
         var position = allowed[seedFor(seed, 'isolation|' + word) % allowed.length];
         var correct = sounds[position];
         if (correct) {
@@ -1223,16 +1258,40 @@
   function own(object, key) { return !!object && Object.prototype.hasOwnProperty.call(object, key); }
   function wordsOf(bank) { return bank && bank.words && typeof bank.words === 'object' && !bank.words.base64 ? bank.words : (bank || {}); }
 
-  var SOURCE_NAMES = { recorded: 'recorded', kokoro: 'Kokoro bank', spoken: 'spoken now', teacher: 'teacher recording' };
+  var SOURCE_NAMES = { recorded: 'recorded', kokoro: 'Kokoro bank', spoken: 'spoken now', teacher: 'teacher recording', teach: 'teach bank' };
   // teacherWords: the teacher's own recordings of practice words (opts.own, checked). They come first.
   function createAudio(banks, speak, toWav, allowUnconverted, teacherWords, toMp3) {
     var b = banks || {}, gap = b.gapFill || {};
+    var teachClips = b.teach && typeof b.teach === 'object' ? (b.teach.clips || b.teach) : {};
+    var nonwordClips = b.nonwords && typeof b.nonwords === 'object' ? (b.nonwords.clips || b.nonwords) : {};
+    var nonwordsSource = (b.nonwords && b.nonwords._meta && /gemini/i.test(String(b.nonwords._meta.engine || ''))) ? 'teach' : 'kokoro';
     var layers = {
       words: [[teacherWords || {}, 'teacher'], [b.words || {}, 'recorded'], [wordsOf(b.kokoroWords), 'kokoro']],
       phonemes: [[b.phonemes || {}, 'recorded'], [gap.phonemes || {}, 'kokoro']],
       isolation: [[b.isolation || {}, 'recorded'], [gap.isolation || {}, 'kokoro']],
       instructions: [[b.instructions || {}, 'recorded'], [gap.instructions || {}, 'kokoro']],
+      teach: [[teachClips, 'teach']],
+      nonwords: [[nonwordClips, nonwordsSource]],
     };
+    // 2026-12-07: spoken directions in the language the teacher picked. banks.directions is a bank from the import
+    // tool (instructions, isolation, teach, teachEnglish) and comes first for those lines only. A line it has no
+    // clip for is said in English, as before. Words, sounds and mouth tips are the lesson: they never come from it.
+    // With no banks.directions nothing here runs, so an English file is made exactly as it was.
+    var dir = b.directions && typeof b.directions === 'object' ? b.directions : null;
+    if (dir) {
+      var clipsOnly = function (section) {
+        var kept = {};
+        if (section && typeof section === 'object') Object.keys(section).forEach(function (k) { if (typeof section[k] === 'string' && /^data:audio\//i.test(section[k])) kept[k] = section[k]; });
+        return kept;
+      };
+      layers.instructions.unshift([clipsOnly(dir.instructions), 'recorded']);
+      layers.isolation.unshift([clipsOnly(dir.isolation), 'recorded']);
+      // The teaching lines are looked up by their English words ("You picked"), so the bank says which English
+      // line each of its clips stands for. A line whose English has changed since is not matched, and stays English.
+      var said = clipsOnly(dir.teach), english = dir.teachEnglish && typeof dir.teachEnglish === 'object' ? dir.teachEnglish : {}, frameClips = {};
+      Object.keys(said).forEach(function (name) { if (typeof english[name] === 'string' && own(teachClips, english[name])) frameClips[english[name]] = said[name]; });
+      layers.teach.unshift([frameClips, 'teach']);
+    }
     var found = {};
     var find = function (category, key) {
       var list = layers[category] || [];
@@ -1452,12 +1511,23 @@
         delete row._mappingNote;
       });
       logic.compileActivityItems(rows);
+      // The list's chosen sound (opts.focusSound, or the picker's own criteria). About one word in three keeps
+      // its usual question, so the answer is not the same sound every time (a student could tap it without listening).
+      var pickedBy = opts.picked && isPlainObject(opts.picked.criteria) ? opts.picked.criteria : null;
+      var focusSound = String(opts.focusSound || (pickedBy && typeof pickedBy.targetSound === 'string' ? pickedBy.targetSound : '') || (pickedBy && typeof pickedBy.sound === 'string' ? pickedBy.sound : '') || '').trim().toLowerCase();
+      var focusPosition = pickedBy && typeof pickedBy.position === 'string' ? pickedBy.position : '';
+      var focusRows = focusSound ? rows.filter(function (r) {
+        return r.activityItems && r.activityItems.isolation && Array.isArray(r.phonemes) && r.phonemes.some(function (p) { return String(core.phonemeLabel(p, true) || '').toLowerCase() === focusSound; });
+      }) : [];
+      var focusSkip = focusRows.length >= 3 ? seedFor(seed, 'isolation-focus-skip') % 3 : -1;
       rows.forEach(function (item) {
         var boards = item.activityItems || {};
         // Letter Trace: capital and lowercase (the default), or one of them (opts.tracingCases).
         if (boards.letter_tracing && (opts.tracingCases === 'capital' || opts.tracingCases === 'lowercase')) boards.letter_tracing.cases = opts.tracingCases;
+        var focusAt = focusRows.indexOf(item);
+        var focused = focusAt >= 0 && focusAt % 3 !== focusSkip && focusIsolation(boards, focusSound, focusPosition, item.word, item.phonemes, core, seed);
         // Fewer choices (opts.choices 'easy' or 'medium'; see fewerChoices).
-        if (choiceLevel !== 'all') fewerChoices(boards, choiceLevel, item.word, item.phonemes, core, seed);
+        if (choiceLevel !== 'all') fewerChoices(boards, choiceLevel, item.word, item.phonemes, core, seed, focused);
         var picture = teacherPicture(item.word);
         if (picture) { item.image = picture.uri; ownPictureShown[item.word] = picture; }
       });
@@ -1631,6 +1701,109 @@
         }
       });
       if (rows.length && Object.keys(decodingAssets).length) rows[0]._decodingAssets = decodingAssets;
+      // Build deterministic transfer candidates (near: same sound/position, farther: same sound/new position,
+      // made-up: phonotactically legal nonword) for non-check help-ladder packets.
+      var transferCandidates = null;
+      var allowTransfer = !!(opts.helpPlan && typeof opts.helpPlan === 'object' && opts.helpPlan.mode !== 'check' && opts.helpPlan.afterMiss !== false)
+        && activities.some(function (id) { return /^(isolation|segmentation|blending|manipulation)$/.test(id); });
+      if (allowTransfer && rows.length) {
+        var hlCore = loader && loader.HELP_LADDER ? loader.HELP_LADDER : null;
+        var posBucket = function (idx, len) {
+          if (hlCore && typeof hlCore.positionBucket === 'function') return hlCore.positionBucket(idx, len);
+          return idx === 0 ? 'first' : (idx >= len - 1 ? 'last' : 'middle');
+        };
+        var soundPos = Object.create(null);
+        var addSoundPos = function (s, bucket) {
+          var k = String(s || '').trim().toLowerCase();
+          if (!k) return;
+          if (!soundPos[k]) soundPos[k] = bucket || 'first';
+        };
+        rows.forEach(function (r) {
+          var ph = Array.isArray(r.phonemes) ? r.phonemes.map(function (p) { return core.phonemeLabel(p, true); }).filter(Boolean) : [];
+          if (r.activityItems && r.activityItems.isolation && r.activityItems.isolation.correctSound) {
+            var isoS = core.phonemeLabel(r.activityItems.isolation.correctSound, true);
+            var isoP = Number.isInteger(r.activityItems.isolation.position) ? r.activityItems.isolation.position : 0;
+            addSoundPos(isoS, posBucket(isoP, ph.length || 3));
+          }
+          ph.forEach(function (p, pi) { addSoundPos(p, posBucket(pi, ph.length)); });
+        });
+        var lessonWordSet = Object.create(null);
+        words.forEach(function (w) { lessonWordSet[String(w || '').toLowerCase()] = true; });
+        var needSounds = Object.keys(soundPos);
+        if (needSounds.length) {
+          var candMap = {};
+          // 2026-12-07: the follow-up words were the single most common word for each sound, the same in every
+          // packet ("she, crash" each time /sh/ was taught), often a function word whose vowel changes with the
+          // accent ("was", "of" for short u). Now: the best few are kept, words close to the lesson's own length
+          // come first, function words and odd-vowel words are left out, the seed chooses among them, and one
+          // word is never used for two sounds in one file.
+          var KEEP_TOP = 8;
+          var nearList = Object.create(null), farList = Object.create(null);
+          var keepTop = function (store, key, cand) {
+            var list = store[key] || (store[key] = []);
+            if (list.some(function (x) { return x.word === cand.word; })) return;
+            list.push(cand);
+            list.sort(function (a, b) { return (b.score - a.score) || (a.word < b.word ? -1 : 1); });
+            if (list.length > KEEP_TOP) list.length = KEEP_TOP;
+          };
+          var lessonLens = rows.map(function (r) { return Array.isArray(r.phonemes) ? r.phonemes.length : 0; }).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+          var lessonLen = lessonLens.length ? lessonLens[lessonLens.length >> 1] : 3;
+          var poolRows = wordlist && typeof wordlist.rows === 'function' ? wordlist.rows() : [];
+          for (var ri = 0; ri < poolRows.length; ri++) {
+            var wr = poolRows[ri];
+            if (!wr || wr.blocked || wr.nearBlocked || wr.soft || !wr.hasClip) continue;
+            if (wr.sounds < 2 || wr.sounds > 5) continue;
+            var fam = wr.known || (wr.zipf >= DEFAULT_MIN_ZIPF && wr.books >= DEFAULT_MIN_BOOKS);
+            if (!fam) continue;
+            var lw = String(wr.word || '').toLowerCase();
+            if (!lw || lessonWordSet[lw] || !/^[a-z]+$/.test(lw)) continue;
+            if (Object.prototype.hasOwnProperty.call(TRANSFER_SKIP_WORDS, lw)) continue;
+            if (!audio.hasClip('words', core.packAudioKey(lw))) continue;
+            var dSounds = core.dictionarySounds(lw);
+            var wPh = dSounds && Array.isArray(dSounds.sounds) ? dSounds.sounds : null;
+            if (!wPh || wPh.length < 2) continue;
+            var lenGap = Math.abs(wPh.length - lessonLen);
+            // One-syllable words first: in a longer word the sound is often in a weak syllable ("exam", "advice").
+            var score = (Number(wr.zipf) || 0) * 100 + (wr.known ? 50 : 0) + (lenGap === 0 ? 300 : lenGap === 1 ? 150 : 0) + (Number(wr.syllables) === 1 ? 400 : 0);
+            for (var pi = 0; pi < wPh.length; pi++) {
+              var ps = String(wPh[pi] || '').toLowerCase();
+              if (!soundPos[ps]) continue;
+              var bkt = posBucket(pi, wPh.length);
+              keepTop(bkt === soundPos[ps] ? nearList : farList, ps, { word: lw, phonemes: wPh.slice(), position: pi, score: score });
+            }
+          }
+          var usedTransferWords = Object.create(null);
+          var chooseTransfer = function (list, key) {
+            if (!Array.isArray(list) || !list.length) return null;
+            // The seed chooses among words about as good as the best one; a much weaker word is used only when
+            // every better one is already another sound's follow-up word.
+            var close = list.filter(function (c) { return c.score >= list[0].score - 250; });
+            var start = seedFor(seed, 'transfer|' + key) % close.length;
+            var order = close.slice(start).concat(close.slice(0, start)).concat(list.slice(close.length));
+            for (var step = 0; step < order.length; step++) {
+              var cand = order[step];
+              if (!usedTransferWords[cand.word]) { usedTransferWords[cand.word] = true; return cand; }
+            }
+            return null;
+          };
+          needSounds.slice().sort().forEach(function (s) {
+            var spec = {};
+            var nearPick = chooseTransfer(nearList[s], 'near|' + s);
+            var farPick = chooseTransfer(farList[s], 'far|' + s);
+            if (nearPick) spec.near = { word: nearPick.word, phonemes: nearPick.phonemes, position: nearPick.position };
+            if (farPick) spec.farther = { word: farPick.word, phonemes: farPick.phonemes, position: farPick.position };
+            if (hlCore && typeof hlCore.transferNonword === 'function') {
+              var nw = hlCore.transferNonword(s);
+              var dictObj = opts.dictionary;
+              if (nw && (!dictObj || !dictObj.lookup || !(Array.isArray(dictObj.lookup(nw.word)) && dictObj.lookup(nw.word).length))) {
+                spec.nonword = { word: nw.word, phonemes: nw.phonemes.slice(), position: nw.at };
+              }
+            }
+            if (spec.near || spec.farther || spec.nonword) candMap[s] = spec;
+          });
+          if (Object.keys(candMap).length) transferCandidates = candMap;
+        }
+      }
       // Pass 1: find out which clips the chosen activities ask for.
       var wanted = [];
       var probe = function (category) {
@@ -1651,6 +1824,8 @@
           lessonId: 'pb-' + hex8(fnv1a(JSON.stringify(idParts))) };
         if (directionsOnce) made.instructionsOnce = true;
         if (opts.helpPlan && typeof opts.helpPlan === 'object') made.helpPlan = opts.helpPlan;
+        if (transferCandidates) made.transferCandidates = transferCandidates;
+        if (!isHelpCheck && opts.l1Bridge && typeof opts.l1Bridge === 'object') made.l1Bridge = opts.l1Bridge;
         if (typeof opts.phase === 'string' && opts.phase.trim()) made.phase = opts.phase.trim().slice(0, 60);
         var refused = activities.filter(function (id) { return Object.keys(guarded).some(function (k) { return k.indexOf(id + '|') === 0; }); });
         if (refused.length) made.adapters = refused.reduce(function (acc, id) {
@@ -1661,14 +1836,27 @@
         return made;
       };
       if (!activities.length || !rows.length) return { wanted: wanted, lessonOptions: lessonOptions };
-      loader.lessonFromPack(rows, lessonOptions({ words: probe('words'), phonemes: probe('phonemes'), isolation: probe('isolation'), instructions: probe('instructions') }));
-      return wanted.reduce(function (chain, id) {
-        var at = id.indexOf('|');
-        return chain.then(function () { return audio.resolve(id.slice(0, at), id.slice(at + 1)); });
-      }, Promise.resolve()).then(function () { return { wanted: wanted, lessonOptions: lessonOptions }; });
+      loader.lessonFromPack(rows, lessonOptions({ words: probe('words'), phonemes: probe('phonemes'), isolation: probe('isolation'), instructions: probe('instructions'), teach: probe('teach'), nonwords: probe('nonwords') }));
+      // 2026-12-07: opts.clipsAtOnce (1 to 6; 1 unless the page asks) is how many recordings are got ready at the same
+      // time. A page that makes them smaller in background workers asks for 3. Each result is kept under its own id and
+      // pass 2 reads them in the order they were asked for, so the file is the same whatever the number. A word that
+      // has to be spoken by the device is still done one at a time, after the rest.
+      var resolveId = function (id) { var at = id.indexOf('|'); return audio.resolve(id.slice(0, at), id.slice(at + 1)); };
+      var atOnce = Math.max(1, Math.min(6, Math.floor(Number(opts.clipsAtOnce)) || 1));
+      var inBank = atOnce > 1 ? wanted.filter(function (id) { var at = id.indexOf('|'); return audio.hasClip(id.slice(0, at), id.slice(at + 1)); }) : [];
+      var inBankSet = inBank.reduce(function (acc, id) { acc[id] = true; return acc; }, Object.create(null));
+      var nextAt = 0;
+      var lane = function () { return nextAt < inBank.length ? resolveId(inBank[nextAt++]).then(lane) : Promise.resolve(); };
+      var lanes = [];
+      for (var laneNo = 0; laneNo < atOnce && laneNo < inBank.length; laneNo++) lanes.push(lane());
+      return Promise.all(lanes).then(function () {
+        return wanted.reduce(function (chain, id) {
+          return inBankSet[id] ? chain : chain.then(function () { return resolveId(id); });
+        }, Promise.resolve());
+      }).then(function () { return { wanted: wanted, lessonOptions: lessonOptions }; });
     }).then(function (state) {
       // Pass 2: build with the clips that exist. Whatever lacks one is left out and listed.
-      var banks = { words: {}, phonemes: {}, isolation: {}, instructions: {} };
+      var banks = { words: {}, phonemes: {}, isolation: {}, instructions: {}, teach: {}, nonwords: {} };
       var byUri = {};
       state.wanted.forEach(function (id) {
         var f = audio.found[id];
@@ -1706,7 +1894,7 @@
         lesson.createdAt = typeof opts.createdAt === 'string' ? opts.createdAt : '';
         Object.keys(lesson.audio).forEach(function (id) {
           var f = byUri[lesson.audio[id]] || {};
-          var kind = f.category === 'words' ? 'word' : f.category === 'phonemes' ? 'sound' : f.category === 'isolation' ? 'position question' : 'instruction';
+          var kind = f.category === 'words' ? 'word' : f.category === 'phonemes' ? 'sound' : f.category === 'isolation' ? 'position question' : f.category === 'teach' ? 'teaching line' : f.category === 'nonwords' ? 'made-up word' : 'instruction';
           clips.push({ id: id, kind: kind, key: f.key || '', source: f.source || 'unknown', format: f.format || '' });
           bySource[f.source || 'unknown'] = (bySource[f.source || 'unknown'] || 0) + 1;
         });
@@ -1719,7 +1907,7 @@
         if (usedWords.indexOf(word) < 0 && !exceptions.some(function (e) { return e.word === word && e.activity === null; })) except(word, null, 'no activity could be built for this word');
       });
       var notices = [{ id: 'cmudict', name: 'Carnegie Mellon Pronouncing Dictionary', text: CMUDICT_NOTICE }];
-      var attributions = ATTRIBUTIONS.filter(function (line, index) { return index === 0 || (index === 1 ? bySource[SOURCE_NAMES.kokoro] || bySource[SOURCE_NAMES.spoken] : bySource[SOURCE_NAMES.recorded]); });
+      var attributions = ATTRIBUTIONS.filter(function (line, index) { return index === 0 || (index === 1 ? bySource[SOURCE_NAMES.kokoro] || bySource[SOURCE_NAMES.spoken] : bySource[SOURCE_NAMES.recorded] || bySource[SOURCE_NAMES.teach]); });
       // A word counts as having a picture when the file shows one for it: an activity that never
       // shows the word's picture does not carry it. Read & Match shows pictures as choices.
       var withPicture = [], withoutPicture = [], withSymbol = [], withOwnPicture = [];
@@ -1842,8 +2030,8 @@
       }
       // noFile: everything but the file itself (trialBuild asks only which questions there would be).
       if (!lesson || opts.noFile === true) return { html: '', lesson: lesson, manifest: manifest, exceptions: exceptions, sha256: '' };
-      // The missed questions once more at the end, as practice (opts.repeatMissed, 2026-11-17).
-      if (opts.repeatMissed === true) lesson.repeatMissed = true;
+      // The missed questions once more at the end, as practice (opts.repeatMissed, 2026-11-17; never in Check mode).
+      if (opts.repeatMissed === true && !(lesson.helpPlan && lesson.helpPlan.mode === 'check')) lesson.repeatMissed = true;
       var html = loader.buildHtml(lesson, { core: core, attributions: attributions });
       var extra = { attributions: attributions, notices: notices,
         // choices: the maker's Choices, so "Open a file I made" can read it back (packets_reopen.js).

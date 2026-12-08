@@ -847,7 +847,7 @@ async function geminiOutbound(
       },
       body: boundedStream,
       duplex: "half",
-      redirect: "error",
+      redirect: "manual",
       signal,
     };
 
@@ -872,6 +872,10 @@ async function geminiOutbound(
       await bodyPipeDone;
       await upstream.body?.cancel().catch(() => undefined);
       throw tooLargeError;
+    }
+    if (upstream.status >= 300 && upstream.status < 400) {
+      await upstream.body?.cancel().catch(() => undefined);
+      throw new PilotError("model_upstream_redirect", 502);
     }
     const headers = noStoreHeaders({
       "Content-Type":

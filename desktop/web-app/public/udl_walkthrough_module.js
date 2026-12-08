@@ -1222,7 +1222,7 @@ function UdlWalkthroughPanel(props) {
   const exportJson = () => {
     try {
       const payload = { kind: "alloflow-udl-walkthrough", version: 1, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), config, roster, sessions };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
       const a = document.createElement("a");
       a.href = url;
       a.download = "udl-walkthrough-export-" + udlwalkDateStamp() + ".json";

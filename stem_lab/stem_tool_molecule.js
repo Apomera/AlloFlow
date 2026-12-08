@@ -894,23 +894,40 @@ window.StemLab = window.StemLab || {
     return -Math.log10(ka);
   }
 
-  // pH of a weak monoprotic acid at concentration C, solved EXACTLY from
-  //   x²/(C − x) = Ka   →   x = (−Ka + √(Ka² + 4·Ka·C)) / 2
-  // rather than the usual x = √(Ka·C) shortcut, which breaks down once the acid
-  // is more than a few percent dissociated. A strong acid saturates at x = C.
-  function weakAcidPH(ka, molarity) {
+  // Exact aqueous monoprotic acid equilibrium [H+] at 25 C (Kw = 1e-14):
+  //   h = [A-] + [OH-] = Ka*C / (h + Ka) + Kw / h
+  // The residual g(h) = h - Ka*C/(h + Ka) - Kw/h is strictly increasing on
+  // (0, inf) with a unique root in [1e-7, C + 1e-7]. Log10-space bisection
+  // avoids floating-point cancellation at huge Ka (e.g. Ka >= 1e13) AND keeps
+  // ultra-dilute acids (e.g. 1e-8 M HCl -> pH 6.98) physically acidic (< 7).
+  var ACID_KW_25C = 1e-14;
+  function solveMonoproticAcidH(ka, molarity) {
     if (!isFinite(ka) || !isFinite(molarity) || ka <= 0 || molarity <= 0) return NaN;
-    var x = (-ka + Math.sqrt(ka * ka + 4 * ka * molarity)) / 2;
-    if (x > molarity) x = molarity;          // fully dissociated
-    return -Math.log10(x);
+    var lo = -7;
+    var hi = Math.log10(molarity + 1e-7) + 1e-6;
+    for (var i = 0; i < 64; i++) {
+      var mid = 0.5 * (lo + hi);
+      var h = Math.pow(10, mid);
+      var aMinus = (ka * molarity) / (h + ka);
+      var residual = h - aMinus - (ACID_KW_25C / h);
+      if (residual < 0) lo = mid; else hi = mid;
+    }
+    return Math.pow(10, 0.5 * (lo + hi));
   }
 
-  // What fraction of the acid actually gave up its proton? This is what
-  // "strong" and "weak" mean, and it is invisible in a Ka string.
+  function weakAcidPH(ka, molarity) {
+    var h = solveMonoproticAcidH(ka, molarity);
+    if (!isFinite(h) || h <= 0) return NaN;
+    return -Math.log10(h);
+  }
+
+  // What fraction of the acid actually gave up its proton? Using the exact
+  // equilibrium [H+], [A-]/C = Ka / ([H+] + Ka), which has zero floating-point
+  // cancellation at huge Ka and reflects water's common-ion effect at ultra-low C.
   function percentDissociated(ka, molarity) {
-    if (!isFinite(ka) || !isFinite(molarity) || ka <= 0 || molarity <= 0) return NaN;
-    var x = (-ka + Math.sqrt(ka * ka + 4 * ka * molarity)) / 2;
-    return Math.min(100, (x / molarity) * 100);
+    var h = solveMonoproticAcidH(ka, molarity);
+    if (!isFinite(h) || h <= 0) return NaN;
+    return Math.min(100, (ka / (h + ka)) * 100);
   }
 
   // Do two acids give the same pH at this concentration? Once both are strong,

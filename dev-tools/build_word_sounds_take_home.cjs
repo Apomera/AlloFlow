@@ -81,6 +81,22 @@ if (fs.existsSync(helpLadderPath)) {
     next = next.replace(hlPat, () => hlText);
   }
 }
+const teachLinesPath = path.join(ROOT, 'packets_sound_teach_lines_en.js');
+if (fs.existsSync(teachLinesPath)) {
+  const tlBegin = '  // BEGIN GENERATED SOUND TEACH LINES (dev-tools/build_word_sounds_take_home.cjs)';
+  const tlEnd = '  // END GENERATED SOUND TEACH LINES';
+  const tlPat = new RegExp('  // BEGIN GENERATED SOUND TEACH LINES[^\\n]*\\n[\\s\\S]*?  // END GENERATED SOUND TEACH LINES(?=\\n)');
+  if (tlPat.test(next)) {
+    const tlSrc = fs.readFileSync(teachLinesPath, 'utf8').replace(/\r\n/g, '\n').trim();
+    const tlMod = { exports: {} };
+    new Function('module', 'exports', tlSrc)(tlMod, tlMod.exports);
+    if (!tlMod.exports.LINES || !tlMod.exports.FRAME || !tlMod.exports.CONFUSIONS) throw new Error('packets_sound_teach_lines_en.js: missing LINES/FRAME/CONFUSIONS');
+    const tlText = tlBegin + '\n  var SOUND_TEACH_LINES = (function () {\n    var module = { exports: {} };\n'
+      + tlSrc.split('\n').map(line => (line ? '    ' + line : line)).join('\n')
+      + '\n    return module.exports;\n  })();\n' + tlEnd;
+    next = next.replace(tlPat, () => tlText);
+  }
+}
 if (process.argv.includes('--check')) {
   const stale = [next !== loader ? 'word_sounds_take_home_loader.js' : null]
     .concat(MIRRORS.map(m => path.join(ROOT, m, 'word_sounds_take_home_loader.js')).filter(p => !fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== next).map(p => path.relative(ROOT, p)))

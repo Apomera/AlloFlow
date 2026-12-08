@@ -1581,7 +1581,7 @@
           }
           if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
             var sr = window.SelHub.scanForCrisis(s);
-            if (sr && (sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) {
+            if (sr && (sr.triggered || sr.flagged || sr.crisis || sr.isCrisis || sr.severity === 'critical')) {
               hit = { category: sr.category || 'self_harm', severity: 'critical' };
             }
           }
@@ -1625,6 +1625,53 @@
       }
       return { blocked: true, category: hit.category || 'self_harm', severity: 'critical', message: _STEM_CRISIS_MSG };
     }
+    function _stemStudentStorage() {
+      try {
+        if (typeof window !== 'undefined' && (
+          (typeof window.__alloShouldSuppressLearnerDeviceStorage === 'function' && window.__alloShouldSuppressLearnerDeviceStorage()) ||
+          Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloStudentMode === true ||
+          window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true ||
+          (window.__alloDeviceVault && typeof window.__alloDeviceVault.isSharedDevice === 'function' && window.__alloDeviceVault.isSharedDevice())
+        )) {
+          return window.sessionStorage;
+        }
+        return window.localStorage;
+      } catch (_) { return null; }
+    }
+    function _stemIsCanvasHost() {
+      try {
+        if (typeof window === 'undefined') return false;
+        if (window._isCanvasEnv) return true;
+        var h = String((window.location && window.location.hostname) || '').toLowerCase();
+        return /(^|\.)usercontent\.goog$/.test(h) || /\.googleusercontent\.com$/.test(h);
+      } catch (_) { return false; }
+    }
+    function _stemPrintCurrentPage(fallbackTitle) {
+      var title = String(fallbackTitle || (typeof document !== 'undefined' && document.title) || 'AlloFlow STEM Lab Summary').slice(0, 120);
+      if (!_stemIsCanvasHost() && typeof window !== 'undefined' && typeof window.print === 'function') {
+        try { window.print(); return true; } catch (_) {}
+      }
+      try {
+        var root = (typeof document !== 'undefined' && (document.querySelector('[data-stem-tool-shell]') || document.querySelector('[data-stem-scroll-region]') || document.body)) || null;
+        var bodyText = root ? String(root.innerText || root.textContent || '').trim() : '';
+        var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+        var html = '<!doctype html><html lang="' + esc((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en') + '"'
+          + ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') ? ' dir="rtl"' : '')
+          + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';"><title>' + esc(title)
+          + '</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.55}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:0}}</style></head><body><h1>'
+          + esc(title) + '</h1><pre>' + esc(bodyText || '(Open in browser and choose File -> Print)') + '</pre></body></html>';
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = (title.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'stem-lab-print') + '.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
+        return true;
+      } catch (_) { return false; }
+    }
     var __alloStemLabShim = (window.StemLab && typeof window.StemLab.ensureThree !== 'function') ? window.StemLab : null;
     if (!window.StemLab || __alloStemLabShim) {
       window.StemLab = {
@@ -1632,6 +1679,8 @@
         _order: [],
         fenceUntrusted: _stemFenceUntrusted,
         screenCrisisText: _stemScreenCrisisText,
+        studentStorage: _stemStudentStorage,
+        printCurrentPage: _stemPrintCurrentPage,
         // Resilient external-script loader shared by 3D tools. One CDN is a
         // single point of failure on filtered school networks, and a request
         // those filters black-hole fires neither load nor error — so: try each
@@ -1842,6 +1891,41 @@
         openSafePopup: function (html, fallbackFilename, opts) {
           var o = opts && typeof opts === 'object' ? opts : {};
           var docHtml = String(html == null ? '' : html);
+          if (docHtml && o.brandProfile !== false) {
+            try {
+              var BP = window.AlloModules && window.AlloModules.BrandProfile;
+              var bp = (o.brandProfile && typeof o.brandProfile === 'object')
+                ? o.brandProfile
+                : (BP && typeof BP.getActiveBrandProfile === 'function' ? BP.getActiveBrandProfile() : null);
+              if (BP && bp) {
+                var bh = (typeof BP.brandProfileToHeaderHTML === 'function' && docHtml.indexOf('class="brand-header"') === -1)
+                  ? String(BP.brandProfileToHeaderHTML(bp) || '') : '';
+                var bf = (typeof BP.brandProfileToFooterHTML === 'function' && docHtml.indexOf('class="brand-footer"') === -1)
+                  ? String(BP.brandProfileToFooterHTML(bp) || '') : '';
+                if (bh || bf) {
+                  if (bh.indexOf('<img') !== -1) {
+                    docHtml = docHtml.replace(
+                      /(<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=["'])([^"']+)(["'])/i,
+                      function (m, p1, csp, p3) {
+                        if (/\bimg-src\b/i.test(csp)) return m;
+                        return p1 + csp.replace(/;\s*$/, '') + '; img-src data:;' + p3;
+                      }
+                    );
+                  }
+                  var bCss = '<style data-allo-stem-brand="1">.brand-header{display:flex;align-items:center;gap:12px;border-bottom:2px solid #cbd5e1;padding-bottom:10px;margin-bottom:16px;font-size:13px;font-weight:700;color:#1e293b}.brand-header img{max-height:40px;width:auto;object-fit:contain}.brand-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #cbd5e1;margin-top:20px;padding-top:8px;font-size:11px;color:#475569}</style>';
+                  if (/<\/head>/i.test(docHtml)) docHtml = docHtml.replace(/<\/head>/i, bCss + '</head>');
+                  if (bh) {
+                    if (/<body\b[^>]*>/i.test(docHtml)) docHtml = docHtml.replace(/<body\b[^>]*>/i, function (m) { return m + bh; });
+                    else docHtml = bh + docHtml;
+                  }
+                  if (bf) {
+                    if (/<\/body>/i.test(docHtml)) docHtml = docHtml.replace(/<\/body>/i, bf + '</body>');
+                    else docHtml = docHtml + bf;
+                  }
+                }
+              }
+            } catch (_) {}
+          }
           var fname = String(fallbackFilename || 'stem-lab-export.html');
           var downloadFallback = function () {
             try {
@@ -4550,14 +4634,7 @@
           });
           return _toSave;
     }
-    function _stemStudentStorage() {
-      try {
-        if (typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true)) {
-          return window.sessionStorage;
-        }
-        return window.localStorage;
-      } catch (_) { return null; }
-    }
+    // _stemStudentStorage is hoisted above and exposed on window.StemLab.studentStorage.
     function _createStemAutosave() {
       var key = 'alloflow_stemlab_v2';
       var keys = _STEM_SAVED_KEYS.concat(['flightSim', 'beehive', 'kitchenLab', 'coralReef', 'roadReady', '_stemProgressPending'], Object.keys(_MATH_PROGRESS_SAVED));
@@ -5458,7 +5535,8 @@
       }, [_stemToolSearch]);
       var [_recentStemToolIds, _setRecentStemToolIds] = React.useState(function () {
         try {
-          var saved = _stemSafeJsonParse(localStorage.getItem('alloflow_stem_recent_tools') || '[]', []);
+          var _recSt = _stemStudentStorage();
+          var saved = _stemSafeJsonParse((_recSt ? _recSt.getItem('alloflow_stem_recent_tools') : null) || '[]', []);
           return Array.isArray(saved) ? saved.filter(Boolean).slice(0, 5) : [];
         } catch (e) { return []; }
       });
@@ -5466,7 +5544,7 @@
         if (!id) return;
         _setRecentStemToolIds(function (prev) {
           var next = [id].concat((prev || []).filter(function (tid) { return tid && tid !== id; })).slice(0, 5);
-          try { localStorage.setItem('alloflow_stem_recent_tools', JSON.stringify(next)); } catch (e) {}
+          try { var _recSt = _stemStudentStorage(); if (_recSt) _recSt.setItem('alloflow_stem_recent_tools', JSON.stringify(next)); } catch (e) {}
           return next;
         });
       }
@@ -5610,7 +5688,7 @@
       var [_stationTools, _setStationTools] = React.useState({});
       var [_stationTimeEst, _setStationTimeEst] = React.useState('20');
       var [_savedStations, _setSavedStations] = React.useState(function() {
-        try { var r = _stemSafeJsonParse(localStorage.getItem('alloflow_stem_stations') || '[]', []); return Array.isArray(r) ? r : []; } catch(e) { return []; }
+        try { var _stSt = _stemStudentStorage(); var r = _stemSafeJsonParse((_stSt ? _stSt.getItem('alloflow_stem_stations') : null) || '[]', []); return Array.isArray(r) ? r : []; } catch(e) { return []; }
       });
       var [_activeStationId, _setActiveStationId] = React.useState(null);
 
@@ -5628,7 +5706,8 @@
       // form on screen to retry or copy from.
       function _persistStations(next, failureMessage) {
         try {
-          localStorage.setItem('alloflow_stem_stations', JSON.stringify(next));
+          var _stSt = _stemStudentStorage();
+          if (_stSt) _stSt.setItem('alloflow_stem_stations', JSON.stringify(next));
           return true;
         } catch (e) {
           console.warn('[StationBuilder] stations not saved:', (e && e.message) || e);
@@ -7809,6 +7888,7 @@
       }, /*#__PURE__*/React.createElement("div", {
         className: "stem-lab-brand-block flex items-center gap-3"
       }, React.createElement("button", {
+        type: 'button',
         className: "stem-lab-xp-badge flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black relative cursor-pointer border-none outline-none focus:ring-2 focus:ring-white/50",
         style: {
           background: 'linear-gradient(135deg, #f59e0b, #eab308, #f59e0b)',
@@ -7898,6 +7978,7 @@
           }
         }, React.createElement("i", { "aria-hidden": "true", style: { fontStyle: 'normal' } }, '\u22EF'), React.createElement("span", { className: "text-xs font-bold" }, "More")),
         /*#__PURE__*/React.createElement("button", {
+          type: 'button',
           onClick: () => setShowStemLab(false),
           className: "p-1.5 hover:bg-white/20 rounded-lg transition-colors",
           "aria-label": "Close STEAM Lab"
@@ -8183,6 +8264,7 @@
                     React.createElement("p", { className: "text-xs text-green-600 mb-2" }, "Great work, explorer! You finished all " + _activeStation.quests.length + " quests in this station."),
                     React.createElement("div", { className: "flex gap-3 justify-center" },
                       React.createElement("button", {
+                        type: 'button',
                         'aria-label': 'Copy quest completion report to clipboard',
                         onClick: function() {
                           var stProg = _questProgress[_activeStation.id] || {};
@@ -8212,6 +8294,7 @@
                         className: "text-xs text-green-700 hover:text-green-900 underline font-bold"
                       }, "\uD83D\uDCCB Copy Report"),
                       React.createElement("button", {
+                        type: 'button',
                         'aria-label': 'Reset all quest progress for this station',
                         onClick: function() {
                           _setQuestProgress(function(prev) {
@@ -8392,7 +8475,7 @@
         },
           React.createElement("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 } },
             React.createElement("h3", { style: { margin: 0, fontSize: 13, fontWeight: 800, color: isContrast ? '#facc15' : '#4f46e5' } }, "\u2328\uFE0F Keyboard Shortcuts"),
-            React.createElement("button", { onClick: function () { _setShowKeyHelp(false); }, "aria-label": "Close keyboard help", style: { background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: _pal.textMuted, padding: 4 } }, "\u2715")
+            React.createElement("button", { type: 'button', onClick: function () { _setShowKeyHelp(false); }, "aria-label": "Close keyboard help", style: { background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: _pal.textMuted, padding: 4 } }, "\u2715")
           ),
           React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'auto 1fr auto 1fr', gap: '4px 16px', fontSize: 12 } },
             React.createElement("kbd", { style: { background: _pal.bgAlt, border: '1px solid ' + _pal.border, padding: '1px 6px', borderRadius: 3, fontFamily: 'monospace', fontSize: 11 } }, "Esc"),
@@ -8432,7 +8515,7 @@
               React.createElement("span", { style: { fontSize: '20px', filter: 'drop-shadow(0 0 4px rgba(255,200,0,0.7))' } }, "\u2B50"),
               React.createElement("h4", { className: "text-sm font-black text-amber-800" }, "STEAM Lab XP Progress"),
               React.createElement("span", { className: "ml-auto text-xs font-black text-amber-700 px-2.5 py-1 rounded-full", style: { background: 'linear-gradient(135deg, #f59e0b, #eab308)', color: '#1e293b', boxShadow: '0 2px 6px rgba(245,158,11,0.3)' } }, totalStemXP + " Total XP"),
-              React.createElement("button", { onClick: function() { _setShowXpPanel(false); }, "aria-label": "Close XP panel", className: "ml-2 p-1 rounded-full hover:bg-amber-200 transition-colors text-amber-800" }, "\u2715")
+              React.createElement("button", { type: 'button', onClick: function() { _setShowXpPanel(false); }, "aria-label": "Close XP panel", className: "ml-2 p-1 rounded-full hover:bg-amber-200 transition-colors text-amber-800" }, "\u2715")
             ),
             (function () {
               // ── Dynamic XP activity discovery ──
@@ -8606,7 +8689,7 @@
             className: "flex items-center gap-2 mb-3"
           }, /*#__PURE__*/React.createElement("h4", {
             className: "text-sm font-bold text-slate-700"
-          }, "\uD83D\uDCF8 Tool Snapshots (", toolSnapshots.length, ")"), /*#__PURE__*/React.createElement("button", { "aria-label": "Clear all",
+          }, "\uD83D\uDCF8 Tool Snapshots (", toolSnapshots.length, ")"), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Clear all",
             onClick: () => setToolSnapshots([]),
             className: "text-xs text-slate-500 hover:text-red-500 transition-colors"
           }, "\u21BA Clear all")), /*#__PURE__*/React.createElement("div", {
@@ -8620,7 +8703,7 @@
             className: "text-sm"
           }, snap.tool === 'volume' ? '📦' : snap.tool === 'base10' ? '🧮' : snap.tool === 'coordinate' ? '📍' : snap.tool === 'codingPlayground' ? '🔬' : '📐'), /*#__PURE__*/React.createElement("span", {
             className: "text-xs font-bold text-slate-700 flex-1 truncate"
-          }, snap.label), /*#__PURE__*/React.createElement("button", { "aria-label": "Open " + snap.label + " snapshot",
+          }, snap.label), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Open " + snap.label + " snapshot",
             onClick: () => {
               setStemLabTab('explore');
               _openStemTool(snap.tool, snap.label);
@@ -8679,7 +8762,7 @@
               });
             },
             className: "text-xs font-bold text-indigo-500 hover:text-indigo-700 transition-colors"
-          }, "\u21A9 Load"), /*#__PURE__*/React.createElement("button", { "aria-label": "Set Tool Snapshots",
+          }, "\u21A9 Load"), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Set Tool Snapshots",
             onClick: () => setToolSnapshots(prev => prev.filter((_, idx) => idx !== si)),
             className: "text-slate-500 hover:text-red-500 transition-colors"
           }, /*#__PURE__*/React.createElement(X, {
@@ -9987,6 +10070,7 @@
                 var pct = entry.total > 0 ? Math.round((entry.current / entry.total) * 100) : 0;
                 var isFull = entry.current >= entry.total;
                 return /*#__PURE__*/React.createElement("button", {
+                  type: 'button',
                   key: entry.id,
                   onClick: function () { _openStemTool(entry.id, entry.label); },
                   'aria-label': entry.label + ': ' + entry.current + ' of ' + entry.total + ' mastered. Click to open.',
@@ -10042,6 +10126,7 @@
                 }),
                 /*#__PURE__*/React.createElement("span", { className: "absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" }, "\uD83D\uDD0D"),
                 _stemToolSearch && /*#__PURE__*/React.createElement("button", {
+                  type: 'button',
                   onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); },
                   className: "absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 text-xs font-bold transition-colors",
                   'aria-label': 'Clear search'
@@ -10173,6 +10258,7 @@
             _categoryFilterOptions.map(function(cat) {
               var isActive = (_stemToolSearch === '' && !d._categoryFilter && cat.id === '') || d._categoryFilter === cat.id;
               return React.createElement("button", {
+                type: 'button',
                 key: cat.id,
                 'aria-label': 'Filter by ' + (cat.label || 'all categories'),
                 'aria-pressed': isActive ? 'true' : 'false',
@@ -10224,7 +10310,7 @@
             _activeStation ? React.createElement("div", { className: "flex items-center gap-2 flex-1 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200" },
               React.createElement("span", { className: "text-xs font-bold text-emerald-700" }, "\uD83C\uDFAF Station: " + _activeStation.name),
               _activeStation.grade ? React.createElement("span", { className: "text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold" }, "Grade " + _activeStation.grade) : null,
-              React.createElement("button", { "aria-label": "Exit Station",
+              React.createElement("button", { type: 'button', "aria-label": "Exit Station",
                 onClick: function() { _setActiveStationId(null); },
                 className: "ml-auto text-xs text-emerald-500 hover:text-emerald-700 font-bold"
               }, "\u2715 Exit Station"),
@@ -10326,6 +10412,7 @@
             // ═══ Quest Picker (optional) ═══
             React.createElement("div", { className: "mb-3 border border-amber-200 rounded-xl overflow-hidden" },
               React.createElement("button", {
+                type: 'button',
                 'aria-label': 'Toggle quest assignment section. ' + _stationQuests.length + ' quests added.',
                 'aria-expanded': _questPickerOpen ? 'true' : 'false',
                 onClick: function() { _setQuestPickerOpen(!_questPickerOpen); },
@@ -10345,6 +10432,7 @@
                     selectedTools.forEach(function(tid) { totalHooksAvailable += _getToolQuestHooks(tid).length; });
                     if (totalHooksAvailable === 0 || selectedTools.length === 0) return null;
                     return React.createElement("button", {
+                      type: 'button',
                       'aria-label': 'Auto-generate smart quests based on selected tools',
                       onClick: function() {
                         // Spread the quests ACROSS the selection.
@@ -10433,6 +10521,7 @@
                       }}
                     ].map(function(preset) {
                       return React.createElement("button", {
+                        type: 'button',
                         key: preset.name,
                         'aria-label': 'Apply preset: ' + preset.name + '. ' + preset.desc,
                         onClick: function() {
@@ -10456,6 +10545,7 @@
                     return React.createElement("div", { key: qi, className: "flex items-center justify-between bg-white rounded-lg px-2.5 py-1.5 border border-amber-200 text-xs" },
                       React.createElement("span", null, QUEST_TYPES.find(function(qt) { return qt.id === q.type; })?.icon + " " + q.label),
                       React.createElement("button", {
+                        type: 'button',
                         'aria-label': 'Remove quest: ' + q.label,
                         onClick: function() { _setStationQuests(_stationQuests.filter(function(_, i) { return i !== qi; })); },
                         className: "text-red-400 hover:text-red-600 px-1"
@@ -10482,6 +10572,7 @@
                       allHooks.map(function(ah, ahi) {
                         var toolLabel = (_allStemTools.find(function(t3) { return t3.id === ah.toolId; }) || {}).label || ah.toolId;
                         return React.createElement("button", {
+                          type: 'button',
                           key: ah.toolId + '_' + ah.hook.id,
                           'aria-label': 'Add quest: ' + ah.hook.label + ' in ' + toolLabel,
                           onClick: function() {
@@ -10514,6 +10605,7 @@
                     QUEST_TYPES.map(function(qt) {
                       var isActive = (d._questBuilderType || 'xpThreshold') === qt.id;
                       return React.createElement("button", {
+                        type: 'button',
                         key: qt.id,
                         'aria-label': 'Quest type: ' + qt.label,
                         onClick: function() { upd('_questBuilderType', qt.id); },
@@ -10603,6 +10695,7 @@
                       ) + "\u201D"
                     ),
                     React.createElement("button", {
+                      type: 'button',
                       'aria-label': 'Add this quest to the station',
                       disabled: (d._questBuilderType || 'xpThreshold') !== 'freeResponse' && !d._questBuilderTool,
                       onClick: function() {
@@ -10644,7 +10737,7 @@
               React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-[200px] overflow-y-auto p-1" },
                 _allStemTools.filter(function(t) { return !t.category && t.ready !== false; }).map(function(tool) {
                   var isSelected = !!_stationTools[tool.id];
-                  return React.createElement("button", { "aria-label": (isSelected ? "Remove " : "Add ") + tool.label + " to station",
+                  return React.createElement("button", { type: 'button', "aria-label": (isSelected ? "Remove " : "Add ") + tool.label + " to station",
                     key: tool.id,
                     onClick: function() {
                       var next = Object.assign({}, _stationTools);
@@ -10681,7 +10774,7 @@
 
             // Save + Cancel buttons
             React.createElement("div", { className: "flex gap-2" },
-              React.createElement("button", { "aria-label": "Save STEM station",
+              React.createElement("button", { type: 'button', "aria-label": "Save STEM station",
                 onClick: function() {
                   var selectedIds = Object.keys(_stationTools).filter(function(k) { return _stationTools[k]; });
                   if (selectedIds.length === 0) { if (addToast) addToast('Select at least one tool', 'error'); return; }
@@ -10728,7 +10821,7 @@
                     ? "bg-indigo-600 text-white hover:bg-indigo-700"
                     : "bg-slate-200 text-slate-700 cursor-not-allowed")
               }, "\uD83D\uDCCC Save Station"),
-              React.createElement("button", { "aria-label": "Cancel",
+              React.createElement("button", { type: 'button', "aria-label": "Cancel",
                 onClick: function() { _setShowStationBuilder(false); },
                 className: "px-4 py-2 rounded-lg text-sm font-bold text-slate-600 bg-white border border-slate-400 hover:bg-slate-50"
               }, "Cancel")
@@ -11116,6 +11209,7 @@
             React.createElement('p', { style: { fontWeight: 700, fontSize: 14, color: '#1e293b', marginBottom: 8 } }, 'Loading Dissection Lab\u2026'),
             React.createElement('p', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #64748b)', marginBottom: 16 } }, 'If this persists, the plugin may have failed to load from CDN.'),
             React.createElement('button', {
+              type: 'button',
               onClick: function() { setStemLabTool(null); },
               style: { marginTop: 16, padding: '8px 20px', borderRadius: 8, background: '#1d4ed8', color: '#fff', fontWeight: 700, border: 'none', cursor: 'pointer' }
             }, '\u2190 Back to Tools')
@@ -11838,6 +11932,7 @@
               React.createElement('p', { style: { fontWeight: 700, marginBottom: 8 } }, 'Error loading ' + stemLabTool),
               React.createElement('p', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginBottom: 16 } }, e.message || 'Unknown error'),
               React.createElement('button', {
+                type: 'button',
                 onClick: function() { setStemLabTool(null); },
                 style: { padding: '8px 20px', borderRadius: 8, background: '#1d4ed8', color: '#fff', fontWeight: 700, border: 'none', cursor: 'pointer' }
               }, '← Back to Tools')

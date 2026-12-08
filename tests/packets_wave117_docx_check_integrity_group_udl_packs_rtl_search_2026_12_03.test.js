@@ -307,7 +307,7 @@ describe('Wave 117: Word .docx Check Integrity, Whole-Class UDL in Class Progres
   it('indexes bundled languages and RTL tokens in Starter Pack search and includes compact language/RTL cues in Copy filtered list', async () => {
     // 1. Catalog-level language & RTL search accuracy
     const rtlPacks = SP.filterPacks({ query: 'rtl' });
-    expect(rtlPacks.length).toBe(44);
+    expect(rtlPacks.length).toBe(45);
     for (const p of rtlPacks) {
       const langs = (p.buildConfig && p.buildConfig.homeLanguages) || (p.draft && p.draft.homeLanguages) || [];
       expect(langs.some((c) => c === 'ar' || c === 'fa'), `${p.id} should bundle ar or fa`).toBe(true);
@@ -316,7 +316,7 @@ describe('Wave 117: Word .docx Check Integrity, Whole-Class UDL in Class Progres
     expect(rtlPacks.some((p) => p.id === 'oer_manip_fractions_g45')).toBe(false);
 
     const arPacks = SP.filterPacks({ query: 'arabic' });
-    expect(arPacks.length).toBe(44);
+    expect(arPacks.length).toBe(45);
     const faPacks = SP.filterPacks({ query: 'farsi' });
     expect(faPacks.some((p) => p.id === 'oer_multilingual_family_kit')).toBe(true);
     const viPacks = SP.filterPacks({ query: 'vietnamese' });
@@ -331,7 +331,7 @@ describe('Wave 117: Word .docx Check Integrity, Whole-Class UDL in Class Progres
     qInput.value = 'rtl';
     qInput.dispatchEvent(new w.Event('input', { bubbles: true }));
 
-    expect(await until(() => d.getElementById('packs-count').textContent.includes('Showing 44 of 64'))).toBe(true);
+    expect(await until(() => d.getElementById('packs-count').textContent.includes('Showing 45 of 65'))).toBe(true);
 
     const copyListBtn = d.getElementById('btn-copy-filter-list');
     expect(copyListBtn).not.toBeNull();
@@ -339,7 +339,8 @@ describe('Wave 117: Word .docx Check Integrity, Whole-Class UDL in Class Progres
     copyListBtn.click();
     await until(() => copied.length === 1);
 
-    expect(copied[0]).toContain('Starter Pack List (44 starter packs)');
+    // 2026-12-07: 45 with the Dynamic practice Word Sounds pack (ES + AR).
+    expect(copied[0]).toContain('Starter Pack List (45 starter packs)');
     expect(copied[0]).toContain('Search: rtl');
     expect(copied[0]).toContain('ES + AR (RTL)');
     expect(copied[0]).toContain('10 home languages (RTL)');

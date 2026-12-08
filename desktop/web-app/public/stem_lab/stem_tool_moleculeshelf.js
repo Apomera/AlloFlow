@@ -78,13 +78,14 @@
   // may drive the bridge. Opaque origins (file://) report "null", which postMessage
   // rejects as a target, so those fall back to '*' and rely on the source check.
   var MOLECULE_SHELF_ORIGIN = (function () {
-    try { var o = new URL(MOLECULE_SHELF_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : '*'; } catch (_) { return '*'; }
+    try { var o = new URL(MOLECULE_SHELF_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : 'null'; } catch (_) { return 'null'; }
   })();
+  var MOLECULE_SHELF_POST_TARGET = MOLECULE_SHELF_ORIGIN !== 'null' ? MOLECULE_SHELF_ORIGIN : '*';
   var _moleculeshelfPopup = null; // module scope: a still-open pop-up keeps working after a remount
   function _moleculeshelfBridgeTrusted(ev, win) {
     var src = ev && ev.source;
     if (!src || (src !== win && src !== _moleculeshelfPopup)) return false;
-    return MOLECULE_SHELF_ORIGIN === '*' || ev.origin === MOLECULE_SHELF_ORIGIN;
+    return ev.origin === MOLECULE_SHELF_ORIGIN;
   }
 
   function buildCoachPrompt(structure, notice, wonder) {
@@ -198,7 +199,7 @@
         if (!popup || popup.closed) return;
         _win.current = popup;
         var activeTheme = (ctx.isContrast || ctx.theme === 'contrast') ? 'contrast' : (ctx.theme === 'light' ? 'light' : 'dark');
-        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, MOLECULE_SHELF_ORIGIN); } catch (_) {}
+        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, MOLECULE_SHELF_POST_TARGET); } catch (_) {}
       }, [ctx.theme]);
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _sel = React.useState(''); var selectedPdb = _sel[0], setSelectedPdb = _sel[1];
@@ -232,7 +233,7 @@
         if (activePopup && !_win.current) _win.current = activePopup;
         if (!_moleculeshelfBridgeTrusted(ev, activePopup)) return;
         if (data.type === 'allocmol-hello') {
-          try { if (ev.source) ev.source.postMessage({ type: 'allocmol-ready', ai: aiOn, vision: visionOn }, MOLECULE_SHELF_ORIGIN); } catch (_) {}
+          try { if (ev.source) ev.source.postMessage({ type: 'allocmol-ready', ai: aiOn, vision: visionOn }, MOLECULE_SHELF_POST_TARGET); } catch (_) {}
           setPopupState('open');
           return;
         }
@@ -241,7 +242,7 @@
         if (data.type !== 'allocmol-ai-request' || !data.id) return;
         var replyTo = ev.source || activePopup;
         var respond = function (payload) {
-          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'allocmol-ai-response', id: data.id }, payload), MOLECULE_SHELF_ORIGIN); } catch (_) {}
+          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'allocmol-ai-response', id: data.id }, payload), MOLECULE_SHELF_POST_TARGET); } catch (_) {}
         };
         if (!aiOn) { respond({ error: 'ai-disabled' }); return; }
         var _msScreen = (window.StemLab && typeof window.StemLab.screenCrisisText === 'function') ? window.StemLab.screenCrisisText : null;

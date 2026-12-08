@@ -274,10 +274,10 @@ describe('Wave 96 Task 3: Glossary & Accent-Insensitive Search in Starter Pack L
     const search = page.d.getElementById('f-search');
     search.value = 'constitucion';
     search.dispatchEvent(new page.w.Event('input', { bubbles: true }));
-    expect(page.d.getElementById('packs-count').textContent).toContain('Showing 2 of 64');
+    expect(page.d.getElementById('packs-count').textContent).toContain('Showing 2 of 65');
 
     search.value = 'glossary';
     search.dispatchEvent(new page.w.Event('input', { bubbles: true }));
-    expect(page.d.getElementById('packs-count').textContent).toContain(`Showing ${allWithGloss.length} of 64`);
+    expect(page.d.getElementById('packs-count').textContent).toContain(`Showing ${allWithGloss.length} of 65`);
   });
 });

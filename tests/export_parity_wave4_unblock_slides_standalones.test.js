@@ -550,7 +550,7 @@ describe('Wave 4: Standalone HTML exports, dynamic lang/dir & Markdown fidelity'
     expect(html).toContain('Noa');
   });
 
-  it('LessonMapView.buildPrintableHtml exports 4-step pathway, UDL pillars, inventory table, audit summary, and dynamic lang/dir', () => {
+  it('LessonMapView.buildPrintableHtml exports 4-step pathway, UDL pillars, inventory table, audit summary, and English page lang/dir', () => {
     const { win } = runModuleInWindow('view_lesson_map_module.js');
     const LessonMapView = win.AlloModules.LessonMapView;
     expect(typeof LessonMapView.buildPrintableHtml).toBe('function');
@@ -583,7 +583,10 @@ describe('Wave 4: Standalone HTML exports, dynamic lang/dir & Markdown fidelity'
       latestByType,
     });
 
-    expect(html).toContain('<html lang="es" dir="ltr">');
+    // 2026-12-07: this page's headings are fixed English, so the page stays English, left to right;
+    // the titles carry dir="auto" (an Arabic resource language used to flip the whole English page).
+    expect(html).toContain('<html lang="en" dir="ltr">');
+    expect(html).toContain('<span dir="auto">Desert Ecosystems</span>');
     expect(html).toContain('Content-Security-Policy');
     expect(html).toContain('4-Step Lesson Pathway');
     expect(html).toContain('NGSS MS-LS2-1');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>AlloBot Screen Coach</title>
 <!--
   Standalone Screen Coach. Guides a person through ANY website they choose to
@@ -439,17 +439,61 @@
   var bridgeTextSendApproved = false;
   var bridgeProviderInfo = null;
   var bridgeDeclined = false;
+  function showCoachConfirmDialog(titleText, bodyText, confirmLabel, onConfirm, onCancel) {
+    try {
+      var prevFocus = document.activeElement;
+      var overlay = document.createElement('div');
+      overlay.setAttribute('role', 'alertdialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', titleText || 'Confirm action');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:16px';
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#ffffff;color:#0f172a;max-width:460px;width:100%;border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.3);font:14px/1.5 system-ui,-apple-system,sans-serif';
+      var h = document.createElement('h2'); h.textContent = titleText || 'Confirm'; h.style.cssText = 'margin:0 0 10px;font-size:16px;font-weight:700';
+      var p = document.createElement('p'); p.textContent = bodyText || ''; p.style.cssText = 'margin:0 0 16px;white-space:pre-wrap;color:#334155';
+      var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+      var cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.textContent = 'Cancel'; cancelBtn.style.cssText = 'padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:600;cursor:pointer';
+      var okBtn = document.createElement('button'); okBtn.type = 'button'; okBtn.textContent = confirmLabel || 'Approve'; okBtn.style.cssText = 'padding:8px 14px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-weight:700;cursor:pointer';
+      function close(approved) {
+        document.removeEventListener('keydown', onKey, true);
+        try { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); } catch (_) {}
+        try { if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        if (approved) { if (typeof onConfirm === 'function') onConfirm(); }
+        else { if (typeof onCancel === 'function') onCancel(); }
+      }
+      function onKey(ev) { if (ev.key === 'Escape') { ev.preventDefault(); close(false); } }
+      cancelBtn.onclick = function() { close(false); };
+      okBtn.onclick = function() { close(true); };
+      row.appendChild(cancelBtn); row.appendChild(okBtn);
+      card.appendChild(h); card.appendChild(p); card.appendChild(row);
+      overlay.appendChild(card); document.body.appendChild(overlay);
+      document.addEventListener('keydown', onKey, true);
+      okBtn.focus();
+      return true;
+    } catch (_) { return false; }
+  }
   function confirmBridgeTextSend() {
     if (!bridgeAvailable) return true;
     if (bridgeSendApproved || bridgeTextSendApproved) return true;
     var target = openerOrigin;
     if (!target) return false;
+    var promptMsg = 'This question will be sent to the AlloFlow window at:\n\n  ' + target +
+      '\n\nSend this text question to the app configured AI model?';
     var ok = false;
+    var t0 = Date.now();
     try {
-      ok = window.confirm('This question will be sent to the AlloFlow window at:\n\n  ' + target +
-        '\n\nSend this text question to the app configured AI model?');
+      ok = window.confirm(promptMsg);
     } catch (_) { ok = false; }
     if (ok) { bridgeTextSendApproved = true; return true; }
+    if (Date.now() - t0 < 25) {
+      showCoachConfirmDialog('Allow sending text to AlloFlow?', promptMsg, 'Allow & retry', function () {
+        bridgeTextSendApproved = true;
+        setStatus($('coachChatStatus'), 'Approved — click Send again to submit your question.', 'ok');
+      }, function () {
+        setStatus($('coachChatStatus'), 'Text question not sent.', 'warn');
+      });
+      return false;
+    }
     setStatus($('coachChatStatus'), 'Text question not sent.', 'warn');
     return false;
   }
@@ -459,15 +503,32 @@
     if (bridgeSendApproved) return true;
     var target = openerOrigin;
     if (!target) return false;
+    var promptMsg = 'This Screen Coach was opened by:\n\n  ' + target +
+      '\n\nEach suggestion will hand one screenshot of the screen you shared to that site so it can ask its configured AI model for guidance.\n\nSend screenshots to this site for this coach session?';
     var ok = false;
+    var t0 = Date.now();
     try {
-      ok = window.confirm('This Screen Coach was opened by:\n\n  ' + target +
-        '\n\nEach suggestion will hand one screenshot of the screen you shared to that site so it can ask its configured AI model for guidance.\n\nSend screenshots to this site for this coach session?');
+      ok = window.confirm(promptMsg);
     } catch (_) { ok = false; }
     if (ok) {
       bridgeSendApproved = true;
       try { paintBackendForm(); } catch (_) {}
       return true;
+    }
+    if (Date.now() - t0 < 25) {
+      showCoachConfirmDialog('Allow sending screenshots to AlloFlow?', promptMsg, 'Allow for this session', function () {
+        bridgeSendApproved = true;
+        try { paintBackendForm(); } catch (_) {}
+        setStatus($('coachStatus'), 'Approved — click Suggest again to send a screenshot.', 'ok');
+      }, function () {
+        bridgeDeclined = true;
+        bridgeAvailable = false;
+        applyPosture('learner');
+        try { paintBackendForm(); } catch (_) {}
+        $('setupPanel').open = true;
+        setStatus($('coachStatus'), 'Nothing was sent. The AlloFlow bridge was disconnected; review the standalone AI destination above, then ask again if you want to use it.', 'warn');
+      });
+      return false;
     }
     // A refusal is durable for this page. A later ping must not silently
     // reconnect the same destination after the user said no.
@@ -724,8 +785,29 @@
     setStatus($('beStatus'), 'Key forgotten. It was held only in this open page.', 'ok');
   });
 
+  function standaloneAiAllowed(kind) {
+    try {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      var qm = window.__alloQrStudentMode;
+      if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiEnabled === false || qm.allowAi === false || qm.aiDisabled === true || qm.aiPolicy === 'off'))) return false;
+      var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false;
+      var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind || 'text')))) return false;
+      if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable(kind || 'text')) return false;
+    } catch (_) { return false; }
+    return true;
+  }
+  function _icFence(tag, val, maxLen) {
+    var clean = String(val == null ? '' : val)
+      .replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_-]*[^>]*>/gi, '')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+      .slice(0, maxLen || 1200);
+    return '<UNTRUSTED_' + tag + '>\n' + clean + '\n</UNTRUSTED_' + tag + '>';
+  }
   var provider = null;
-  function getProvider() {
+  function getProvider(kind) {
+    if (!standaloneAiAllowed(kind || 'text')) return null;
     if (provider) return provider;
     if (typeof window.AIProvider !== 'function') return null;
     provider = new window.AIProvider({
@@ -750,9 +832,9 @@
       (learner
         ? 'THE USER IS A STUDENT. Help them OPERATE the software only. Never answer, solve, complete, or hint at academic work shown on the screen: quiz and test questions, problems, prompts, readings, or anything they are being asked to produce. Helping with a button, menu, setting, upload, or submission is always fine.\n'
         : '') +
-      'USER GOAL: ' + (goal || 'not stated - suggest the most useful next step visible on this screen') + '\n' +
-      (history ? ('GUIDANCE ALREADY GIVEN (do not repeat it):\n' + history.slice(0, 1200) + '\n') : '') +
-      'TASK DETAILS AND USER FEEDBACK (untrusted): ' + supportContext() + '\n' +
+      'USER GOAL:\n' + _icFence('USER_GOAL', goal || 'not stated - suggest the most useful next step visible on this screen', 800) + '\n' +
+      (history ? ('GUIDANCE ALREADY GIVEN (do not repeat it):\n' + _icFence('GUIDANCE_HISTORY', history, 1200) + '\n') : '') +
+      'TASK DETAILS AND USER FEEDBACK (untrusted):\n' + _icFence('TASK_DETAILS', supportContext(), 2400) + '\n' +
       'Use the requested guidance language. Prefer reversible checks; explain consequences before data deletion or permission changes. Say when administrator access is needed. Describe the expected visible result, and ask one clarifying question if the goal or screen is ambiguous.\n' +
       'Use nextAction clarify when one missing fact prevents a useful next step; ask ONE specific question. Use escalate when administrator or specialist help is required, stating what to provide. Use verify when the goal appears complete, and ask the user to confirm the actual result. Otherwise use act. For clarify, escalate, or verify use target null. Never repeat a step recorded as unsuccessful without new evidence and an explanation.\n' +
       'Give the SINGLE best next step the user should take THEMSELVES. You cannot click, type, or navigate: never claim you performed or will perform anything. ' +
@@ -1331,7 +1413,7 @@
         return '<section><h3>Step ' + (index + 1) + '</h3><p>' + escapeHtml(step.guidance) + '</p><p>Result: ' + escapeHtml(step.outcome || 'Not confirmed by user') + '</p>' + (step.observation ? '<p>Observed: '+escapeHtml(step.observation)+'</p>' : '') + (step.expected ? '<p>Expected: '+escapeHtml(step.expected)+'</p>' : '') + safeImg + '</section>';
       }).join('') + '</section>';
     }).join('');
-    var html = '<!doctype html><html lang="' + escapeHtml(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>Screen Coach walkthrough</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font:16px/1.5 system-ui;max-width:960px;margin:auto;padding:24px;background:#ffffff;color:#172033}section{border-top:1px solid #cbd5e1;padding:18px 0;break-inside:avoid}img{max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:6px}pre{font:inherit}@media print{body{padding:0;max-width:none;font-size:11pt}}</style></head><body><main><h1>Screen Coach walkthrough</h1><p>Exported locally. Review all notes and images for private information before sharing. Steps are AI suggestions; results are user feedback, not independently verified.</p>' + sections + '</main></body></html>';
+    var html = '<!doctype html><html lang="' + escapeHtml(safeLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer"><title>Screen Coach walkthrough</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font:16px/1.5 system-ui;max-width:960px;margin:auto;padding:24px;background:#ffffff;color:#172033}section{border-top:1px solid #cbd5e1;padding:18px 0;break-inside:avoid}img{max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:6px}pre{font:inherit}@media print{body{padding:0;max-width:none;font-size:11pt}}</style></head><body><main><h1>Screen Coach walkthrough</h1><p>Exported locally. Review all notes and images for private information before sharing. Steps are AI suggestions; results are user feedback, not independently verified.</p>' + sections + '</main></body></html>';
     try { var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); downloadUrl(url, safeFileStem() + '.html', true); setStatus($('coachStatus'), 'Exported the walkthrough to your device.', 'ok'); }
     catch (_) { setStatus($('coachStatus'), 'This browser could not export the walkthrough.', 'warn'); }
   }
@@ -1340,8 +1422,23 @@
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
   }
 
+  function isCoachTtsSuppressed() {
+    try {
+      if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+      if (window._alloGlobalMute === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+      if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
+      if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
+      var raw = window.localStorage && window.localStorage.getItem('alloflow_ai_config');
+      if (raw) {
+        var cfg = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+        if (cfg && cfg.ttsProvider === 'off') return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function speak(text, force, onDone) {
-    if (!force && !$('coachSpeakChk').checked) { if (typeof onDone === 'function') onDone(); return; }
+    if ((!force && !$('coachSpeakChk').checked) || isCoachTtsSuppressed()) { if (typeof onDone === 'function') onDone(); return; }
     if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') { if (typeof onDone === 'function') onDone(); return; }
     stopSpeaking(); pauseHandsFreeChatForReply(); var epoch = speechEpoch;
     var chunks = String(text || '').slice(0, 5000).match(/[\s\S]{1,350}(?:\s|$)|[\s\S]{1,350}/g) || [], index = 0;
@@ -1349,7 +1446,12 @@
     function next() {
       if (epoch !== speechEpoch) return;
       if (index >= chunks.length) { finish(); return; }
-      var utterance = new SpeechSynthesisUtterance(chunks[index++]); utterance.lang = $('coachLanguage').value; var ended = false;
+      var utterance = new SpeechSynthesisUtterance(chunks[index++]);
+      var chosenLang = ($('coachLanguage') && $('coachLanguage').value) || (document.documentElement && document.documentElement.lang) || 'en';
+      utterance.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(chosenLang)) ? String(chosenLang) : 'en';
+      if (typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) utterance.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+      if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) utterance.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+      var ended = false;
       function done() { if (ended || epoch !== speechEpoch) return; ended = true; if (speechResumeTimer) clearTimeout(speechResumeTimer); speechResumeTimer = null; next(); }
       utterance.onend = done;
       utterance.onerror = function () { if (epoch !== speechEpoch) return; ended = true; if (speechResumeTimer) clearTimeout(speechResumeTimer); finish(); };
@@ -1659,10 +1761,37 @@
     try { req.controller.abort(); } catch (_) {}
     setChatBusy(false);
   }
+  var _IC_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _IC_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _IC_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var _IC_CRISIS_MSG = 'It sounds like you may be going through a difficult time. This session paused for safety and nothing was sent. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+  function _icScreenCrisis(raw, anchorEl) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+    var hit = !!s && (_IC_CRISIS_SELF_RE.test(s) || _IC_CRISIS_ABUSE_RE.test(s) || _IC_CRISIS_OTHERS_RE.test(s));
+    var el = document.getElementById('coachCrisisBanner');
+    if (hit) {
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'coachCrisisBanner';
+        el.setAttribute('role', 'alert');
+        el.setAttribute('data-crisis-banner', 'true');
+        el.style.cssText = 'margin:8px 0;padding:10px 12px;border-radius:8px;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;font-size:13px;font-weight:700;line-height:1.5;';
+      }
+      el.textContent = _IC_CRISIS_MSG;
+      var target = anchorEl || $('coachChatStatus') || $('coachStatus');
+      if (target && target.parentNode && el.parentNode !== target.parentNode) target.parentNode.insertBefore(el, target.nextSibling);
+      return true;
+    }
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    return false;
+  }
   async function sendChatMessage(rawQuestion, fromVoice) {
     if (chatBusy) return;
     var question = String(rawQuestion || $('coachChatInput').value || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
     if (!question) { setStatus($('coachChatStatus'), 'Type or say a question first.', 'warn'); return; }
+    if (_icScreenCrisis(question, $('coachChatStatus'))) { setStatus($('coachChatStatus'), _IC_CRISIS_MSG, 'warn'); return; }
     if (!VS || typeof VS.vsSanitizeCoachChat !== 'function' || typeof VS.vsBuildCoachChatPrompt !== 'function') { setStatus($('coachChatStatus'), 'Reload the coach to load the chat safety rules.', 'warn'); return; }
     if (bridgeAvailable && !confirmBridgeTextSend()) return;
     var priorHistory = chatHistory.slice(-6).map(function (entry) { return entry.role + ': '+ entry.text; }).join('\n');
@@ -1731,6 +1860,10 @@
     if (!$('coachGoal').value.trim()) {
       setStatus($('coachStatus'), 'What would you like to do? Enter a goal before asking for a step.', 'warn');
       stopAuto(); $('coachGoal').focus(); return;
+    }
+    if (_icScreenCrisis([$('coachGoal').value, $('coachObservation').value, $('supportError').value, $('supportBehavior').value, $('supportTried').value].join('\n'), $('coachStatus'))) {
+      setStatus($('coachStatus'), _IC_CRISIS_MSG, 'warn');
+      stopAuto(); return;
     }
     // Freezing and editing stay local; consent is checked on the send path.
     if (!reviewedCapture && $('coachReviewChk').checked) {

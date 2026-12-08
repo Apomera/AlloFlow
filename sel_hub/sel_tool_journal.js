@@ -27,7 +27,7 @@
   }
   if (typeof window.SelHub.isRegistered === 'function' && window.SelHub.isRegistered('journal')) return;
 
-  var LOCAL_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|suicidal|hurt\s+myself|cut\s+myself|self[\s-]?harm|overdose)\b/i;
+  var LOCAL_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|suicidal|hurt\s+myself|cut\s+myself|self[\s-]?harm|overdose|my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me|being\s+(?:abused|beaten|molested|hurt)\s+at\s+home|not\s+safe\s+at\s+home|hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time)|touched\s+me\s+(?:inappropriately|badly|where)|afraid\s+to\s+go\s+home|sexually\s+abused?|shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
 
   // ── Live region (WCAG 4.1.3) ──
   function ensureLiveRegion() {
@@ -707,7 +707,7 @@
         var a11yClick = ctx.a11yClick;
         var celebrate = typeof ctx.celebrate === 'function' ? ctx.celebrate : null;
         var callGemini = ctx.callGemini;
-        var _jrAiOn = ctx.aiAvailable !== false && (function (fn) { if (typeof window.__alloAiUsable === 'function') { try { return !!window.__alloAiUsable('text', fn); } catch (_) { return false; } } return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true; })(callGemini);
+        var _jrAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false; if (typeof window !== 'undefined') { if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return !!window.SelHub.isAiUsable('text', fn); if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false; var qm = window.__alloQrStudentMode; if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false; var mp = window.ALLOFLOW_MANAGED_AI_POLICY; if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false; var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy); if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false; if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false; } return true; } catch (_) { return false; } })(callGemini);
         var callTTS = typeof ctx.callTTS === 'function' ? ctx.callTTS : null;
         var band = typeof ctx.gradeBand === 'string' && ctx.gradeBand ? ctx.gradeBand : 'elementary';
         var onSafetyFlag = ctx.onSafetyFlag || null;
@@ -1166,7 +1166,7 @@
               band === 'elementary' ? '\uD83D\uDE42 How Are You Feeling?' : '\uD83D\uDE42 Daily Mood Check-In'
             ),
             h('p', { style: { fontSize: 14, lineHeight: 1.6, color: _jouFg('#cbd5e1') } }, 'Choose a mood only if one fits. Feelings can be mixed or hard to name. Energy and all details are optional; you do not need to explain or feel differently.'),
-            h('button', { style: Object.assign({}, journalButton, { width: '100%', marginBottom: 12 }), onClick: function() { journalFocus('sel-journal-entry'); upd({ activeTab: 'journal', letterMode: null, letterViewingPast: false, jViewingPast: false, jNotice: 'Check-in skipped. No entry was added. Any check-in choices stay in this activity until you return or clear them.' }); } }, 'Skip check-in and write'),
+            h('button', { type: 'button', style: Object.assign({}, journalButton, { width: '100%', marginBottom: 12 }), onClick: function() { journalFocus('sel-journal-entry'); upd({ activeTab: 'journal', letterMode: null, letterViewingPast: false, jViewingPast: false, jNotice: 'Check-in skipped. No entry was added. Any check-in choices stay in this activity until you return or clear them.' }); } }, 'Skip check-in and write'),
             h('p', { id: 'sel-checkin-status', role: 'status', 'aria-live': 'polite', style: { fontSize: 14, lineHeight: 1.5, color: _jouFg('#e2e8f0') } }, (typeof d.ciNotice === 'string' ? d.ciNotice : '')),
             streak > 0 && h('div', { style: { textAlign: 'center', marginBottom: 12, fontSize: 12, color: _jouFg('#f59e0b') } },
               '\uD83D\uDD25 ' + streak + '-day streak!'
@@ -1183,7 +1183,7 @@
               h('div', { role: 'group', 'aria-label': 'Mood choices', style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 } },
                 MOODS.map(function(m) {
                   var isSelected = ciMood === m.id;
-                  return h('button', { 
+                  return h('button', { type: 'button', 
                     key: m.id, 'aria-label': m.label, 'aria-pressed': isSelected,
                     onClick: function() {
                       upd({ ciMood: isSelected ? null : m.id, ciSubEmotion: null, ciExpandedEmotion: null, ciNotice: '' });
@@ -1212,7 +1212,7 @@
                     var isSel = ciSubEmotion === sub.label;
                     var moodColor = MOODS.find(function(m) { return m.id === ciMood; });
                     var col = moodColor ? moodColor.color : ACCENT;
-                    return h('button', { 
+                    return h('button', { type: 'button', 
                       key: sub.label, 'aria-label': sub.label, 'aria-pressed': isSel,
                       onClick: function() {
                         upd({ ciSubEmotion: isSel ? null : sub.label, ciExpandedEmotion: null });
@@ -1242,7 +1242,7 @@
                       var isSel = ciExpandedEmotion === exp.label;
                       var moodColor = MOODS.find(function(m) { return m.id === ciMood; });
                       var col = moodColor ? moodColor.color : ACCENT;
-                      return h('button', { 
+                      return h('button', { type: 'button', 
                         key: exp.label, 'aria-label': exp.label, 'aria-pressed': isSel,
                         onClick: function() {
                           upd('ciExpandedEmotion', isSel ? null : exp.label);
@@ -1318,7 +1318,7 @@
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
                 TRIGGER_TAGS.map(function(tag) {
                   var isOn = ciTriggers.indexOf(tag) !== -1;
-                  return h('button', { 
+                  return h('button', { type: 'button', 
                     key: tag, 'aria-pressed': isOn,
                     onClick: function() {
                       var newArr = isOn ? ciTriggers.filter(function(t) { return t !== tag; }) : ciTriggers.concat([tag]);
@@ -1409,7 +1409,7 @@
                   showCoping <= 2 ? '\uD83E\uDDE1 Suggested Coping Strategies' :
                   '\u2728 Keep the Momentum Going'
                 ),
-                h('button', { 'aria-label': 'Hide suggested activities',
+                h('button', { type: 'button', 'aria-label': 'Hide suggested activities',
                   onClick: function() { upd('showCoping', false); },
                   style: journalButton
                 }, '\u2715')
@@ -1419,7 +1419,7 @@
               ),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
                 COPING_STRATEGIES[showCoping].map(function(strat, idx) {
-                  return h('button', { 
+                  return h('button', { type: 'button', 
                     key: idx,
                     onClick: function() {
                       var newTapped = Object.assign({}, copingTapped);
@@ -1475,7 +1475,7 @@
                       background: isDone ? '#22c55e11' : _jouBg('#1e293b'), transition: 'all 0.2s'
                     }
                   },
-                    h('button', { 'aria-label': 'I tried: ' + act.label, 'aria-pressed': isDone,
+                    h('button', { type: 'button', 'aria-label': 'I tried: ' + act.label, 'aria-pressed': isDone,
                       onClick: function() {
                         var newCompleted = Object.assign({}, playlistCompleted);
                         if (isDone) {
@@ -1529,7 +1529,7 @@
           ];
 
           var journalSubTabs = h('div', { style: { display: 'flex', gap: 6, marginBottom: 16, justifyContent: 'center', flexWrap: 'wrap' } },
-            h('button', { 'aria-label': 'Free Write', 'aria-pressed': !letterMode && !letterViewingPast,
+            h('button', { type: 'button', 'aria-label': 'Free Write', 'aria-pressed': !letterMode && !letterViewingPast,
               onClick: function() { upd({ letterMode: null, letterViewingPast: false }); if (soundEnabled) sfxClick(); },
               style: {
                 minHeight: 44, padding: '6px 14px', borderRadius: 20, fontSize: 14, fontWeight: 600, cursor: 'pointer',
@@ -1538,7 +1538,7 @@
                 color: _jouFg('#e2e8f0')
               }
             }, '\u270D\uFE0F Free Write'),
-            h('button', { 'aria-label': 'Letter to Future Self', 'aria-pressed': letterMode === 'future',
+            h('button', { type: 'button', 'aria-label': 'Letter to Future Self', 'aria-pressed': letterMode === 'future',
               onClick: function() { upd({ letterMode: 'future', jViewingPast: false, letterViewingPast: false }); if (soundEnabled) sfxClick(); },
               style: {
                 minHeight: 44, padding: '6px 14px', borderRadius: 20, fontSize: 14, fontWeight: 600, cursor: 'pointer',
@@ -1547,7 +1547,7 @@
                 color: _jouFg('#e2e8f0')
               }
             }, '\uD83D\uDD2E Letter to Future Self'),
-            h('button', { 'aria-label': 'Letter to Past Self', 'aria-pressed': letterMode === 'past',
+            h('button', { type: 'button', 'aria-label': 'Letter to Past Self', 'aria-pressed': letterMode === 'past',
               onClick: function() { upd({ letterMode: 'past', jViewingPast: false, letterViewingPast: false }); if (soundEnabled) sfxClick(); },
               style: {
                 minHeight: 44, padding: '6px 14px', borderRadius: 20, fontSize: 14, fontWeight: 600, cursor: 'pointer',
@@ -1556,7 +1556,7 @@
                 color: _jouFg('#e2e8f0')
               }
             }, '\uD83D\uDC8C Letter to Past Self'),
-            letterEntries.length > 0 && h('button', { 'aria-label': 'My Letters (' + letterEntries.length + ')', 'aria-pressed': !!letterViewingPast,
+            letterEntries.length > 0 && h('button', { type: 'button', 'aria-label': 'My Letters (' + letterEntries.length + ')', 'aria-pressed': !!letterViewingPast,
               onClick: function() { upd({ letterViewingPast: true, letterMode: null, jViewingPast: false }); if (soundEnabled) sfxClick(); },
               style: {
                 minHeight: 44, padding: '6px 14px', borderRadius: 20, fontSize: 14, fontWeight: 600, cursor: 'pointer',
@@ -1595,7 +1595,7 @@
                 h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center' } },
                   LETTER_TIME_OPTIONS.map(function(opt) {
                     var isActive = letterTimePeriod === opt.id;
-                    return h('button', { 'aria-label': opt.label,
+                    return h('button', { type: 'button', 'aria-label': opt.label,
                       key: opt.id,
                       onClick: function() { upd('letterTimePeriod', opt.id); if (soundEnabled) sfxClick(); },
                       style: {
@@ -1730,20 +1730,20 @@
                 h('div', { style: { fontSize: 12, color: _jouFg('#e2e8f0'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8, fontWeight: 700 } }, 'Writing Prompt'),
                 h('p', { id: 'sel-journal-prompt', 'aria-live': 'polite', style: { fontSize: 14, color: _jouFg('#e2e8f0'), lineHeight: 1.5, marginBottom: 12, fontStyle: 'italic' } }, '\u201C' + currentPrompt + '\u201D'),
                 h('div', { style: { display: 'flex', justifyContent: 'center', gap: 8 } },
-                  h('button', { 'aria-label': 'Previous writing prompt',
+                  h('button', { type: 'button', 'aria-label': 'Previous writing prompt',
                     onClick: function() { upd({ jPromptIdx: (jPromptIdx - 1 + prompts.length) % prompts.length, jDraftPrompt: jText.trim() ? draftPrompt : '' }); if (soundEnabled) sfxClick(); },
                     style: journalButton
                   }, '\u2190 Prev'),
-                  h('button', { 'aria-label': 'Next writing prompt',
+                  h('button', { type: 'button', 'aria-label': 'Next writing prompt',
                     onClick: function() { upd({ jPromptIdx: (jPromptIdx + 1) % prompts.length, jDraftPrompt: jText.trim() ? draftPrompt : '' }); if (soundEnabled) sfxClick(); },
                     style: journalButton
                   }, 'Next \u2192')
                 ),
                 jText.trim() && draftPrompt !== currentPrompt && h('div', null,
                   h('p', { style: { fontSize: 14, color: _jouFg('#e2e8f0') } }, 'Your draft is still linked to: ' + draftPrompt),
-                  h('button', { style: journalButton, onClick: function() { upd({ jDraftPrompt: currentPrompt, jNotice: 'The draft now uses the displayed prompt. Your writing is unchanged.' }); } }, 'Use this prompt for my draft')
+                  h('button', { type: 'button', style: journalButton, onClick: function() { upd({ jDraftPrompt: currentPrompt, jNotice: 'The draft now uses the displayed prompt. Your writing is unchanged.' }); } }, 'Use this prompt for my draft')
                 ),
-                callTTS && h('button', { 'aria-label': 'Read aloud',
+                callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
                   onClick: function() { speak(currentPrompt); },
                   style: Object.assign({}, journalButton, { marginTop: 8 })
                 }, '\uD83D\uDD0A Read aloud')
@@ -1787,7 +1787,7 @@
                     fontSize: 13, cursor: jText.trim() ? 'pointer' : 'not-allowed'
                   }
                 }, '\uD83D\uDCBE Save Entry'),
-                journalEntries.length > 0 && h('button', { 'aria-label': 'View saved journal entries (' + journalEntries.length + ')',
+                journalEntries.length > 0 && h('button', { type: 'button', 'aria-label': 'View saved journal entries (' + journalEntries.length + ')',
                   id: 'sel-journal-history-button', onClick: function() { upd('jViewingPast', true); journalFocus('sel-journal-history-title'); if (soundEnabled) sfxClick(); },
                   style: { minHeight: 44, padding: '12px 16px', borderRadius: 10, border: '1px solid ' + ACCENT_MED, background: _jouBg('#1e293b'), color: _jouFg('#e2e8f0'), fontWeight: 600, fontSize: 14, cursor: 'pointer' }
                 }, '\uD83D\uDCC3 Saved entries (' + journalEntries.length + ')')
@@ -1797,7 +1797,7 @@
             // Past entries viewer
             h('div', null,
               h('div', { style: { display: 'flex', alignItems: 'center', marginBottom: 16 } },
-                h('button', { 'aria-label': 'Back to journal writing',
+                h('button', { type: 'button', 'aria-label': 'Back to journal writing',
                   onClick: function() { upd('jViewingPast', false); journalFocus('sel-journal-history-button'); if (soundEnabled) sfxClick(); },
                   style: { minHeight: 44, minWidth: 44, background: 'none', border: 'none', color: _jouFg('#e2e8f0'), fontSize: 14, cursor: 'pointer', marginRight: 8 }
                 }, '\u2190'),
@@ -1827,11 +1827,11 @@
                         upd({ journalEntries: revised, _journalTier: revCrisis ? 3 : _journalTier, jRevision: null, jNotice: 'Revision saved in this activity. Use the Hub save/export controls to update your project copy.' });
                         journalFocus(editId);
                       } }, 'Save revision'),
-                      h('button', { style: journalButton, onClick: function() { upd({ jRevision: null, jNotice: 'Revision canceled. The saved entry is unchanged.' }); journalFocus(editId); } }, 'Cancel revision')
+                      h('button', { type: 'button', style: journalButton, onClick: function() { upd({ jRevision: null, jNotice: 'Revision canceled. The saved entry is unchanged.' }); journalFocus(editId); } }, 'Cancel revision')
                     )
                   ) : h('div', null,
                     h('p', { style: { fontSize: 16, color: _jouFg('#e2e8f0'), lineHeight: 1.6, whiteSpace: 'pre-wrap' } }, entry.text),
-                    h('button', { id: editId, style: journalButton, disabled: !!jRevision, 'aria-label': 'Revise journal entry ' + (index + 1), onClick: function() {
+                    h('button', { type: 'button', id: editId, style: journalButton, disabled: !!jRevision, 'aria-label': 'Revise journal entry ' + (index + 1), onClick: function() {
                       upd({ jRevision: { index: index, timestamp: entry.timestamp, originalText: entry.text, text: entry.text }, jNotice: '' });
                       journalFocus(editId + '-text');
                     } }, 'Revise entry')
@@ -1890,7 +1890,7 @@
 
             // Month navigation
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 } },
-              h('button', { 'aria-label': 'Previous month',
+              h('button', { type: 'button', 'aria-label': 'Previous month',
                 onClick: function() {
                   var nm = calMonth - 1;
                   var ny = calYear;
@@ -1901,7 +1901,7 @@
                 style: journalButton
               }, '\u2190'),
               h('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: 16, fontWeight: 700, color: _jouFg('#f1f5f9'), textAlign: 'center' } }, MONTH_NAMES[calMonth] + ' ' + calYear),
-              h('button', { 'aria-label': 'Next month',
+              h('button', { type: 'button', 'aria-label': 'Next month',
                 onClick: function() {
                   var nm = calMonth + 1;
                   var ny = calYear;
@@ -1913,7 +1913,7 @@
               }, '\u2192')
             ),
 
-            h('button', { style: Object.assign({}, journalButton, { marginBottom: 12 }), onClick: function() { var now = new Date(); upd({ calYear: now.getFullYear(), calMonth: now.getMonth() }); } }, 'Current month'),
+            h('button', { type: 'button', style: Object.assign({}, journalButton, { marginBottom: 12 }), onClick: function() { var now = new Date(); upd({ calYear: now.getFullYear(), calMonth: now.getMonth() }); } }, 'Current month'),
             h('p', { style: { fontSize: 14, lineHeight: 1.6, color: _jouFg('#cbd5e1') } }, 'Dates stay visible. A number beside a dot shows how many check-ins were recorded that day. A blank day tells us nothing about how you felt.'),
             h('table', { 'aria-label': 'Check-ins for ' + MONTH_NAMES[calMonth] + ' ' + calYear, style: { width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', marginBottom: 16 } },
               h('thead', null, h('tr', null, DAY_HEADERS.map(function(day) { return h('th', { key: day, scope: 'col', style: { padding: '8px 0', fontSize: 12, color: _jouFg('#cbd5e1') } }, day); }))),
@@ -2005,6 +2005,7 @@
             // ── Print my week (take-home artifact) ──
             weeklySummary ? h('div', { style: { marginTop: 16, textAlign: 'center' } },
               h('button', {
+                type: 'button',
                 'aria-label': 'Print my weekly summary',
                 onClick: function() {
                   if (!window.SelHub || !window.SelHub.printDoc) return;
@@ -2378,7 +2379,7 @@
               try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { addToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
               if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
               try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-              try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+              try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
             };
             var copy = function() {
               var body = buildTxt();

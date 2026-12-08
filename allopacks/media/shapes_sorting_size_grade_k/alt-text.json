@@ -1,0 +1,74 @@
+{
+  "sss-term-circle": {
+    "file": "sss-term-circle.webp",
+    "alt": "A glossy coral-red flat round disc tile with a smooth continuous curved edge and soft shadow.",
+    "altSource": "vision",
+    "altHash": "img-3ez-96c54c3b"
+  },
+  "sss-term-triangle": {
+    "file": "sss-term-triangle.webp",
+    "alt": "A bright turquoise-teal flat three-sided geometric tile with three equal straight edges and three sharp corners.",
+    "altSource": "vision",
+    "altHash": "img-2wf-32d37886"
+  },
+  "sss-term-square-rectangle": {
+    "file": "sss-term-square-rectangle.webp",
+    "alt": "A golden-yellow four-equal-sided flat tile resting beside a wider royal-blue four-sided flat tile with two longer horizontal edges.",
+    "altSource": "vision",
+    "altHash": "img-1az-50c61670"
+  },
+  "sss-term-hexagon": {
+    "file": "sss-term-hexagon.webp",
+    "alt": "A crisp emerald-green flat six-sided geometric tile with six equal straight edges and six sharp corners.",
+    "altSource": "vision",
+    "altHash": "img-2gn-ef079b65"
+  },
+  "sss-term-cube": {
+    "file": "sss-term-cube.webp",
+    "alt": "A warm-orange three-dimensional isometric wooden block showing three flat square faces, crisp edges, and sharp corners.",
+    "altSource": "vision",
+    "altHash": "img-32v-265f6e74"
+  },
+  "sss-term-sphere": {
+    "file": "sss-term-sphere.webp",
+    "alt": "A glossy cobalt-blue three-dimensional round ball with a bright curved light reflection and circular shadow underneath.",
+    "altSource": "vision",
+    "altHash": "img-58j-fe521663"
+  },
+  "sss-term-cylinder-cone": {
+    "file": "sss-term-cylinder-cone.webp",
+    "alt": "A glossy rose-magenta tube with two flat round ends standing beside a mint-green solid tapering smoothly from a circular base to one pointed tip.",
+    "altSource": "vision",
+    "altHash": "img-38v-abfb0363"
+  },
+  "sss-term-attribute-sort": {
+    "file": "sss-term-attribute-sort.webp",
+    "alt": "Three woven tan baskets holding grouped shapes: coral shapes in the left basket, yellow stars in the middle basket, and blue discs in the right basket.",
+    "altSource": "vision",
+    "altHash": "img-5kf-82316177"
+  },
+  "sss-panel-flat-2d-shapes": {
+    "file": "sss-panel-flat-2d-shapes.webp",
+    "alt": "Five flat two-dimensional geometric tiles arranged left to right: a coral circle, teal triangle, yellow square, royal-blue rectangle, and emerald six-sided hexagon.",
+    "altSource": "vision",
+    "altHash": "img-45r-11ad94ac"
+  },
+  "sss-panel-solid-3d-shapes": {
+    "file": "sss-panel-solid-3d-shapes.webp",
+    "alt": "Four three-dimensional solids paired left to right with real objects: blue sphere and soccer ball, orange cube and gift box, rose cylinder and drum, and mint cone and party hat.",
+    "altSource": "vision",
+    "altHash": "img-90r-67d913c3"
+  },
+  "sss-panel-sort-by-attribute": {
+    "file": "sss-panel-sort-by-attribute.webp",
+    "alt": "Split comparison showing two trays on the left grouping geometric tiles by color (all red top, all blue bottom) and two trays on the right grouping by shape (circles top, triangles bottom).",
+    "altSource": "vision",
+    "altHash": "img-blj-3ff62912"
+  },
+  "sss-panel-compare-length-weight": {
+    "file": "sss-panel-compare-length-weight.webp",
+    "alt": "Split comparison: left shows a tall sunflower beside a short sprout sharing one horizontal soil baseline; right shows a balance scale tipped down by a watermelon and lifted up by a strawberry.",
+    "altSource": "vision",
+    "altHash": "img-a0b-238b9c51"
+  }
+}

@@ -139,14 +139,33 @@
       return result;
     }
 
+    function fnv1aHex(str) {
+      var h = 2166136261 >>> 0;
+      var s = String(str || '');
+      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return ('00000000' + h.toString(16)).slice(-8);
+    }
+
     function slug(value) {
-      var text = String(value || '');
+      var raw = String(value || '').trim();
+      var text = raw;
       try { text = text.normalize('NFKD'); } catch (_) {}
-      return text.toLowerCase()
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '_')
-        .replace(/^_+|_+$/g, '')
-        .slice(0, 52);
+      var out = '';
+      try {
+        out = text.toLowerCase()
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^\p{L}\p{M}\p{N}]+/gu, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 52);
+      } catch (_) {
+        out = text.toLowerCase()
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 52);
+      }
+      if (!out && raw) return 'u_' + fnv1aHex(raw);
+      return out;
     }
 
     function uniqueKey(label, requested, seen, index) {
@@ -286,7 +305,7 @@
         columns: details.map(function (column) { return column.label; }),
         columnDetails: details,
         records: rows,
-        fileName: slug(title) + '.csv',
+        fileName: (slug(title) || 'casebook') + '.csv',
         savePoint: null,
         dirty: true,
         sourceModified: true,
@@ -605,15 +624,19 @@
         .sort(function (a, b) { return b.length - a.length; });
       var alternation = aliases.map(escapeRegExp).join('|');
       if (!alternation) return null;
+      var bound = '(?:^|(?<![\\p{L}\\p{M}\\p{N}_]))';
+      var makeRe = function (body) {
+        try { return new RegExp(bound + body, 'iu'); } catch (_) { return new RegExp('(?:^|\\b)' + body, 'i'); }
+      };
       if (parameter.type === 'number') {
-        var numberPattern = new RegExp('(?:^|\\b)(?:' + alternation + ')\\s*(?:(?:is|was|at)\\s+)?(?:[=:]\\s*)?([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?)', 'i');
+        var numberPattern = makeRe('(?:' + alternation + ')\\s*(?:(?:is|was|at)\\s+)?(?:[=:]\\s*)?([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?)');
         var numberMatch = numberPattern.exec(narrative);
         if (numberMatch) {
           var parsedNum = Number(numberMatch[1]);
           return Number.isFinite(parsedNum) ? { value: parsedNum, text: numberMatch[0].trim() } : null;
         }
         if (typeof parameter.unit === 'string' && /^°[FC]$/i.test(parameter.unit)) {
-          var degreePattern = /(?:^|\b)(?:at\s+)?([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(?:°\s*[fc]|degrees?(?:\s+(?:fahrenheit|celsius))?)/i;
+          var degreePattern = makeRe('(?:at\\s+)?([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+))\\s*(?:°\\s*[fc]|degrees?(?:\\s+(?:fahrenheit|celsius))?)');
           var degreeMatch = degreePattern.exec(narrative);
           if (degreeMatch) {
             var parsedDeg = Number(degreeMatch[1]);
@@ -623,7 +646,7 @@
         return null;
       }
       if (parameter.type === 'boolean') {
-        var booleanPattern = new RegExp('(?:^|\\b)(?:' + alternation + ')\\s*(?:(?:is|was)\\s+)?(?:[=:]\\s*)?(yes|no|true|false|present|absent)', 'i');
+        var booleanPattern = makeRe('(?:' + alternation + ')\\s*(?:(?:is|was)\\s+)?(?:[=:]\\s*)?(yes|no|true|false|present|absent)');
         var booleanMatch = booleanPattern.exec(narrative);
         if (!booleanMatch) return null;
         return {
@@ -631,7 +654,7 @@
           text: booleanMatch[0].trim()
         };
       }
-      var textPattern = new RegExp('(?:^|\\b)(?:' + alternation + ')\\s*(?:(?:is|was)\\s+)?(?:=|:)\\s*([^,;.]+)', 'i');
+      var textPattern = makeRe('(?:' + alternation + ')\\s*(?:(?:is|was)\\s+)?(?:=|:)\\s*([^,;.]+)');
       var textMatch = textPattern.exec(narrative);
       if (!textMatch) return null;
       return { value: textMatch[1].trim(), text: textMatch[0].trim() };

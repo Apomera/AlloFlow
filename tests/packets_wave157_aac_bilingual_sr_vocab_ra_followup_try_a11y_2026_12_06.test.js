@@ -239,9 +239,9 @@ describe('Wave 157 — Workstream A: AAC, Words, Maze & Packs', () => {
   it('A5: Starter Pack Library stays strictly at 64 packs / 44 RTL kits, forwards AAC fields, and Packs Check mode suppresses familyNote & guards popup block', () => {
     const g = loadGlobals(['word_sounds_core.js', 'word_sounds_take_home_loader.js', 'packets_starter_packs.js']);
     const api = g.AlloPacketStarterPacks;
-    expect(api.PACKS.length).toBe(64);
+    expect(api.PACKS.length).toBe(65);
     const rtlCount = api.PACKS.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length;
-    expect(rtlCount).toBe(44);
+    expect(rtlCount).toBe(45);
 
     // Verify AAC direct build forwards starterId + optional tokenBoard/folders/tokenReward
     let capturedAac = null;
@@ -426,13 +426,16 @@ describe('Wave 157 — Workstream C: Follow-Up Aliases, Combined Hash Routing & 
 
     const guideHtml = read('packets-sound-skills-guide.html');
     expect(guideHtml).toContain('#activities=syllable_counting,syllable_blending');
-    expect(guideHtml).toContain('#activities=rhyming,isolation');
+    // 2026-12-07 (round 3): the guide's level links are the Sound Check's own activities for each level.
+    expect(guideHtml).toContain('#activities=rhyming,word_families');
     expect(guideHtml).not.toContain('#activities=syllables');
     expect(guideHtml).not.toContain('#activities=manipulation');
 
     const resSrc = read('packets-results.js');
-    expect(resSrc).toContain("acts: ['rhyming', 'isolation']");
-    expect(resSrc).toContain("acts: ['orthography', 'word_scramble', 'spelling_bee']");
+    // 2026-12-07 (round 3): level 2 names the Sound Check's own two activities (it named Find Sounds in place of Word Families).
+    expect(resSrc).toContain("acts: ['rhyming', 'word_families']");
+    // 2026-12-07: level 7 names the three sound activities the Sound Check page names.
+    expect(resSrc).toContain("7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['isolation', 'segmentation', 'blending'] }");
     expect(resSrc).toContain('studentCodes = studentCodes.slice(0, 40);');
 
     expect(read('packets-sound-check.js')).toContain("if (resetLink) resetLink.href = 'packets-make.html'");
@@ -578,9 +581,9 @@ describe('Wave 157 — Workstream D: Export, Pictures, Voice, Feedback, Contrast
     expect(read('packets-sound-check.css')).toMatch(/@media print\s*\{[\s\S]*border-color:\s*#000000/);
 
     const mbChecks = [
-      ['packets-compile.html', 'about 2.1 MB.'],
-      ['packets-stem-lab.html', 'about 3.2 MB.'],
-      ['packets-vocab.html', 'about 4.1 MB.'],
+      ['packets-compile.html', 'about 2.3 MB.'],
+      ['packets-stem-lab.html', 'about 3.4 MB.'],
+      ['packets-vocab.html', 'about 4.3 MB.'],
       ['packets-check.html', 'about 3.2 MB.'],
     ];
     for (const [page, label] of mbChecks) {

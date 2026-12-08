@@ -3424,7 +3424,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'grid grid-cols-3 gap-3' },
               h('button', { type: 'button', onClick: function() {
                   var gd = { version: 2, name: projectName, gridW: gridW, gridH: gridH, gameType: gameType, tiles: tiles, sprites: sprites, events: events, spritePixels: spritePixels, looks: looks };
-                  var blob = new Blob([JSON.stringify(gd, null, 2)], { type: 'application/json' });
+                  var blob = new Blob([JSON.stringify(gd, null, 2)], { type: 'application/json;charset=utf-8' });
                   var url = URL.createObjectURL(blob);
                   var a = document.createElement('a');
                   a.href = url; a.download = (projectName || 'game').replace(/[^a-zA-Z0-9]/g, '_') + '.allogame';

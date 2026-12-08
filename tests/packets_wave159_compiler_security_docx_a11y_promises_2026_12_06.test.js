@@ -508,7 +508,7 @@ describe('Wave 159 — Workstream C: DOCX OOXML & Check Hygiene, Curtain, Print 
 
     const spG = loadGlobals(['packets_starter_packs.js']);
     const packs = spG.AlloPacketStarterPacks.PACKS;
-    expect(packs.length).toBe(64);
-    expect(packs.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length).toBe(44);
+    expect(packs.length).toBe(65);
+    expect(packs.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length).toBe(45);
   });
 });

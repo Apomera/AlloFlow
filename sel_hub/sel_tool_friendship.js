@@ -1005,7 +1005,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       var a11yClick = ctx.a11yClick;
       var celebrate = ctx.celebrate;
       var callGemini = ctx.callGemini;
-      var _frAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn); } catch (_) {} return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true; })(callGemini);
+      var _frAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false; if (typeof window !== 'undefined') { if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return !!window.SelHub.isAiUsable('text', fn); if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false; var qm = window.__alloQrStudentMode; if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false; var mp = window.ALLOFLOW_MANAGED_AI_POLICY; if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false; var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy); if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false; if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false; } return true; } catch (_) { return false; } })(callGemini);
       var onSafetyFlag = ctx.onSafetyFlag || null;
       var band = ctx.gradeBand || 'elementary';
 
@@ -1059,17 +1059,17 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           res = window.SelHub.safeRehearseCheck(s, { toolId: 'friendship', onSafetyFlag: onSafetyFlag });
         } else if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
           var scan = window.SelHub.scanForCrisis(s);
-          if (scan && scan.tier >= 2) {
-            res = { action: scan.tier >= 3 ? 'block' : 'nudge', tier: scan.tier, severity: scan.severity || 'crisis' };
+          if (scan && (scan.triggered || scan.tier >= 2)) {
+            res = { action: (scan.triggered || scan.tier >= 3) ? 'block' : 'nudge', tier: scan.triggered ? 3 : scan.tier, severity: scan.severity || 'crisis' };
             if (onSafetyFlag) {
-              try { onSafetyFlag({ toolId: 'friendship', tier: scan.tier, severity: scan.severity, excerpt: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {}
+              try { onSafetyFlag({ toolId: 'friendship', tier: res.tier, severity: res.severity, excerpt: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {}
             }
           }
         }
         if (res && (res.action === 'block' || (res.tier && res.tier >= 3))) {
           upd('_lastTier', 3);
           if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
-            try { window.SelHub.showCrisisModal(band); } catch (_) {}
+            try { window.SelHub.showCrisisModal({ toolName: 'Friendship Lab', contentSnippet: s.slice(0, 120) }); } catch (_) {}
           }
         }
         return res;
@@ -1799,16 +1799,17 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 : (window.SelHub && typeof window.SelHub.scanForCrisis === 'function'
                   ? (function() {
                       var sc = window.SelHub.scanForCrisis(userMsg);
-                      if (sc && sc.tier >= 2) {
-                        if (onSafetyFlag) { try { onSafetyFlag({ toolId: 'friendship', tier: sc.tier, severity: sc.severity, excerpt: userMsg.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
-                        return { action: sc.tier >= 3 ? 'block' : 'nudge', severity: sc.severity };
+                      if (sc && (sc.triggered || sc.tier >= 2)) {
+                        var scTier = sc.triggered ? 3 : sc.tier;
+                        if (onSafetyFlag) { try { onSafetyFlag({ toolId: 'friendship', tier: scTier, severity: sc.severity || 'crisis', excerpt: userMsg.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+                        return { action: (sc.triggered || sc.tier >= 3) ? 'block' : 'nudge', severity: sc.severity || 'crisis' };
                       }
                       return { action: 'continue' };
                     })()
                   : { action: 'continue' });
               if (safety.action === 'block') {
                 fallbackTier = 3;
-                if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') { try { window.SelHub.showCrisisModal(band); } catch (_) {} }
+                if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') { try { window.SelHub.showCrisisModal({ toolName: 'Friendship Lab', contentSnippet: userMsg.slice(0, 120) }); } catch (_) {} }
                 return { tier: 3, response: window.SelHub.rehearseBreakCharacterText ? window.SelHub.rehearseBreakCharacterText(safety.severity) : 'Pause this practice and contact a trusted adult for support. If you are in immediate danger, seek urgent help.' };
               }
               return provider(prompt, false).then(function(reply) {
@@ -2161,15 +2162,16 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             : (window.SelHub && typeof window.SelHub.scanForCrisis === 'function'
               ? (function() {
                   var sc = window.SelHub.scanForCrisis(st);
-                  if (sc && sc.tier >= 2) {
-                    if (onSafetyFlag) { try { onSafetyFlag({ toolId: 'friendship', tier: sc.tier, severity: sc.severity, excerpt: st.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
-                    return { action: sc.tier >= 3 ? 'block' : 'nudge', severity: sc.severity };
+                  if (sc && (sc.triggered || sc.tier >= 2)) {
+                    var scTier = sc.triggered ? 3 : sc.tier;
+                    if (onSafetyFlag) { try { onSafetyFlag({ toolId: 'friendship', tier: scTier, severity: sc.severity || 'crisis', excerpt: st.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+                    return { action: (sc.triggered || sc.tier >= 3) ? 'block' : 'nudge', severity: sc.severity || 'crisis' };
                   }
                   return { action: 'continue' };
                 })()
               : { action: 'continue' });
           if (safety.action === 'block') {
-            if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') { try { window.SelHub.showCrisisModal(band); } catch (_) {} }
+            if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') { try { window.SelHub.showCrisisModal({ toolName: 'Friendship Lab', contentSnippet: st.slice(0, 120) }); } catch (_) {} }
             upd({ fRpHistory: fRpHistory.concat([{ speaker: 'student', text: st }, { speaker: 'coach', text: window.SelHub.rehearseBreakCharacterText ? window.SelHub.rehearseBreakCharacterText(safety.severity) : 'Pause this practice and ask a trusted adult for support.' }, { speaker: '_crisis', text: '' }]), fRpInput: '', fRpLoading: false, fRpEnded: true, fRpBlocked: true, fRpError: '', _lastTier: 3 });
             return;
           }

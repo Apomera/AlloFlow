@@ -335,7 +335,6 @@
 
     var status = el('p', 'copy-said');
     status.setAttribute('role', 'status');
-    status.hidden = true;
     var box = el('div', 'copy-box');
     box.hidden = true;
     var copy = button('btn', 'Copy this report');
@@ -382,12 +381,11 @@
       while (box.firstChild) box.removeChild(box.firstChild);
       add(box, area);
       box.hidden = false;
-      status.hidden = false;
       status.textContent = 'This browser did not let the page copy. Select all of the text below and copy it.';
       area.focus();
       area.select();
     };
-    var ok = function () { box.hidden = true; status.hidden = false; status.textContent = 'Copied. The report is on the clipboard as plain text.'; };
+    var ok = function () { box.hidden = true; status.textContent = 'Copied. The report is on the clipboard as plain text.'; };
     var viaTextarea = function () {
       try {
         if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;

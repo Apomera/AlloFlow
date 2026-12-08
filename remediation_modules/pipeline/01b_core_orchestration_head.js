@@ -2761,7 +2761,13 @@ var createDocPipeline = function(deps) {
       throw err;
     });
   } : null;
-  var callImagen = deps.callImagen;
+  var _rawCallImagen = deps.callImagen;
+  var callImagen = typeof _rawCallImagen === 'function' ? function () {
+    if (!_dpAiUsable('images', _rawCallImagen)) {
+      return Promise.reject(new Error('AI image generation is disabled by your school or session policy.'));
+    }
+    return _rawCallImagen.apply(null, arguments);
+  } : null;
   var addToast = deps.addToast;
   // storageDB (batch-resume checkpoints + audit caches). The host monolith
   // has its own binding, but this module referenced it as a bare global — a

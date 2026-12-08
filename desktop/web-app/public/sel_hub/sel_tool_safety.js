@@ -681,14 +681,24 @@ window.SelHub = window.SelHub || {
         var a11yClick = ctx.a11yClick;
         var celebrate = ctx.celebrate;
         var callGemini = (function () {
-          var fn = ctx.callGemini;
-          if (typeof fn !== 'function') return null;
-          if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') {
-            try { return window.__alloAiUsable('text', fn) ? fn : null; } catch (_) { return null; }
+          try {
+            var fn = ctx.callGemini;
+            if (ctx.aiAvailable === false || typeof fn !== 'function' || fn._alloQrBlocked === true) return null;
+            if (typeof window !== 'undefined') {
+              if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return window.SelHub.isAiUsable('text', fn) ? fn : null;
+              if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return null;
+              var qm = window.__alloQrStudentMode;
+              if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return null;
+              var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+              if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return null;
+              var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+              if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return null;
+              if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return null;
+            }
+            return fn;
+          } catch (_) {
+            return null;
           }
-          if (fn._alloQrBlocked) return null;
-          if (typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)) return null;
-          return fn;
         })();
         var callTTS = ctx.callTTS;
         var band = ctx.gradeBand || 'elementary';
@@ -896,6 +906,7 @@ window.SelHub = window.SelHub || {
             tabs.map(function(t) {
               var isActive = activeTab === t.id;
               return h('button', {
+                type: 'button',
                 key: t.id,
                 id: 'safety-tab-' + t.id,
                 'data-safety-tab': t.id,
@@ -930,6 +941,7 @@ window.SelHub = window.SelHub || {
             })
           ),
           h('button', {
+            type: 'button',
             'aria-label': soundEnabled ? 'Mute' : 'Unmute',
             'aria-pressed': soundEnabled,
             onClick: function() {
@@ -999,6 +1011,7 @@ window.SelHub = window.SelHub || {
         }
         function safetyLaunchCard(title, blurb, actionLabel, tabId, color) {
           return h('button', {
+            type: 'button',
             onClick: function() { goSafetyTab(tabId); },
             'aria-label': actionLabel + ': ' + title,
             style: {
@@ -1046,6 +1059,7 @@ window.SelHub = window.SelHub || {
                   'Keep the core pieces visible: what you know, who can help, what your plan is, and where emergency support lives.')
               ),
               h('button', {
+                type: 'button',
                 onClick: function() { goSafetyTab('emergency'); },
                 'aria-label': 'Open emergency preparedness',
                 style: { padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _safBd('#334155'), background: _safBg('#1e293b'), color: _safFg('#fca5a5'), cursor: 'pointer', fontSize: 12, fontWeight: 800 }
@@ -1170,7 +1184,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { padding: '10px 12px', borderRadius: 8, background: ACCENT_DIM, border: '1px solid ' + ACCENT_MED } },
                   h('div', { style: { fontSize: 12, fontWeight: 600, color: _safFg(ACCENT), marginBottom: 4 } }, '\uD83D\uDCA1 ' + topic.tip)
                 ),
-                callTTS && h('button', { 'aria-label': 'Read aloud',
+                callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
                   onClick: function(e) { e.stopPropagation(); speak(topic.title + '. ' + topic.desc + '. ' + topic.tip); },
                   style: { marginTop: 8, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
                 }, '\uD83D\uDD0A Read aloud')
@@ -1230,7 +1244,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { padding: '10px 12px', borderRadius: 8, background: '#22c55e15', border: '1px solid #22c55e33' } },
                     h('div', { style: { fontSize: 11, fontWeight: 600, color: _safFg('#4ade80'), marginBottom: 4 } }, '\uD83D\uDDE3\uFE0F ' + bt.practice)
                   ),
-                  callTTS && h('button', { 'aria-label': 'Read aloud',
+                  callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
                     onClick: function(e) { e.stopPropagation(); speak(bt.title + '. ' + bt.desc + '. ' + (band === 'elementary' ? bt.elementary_example : bt.middle_example) + '. ' + bt.practice); },
                     style: { marginTop: 8, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
                   }, '\uD83D\uDD0A Read aloud')
@@ -1322,6 +1336,7 @@ window.SelHub = window.SelHub || {
                 // "I knew this" / "I learned something new" tracking
                 !isTracked && h('div', { style: { display: 'flex', gap: 8, marginTop: 8 } },
                   h('button', {
+                    type: 'button',
                     onClick: function(e) {
                       e.stopPropagation();
                       var newTracked = Object.assign({}, dsTracked);
@@ -1331,7 +1346,7 @@ window.SelHub = window.SelHub || {
                     },
                     style: { flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _safBg('#0f172a'), color: _safFg('#94a3b8'), fontSize: 12, cursor: 'pointer' }
                   }, '\uD83E\uDDE0 I already knew this'),
-                  h('button', { onClick: function(e) {
+                  h('button', { type: 'button', onClick: function(e) {
                       e.stopPropagation();
                       var newTracked = Object.assign({}, dsTracked);
                       newTracked[card.id] = 'learned';
@@ -1345,7 +1360,7 @@ window.SelHub = window.SelHub || {
                 isTracked && h('div', { style: { marginTop: 8, fontSize: 11, color: _safFg('#4ade80') } },
                   dsTracked[card.id] === 'knew' ? '\u2705 You already knew this \u2014 great awareness!' : '\u2705 New learning unlocked!'
                 ),
-                callTTS && h('button', { 'aria-label': 'Read aloud',
+                callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
                   onClick: function(e) { e.stopPropagation(); speak(card.title + '. ' + (band === 'elementary' ? card.elementary : card.middle) + '. ' + (band === 'elementary' ? card.tip_elementary : card.tip_middle)); },
                   style: { marginTop: 8, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
                 }, '\uD83D\uDD0A Read aloud')
@@ -1395,7 +1410,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { fontSize: 11, color: _safFg('#fecaca') } }, cr.desc)
               );
             }),
-            !crisisViewed && h('button', { 'aria-label': 'I have seen these resources',
+            !crisisViewed && h('button', { type: 'button', 'aria-label': 'I have seen these resources',
               onClick: function() {
                 upd('crisisViewed', true);
                 tryAwardBadge('help_seeker');
@@ -1428,7 +1443,7 @@ window.SelHub = window.SelHub || {
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
               categories.filter(function(c) { return c !== 'hotline'; }).map(function(cat) {
                 var isActive = newAdultCat === cat;
-                return h('button', { 'aria-label': 'Category: ' + catLabels[cat], 'aria-pressed': isActive,
+                return h('button', { type: 'button', 'aria-label': 'Category: ' + catLabels[cat], 'aria-pressed': isActive,
                   key: cat,
                   onClick: function() { upd('newAdultCat', cat); },
                   style: {
@@ -1438,7 +1453,7 @@ window.SelHub = window.SelHub || {
                 }, catLabels[cat]);
               })
             ),
-            h('button', { 'aria-label': 'Add to My Circle',
+            h('button', { type: 'button', 'aria-label': 'Add to My Circle',
               onClick: function() {
                 if (!newAdultName.trim()) { if (typeof addToast === 'function') addToast('Add a name first, then press the button again.', 'info'); return; }
                 var entry = { name: newAdultName.trim(), role: newAdultRole.trim(), category: newAdultCat, timestamp: Date.now() };
@@ -1477,7 +1492,7 @@ window.SelHub = window.SelHub || {
                 return h('div', { key: i, style: { padding: '8px 12px', borderRadius: 8, background: _safBg('#0f172a'), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 } },
                   h('span', { style: { fontSize: 12, color: _safFg('#f1f5f9'), fontWeight: 500 } }, adult.name),
                   adult.role && h('span', { style: { fontSize: 11, color: _safFg('#94a3b8') } }, '(' + adult.role + ')'),
-                  h('button', { 'aria-label': 'Remove ' + adult.name,
+                  h('button', { type: 'button', 'aria-label': 'Remove ' + adult.name,
                     onClick: function() {
                       var filtered = trustedAdults.filter(function(_, idx) { return idx !== trustedAdults.indexOf(adult); });
                       upd('trustedAdults', filtered);
@@ -1507,7 +1522,7 @@ window.SelHub = window.SelHub || {
                 : 'Reflect on who you would turn to in different situations and what makes them trustworthy...',
               style: { width: '100%', minHeight: 80, padding: '10px 12px', borderRadius: 8, border: '1px solid #334155', background: _safBg('#0f172a'), color: _safFg('#f1f5f9'), fontSize: 13, resize: 'vertical', boxSizing: 'border-box' }
             }),
-            !circleSaved && circleReflect.trim().length > 10 && h('button', { 'aria-label': 'Save Reflection',
+            !circleSaved && circleReflect.trim().length > 10 && h('button', { type: 'button', 'aria-label': 'Save Reflection',
               onClick: function() {
                 if (_checkSafetyText(circleReflect, 'circle_reflection')) {
                   upd('circleSaved', true);
@@ -1554,13 +1569,13 @@ window.SelHub = window.SelHub || {
 
           var scenNav = h('div', {             style: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 16px 10px' }
           },
-            h('button', { 'aria-label': 'Prev',
+            h('button', { type: 'button', 'aria-label': 'Prev',
               onClick: function() { upd({ scenIdx: Math.max(0, scenIdx - 1), scenChoice: null }); if (soundEnabled) sfxClick(); },
               disabled: scenIdx === 0,
               style: { padding: '4px 10px', borderRadius: 6, border: '1px solid #334155', background: 'transparent', color: scenIdx === 0 ? _safFg('#334155') : _safFg('#94a3b8'), cursor: scenIdx === 0 ? 'default' : 'pointer', fontSize: 12 }
             }, '\u25C0 Prev'),
             h('span', { style: { fontSize: 12, color: _safFg('#94a3b8') } }, (scenIdx + 1) + ' / ' + scenarios.length),
-            h('button', { 'aria-label': 'Next',
+            h('button', { type: 'button', 'aria-label': 'Next',
               onClick: function() { upd({ scenIdx: Math.min(scenarios.length - 1, scenIdx + 1), scenChoice: null }); if (soundEnabled) sfxClick(); },
               disabled: scenIdx === scenarios.length - 1,
               style: { padding: '4px 10px', borderRadius: 6, border: '1px solid #334155', background: 'transparent', color: scenIdx === scenarios.length - 1 ? _safFg('#334155') : _safFg('#94a3b8'), cursor: scenIdx === scenarios.length - 1 ? 'default' : 'pointer', fontSize: 12 }
@@ -1572,7 +1587,7 @@ window.SelHub = window.SelHub || {
           },
             h('div', { style: { fontWeight: 700, color: _safFg('#f1f5f9'), fontSize: 16, marginBottom: 4 } }, scen.title),
             h('p', { style: { fontSize: 13, color: _safFg('#cbd5e1'), lineHeight: '1.6', margin: '8px 0 14px' } }, scen.setup),
-            callTTS && h('button', { 'aria-label': 'Read aloud',
+            callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
               onClick: function() { speak(scen.title + '. ' + scen.setup); },
               style: { marginBottom: 12, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
             }, '\uD83D\uDD0A Read aloud'),
@@ -1584,6 +1599,7 @@ window.SelHub = window.SelHub || {
               var ratingColors = { 1: '#ef4444', 2: '#f59e0b', 3: '#22c55e' };
               return h('div', { key: i },
                 h('button', {
+                  type: 'button',
                   onClick: function() {
                     if (isCompleted) return;
                     upd('scenChoice', i);
@@ -1628,7 +1644,7 @@ window.SelHub = window.SelHub || {
                     )
                   ),
                   h('p', { style: { fontSize: 12, color: _safFg('#cbd5e1'), lineHeight: '1.5', margin: 0 } }, choice.feedback),
-                  callTTS && h('button', { 'aria-label': 'Read feedback aloud',
+                  callTTS && h('button', { type: 'button', 'aria-label': 'Read feedback aloud',
                     onClick: function() { speak(choice.feedback); },
                     style: { marginTop: 6, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 10, cursor: 'pointer' }
                   }, '\uD83D\uDD0A Read feedback aloud')
@@ -1714,13 +1730,13 @@ window.SelHub = window.SelHub || {
 
           var assertNav = h('div', {             style: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 16px 10px' }
           },
-            h('button', { 'aria-label': 'Prev',
+            h('button', { type: 'button', 'aria-label': 'Prev',
               onClick: function() { upd({ assertIdx: Math.max(0, assertIdx - 1), assertChoice: null }); if (soundEnabled) sfxClick(); },
               disabled: assertIdx === 0,
               style: { padding: '4px 10px', borderRadius: 6, border: '1px solid #334155', background: 'transparent', color: assertIdx === 0 ? _safFg('#334155') : _safFg('#94a3b8'), cursor: assertIdx === 0 ? 'default' : 'pointer', fontSize: 12 }
             }, '\u25C0 Prev'),
             h('span', { style: { fontSize: 12, color: _safFg('#94a3b8') } }, (assertIdx + 1) + ' / ' + assertScenarios.length),
-            h('button', { 'aria-label': 'Next',
+            h('button', { type: 'button', 'aria-label': 'Next',
               onClick: function() { upd({ assertIdx: Math.min(assertScenarios.length - 1, assertIdx + 1), assertChoice: null }); if (soundEnabled) sfxClick(); },
               disabled: assertIdx === assertScenarios.length - 1,
               style: { padding: '4px 10px', borderRadius: 6, border: '1px solid #334155', background: 'transparent', color: assertIdx === assertScenarios.length - 1 ? _safFg('#334155') : _safFg('#94a3b8'), cursor: assertIdx === assertScenarios.length - 1 ? 'default' : 'pointer', fontSize: 12 }
@@ -1732,7 +1748,7 @@ window.SelHub = window.SelHub || {
           },
             h('div', { style: { fontWeight: 700, color: _safFg('#f1f5f9'), fontSize: 16, marginBottom: 4 } }, assertScen.title),
             h('p', { style: { fontSize: 13, color: _safFg('#cbd5e1'), lineHeight: '1.6', margin: '8px 0 14px' } }, assertScen.setup),
-            callTTS && h('button', { 'aria-label': 'Read aloud',
+            callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
               onClick: function() { speak(assertScen.title + '. ' + assertScen.setup); },
               style: { marginBottom: 12, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
             }, '\uD83D\uDD0A Read aloud'),
@@ -1747,6 +1763,7 @@ window.SelHub = window.SelHub || {
               for (var si = 0; si < resp.stars; si++) starStr += '\u2B50';
               return h('div', { key: i },
                 h('button', {
+                  type: 'button',
                   onClick: function() {
                     if (isCompleted) return;
                     upd('assertChoice', i);
@@ -1784,7 +1801,7 @@ window.SelHub = window.SelHub || {
                     )
                   ),
                   h('p', { style: { fontSize: 12, color: _safFg('#cbd5e1'), lineHeight: '1.5', margin: 0 } }, resp.feedback),
-                  callTTS && h('button', { 'aria-label': 'Read feedback aloud',
+                  callTTS && h('button', { type: 'button', 'aria-label': 'Read feedback aloud',
                     onClick: function() { speak(resp.feedback); },
                     style: { marginTop: 6, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 10, cursor: 'pointer' }
                   }, '\uD83D\uDD0A Read feedback aloud')
@@ -1863,7 +1880,7 @@ window.SelHub = window.SelHub || {
                 var isCorrectAnswer = val === currentQ.answer;
                 var showResult = isAnsweredQ;
                 var btnColor = showResult ? (isCorrectAnswer ? '#22c55e' : (isSelected && !isCorrectAnswer ? '#ef4444' : '#334155')) : '#334155';
-                return h('button', { 'aria-label': val ? 'True' : 'False',
+                return h('button', { type: 'button', 'aria-label': val ? 'True' : 'False',
                   key: i,
                   onClick: function() {
                     if (isAnsweredQ) return;
@@ -1902,7 +1919,7 @@ window.SelHub = window.SelHub || {
                 var isCorrectAnswer = i === currentQ.answer;
                 var showResult = isAnsweredQ;
                 var btnColor = showResult ? (isCorrectAnswer ? '#22c55e' : (isSelected && !isCorrectAnswer ? '#ef4444' : '#334155')) : '#334155';
-                return h('button', { 'aria-label': ch,
+                return h('button', { type: 'button', 'aria-label': ch,
                   key: i,
                   onClick: function() {
                     if (isAnsweredQ) return;
@@ -1939,7 +1956,7 @@ window.SelHub = window.SelHub || {
             },
               h('div', { role: 'status', style: { fontSize: 11, color: _safFg('#94a3b8'), marginBottom: 4 } }, 'Question ' + (quizIdx + 1) + ' of ' + totalQ),
               h('div', { style: { fontWeight: 600, color: _safFg('#f1f5f9'), fontSize: 15, marginBottom: 14, lineHeight: '1.5' } }, currentQ.q),
-              callTTS && h('button', { 'aria-label': 'Read aloud',
+              callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
                 onClick: function() { speak(currentQ.q); },
                 style: { marginBottom: 10, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
               }, '\uD83D\uDD0A Read aloud'),
@@ -1956,7 +1973,7 @@ window.SelHub = window.SelHub || {
               ),
               // Navigation
               isAnsweredQ && h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: 12 } },
-                quizIdx < totalQ - 1 && h('button', { 'aria-label': 'Next Question',
+                quizIdx < totalQ - 1 && h('button', { type: 'button', 'aria-label': 'Next Question',
                   onClick: function() { upd({ quizIdx: quizIdx + 1, quizAnswer: null }); if (soundEnabled) sfxClick(); },
                   style: { padding: '8px 18px', borderRadius: 8, border: 'none', background: _safSolid(ACCENT), color: _safFg('#fff'), fontSize: 13, fontWeight: 600, cursor: 'pointer' }
                 }, 'Next Question \u25B6')
@@ -1976,7 +1993,7 @@ window.SelHub = window.SelHub || {
               h('div', { style: { fontSize: 14, color: _safFg('#94a3b8'), marginBottom: 4 } }, pct + '% correct'),
               quizBest > 0 && h('div', { style: { fontSize: 12, color: _safFg('#94a3b8'), marginBottom: 10 } }, '\uD83C\uDFC6 Personal best: ' + quizBest + '/' + totalQ),
               h('div', { style: { fontSize: 13, color: _safFg('#cbd5e1'), marginBottom: 16, lineHeight: '1.5' } }, msg),
-              h('button', { 'aria-label': 'Try Again',
+              h('button', { type: 'button', 'aria-label': 'Try Again',
                 onClick: function() { upd({ quizIdx: 0, quizAnswer: null, quizAnswered: {}, quizScore: 0, quizDone: false }); if (soundEnabled) sfxClick(); },
                 style: { padding: '10px 22px', borderRadius: 10, border: 'none', background: _safSolid(ACCENT), color: _safFg('#fff'), fontSize: 14, fontWeight: 600, cursor: 'pointer' }
               }, '\uD83D\uDD04 Try Again'),
@@ -2032,7 +2049,7 @@ window.SelHub = window.SelHub || {
             },
               h('div', { style: { fontSize: 11, color: _safFg('#94a3b8'), marginBottom: 4 } }, 'Card ' + (flagIdx + 1) + ' of ' + totalFlags),
               h('div', { style: { fontWeight: 600, color: _safFg('#f1f5f9'), fontSize: 14, marginBottom: 14, lineHeight: '1.5', padding: '8px 0' } }, currentFlag.text),
-              callTTS && h('button', { 'aria-label': 'Read aloud',
+              callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
                 onClick: function() { speak(currentFlag.text); },
                 style: { marginBottom: 10, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
               }, '\uD83D\uDD0A Read aloud'),
@@ -2044,6 +2061,7 @@ window.SelHub = window.SelHub || {
                   var bgColor = flag === 'green' ? '#22c55e' : '#ef4444';
                   var borderColor = showResult ? (isCorrectAnswer ? bgColor : (isSelected && !isCorrectAnswer ? '#f59e0b' : '#334155')) : '#334155';
                   return h('button', {
+                    type: 'button',
                     key: flag,
                     onClick: function() {
                       if (isFlagAnswered) return;
@@ -2089,7 +2107,7 @@ window.SelHub = window.SelHub || {
               ),
               // Next button
               isFlagAnswered && flagIdx < totalFlags - 1 && h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: 12 } },
-                h('button', { 'aria-label': 'Next Card',
+                h('button', { type: 'button', 'aria-label': 'Next Card',
                   onClick: function() { upd({ flagIdx: flagIdx + 1, flagChoice: null }); if (soundEnabled) sfxClick(); },
                   style: { padding: '8px 18px', borderRadius: 8, border: 'none', background: _safSolid(ACCENT), color: _safFg('#fff'), fontSize: 13, fontWeight: 600, cursor: 'pointer' }
                 }, 'Next Card \u25B6')
@@ -2110,7 +2128,7 @@ window.SelHub = window.SelHub || {
                   ? 'Excellent instincts! You can spot safe and unsafe behaviors clearly.'
                   : 'You are building important skills. Keep practicing \u2014 your instincts are getting sharper!'
               ),
-              h('button', { 'aria-label': 'Play Again',
+              h('button', { type: 'button', 'aria-label': 'Play Again',
                 onClick: function() { upd({ flagIdx: 0, flagChoice: null, flagAnswered: {}, flagCorrect: 0, flagDone: false }); if (soundEnabled) sfxClick(); },
                 style: { padding: '10px 22px', borderRadius: 10, border: 'none', background: _safSolid(ACCENT), color: _safFg('#fff'), fontSize: 14, fontWeight: 600, cursor: 'pointer' }
               }, '\uD83D\uDD04 Play Again'),
@@ -2195,7 +2213,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 12, fontWeight: 600, color: _safFg('#4ade80'), marginBottom: 4 } }, '\u270D\uFE0F Practice:'),
                   h('div', { style: { fontSize: 12, color: _safFg('#cbd5e1'), lineHeight: '1.5' } }, topic.practice)
                 ),
-                callTTS && h('button', { 'aria-label': 'Read aloud',
+                callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
                   onClick: function(e) { e.stopPropagation(); speak(topic.title + '. ' + (band === 'elementary' ? topic.elementary : topic.middle) + '. ' + topic.practice); },
                   style: { marginTop: 8, background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
                 }, '\uD83D\uDD0A Read aloud')
@@ -2330,7 +2348,7 @@ window.SelHub = window.SelHub || {
 
             // Save and export
             h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-              !safetyPlanSaved && safetyPlanStep1.trim() && h('button', { 'aria-label': __alloT('sel.safety.save_my_plan_aria', 'Save My Plan'),
+              !safetyPlanSaved && safetyPlanStep1.trim() && h('button', { type: 'button', 'aria-label': __alloT('sel.safety.save_my_plan_aria', 'Save My Plan'),
                 onClick: function() {
                   var allPlanText = [safetyPlanStep1, safetyPlanStep2, safetyPlanStep3, safetyPlanPlace, safetyPlanCode, safetyPlanNums].join(' ');
                   _checkSafetyText(allPlanText, 'safety_plan');
@@ -2346,12 +2364,12 @@ window.SelHub = window.SelHub || {
               }, '\uD83D\uDCBE Save My Plan'),
               safetyPlanSaved && h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
                 h('span', { style: { fontSize: 12, color: _safFg('#4ade80') } }, '\u2705 Plan saved!'),
-                h('button', { 'aria-label': 'Edit',
+                h('button', { type: 'button', 'aria-label': 'Edit',
                   onClick: function() { upd('safetyPlanSaved', false); },
                   style: { background: 'none', border: 'none', color: _safFg('#94a3b8'), fontSize: 11, cursor: 'pointer', textDecoration: 'underline' }
                 }, 'Edit')
               ),
-              (safetyPlanStep1.trim() || safetyPlanPlace.trim()) && h('button', { 'aria-label': __alloT('sel.safety.export_safety_plan_aria', 'Export safety plan'),
+              (safetyPlanStep1.trim() || safetyPlanPlace.trim()) && h('button', { type: 'button', 'aria-label': __alloT('sel.safety.export_safety_plan_aria', 'Export safety plan'),
                 onClick: function() {
                   var planText = 'CONFIDENTIAL — MY PERSONAL SAFETY PLAN\n' +
                     '======================================\n\n' +
@@ -2460,7 +2478,7 @@ window.SelHub = window.SelHub || {
             )
           );
 
-          var printButton = (safetyPlanStep1.trim() || safetyPlanPlace.trim()) && h('button', { onClick: function() { try { window.print(); } catch (e) {} },
+          var printButton = (safetyPlanStep1.trim() || safetyPlanPlace.trim()) && h('button', { type: 'button', onClick: function() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} },
             style: { padding: '10px 20px', borderRadius: 8, border: 'none', background: 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _safFg('#fff'), fontSize: 13, fontWeight: 700, cursor: 'pointer' }
           }, '🖨 Print as PDF');
 
@@ -2574,7 +2592,7 @@ window.SelHub = window.SelHub || {
               try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { toast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
               if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
               try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-              try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+              try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
             };
             var copy = function() {
               var body = buildTxt();

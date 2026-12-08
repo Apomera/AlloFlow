@@ -245,13 +245,23 @@
   var ST_TEMPLATE_FAVORITES_KEY = 'allostudio_template_favorites';
   var ST_TEMPLATE_FAVORITE_LIMIT = 40;
 
-  function stClone(v) { return JSON.parse(JSON.stringify(v)); }
+  function stClone(v) { return JSON.parse(JSON.stringify(v), function (k, val) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : val; }); }
   function stCleanText(v, n) {
     var text = String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
     return n ? text.slice(0, n) : text;
   }
   function stSlug(v, fallback) {
-    return (stCleanText(v, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || fallback || 'item');
+    var raw = stCleanText(v, 80);
+    var fb = fallback || 'item';
+    var out = '';
+    try { out = raw.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''); }
+    catch (_) { out = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+    if (!out && raw) {
+      var h = 2166136261 >>> 0;
+      for (var i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      out = fb + '-' + ('00000000' + h.toString(16)).slice(-8);
+    }
+    return out || fb;
   }
   function stSafeDataImage(v, maxLen) {
     var s = String(v || '').trim();
@@ -3951,9 +3961,23 @@
     });
   }
 
+  function _stPrefStorage() {
+    try {
+      var isSharedStudent = typeof window !== 'undefined' && (
+        window.__alloStudentView === true
+        || window.__alloLearnerRoleActive === true
+        || Boolean(window.__alloQrStudentMode)
+        || window.__alloIndependentMode === true
+      );
+      if (isSharedStudent) return (typeof window !== 'undefined' && window.sessionStorage) ? window.sessionStorage : null;
+      return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (_) { return null; }
+  }
+
   function stReadTemplateFavorites() {
     try {
-      var raw = localStorage.getItem(ST_TEMPLATE_FAVORITES_KEY);
+      var st = _stPrefStorage();
+      var raw = st ? st.getItem(ST_TEMPLATE_FAVORITES_KEY) : null;
       if (!raw) return [];
       return stNormalizeTemplateFavoriteKeys(_stSafeJsonParse(raw));
     } catch (_) { return []; }
@@ -3961,7 +3985,7 @@
 
   function stWriteTemplateFavorites(keys) {
     var normalized = stNormalizeTemplateFavoriteKeys(keys);
-    try { localStorage.setItem(ST_TEMPLATE_FAVORITES_KEY, JSON.stringify(normalized)); } catch (_) {}
+    try { var st = _stPrefStorage(); if (st) st.setItem(ST_TEMPLATE_FAVORITES_KEY, JSON.stringify(normalized)); } catch (_) {}
     return normalized;
   }
 
@@ -5137,9 +5161,9 @@
     var _commandIndex = React.useState(0); var commandIndex = _commandIndex[0], setCommandIndex = _commandIndex[1];
     // Fullscreen editing surface (Aaron request). Preference persists so it sticks
     // across opens; degrades silently if localStorage is unavailable.
-    var _fullscreen = React.useState(function () { try { return localStorage.getItem('alloStudioFullscreen_v1') === '1'; } catch (_) { return false; } });
+    var _fullscreen = React.useState(function () { try { var st = _stPrefStorage(); return !!(st && st.getItem('alloStudioFullscreen_v1') === '1'); } catch (_) { return false; } });
     var fullscreen = _fullscreen[0], setFullscreenState = _fullscreen[1];
-    var setFullscreen = function (v) { setFullscreenState(v); try { localStorage.setItem('alloStudioFullscreen_v1', v ? '1' : '0'); } catch (_) {} };
+    var setFullscreen = function (v) { setFullscreenState(v); try { var st = _stPrefStorage(); if (st) st.setItem('alloStudioFullscreen_v1', v ? '1' : '0'); } catch (_) {} };
     var _templateFilter = React.useState('all'); var templateFilter = _templateFilter[0], setTemplateFilter = _templateFilter[1];
     var _templateSearch = React.useState(''); var templateSearch = _templateSearch[0], setTemplateSearch = _templateSearch[1];
     var _templateUseCase = React.useState('all'); var templateUseCase = _templateUseCase[0], setTemplateUseCase = _templateUseCase[1];
@@ -6043,7 +6067,7 @@
       if (_stCrisisBlocked(promptText)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: String(promptText || '').slice(0, 200) }); } catch (_) {} return; }
       clearAgentPreview();
       var scope = stBuildAgentScope(liveDoc, scopeOverride || agentEffectiveScope, scopeOverride ? [] : selectionIds);
-      var fencedPrompt = String(promptText || '').indexOf('<UNTRUSTED_') >= 0 ? promptText : _stFenceUntrusted('USER_REQUEST', promptText, 1200);
+      var fencedPrompt = _stFenceUntrusted('USER_REQUEST', promptText, 1200);
       var request = { prompt: fencedPrompt, scope: scope.scope, selectionIds: scope.selectedIds, document: scope };
       var brandKit = stBrandStyleKit(brandProfile);
       if (brandKit) request.brand = { heading: brandKit.heading, body: brandKit.body, background: brandKit.background, shape: brandKit.shape };
@@ -6714,7 +6738,7 @@
       });
     };
     var exportHtml = gateOr(function () {
-      download(new Blob([_stInjectExportCsp(stExportHtml(doc, exportLangOpts(doc)))], { type: 'text/html' }), safeName() + '.html');
+      download(new Blob([_stInjectExportCsp(stExportHtml(doc, exportLangOpts(doc)))], { type: 'text/html;charset=utf-8' }), safeName() + '.html');
       addToast(TT('studio.exported_html', '📄 Accessible HTML downloaded — reading order and alt text ride along.'), 'success');
     });
     var exportPng = gateOr(function () {
@@ -6779,7 +6803,7 @@
     });
     var exportWorksheet = function () {
       commitFocusedField();
-      download(new Blob([JSON.stringify(stExportWorksheetData(doc), null, 2)], { type: 'application/json' }), safeName() + '.worksheet.json');
+      download(new Blob([JSON.stringify(stExportWorksheetData(doc), null, 2)], { type: 'application/json;charset=utf-8' }), safeName() + '.worksheet.json');
       addToast(TT('studio.exported_worksheet', 'Worksheet data downloaded.'), 'success');
     };
     var exportWorksheetHtml = function () {
@@ -6795,12 +6819,12 @@
     };
     var exportProcess = function () {
       commitFocusedField();
-      download(new Blob([stExportProcessMarkdown(doc, role)], { type: 'text/markdown' }), safeName() + '.process.md');
+      download(new Blob([stExportProcessMarkdown(doc, role)], { type: 'text/markdown;charset=utf-8' }), safeName() + '.process.md');
       addToast(TT('studio.exported_process', 'Process reflection downloaded.'), 'success');
     };
     var saveDoc = function () {
       commitFocusedField();
-      download(new Blob([JSON.stringify(stDurableDoc(doc), null, 1)], { type: 'application/json' }), safeName() + '.allostudio.json');
+      download(new Blob([JSON.stringify(stDurableDoc(doc), null, 1)], { type: 'application/json;charset=utf-8' }), safeName() + '.allostudio.json');
       var recent = stSaveRecentProject(doc);
       setRecentTick(function (n) { return n + 1; });
       flushRecovery(); // Retain recovery until the browser's download is safely in the user's hands.
@@ -7038,12 +7062,12 @@
           })(),
           (function () {
             var seen = false;
-            try { seen = localStorage.getItem('alloStudioWelcome_v1') === '1'; } catch (_) {}
+            try { var st = _stPrefStorage(); seen = !!(st && st.getItem('alloStudioWelcome_v1') === '1'); } catch (_) {}
             if (seen) return null;
             return h('div', { style: { margin: '12px 18px 0', padding: '10px 12px', borderRadius: '10px', border: '1px solid ' + C.border, background: C.panelAlt, fontSize: '11px', color: C.text } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' } },
                 h('strong', null, '👋 ' + TT('studio.welcome_title', 'Welcome to Page Designer')),
-                h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '2px 8px', minHeight: '22px', fontSize: '10px' }), onClick: function () { try { localStorage.setItem('alloStudioWelcome_v1', '1'); } catch (_) {} bump(); } }, TT('studio.welcome_got_it', 'Got it'))),
+                h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '2px 8px', minHeight: '22px', fontSize: '10px' }), onClick: function () { try { var st = _stPrefStorage(); if (st) st.setItem('alloStudioWelcome_v1', '1'); } catch (_) {} bump(); } }, TT('studio.welcome_got_it', 'Got it'))),
               h('ul', { style: { margin: '6px 0 0 16px', padding: 0, lineHeight: 1.5 } },
                 h('li', null, TT('studio.welcome_order', 'The reading-order list (right panel in the editor) is what screen readers and the tagged PDF follow — arrange it like you would read aloud.')),
                 h('li', null, TT('studio.welcome_alt', 'Every image needs alt text or a decorative mark before export — the A11y button shows what is left.')),

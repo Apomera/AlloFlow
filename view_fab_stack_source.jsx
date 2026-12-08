@@ -1050,6 +1050,11 @@ function FabStack(props) {
           .alloflow-student-tools-handle {
             display: block;
           }
+          /* The launcher floats over the bottom of the reading area on phones: leave room to scroll content clear of it, and stop focused controls short of it. */
+          #allo-resource {
+            padding-bottom: 4.75rem;
+            scroll-padding-bottom: 4.75rem;
+          }
         }
 
         @media (max-width: 359px) {

@@ -73,7 +73,7 @@ describe('the IPC handlers use the guard', () => {
   it('save-files filters every name and registers the folder it made', () => {
     expect(save).toContain('const safe = safeExportFileName(f.name);');
     expect(save).toContain('if (!safe) { skipped++; continue; }');
-    expect(save).toContain('revealableExportDirs.add(fs.realpathSync(baseDir));');
+    expect(save).toContain('revealableExportDirs.add(realBaseDir);');
     expect(save).toContain("safeExportName((payload && payload.folderName) || '', 120)");
   });
   it('reveal-path checks before it opens anything', () => {

@@ -284,7 +284,8 @@ describe('Wave 48 Read Aloud — SEL & Executive Function Toolkits (packet_sel_b
     {
       starterId: 'sel_calm_reset_cards',
       expectText: 'energy level',
-      expectExtra: 'Breathe in slowly (4)',
+      // 2026-12-07: the cue says seconds since 2026-11-29: (4s), not (4).
+      expectExtra: 'Breathe in slowly (4s)',
     },
     {
       starterId: 'sel_udl_goal_check',

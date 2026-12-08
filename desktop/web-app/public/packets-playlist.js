@@ -1795,15 +1795,16 @@
     var paperBtn = $('print-paper-pl');
     if (paperBtn) {
       paperBtn.addEventListener('click', function () {
-        var ready = built ? Promise.resolve(built) : Promise.resolve(buildNow());
-        ready.then(function () {
+        var doPrint = function () {
           var sheet = $('paper-pl-sheet');
           if (!sheet || sheet.getAttribute('data-ready') !== '1') return;
           if (paperFold) paperFold.open = true;
           sheet.hidden = false;
           announce('Opening print dialog for the student unit passport.');
           try { window.print(); } catch (_) {}
-        });
+        };
+        if (built) { doPrint(); return; }
+        Promise.resolve(buildNow()).then(doPrint);
       });
     }
     var docxBtn = $('download-docx');

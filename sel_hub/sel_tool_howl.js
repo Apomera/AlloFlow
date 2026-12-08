@@ -12522,16 +12522,52 @@ var EXPEDITION_CONNECTIONS = [
       var view = d.view || 'home';
 
       function goto(v) { setHowl({ view: v }); }
+      var _howlLastCrisisRef = '';
+      var _HOWL_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+      var _HOWL_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+      var _HOWL_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
       function _howlCheckCrisis(text) {
         try {
-          var trimmed = String(text || '').trim();
-          if (!trimmed || typeof window === 'undefined' || !window.SelHub) return false;
-          if (typeof window.SelHub.safeRehearseCheck === 'function') {
-            var chk = window.SelHub.safeRehearseCheck(trimmed, { toolId: 'howlTracker', onSafetyFlag: (ctx && ctx.onSafetyFlag) || null });
-            if (chk && chk.action === 'block') return true;
-          } else if (typeof window.SelHub.scanForCrisis === 'function') {
-            var scan = window.SelHub.scanForCrisis(trimmed);
-            if (scan && (scan.triggered || scan.tier >= 3)) return true;
+          var trimmed = String(text || '');
+          try { trimmed = trimmed.normalize('NFKC'); } catch (_) {}
+          trimmed = trimmed.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+          if (!trimmed) return false;
+          var hit = null;
+          var onFlag = (ctx && typeof ctx.onSafetyFlag === 'function') ? ctx.onSafetyFlag : null;
+          if (typeof window !== 'undefined') {
+            if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+              var chk = window.SelHub.safeRehearseCheck(trimmed, { toolId: 'howlTracker', onSafetyFlag: onFlag });
+              if (chk && (chk.action === 'block' || chk.action === 'crisis' || chk.safe === false || chk.tier >= 3 || chk.blocked === true)) hit = chk;
+            }
+            if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+              var scan = window.SelHub.scanForCrisis(trimmed);
+              if (scan && (scan.triggered || scan.tier >= 3 || scan.crisis === true || scan.flagged === true)) hit = scan;
+            }
+            if (!hit) {
+              var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || null;
+              if (checker && typeof checker.check === 'function') {
+                var r = checker.check(trimmed);
+                hit = Array.isArray(r)
+                  ? r.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); })
+                  : (r && (r.severity === 'critical' || r.action === 'block' || r.blocked === true || r.crisis === true) ? r : null);
+              }
+            }
+          }
+          if (!hit) {
+            if (_HOWL_CRISIS_SELF_RE.test(trimmed)) hit = { category: 'self_harm', severity: 'critical' };
+            else if (_HOWL_CRISIS_ABUSE_RE.test(trimmed)) hit = { category: 'abuse_disclosure', severity: 'critical' };
+            else if (_HOWL_CRISIS_OTHERS_RE.test(trimmed)) hit = { category: 'harm_to_others', severity: 'critical' };
+          }
+          if (hit) {
+            if (!d.howlCrisisAlert) setHowl({ howlCrisisAlert: true });
+            if (trimmed !== _howlLastCrisisRef) {
+              _howlLastCrisisRef = trimmed;
+              if (onFlag) { try { onFlag({ tool: 'howlTracker', source: 'howlTracker', category: hit.category || 'self_harm', severity: 'critical', context: trimmed.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+              if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+                try { window.SelHub.showCrisisModal({ toolName: 'HOWL Tracker', contentSnippet: trimmed.slice(0, 200) }); } catch (_) {}
+              }
+            }
+            return true;
           }
         } catch (_) {}
         return false;
@@ -12549,7 +12585,7 @@ var EXPEDITION_CONNECTIONS = [
         );
       }
 
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       // ─── Nav tabs ───
       function navTabs() {
@@ -12978,6 +13014,7 @@ var EXPEDITION_CONNECTIONS = [
       // ═══════════════════════════════════════════════════════
       function renderGoals() {
         function setGoal(howlId, text) {
+          _howlCheckCrisis(text);
           var byQ = Object.assign({}, d.goalsByQuarter || {});
           byQ[qid] = Object.assign({}, byQ[qid] || {});
           byQ[qid][howlId] = text;
@@ -13001,6 +13038,7 @@ var EXPEDITION_CONNECTIONS = [
               setHowl({ goalActions: byQ });
             }
             function updateAction(aid, patch) {
+              if (patch && typeof patch.text === 'string') _howlCheckCrisis(patch.text);
               var newActions = actions.map(function(a) { return a.id === aid ? Object.assign({}, a, patch) : a; });
               var byQ = Object.assign({}, d.goalActions || {});
               byQ[qid] = Object.assign({}, byQ[qid] || {});
@@ -13138,6 +13176,7 @@ var EXPEDITION_CONNECTIONS = [
         }
 
         function updateEntry(howlId, field, value) {
+          if (field === 'evidence' || field === 'intention') _howlCheckCrisis(value);
           var newPerHowl = Object.assign({}, current.perHowl);
           newPerHowl[howlId] = Object.assign({}, newPerHowl[howlId] || {}, { [field]: value });
           var newEntry = Object.assign({}, current, { perHowl: newPerHowl });
@@ -13544,6 +13583,7 @@ var EXPEDITION_CONNECTIONS = [
           if (announceToSR) announceToSR('Pulse-check saved.');
         }
         function setPulseNote(text) {
+          _howlCheckCrisis(text);
           var newPulses = pulses.filter(function(p) { return p.date !== today; });
           var mood = todaysPulse ? todaysPulse.mood : 3;
           newPulses.push({ date: today, mood: mood, note: text });
@@ -13962,6 +14002,7 @@ var EXPEDITION_CONNECTIONS = [
               id: 'howl-goal-input',
               value: currentGoal,
               onChange: function(e) {
+                _howlCheckCrisis(e.target.value);
                 var byQ = Object.assign({}, d.goalsByQuarter || {});
                 byQ[qid] = Object.assign({}, byQ[qid] || {});
                 byQ[qid][coachHowlId] = e.target.value;
@@ -14001,6 +14042,7 @@ var EXPEDITION_CONNECTIONS = [
         var step = d.conferenceStep || 0;
         var slcDraft = d.slcDraft || {};
         function setSlc(key, value) {
+          if (typeof value === 'string') _howlCheckCrisis(value);
           var draft = Object.assign({}, slcDraft);
           draft[key] = value;
           setHowl({ slcDraft: draft });
@@ -14413,7 +14455,7 @@ if (activeTab === 'goal_lab') {
       h('label', { style: { color: _howFg('#cbd5e1'), fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 } }, 'Write your goal here:'),
       h('textarea', { value: glText, rows: 4,
         placeholder: 'e.g., "By the end of this quarter, I will ask at least one question in math class on 3 out of 5 days."',
-        onChange: function(e) { upd({ glText: e.target.value }); },
+        onChange: function(e) { _howlCheckCrisis(e.target.value); upd({ glText: e.target.value }); },
         style: { width: '100%', padding: 10, borderRadius: 6, border: '1px solid #475569', background: _howBg('#0f172a'), color: _howFg('#e2e8f0'), fontSize: 14, lineHeight: 1.5, fontFamily: 'inherit', resize: 'vertical' }
       })
     ),
@@ -14689,7 +14731,7 @@ if (activeTab === 'climate_gauge') {
       h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
         DIMENSIONS.filter(function(d2) { return d2.id !== 'all'; }).map(function(dim) {
           var sel = cgMyDimension === dim.id;
-          return h('button', { key: dim.id, onClick: function() { upd({ cgMyDimension: dim.id }); },
+          return h('button', { type: 'button', key: dim.id, onClick: function() { upd({ cgMyDimension: dim.id }); },
             style: { padding: '6px 12px', borderRadius: 12, border: '1px solid ' + (sel ? _howFg('#fbbf24') : _howFg('#475569')), background: sel ? '#fbbf2433' : '#0f172a', color: sel ? _howFg('#fde68a') : _howFg('#cbd5e1'), fontSize: 12, cursor: 'pointer' }
           }, dim.label);
         })
@@ -15377,7 +15419,7 @@ if (activeTab === 'portrait') {
         try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloMuted || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _howToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
         if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _howCopy = function() {
         var body = _howBuildSummary();
@@ -15404,6 +15446,11 @@ if (activeTab === 'portrait') {
       var _howUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _howBd('#475569'), background: _howBg('#1e293b'), color: _howFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('div', { className: 'selh-howl', style: { maxWidth: 820, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'HOWL Tracker' },
         header(null, subtitle),
+        d.howlCrisisAlert ? h('div', { role: 'alert', 'data-howl-crisis-alert': 'true', style: { padding: 12, borderRadius: 10, background: 'rgba(185,28,28,0.2)', border: '2px solid #f87171', color: _howFg('#fecaca'), marginBottom: 12, fontSize: 13, lineHeight: 1.55 } },
+          (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
+            ? window.SelHub.renderCrisisResources(h, (ctx && ctx.ageBand) || 'secondary')
+            : h('div', null, 'Your safety matters right now. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.')
+        ) : null,
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('howlTracker', h, ctx) : null),
         h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export HOWL summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
           h('button', { type: 'button', onClick: _howSpeak, style: _howUdlBtn }, '🔊 Listen'),

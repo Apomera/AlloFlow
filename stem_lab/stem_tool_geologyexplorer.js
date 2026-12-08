@@ -11182,7 +11182,7 @@ function updateCoreRig3d(dt3d) {
               lines.push('');
             });
             var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-            a.href = url; a.download = 'geology-progress-summary.txt'; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+            a.href = url; a.download = 'geology-progress-summary.txt'; document.body.appendChild(a); try { a.click(); } finally { a.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
             addToast(t('stem.geology.ui.progress_summary_exported', 'Progress summary exported.'), 'success');
           } catch (e) { addToast(t('stem.geology.ui.could_not_export_the_progress_summary', 'Could not export the progress summary.'), 'error'); }
         }
@@ -11343,7 +11343,7 @@ function updateCoreRig3d(dt3d) {
               unassigned.forEach(function (item) { lines.push('- ' + item.label + ': ' + item.detail); });
             }
             var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-            a.href = url; a.download = 'geology-field-note-' + SCENE.id + '.txt'; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+            a.href = url; a.download = 'geology-field-note-' + SCENE.id + '.txt'; document.body.appendChild(a); try { a.click(); } finally { a.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
           } catch (e) { addToast(t('stem.geology.ui.could_not_export_the_field_note', 'Could not export the field note.'), 'error'); }
         }
         var fields = h('div', { key: 'fields', className: 'mt-2 space-y-2' }, [

@@ -231,9 +231,12 @@ describe('Wave 69A — Fail-Closed Protected Vaults & IEP/504 SensitiveWorkspace
     expect(callGemini).not.toHaveBeenCalled();
     expect(toasts.some((t) => t.msg.includes('POLICY_BLOCKED_AI'))).toBe(true);
 
-    // When policy allows AI (phase: 'new'), empty maskNames on SST requires explicit 2nd-click confirmation
+    // Wave 84A hardened phase: 'new' to fail closed too; when vault is ready & policy allows AI, empty maskNames on SST requires explicit 2nd-click confirmation
     toasts.length = 0;
-    window.AlloModules.SensitiveWorkspace = { getStatus: () => ({ phase: 'new' }) };
+    window.AlloModules.SensitiveWorkspace = {
+      getStatus: () => ({ phase: 'ready' }),
+      getSession: () => ({ storage: window.localStorage, assertCanTransmit: () => true }),
+    };
     await act(async () => { aiBtn.click(); await Promise.resolve(); });
     expect(callGemini).not.toHaveBeenCalled();
     expect(host.querySelector('[data-meetdocs-unmasked-warning="true"]')).toBeTruthy();

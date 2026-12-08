@@ -43,24 +43,39 @@ var _G1_PUNCT = Object.assign(Object.create(null), {
   '(': '"<', ')': '">', "'": "'", '-': '-', '/': '_/',
   '*': '"9', '&': '@&', '+': '"6', '=': '"7', '<': '@<', '>': '@>',
   '%': '.0', '^': '^', '~': '@9', '[': '.<', ']': '.>', '{': '_<', '}': '_>',
-  '_': '..-', '@': '@A', '#': '_?', '$': '$', '\\': '_*', '|': '_|'
+  '_': '..-', '@': '@A', '#': '_?', '$': '$', '\\': '_*', '|': '_\\'
 });
 var _G1_SMART = Object.assign(Object.create(null), {
   '\u2018': "'", '\u2019': "'", '\u2013': '-', '\u2014': '-', '\u2011': '-', '\u2026': '...', '\u00a0': ' ',
   '\u202f': ' ', '\u2009': ' ', '\u2002': ' ', '\u2003': ' ', '\u2007': ' ', '\u00ad': '', '\u200b': '', '\ufeff': '',
-  '\u2022': '*', '\u00a9': '(c)', '\u00ae': '(R)', '\u2122': '(TM)', '\u00a7': 'sec. ', '\u20ac': 'EUR ', '\u00a3': 'GBP ', '\u00a2': ' cents',
+  '\u2022': '*', '\u00a9': '(c)', '\u00ae': '(R)', '\u2122': '(TM)', '\u00a7': 'sec. ', '\u20ac': 'EUR ', '\u00a3': 'GBP ', '\u00a2': ' cents', '\u00a5': 'JPY ', '\u2030': ' per mille',
   '\u2032': "'", '\u2033': '"',
   '\u00d7': ' * ', '\u00f7': ' / ', '\u2212': '-', '\u00b1': '+/-', '\u2264': '<=', '\u2265': '>=',
   '\u2260': '!=', '\u2248': '~=', '\u00b0': ' deg', '\u2192': ' -> ', '\u2190': ' <- ',
-  '\u2194': ' <-> ', '\u21cc': ' <-> ', '\u21d2': ' => ',
+  '\u2194': ' <-> ', '\u21cc': ' <-> ', '\u21d2': ' => ', '\u21d4': ' <=> ',
   '\u00b2': '^2', '\u00b3': '^3', '\u00b9': '^1',
   '\u2070': '^0', '\u2074': '^4', '\u2075': '^5', '\u2076': '^6', '\u2077': '^7', '\u2078': '^8', '\u2079': '^9',
+  '\u207a': '^+', '\u207b': '^-', '\u207d': '^(', '\u207e': '^)',
   '\u2080': '0', '\u2081': '1', '\u2082': '2', '\u2083': '3', '\u2084': '4',
   '\u2085': '5', '\u2086': '6', '\u2087': '7', '\u2088': '8', '\u2089': '9',
+  '\u208a': '+', '\u208b': '-', '\u208d': '(', '\u208e': ')',
   '\u03b1': 'alpha', '\u03b2': 'beta', '\u03b3': 'gamma', '\u03b4': 'delta', '\u03b5': 'epsilon',
-  '\u03b8': 'theta', '\u03bb': 'lambda', '\u03bc': 'mu', '\u03c0': 'pi', '\u03c3': 'sigma',
-  '\u03a9': 'Omega', '\u221e': 'infinity', '\u221a': 'sqrt', '\u00bd': '1/2', '\u00bc': '1/4', '\u00be': '3/4'
+  '\u03b6': 'zeta', '\u03b7': 'eta', '\u03b8': 'theta', '\u03ba': 'kappa', '\u03bb': 'lambda',
+  '\u03bc': 'mu', '\u03bd': 'nu', '\u03c0': 'pi', '\u03c1': 'rho', '\u03c3': 'sigma',
+  '\u03c4': 'tau', '\u03c6': 'phi', '\u03c7': 'chi', '\u03c8': 'psi', '\u03c9': 'omega',
+  '\u0393': 'Gamma', '\u0394': 'Delta', '\u0398': 'Theta', '\u039b': 'Lambda', '\u03a0': 'Pi',
+  '\u03a3': 'Sigma', '\u03a6': 'Phi', '\u03a8': 'Psi', '\u03a9': 'Omega',
+  '\u221e': 'infinity', '\u221a': 'sqrt', '\u2211': 'sum ', '\u220f': 'prod ', '\u222b': 'integral ',
+  '\u2202': 'partial ', '\u2207': 'nabla ', '\u22c5': ' * ', '\u00b7': ' * ', '\u221d': ' proportional to ',
+  '\u2261': ' equiv ', '\u2245': ' congruent to ', '\u223c': ' ~ ',
+  '\u2208': ' in ', '\u2209': ' not in ', '\u2282': ' subset ', '\u2286': ' subseteq ',
+  '\u222a': ' union ', '\u2229': ' intersect ', '\u2205': 'empty set',
+  '\u2200': 'for all ', '\u2203': 'there exists ', '\u00ac': 'not ', '\u2227': ' and ', '\u2228': ' or ', '\u2234': 'therefore ',
+  '\u2220': 'angle ', '\u22a5': ' perpendicular to ', '\u2225': ' parallel to ', '\u25b3': 'triangle ',
+  '\u00bd': '1/2', '\u00bc': '1/4', '\u00be': '3/4', '\u2153': '1/3', '\u2154': '2/3',
+  '\u215b': '1/8', '\u215c': '3/8', '\u215d': '5/8', '\u215e': '7/8'
 });
+var _G1_SMART_RE = new RegExp('[' + Object.keys(_G1_SMART).map(function (k) { return k.replace(/[\\\]^-]/g, '\\$&'); }).join('') + ']', 'g');
 var _G1_PREFIX = /[#,;@_^".]$/;
 function _safeBrailleStr(text) {
   if (text == null) return '';
@@ -100,7 +115,7 @@ function toGrade1BRF(text, opts) {
   var src = _safeBrailleStr(text);
   var rawCells = opts && opts.cellsPerLine;
   var cells = Math.max(2, Math.floor(Number.isFinite(Number(rawCells)) && Number(rawCells) > 0 ? Number(rawCells) : 40));
-  src = src.replace(/[\u2018\u2019\u2013\u2014\u2026\u00a0\u2022]/g, function (c) { return _G1_SMART[c] || ''; });
+  src = src.replace(_G1_SMART_RE, function (c) { return _G1_SMART[c] || ''; });
   try { src = src.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
   var lines = src.replace(/\r\n?/g, '\n').split('\n');
   var out = [], dropped = 0;

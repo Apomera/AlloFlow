@@ -2847,6 +2847,89 @@ const WS_CORE = createWordSoundsCore();
 
   var VERSION = '1.1.0';
 
+  // BEGIN GENERATED WORD SOUNDS TEACHING FOCUS (edit word_sounds_teaching_focus.js, then run dev-tools/sync_word_sounds_teaching_focus.cjs)
+// What a Word Sounds lesson is about, which words to teach first, and how a sound is written for a teacher.
+// One rule for the main app's lesson script and the Packets Teacher script (word_sounds_teaching_focus.js).
+function createWordSoundsTeachingFocus() {
+  var own = function (obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); };
+  // Vowel sounds: the app's sound labels, plus the vowel-team spellings a spelling estimate gives.
+  var VOWEL_KEYS = Object.create(null);
+  'a e i o u ay ee ie oa oo oo_short oy ow aw ar or er ir ur air ear ure schwa ou ai ea oi au ei ey ew oe ue igh'
+    .split(' ').forEach(function (key) { VOWEL_KEYS[key] = true; });
+  // The three sound labels that are not their own spelling, in words a teacher can read aloud.
+  var SPOKEN = { oo_short: '/oo/ (as in book)', dh: '/th/ (as in this)', schwa: '/uh/' };
+  function soundLabel(sound) {
+    var key = String(sound == null ? '' : sound).trim().toLowerCase();
+    return own(SPOKEN, key) ? SPOKEN[key] : '/' + key + '/';
+  }
+  // Written label -> sound label, for a page that plays a sound when its written label is pressed.
+  function labelKeys() {
+    var out = {};
+    Object.keys(SPOKEN).forEach(function (key) { out[SPOKEN[key]] = key; });
+    return out;
+  }
+  function isVowelSound(sound) { return !!VOWEL_KEYS[String(sound == null ? '' : sound)]; }
+  // words: [{ sounds: [sound label], spellings: [letters] (optional, one for each sound, '' when not known),
+  //           pattern: [true|false] (optional, one for each sound) }]
+  // A sound carries a pattern in a word when it is a vowel, a two-letter sound (sh, ng) or spelled with more than one
+  // letter (ck, ll, kn). A caller that classifies its own notation says so in pattern.
+  // A focus sound carries a pattern in a third of the words, and in at least two. The sound decides: its spellings
+  // are listed, they do not split the count.
+  // options.chosenSound: the sound the words were picked for. When a word has it, it is the only focus.
+  // Returns focus sounds (most words first), and the word order to teach in: most focus sounds first, then fewest
+  // sounds, then list order. order holds positions in words.
+  function plan(words, options) {
+    var list = Array.isArray(words) ? words : [];
+    var opts = options || {};
+    var floor = Math.max(2, Math.ceil(list.length * 0.34));
+    var stats = Object.create(null), keys = [];
+    var soundsOf = function (w) { return (w && Array.isArray(w.sounds)) ? w.sounds : []; };
+    list.forEach(function (w) {
+      var seen = Object.create(null), seenPattern = Object.create(null), seenSpelling = Object.create(null);
+      soundsOf(w).forEach(function (sound, j) {
+        var key = String(sound == null ? '' : sound);
+        if (!key) return;
+        if (!stats[key]) { stats[key] = { sound: key, wordCount: 0, patternCount: 0, spellings: Object.create(null), spelled: [] }; keys.push(key); }
+        var st = stats[key];
+        if (!seen[key]) { seen[key] = true; st.wordCount++; }
+        var letters = (w.spellings && typeof w.spellings[j] === 'string') ? w.spellings[j] : '';
+        var carries = Array.isArray(w.pattern) ? !!w.pattern[j]
+          : (isVowelSound(key) || key.length > 1 || letters.replace(/_/g, '').length > 1);
+        if (!carries) return;
+        if (!seenPattern[key]) { seenPattern[key] = true; st.patternCount++; }
+        if (!letters || seenSpelling[key + ' ' + letters]) return;
+        seenSpelling[key + ' ' + letters] = true;
+        if (!st.spellings[letters]) { st.spellings[letters] = 0; st.spelled.push(letters); }
+        st.spellings[letters]++;
+      });
+    });
+    var chosen = String(opts.chosenSound == null ? '' : opts.chosenSound);
+    if (chosen && !stats[chosen]) chosen = '';
+    var focusKeys = chosen ? [chosen] : keys.filter(function (key) { return stats[key].patternCount >= floor; })
+      .sort(function (a, b) { return (stats[b].patternCount - stats[a].patternCount) || (a < b ? -1 : (a > b ? 1 : 0)); });
+    var isFocus = Object.create(null);
+    focusKeys.forEach(function (key) { isFocus[key] = true; });
+    var order = list.map(function (w, i) {
+      var sounds = soundsOf(w);
+      return { i: i, count: sounds.length, score: sounds.filter(function (sound) { return !!isFocus[String(sound == null ? '' : sound)]; }).length };
+    }).sort(function (a, b) { return (b.score - a.score) || (a.count - b.count) || (a.i - b.i); })
+      .map(function (row) { return row.i; });
+    var focus = focusKeys.map(function (key) {
+      var st = stats[key];
+      return {
+        sound: key,
+        wordCount: st.wordCount,
+        spellings: st.spelled.slice().sort(function (a, b) { return (st.spellings[b] - st.spellings[a]) || (a < b ? -1 : (a > b ? 1 : 0)); })
+          .map(function (letters) { return { letters: letters, wordCount: st.spellings[letters] }; })
+      };
+    });
+    return { floor: floor, focusKeys: focusKeys, focus: focus, order: order };
+  }
+  return { plan: plan, soundLabel: soundLabel, labelKeys: labelKeys, isVowelSound: isVowelSound };
+}
+// END GENERATED WORD SOUNDS TEACHING FOCUS
+  var WS_FOCUS = createWordSoundsTeachingFocus();
+
   // ──────────────────────────────────────────────────────────────────────
   // Phoneme inventory
   //
@@ -3146,6 +3229,36 @@ const WS_CORE = createWordSoundsCore();
     return l === '' || l.indexOf('en') === 0;
   }
 
+  // A phonics lesson's pattern is a vowel or a multi-letter grapheme, never a
+  // lone common consonant. Without this test, /t/ spelled t recurring in three
+  // of six words outranks the r-controlled vowel the pack was built around,
+  // and the printed objective names the wrong thing to teach.
+  function carriesPattern(grapheme, c) {
+    if (c.kind === 'vowel') return true;
+    if (String(grapheme || '').length > 1) return true;
+    return c.sub === 'digraph';
+  }
+  // How a sound's spelling is named in the script: the letters, and a_e for the
+  // long vowel of a silent-e word (the a of cake is not "spelled a").
+  function spellingName(w, i) {
+    var g = (w.graphemes && w.graphemes[i]) || '';
+    if (g.length !== 1 || w.classes[i].sub !== 'long') return g;
+    var laterVowel = w.classes.slice(i + 1).some(function (c) { return c.kind === 'vowel'; });
+    var spelled = norm(w.word).replace(/[^a-z]/g, '');
+    return (!laterVowel && /^[aeiou]$/.test(g) && new RegExp(g + '[^aeiouy]e$').test(spelled)) ? g + '_e' : g;
+  }
+  // The shared rule (createWordSoundsTeachingFocus) on this module's analysed
+  // words: which sounds the lesson is about and which words to teach first.
+  function teachingFocus(words) {
+    return WS_FOCUS.plan((words || []).map(function (w) {
+      return {
+        sounds: w.soundKeys,
+        spellings: w.graphemes ? w.soundKeys.map(function (_, i) { return spellingName(w, i); }) : null,
+        pattern: w.classes.map(function (c, i) { return carriesPattern(w.graphemes && w.graphemes[i], c); })
+      };
+    }));
+  }
+
   /**
    * analyzeWordSet(words, opts) — the whole deterministic picture of a pack.
    *
@@ -3198,30 +3311,41 @@ const WS_CORE = createWordSoundsCore();
     // Two words is the floor for "recurring"; a third of the set is the floor
     // for "focus". Both are deliberately low, because a Word Sounds pack is
     // usually built around one pattern and is often only six to ten words.
-    var focusFloor = Math.max(2, Math.ceil(n * 0.34));
-    // A phonics lesson's pattern is a vowel or a multi-letter grapheme, never a
-    // lone common consonant. Without this test, /t/ spelled t recurring in three
-    // of six words outranks the r-controlled vowel the pack was built around,
-    // and the printed objective names the wrong thing to teach.
-    function focusEligible(grapheme, c) {
-      if (c.kind === 'vowel') return true;
-      if (String(grapheme || '').length > 1) return true;
-      return c.sub === 'digraph';
-    }
+    // 2026-12-07: the sound decides the focus (the shared rule, also used by the
+    // Packets Teacher script). A sound spelled three ways is still one focus,
+    // and its spellings are listed; a spelling no longer splits the count.
+    var focusPlan = teachingFocus(list);
+    var focusFloor = focusPlan.floor;
+    var isFocusSound = {};
+    focusPlan.focusKeys.forEach(function (key) { isFocusSound['k:' + key] = true; });
     var gpcs = rank(gpcMap).map(function (g) {
       var detail = gpcDetails[g.key], classification = detail.classification;
-      var eligible = focusEligible(detail.grapheme, classification);
+      var eligible = carriesPattern(detail.grapheme, classification);
       return {
         grapheme: detail.grapheme,
         phoneme: classification.token,
         soundKey: classification.soundKey,
         wordCount: g.words.length,
         words: g.words,
-        tier: (eligible && g.words.length >= focusFloor)
+        tier: (eligible && isFocusSound['k:' + classification.soundKey])
           ? 'focus'
           : (g.words.length >= 2 ? 'recurring' : 'incidental'),
         focusEligible: eligible,
         category: classification.label
+      };
+    });
+    // The focus sounds, each written the way the list first writes it, with its spellings (most words first).
+    var focusSounds = focusPlan.focus.map(function (f) {
+      var token = f.sound, category = '';
+      list.some(function (w) {
+        var at = w.soundKeys.indexOf(f.sound);
+        if (at < 0) return false;
+        token = w.phonemes[at]; category = w.classes[at].label;
+        return true;
+      });
+      return {
+        phoneme: token, soundKey: f.sound, wordCount: f.wordCount, category: category,
+        spellings: f.spellings.map(function (s) { return s.letters; })
       };
     });
 
@@ -3239,6 +3363,7 @@ const WS_CORE = createWordSoundsCore();
       extraWords: extraWords,
       gpcs: gpcs,
       focusGpcs: gpcs.filter(function (g) { return g.tier === 'focus'; }),
+      focusSounds: focusSounds,
       focusFloor: focusFloor,
       phonemes: rank(phonemeMap).map(function (p) {
         var classification = phonemeDetails[p.key];
@@ -3451,7 +3576,13 @@ const WS_CORE = createWordSoundsCore();
   // Script assembly
   // ──────────────────────────────────────────────────────────────────────
 
-  function slash(p) { return '/' + p + '/'; }
+  // 2026-12-07: a sound as a teacher reads it. The three labels that are not their own spelling get a key word
+  // (/oo_short/ prints as "/oo/ (as in book)"); every other token prints as it is written in the pack.
+  function slash(p) { return WS_FOCUS.soundLabel(p); }
+  function listOf(parts) {
+    if (parts.length < 2) return parts.join('');
+    return parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+  }
   function soundsOf(w) { return w.phonemes.map(slash).join(' '); }
   function cap(s) {
     var t = String(s || '');
@@ -3813,11 +3944,13 @@ const WS_CORE = createWordSoundsCore();
   }
 
   function describeFocus(analysis) {
-    var focus = analysis.focusGpcs.slice(0, 3);
+    // The sound decides; its spellings are listed. One spelling reads as before ("the /or/ sound spelled or").
+    var focus = (analysis.focusSounds || []).slice(0, 3);
     if (focus.length) {
-      return focus.map(function (g) {
-        return 'the ' + slash(g.phoneme) + ' sound spelled ' + g.grapheme;
-      }).join(', ');
+      var named = focus.map(function (f) {
+        return 'the ' + slash(f.phoneme) + ' sound' + (f.spellings.length ? ' spelled ' + listOf(f.spellings) : '');
+      });
+      return named.join(named.some(function (text) { return text.indexOf(', ') >= 0; }) ? '; ' : ', ');
     }
     var top = analysis.gpcs.filter(function (g) { return g.focusEligible; }).slice(0, 2);
     if (top.length) {
@@ -3964,16 +4097,10 @@ const WS_CORE = createWordSoundsCore();
     // Model and lead on words that actually carry the pattern. Taking the first
     // two words in list order would happily open the lesson on the one word that
     // is nothing like the rest of the set.
-    var focusSoundKeys = analysis.focusGpcs.map(function (g) { return g.soundKey; });
-    var teachingOrder = words.slice().sort(function (a, b) {
-      var score = function (w) {
-        return w.soundKeys.filter(function (key) { return focusSoundKeys.indexOf(key) >= 0; }).length;
-      };
-      var d = score(b) - score(a);
-      if (d) return d;
-      // Shorter words first among equals: fewer sounds is the easier model.
-      return a.phonemeCount - b.phonemeCount;
-    });
+    // The shared rule gives both: most focus sounds first, then fewer sounds (the easier model).
+    var focusPlan = teachingFocus(words);
+    var focusSoundKeys = focusPlan.focusKeys;
+    var teachingOrder = focusPlan.order.map(function (i) { return words[i]; });
     var modelWords = teachingOrder.slice(0, 2);
     var leadWords = teachingOrder.slice(2, 5).length ? teachingOrder.slice(2, 5) : teachingOrder.slice(0, 3);
 
@@ -4168,7 +4295,7 @@ const WS_CORE = createWordSoundsCore();
         analysis.unalignedWords.length
           ? [(say && say('word_sounds.di_caveat_unaligned', { words: analysis.unalignedWords.join(', ') })) || ('Letters could not be matched to sounds for ' + analysis.unalignedWords.join(', ') + '. The sound-mapping steps for those words need your own alignment.')]
           : [],
-        analysis.focusGpcs.length
+        focusSoundKeys.length
           ? []
           : [(say && say('word_sounds.di_caveat_no_pattern')) || 'No single pattern repeats across this word set, so the objective below is written broadly. A tighter word list produces a tighter lesson.'],
         [(say && say('word_sounds.di_caveat_generated')) || 'This script is generated from the word list. It is a starting point for your planning, not a curriculum, and it has not been reviewed by anyone but you.']
@@ -4176,6 +4303,15 @@ const WS_CORE = createWordSoundsCore();
     };
     // Only a non-default delivery is recorded, so the default script stays byte-identical.
     if (delivery !== 'app') script.delivery = delivery;
+    // Written labels that are not their own sound label, when this script uses one: the page plays the sound
+    // behind the label ("/oo/ (as in book)" plays oo_short, never the long oo).
+    var labelKeys = WS_FOCUS.labelKeys(), scriptText = JSON.stringify(script), usedLabels = null;
+    Object.keys(labelKeys).forEach(function (label) {
+      if (scriptText.indexOf(JSON.stringify(label).slice(1, -1)) < 0) return;
+      usedLabels = usedLabels || {};
+      usedLabels[label] = labelKeys[label];
+    });
+    if (usedLabels) script.soundLabels = usedLabels;
     return script;
   }
 

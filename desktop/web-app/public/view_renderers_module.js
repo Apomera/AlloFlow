@@ -1166,7 +1166,7 @@ const OrganizerReviewPanel = ({ request, sessionCode, t }) => {
   }, [groupKey, record?.id, selected, revisionId]);
   const previous = record && revisions.find((item) => item.revision === record.revision - 1);
   const exportWork = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: "alloflow-organizer-review", version: 1, sessionCode, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), reflections: inbox.records }, null, 2)], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: "alloflow-organizer-review", version: 1, sessionCode, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), reflections: inbox.records }, null, 2)], { type: "application/json;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "organizer-reflections-" + String(sessionCode).replace(/[^a-z0-9_-]/gi, "_") + ".json";

@@ -92,9 +92,11 @@ describe('Wave 122: Classroom Bundle Parity, STEM CER Lab Report .docx, and Filt
     const cnIdx = raSrc.indexOf("filename: '06-Cornell-Notes.docx'");
     expect(cnIdx).toBeGreaterThan(0);
     const cnBlock = raSrc.slice(cnIdx - 500, cnIdx + 40);
-    expect(cnBlock).toContain('workedExamples: RA_CORNELL_WORKED_EXAMPLES');
+    // 2026-12-07: since 2026-12-06 a Check bundle leaves both out of the Cornell notes (check parity); Practice still has them.
+    expect(cnBlock).toContain('workedExamples: isCheckBundleCn ? undefined : RA_CORNELL_WORKED_EXAMPLES,');
     expect(cnBlock).toContain('homeLanguages: cleanHomeLanguages(state.homeLanguages)');
-    expect(cnBlock).toContain('bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary)');
+    expect(cnBlock).toContain('bilingualGlossary: isCheckBundleCn ? undefined : cleanGlossaryObj(state.bilingualGlossary),');
+    expect(raSrc).toContain("var isCheckBundleCn = cnPayload.mode === 'probe';");
 
     const plSrc = read('packets-playlist.js');
     expect(plSrc).toContain("mode: allCheckStages ? 'probe' : 'practice'");

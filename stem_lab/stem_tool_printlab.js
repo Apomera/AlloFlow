@@ -2406,14 +2406,14 @@
         if (!source || source.schema !== 'alloflow-geometry-world-build/1') { announce(__alloT('stem.printlab.sr_no_editable_geometry_world_source_is_available_in', 'No editable Geometry World source is available in this session.')); return; }
         var editable=editableGeometrySource(source);
         if(!editable){announce(__alloT('stem.printlab.sr_this_build_exceeds_editable_sandbox_file_limits_k', 'This build exceeds editable sandbox file limits. Keep its STL and the source recipe in a print package.'));return;}
-        downloadBlob(new Blob([JSON.stringify(editable, null, 2)], { type: 'application/json' }), 'geometry-world-editable-build.json');
+        downloadBlob(new Blob([JSON.stringify(editable, null, 2)], { type: 'application/json;charset=utf-8' }), 'geometry-world-editable-build.json');
         announce(__alloT('stem.printlab.sr_downloaded_the_editable_geometry_world_block_reci', 'Downloaded the editable Geometry World block recipe. It contains shapes and rotations, not the physical print settings.'));
       }
 
       function downloadArtStudioRecipe() {
         var P3D = window.AlloModules && window.AlloModules.Prim3D, clean = recipe && P3D && P3D.normalizeRecipe ? P3D.normalizeRecipe(recipe) : recipe;
         if (!clean || !clean.parts || !clean.parts.length) { announce(__alloT('stem.printlab.sr_there_is_no_primitive_recipe_to_send_back_yet', 'There is no primitive recipe to send back yet.')); return; }
-        downloadBlob(new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' }), 'print-lab-sculpture.sculpture.json');
+        downloadBlob(new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json;charset=utf-8' }), 'print-lab-sculpture.sculpture.json');
         announce(__alloT('stem.printlab.sr_downloaded_the_editable_sculpture_recipe_load_it', 'Downloaded the editable sculpture recipe. Load it in Art Studio with its Load model button.'));
       }
       function returnToArtStudio() {
@@ -2887,7 +2887,7 @@
       function downloadJobTicket() {
         if (!guardPrintDrafts()) return;
         if (!Printable || !jobTicket) return;
-        try { downloadBlob(new Blob([Printable.serializePrintJobTicket(jobTicket)], { type: 'application/json' }), Printable.safeFilename(title || 'print-job') + '.alloflow-print-job.json'); announce(__alloT('stem.printlab.sr_downloaded_the_versioned_job_ticket_for_staff_rev', 'Downloaded the versioned job ticket for staff review.')); }
+        try { downloadBlob(new Blob([Printable.serializePrintJobTicket(jobTicket)], { type: 'application/json;charset=utf-8' }), Printable.safeFilename(title || 'print-job') + '.alloflow-print-job.json'); announce(__alloT('stem.printlab.sr_downloaded_the_versioned_job_ticket_for_staff_rev', 'Downloaded the versioned job ticket for staff review.')); }
         catch (error) { announce(error && error.message ? error.message : 'The job ticket could not be downloaded.'); }
       }
 

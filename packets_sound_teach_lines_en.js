@@ -72,7 +72,7 @@
       ['schwa', 'u'], ['aw', 'o'], ['ow', 'oa'], ['ar', 'or'], ['er', 'ir'], ['er', 'ur'], ['ir', 'ur'],
       ['air', 'ar'], ['ear', 'er'], ['sh', 'ch'], ['th', 'dh'], ['ng', 'n'], ['zh', 'sh'],
       ['b', 'p'], ['d', 't'], ['f', 'v'], ['g', 'k'], ['j', 'ch'], ['l', 'r'], ['m', 'n'],
-      ['r', 'w'], ['s', 'z'], ['th', 'f'],
+      ['r', 'w'], ['s', 'z'], ['th', 'f'], ['oy', 'ow'], ['h', 'f'], ['y', 'w'],
       ['e', 'i'], ['a', 'e'], ['o', 'u'],
     ];
     var out = {};
@@ -86,11 +86,13 @@
 
   // Fixed lines, said around the sound and the tip (and pre-generated with the rest).
   var FRAME = Object.freeze({
+    learnSound: "Let's learn this sound.",
     picked: 'You picked',
     listen: 'Listen.',
     like: 'like',
     sayWithMe: 'Say it with me.',
     yourTurn: 'Your turn.',
+    showMe: 'Now show me on your own.',
   });
 
   // Every text to pre-generate as audio, once each, in a stable order.

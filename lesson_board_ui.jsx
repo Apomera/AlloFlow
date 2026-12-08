@@ -136,7 +136,7 @@ export function BoardView({ board, run, support:rawSupport, role = 'solo', uid =
     try {
       const raw = sessionStorage.getItem(workspaceKey);
       if (raw && raw.length >= 50000) throw Error('Workspace exceeds the supported size');
-      const saved = raw ? JSON.parse(raw) : null;
+      const saved = raw ? JSON.parse(raw, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}) : null;
       return {value:soloWorkspace(board,run,saved?.board === JSON.stringify(board) ? saved : null)};
     } catch (_) { return {value:soloWorkspace(board,run,null),warning:true}; }
   });

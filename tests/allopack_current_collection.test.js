@@ -17,7 +17,7 @@ const index = JSON.parse(fs.readFileSync('catalog/index.json', 'utf8')).entries.
 
 describe('current AlloPack collection', () => {
   it('lists exactly one catalog entry per current pack, except withheld packs, and nothing else', () => {
-    expect(files).toHaveLength(94);
+    expect(files).toHaveLength(101);
     const withheld = new Set(JSON.parse(fs.readFileSync('catalog/superseded_allopacks.json', 'utf8')).withheld.map(w => w.path));
     expect(withheld.size).toBe(3);
     expect(index.map(e => e.path).sort()).toEqual(files.map(f => dir + f).filter(p => !withheld.has(p)));

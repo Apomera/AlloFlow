@@ -184,8 +184,10 @@
             var url = urls[cursor++];
             // A file that does not arrive only means those meanings use the device voice.
             return getJson(url).then(function (data) {
-              meaningFiles[url] = isObject(data) && data.format === MEANING_SHARD && isObject(data.clips) ? data.clips : {};
-            }, function () { meaningFiles[url] = {}; }).then(function () {
+              if (isObject(data) && data.format === MEANING_SHARD && isObject(data.clips)) {
+                meaningFiles[url] = data.clips;
+              }
+            }, function () {}).then(function () {
               tell('Getting the meaning recordings: ' + (++done) + ' of ' + urls.length + ' small files.');
             }).then(next);
           })();
@@ -262,17 +264,18 @@
       var doc = root.document, script = doc && doc.createElement ? doc.createElement('script') : null;
       if (!script || !doc.head) { resolve(false); return; }
       var settled = false, timer = null;
-      var finish = function (ok) {
+      var finish = function (ok, remove) {
         if (settled) return;
         settled = true;
         stopTimer(timer);
         script.onload = null; script.onerror = null;
+        if (remove) { try { if (script.parentNode) script.parentNode.removeChild(script); } catch (_) {} }
         resolve(ok);
       };
       script.src = src;
-      script.onload = function () { finish(true); };
-      script.onerror = function () { finish(false); };
-      timer = startTimer(function () { finish(false); }, KIT_LOAD_MS);
+      script.onload = function () { finish(true, false); };
+      script.onerror = function () { finish(false, true); };
+      timer = startTimer(function () { finish(false, true); }, KIT_LOAD_MS);
       doc.head.appendChild(script);
     });
   }
@@ -284,12 +287,17 @@
     loadingPictureExtras = Promise.all([
       needExt ? loadLocalScript('reading_symbols_ext_en.js') : Promise.resolve(true),
       needSem ? loadLocalScript('word_picture_semantic_en.js') : Promise.resolve(true),
-    ]).then(function () {
+    ]).then(function (loaded) {
+      if (!loaded[0] || !loaded[1]) { loadingPictureExtras = null; return false; }
       var ext = root.AlloReadingSymbolsExt || (root.AlloModules && root.AlloModules.ReadingSymbolsExt) || null;
       if (ext && Array.isArray(ext.shards) && !(typeof ext.ready === 'function' && ext.ready()) && typeof root.fetch === 'function') {
         return Promise.all(ext.shards.map(function (shard) {
           return getJson(shard.url).then(function (data) { ext.add(data); }, function () {});
-        })).then(function () { return true; });
+        })).then(function () {
+          var ok = typeof ext.ready === 'function' ? !!ext.ready() : true;
+          if (!ok) loadingPictureExtras = null;
+          return ok;
+        });
       }
       return true;
     }, function () { loadingPictureExtras = null; return false; });

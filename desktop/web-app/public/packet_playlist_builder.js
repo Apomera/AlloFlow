@@ -42,7 +42,9 @@
   }
 
   function clone(v) {
-    return JSON.parse(JSON.stringify(v));
+    return JSON.parse(JSON.stringify(v), function (k, val) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : val;
+    });
   }
 
   function fnv1a(text) {
@@ -56,8 +58,15 @@
   }
 
   function slug(text, max) {
-    var s = str(text, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return (s || 'unit-playlist').slice(0, max || 44);
+    var raw = str(text, 80);
+    var s = '';
+    try {
+      s = raw.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+    } catch (_) {
+      s = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    if (!s && raw) s = 'unit-playlist-' + fnv1a(raw);
+    return (s || 'unit-playlist').slice(0, max || 44).replace(/-+$/, '') || 'unit-playlist';
   }
 
   function codeName(raw) {
@@ -752,6 +761,7 @@
   }
 
   function isSafeSvgDataUri(uri) {
+    if (typeof uri !== 'string' || uri.length > 512 * 1024) return false;
     if (!/^data:image\/svg\+xml(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*(?:;base64)?,/i.test(uri)) return false;
     var comma = uri.indexOf(',');
     if (comma < 0) return false;
@@ -769,14 +779,18 @@
     } catch (_) {
       return false;
     }
-    if (!decoded || decoded.indexOf('<svg') < 0 || decoded.indexOf('</svg>') < 0) return false;
-    if (/<(?:script|foreignObject|iframe|object|embed|set|animate|animateTransform|animateMotion|use|style)\b/i.test(decoded)) return false;
-    if (/[\s\/]on[a-z]+\s*=/i.test(decoded)) return false;
-    if (/&#/i.test(decoded)) return false;
-    if (/javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i.test(decoded)) return false;
-    if (/(?:xlink:)?href\s*=\s*['"]?\s*(?:https?:|\/\/|javascript:|data:)/i.test(decoded)) return false;
-    if (/src\s*=\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return false;
-    if (/@import\b|url\(\s*['"]?\s*(?:https?:|\/\/)/i.test(decoded)) return false;
+    if (!decoded || decoded.length > 512 * 1024) return false;
+    var trimmed = decoded.replace(/^\uFEFF/, '').replace(/^(?:\s*<\?xml[\s\S]*?\?>|\s*<!--[\s\S]*?-->)+/i, '').trim();
+    if (!/^<svg\b/i.test(trimmed) || !/<\/svg>\s*$/i.test(trimmed)) return false;
+    if (/<!(?:DOCTYPE|ENTITY)\b/i.test(trimmed)) return false;
+    if (/<\s*(?:[a-z0-9_-]+:)?(?:script|foreignObject|iframe|frame|object|embed|set|animate|animateTransform|animateMotion|handler|listener|use|style|meta|link|base)\b/i.test(trimmed)) return false;
+    if (/[\s\/]on[a-z]+\s*=/i.test(trimmed)) return false;
+    if (/\bxml:base\s*=/i.test(trimmed)) return false;
+    if (/&#/i.test(trimmed)) return false;
+    if (/javascript\s*:|vbscript\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml|application\/xhtml\+xml)/i.test(trimmed)) return false;
+    if (/(?:[a-z0-9_-]+:)?href\s*=\s*['"]?\s*(?:https?:|\/\/|javascript:|vbscript:|data:)/i.test(trimmed)) return false;
+    if (/src\s*=\s*['"]?\s*(?:https?:|\/\/|javascript:|data:)/i.test(trimmed)) return false;
+    if (/@import\b|(?:url|image-set)\s*\(\s*['"]?\s*(?:https?:|\/\/|javascript:|data:)/i.test(trimmed)) return false;
     return true;
   }
 

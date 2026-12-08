@@ -1253,6 +1253,13 @@ function PdfAuditView(props) {
   // Warmed inside the click gesture (so the popup is allowed) + validated at the end; opt-out persisted.
   const [pdfAutoVeraPdf, setPdfAutoVeraPdf] = useState(() => { try { return localStorage.getItem('alloflow_pdf_auto_verapdf') !== 'false'; } catch (_) { return true; } });
   React.useEffect(() => { try { localStorage.setItem('alloflow_pdf_auto_verapdf', String(pdfAutoVeraPdf)); } catch (_) {} }, [pdfAutoVeraPdf]);
+  // Wave 20: Optional PDF/UA-2 (ISO 14289-2:2024) export & validation standard (default 1 = PDF/UA-1).
+  const [pdfUaPart, setPdfUaPart] = useState(() => { try { return localStorage.getItem('alloflow_pdfua_part') === '2' ? 2 : 1; } catch (_) { return 1; } });
+  const _pdfUaPartRef = useRef(pdfUaPart);
+  _pdfUaPartRef.current = pdfUaPart;
+  React.useEffect(() => { try { localStorage.setItem('alloflow_pdfua_part', String(pdfUaPart)); } catch (_) {} }, [pdfUaPart]);
+  const _pdfUaProfile = () => (_pdfUaPartRef.current === 2 ? 'ua2' : 'ua1');
+  const _pdfUaOpt = () => (_pdfUaPartRef.current === 2 ? { pdfuaPart: 2 } : {});
   const _lastTaggedBytesRef = useRef(null);                   // shipped tagged-PDF bytes, for on-demand veraPDF validation
   const _activeContentFidelityOverrideRef = useRef(false); // one-shot advanced override; reset when the export starts
   const _taggedArtifactGenerationRef = useRef(0);
@@ -1443,7 +1450,7 @@ function PdfAuditView(props) {
                               const lang = (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en';
                               const _author = (_ov.author && _ov.author.trim()) || undefined;
                               let _tagSourceHtml = _exportResult.accessibleHtml;
-                              let _result = await createTaggedPdf(bytes, _exportResult, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_exportResult) });
+                              let _result = await createTaggedPdf(bytes, _exportResult, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_exportResult), ..._pdfUaOpt() });
                               // ── Auto-recovery on export (2026-07-01, Aaron: recovery should run without user
                               // intervention when it safely can) ── The manual "↻ Re-run with restoration" stages
                               // 1–2 are fully DETERMINISTIC (fuzzy word splice + sentence anchor/appendix — no AI,
@@ -1468,7 +1475,7 @@ function PdfAuditView(props) {
                                   if (_placed.length > 0 || _left.length < _td0.missingTokens.length) {
                                     const _txt = _h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
                                     const _fr2 = { ..._exportResult, accessibleHtml: _h, htmlChars: _h.length, finalText: _txt };
-                                    const _r2 = await createTaggedPdf(bytes, _fr2, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr2) });
+                                    const _r2 = await createTaggedPdf(bytes, _fr2, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr2), ..._pdfUaOpt() });
                                     const _td2 = _r2 && _r2.roundTrip && _r2.roundTrip.textDiff;
                                     const _res2 = _td2 && typeof _td2.residualMissingCount === 'number' ? _td2.residualMissingCount : null;
                                     if (_r2 && _r2.bytes && _alloTaggedPdfDeliveryVerdict(_r2).ok && _res2 != null && _res2 <= _res0) {
@@ -1622,11 +1629,29 @@ function PdfAuditView(props) {
                               }
                               if (summary && typeof summary.reachableLeaves === 'number' && summary.reachableLeaves > 0) {
                                 const _linked = summary.reachableLeaves - (summary.orphanedLeaves || 0);
+                                const _uaStd = (summary.pdfuaPart === 2 || (postExportValidator && postExportValidator.uaClaim && postExportValidator.uaClaim.pdfuaPart === 2)) ? 'PDF/UA-2' : 'PDF/UA-1';
                                 _rpt.push(summary.uaDeclared
-                                  ? { tone: 'success', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked to page content — PDF/UA-1 declared. Confirm in PAC 2024 or veraPDF before claiming compliance.' }
-                                  : { tone: 'info', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked — PDF/UA-1 declaration withheld until full linkage. Still far more accessible than untagged.' + (summary.symbolRunsExcluded > 0 ? (' (' + summary.symbolRunsExcluded + ' decorative symbol-font runs — bullets/dingbats — excluded from the count.)') : '') });
+                                  ? { tone: 'success', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked to page content — ' + _uaStd + ' declared. Confirm in PAC 2024 or veraPDF before claiming compliance.' }
+                                  : { tone: 'info', text: 'Content linkage: ' + _linked + '/' + summary.reachableLeaves + ' semantic elements linked — ' + _uaStd + ' declaration withheld until full linkage. Still far more accessible than untagged.' + (summary.symbolRunsExcluded > 0 ? (' (' + summary.symbolRunsExcluded + ' decorative symbol-font runs — bullets/dingbats — excluded from the count.)') : '') });
                               } else if (pdfAuditResult?.hasSearchableText === true) {
                                 _rpt.push({ tone: 'info', text: t('pdf_audit.tagged.born_digital_note') || 'For text-layer PDFs the semantic tags use ActualText associations rather than full content linkage. Verify in PAC 2024 or Acrobat before claiming PDF/UA conformance.' });
+                              }
+                              if (postExportValidator && postExportValidator.uaClaim && postExportValidator.uaClaim.pdfuaPart === 2 && postExportValidator.pdfUa2Checks) {
+                                const _u2 = postExportValidator.pdfUa2Checks;
+                                const _mmlCount = (postExportValidator.cellChecks && postExportValidator.cellChecks.formulasWithMathMlAf) || (summary && summary.mathMlAfCount) || 0;
+                                _rpt.push({
+                                  tone: (_u2.hasPdf2SsnNamespace && _u2.rootDocumentHasPdf2Namespace) ? 'success' : 'warn',
+                                  text: 'PDF/UA-2 (ISO 14289-2): PDF 2.0 namespace ' + ((_u2.hasPdf2SsnNamespace && _u2.rootDocumentHasPdf2Namespace) ? 'bound' : 'incomplete')
+                                    + '; /SD destinations on ' + _u2.outlineItemsWithSd + '/' + _u2.outlineItemsTotal + ' outline(s) and ' + _u2.internalLinksWithSd + '/' + _u2.internalLinksTotal + ' internal link(s)'
+                                    + (_mmlCount > 0 ? '; ' + _mmlCount + ' MathML /AF equation(s) embedded' : '') + '.',
+                                });
+                              }
+                              if (postExportValidator && postExportValidator.widgetAnnots && postExportValidator.widgetAnnots.total > 0) {
+                                const _wa = postExportValidator.widgetAnnots;
+                                _rpt.push({
+                                  tone: (_wa.withTu === _wa.total && _wa.withStructParent === _wa.total) ? 'success' : 'warn',
+                                  text: 'Interactive form widgets: ' + _wa.withTu + '/' + _wa.total + ' with /TU tooltip, ' + _wa.withStructParent + '/' + _wa.total + ' linked to structure tree.',
+                                });
                               }
                               if (summary && typeof summary.fontsRepaired === 'number' && (summary.fontsRepaired > 0 || (summary.fontsUnrepairable || []).length > 0)) {
                                 _rpt.push({ tone: summary.fontsUnrepairable && summary.fontsUnrepairable.length ? 'warn' : 'success', text: summary.fontsRepaired + ' non-embedded font(s) repaired with metric-compatible substitutes' + (summary.fontsUnrepairable && summary.fontsUnrepairable.length ? '; left untouched: ' + summary.fontsUnrepairable.slice(0, 4).join('; ') : '') + '.' });
@@ -1765,7 +1790,8 @@ function PdfAuditView(props) {
       if (doc && doc.body) doc.body.style.cursor = _regionArmed ? 'crosshair' : '';
     } catch (_) {}
   }, [_regionArmed]);
-  const runVeraPdfValidation = (bytes) => new Promise((resolve, reject) => {
+  const runVeraPdfValidation = (bytes, profile) => new Promise((resolve, reject) => {
+    const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
     let win = null;
     try { win = window.open(VERAPDF_VALIDATOR_URL, 'alloflow-verapdf', 'width=480,height=380'); } catch (e) {}
     if (!win) { reject(new Error('Popup blocked — allow pop-ups so AlloFlow can run veraPDF validation.')); return; }
@@ -1783,7 +1809,7 @@ function PdfAuditView(props) {
       if (d.type === 'verapdf-loading') { gotIdentity = true; clearTimeout(identityTimer); return; }
       const reportedError = _veraPdfReportedError(d);
       if (reportedError) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(reportedError); }
-      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-validate', bytes: bytes }, VERAPDF_ORIGIN); } catch (e) {} }
+      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) {} }
       else if (d.type === 'verapdf-result') { done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
     }
     window.addEventListener('message', onMsg);
@@ -1852,7 +1878,8 @@ function PdfAuditView(props) {
     return handle;
   };
   // Validate bytes on an ALREADY-OPEN warm window (no new popup). Closes the window on completion.
-  const validateOnWarmWindow = (handle, bytes) => new Promise((resolve, reject) => {
+  const validateOnWarmWindow = (handle, bytes, profile) => new Promise((resolve, reject) => {
+    const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
     if (!handle || !handle.win || handle.win.closed) { reject(new Error('validator window unavailable')); return; }
     const win = handle.win;
     let done = false;
@@ -1874,7 +1901,7 @@ function PdfAuditView(props) {
     handle.ready.then(() => {
       if (done) return;
       if (!handle.warmed) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(handle.error || new Error('veraPDF validator did not start (boot/CDN failure)')); return; }
-      try { win.postMessage({ type: 'verapdf-validate', bytes: bytes }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
+      try { win.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
     });
   });
   // ── Embedded veraPDF, popup-free when possible (2026-06-21, Aaron's progressive-enhancement idea) ──
@@ -1959,7 +1986,8 @@ function PdfAuditView(props) {
     return handle;
   };
   // Validate bytes on the warm iframe (no popup, no teardown — the iframe stays warm for reuse).
-  const validateOnIframe = (handle, bytes) => new Promise((resolve, reject) => {
+  const validateOnIframe = (handle, bytes, profile) => new Promise((resolve, reject) => {
+    const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
     if (!handle || !handle.frame || !handle.frame.contentWindow) { reject(new Error('validator iframe unavailable')); return; }
     const cw = handle.frame.contentWindow;
     let done = false;
@@ -1976,7 +2004,7 @@ function PdfAuditView(props) {
     handle.ready.then((ok) => {
       if (done) return;
       if (!ok) { done = true; cleanup(); reject(handle.error || new Error('validator iframe not ready')); return; }
-      try { cw.postMessage({ type: 'verapdf-validate', bytes: bytes }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
+      try { cw.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
     });
   });
   // Pre-boot the embedded validator as soon as a PDF is loaded (not known-blocked) — so it's READY by
@@ -2270,7 +2298,9 @@ function PdfAuditView(props) {
     try {
       const title = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '');
       const zip = new window.JSZip();
-      const odtParts = _htmlToOdtPackageParts(html);
+      const preparedOdtHtml = typeof _rasterizeInlineSvgsInHtmlForOffice === 'function' ? await _rasterizeInlineSvgsInHtmlForOffice(html) : html;
+      const _dlOdtBrand = typeof _resolveActiveBrandForOffice === 'function' ? _resolveActiveBrandForOffice(null) : null;
+      const odtParts = _htmlToOdtPackageParts(preparedOdtHtml, _dlOdtBrand ? { brand: _dlOdtBrand } : undefined);
       zip.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' });
       zip.file('META-INF/manifest.xml', _buildOdtManifestXml(odtParts.images));
       zip.file('content.xml', odtParts.contentXml);
@@ -2294,7 +2324,8 @@ function PdfAuditView(props) {
       let _odtStyles = _ODT_STYLES_XML.replace('<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt"/>', '<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt" ' + _odtLangAttrs + '/>');
       if (_odtRtl) _odtStyles = _odtStyles.replace('<style:default-style style:family="paragraph">', '<style:default-style style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb"/>');
       zip.file('styles.xml', _odtStyles);
-      zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:title>' + _expXmlEsc(title) + '</dc:title><dc:language>' + _expXmlEsc(_odtLang) + '</dc:language></office:meta></office:document-meta>');
+      const _dlOdtCreator = (_dlOdtBrand && _dlOdtBrand.name) ? _dlOdtBrand.name : 'AlloFlow';
+      zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:creator>' + _expXmlEsc(_dlOdtCreator) + '</dc:creator><dc:title>' + _expXmlEsc(title) + '</dc:title><dc:language>' + _expXmlEsc(_odtLang) + '</dc:language></office:meta></office:document-meta>');
       const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.text' });
       const _odtUrl = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = _odtUrl; a.download = title + '.odt';
@@ -2334,7 +2365,7 @@ function PdfAuditView(props) {
     if (!window.JSZip) { addToast(t('toasts.zip_library_loading') || 'Compression library loading — try again in a moment.', 'info'); return; }
     if (typeof callTTS !== 'function') { addToast(t('toasts.mo_no_voice') || 'The voice service is unavailable, so read-along audio can’t be generated right now.', 'error'); return; }
     if (moExport && moExport.status === 'running') { addToast(t('toasts.mo_busy') || 'A read-along export is already running.', 'info'); return; }
-    const { segments, bodyHtml, lang, rtl } = _collectMoSegments(html);
+    const { segments, headings, bodyHtml, lang, rtl } = _collectMoSegments(html);
     if (!segments.length) { addToast(t('toasts.mo_no_text') || 'No readable text found to narrate.', 'error'); return; }
     const _confirm = (t('pdf_audit.mo.confirm') || 'Build a read-along ebook? This narrates {n} text sections with text-to-speech — about {n} voice calls, which can take a few minutes.').replace(/\{n\}/g, String(segments.length));
     if (!(await askPdfConfirmation({
@@ -2450,7 +2481,9 @@ function PdfAuditView(props) {
       if (/<math\b/i.test(bodyHtml)) _moContentProperties.push('mathml');
       if (/<(?:img|audio|video|source|object|iframe)\b[^>]*(?:src|data)\s*=\s*["']?(?:https?:)?\/\//i.test(bodyHtml)) _moContentProperties.push('remote-resources');
       const _opfXml = _buildMoOpf(title, epubLang, segments, totalSec, null, ext, mime, _hasAudio, _moContentProperties, { rtl });
-      const _navXhtml = '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(epubLang) + '" xml:lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><title lang="en" dir="ltr">Navigation</title></head><body><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Contents</h1><ol><li><a href="content.xhtml">' + _expXmlEsc(title) + '</a></li></ol></nav></body></html>';
+      const _navXhtml = typeof _buildMoNavXhtml === 'function'
+        ? _buildMoNavXhtml(title, epubLang, rtl, headings)
+        : ('<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(epubLang) + '" xml:lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><title lang="en" dir="ltr">Navigation</title></head><body><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Contents</h1><ol><li><a href="content.xhtml">' + _expXmlEsc(title) + '</a></li></ol></nav></body></html>');
       zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
       zip.file('META-INF/container.xml', _containerXml);
       zip.file('OEBPS/content.xhtml', xhtml);
@@ -5979,7 +6012,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           for (let _i = 0; _i < _binV.length; _i++) _bytesV[_i] = _binV.charCodeAt(_i);
                           const _dmV = _deriveDocMeta(_autoSourceHtml, pendingPdfFile?.name);
                           const _ovV = pdfMetaOverride || {};
-                          const _resV = await createTaggedPdf(_bytesV, _fr, { title: (_ovV.title && _ovV.title.trim()) || _dmV.title, lang: (_ovV.lang && _ovV.lang.trim()) || _dmV.lang || 'en', author: (_ovV.author && _ovV.author.trim()) || undefined, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr) });
+                          const _resV = await createTaggedPdf(_bytesV, _fr, { title: (_ovV.title && _ovV.title.trim()) || _dmV.title, lang: (_ovV.lang && _ovV.lang.trim()) || _dmV.lang || 'en', author: (_ovV.author && _ovV.author.trim()) || undefined, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr), ..._pdfUaOpt() });
                           if (!_oneClickDocumentIsCurrent()) return;
                           const _tbV = _resV && _resV.bytes ? _resV.bytes : _resV;
                           if (_tbV && _autoSetupOperation === _veraPdfValidationGenerationRef.current
@@ -6496,7 +6529,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 pageCount: pdfAuditResult.pageCount,
                               };
                               const _bm = pdfMetaOverride || {};
-                              const _result = await createTaggedPdf(bytes, shim, { title: (_bm.title && _bm.title.trim()) || baseTitle, lang: (_bm.lang && _bm.lang.trim()) || 'en', author: (_bm.author && _bm.author.trim()) || undefined, subject: 'Tagged baseline by AlloFlow (pre-remediation)' });
+                              const _result = await createTaggedPdf(bytes, shim, { title: (_bm.title && _bm.title.trim()) || baseTitle, lang: (_bm.lang && _bm.lang.trim()) || 'en', author: (_bm.author && _bm.author.trim()) || undefined, subject: 'Tagged baseline by AlloFlow (pre-remediation)', ..._pdfUaOpt() });
                               const taggedBytes = _result && _result.bytes ? _result.bytes : _result;
                               const summary = (_result && _result.summary) || null;
                               if (!taggedBytes) { addToast(t('toasts.tagged_pdf_generation_returned_bytes'), 'error'); return; }
@@ -11277,7 +11310,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!currentResult || !currentResult.accessibleHtml) return { error: 'current remediation content is unavailable' };
                                 const _dm = _deriveDocMeta(currentResult.accessibleHtml, pendingPdfFile?.name);
                                 const _ov = pdfMetaOverride || {};
-                                const _result = await createTaggedPdf(bytes, currentResult, { title: (_ov.title && _ov.title.trim()) || _dm.title, lang: (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en', subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(currentResult) });
+                                const _result = await createTaggedPdf(bytes, currentResult, { title: (_ov.title && _ov.title.trim()) || _dm.title, lang: (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en', subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(currentResult), ..._pdfUaOpt() });
                                 if (!_compareRequestMatches(request) || !_compareIsCurrent()) return { error: 'comparison belongs to a different or changed document' };
                                 const tBytes = _result && _result.bytes ? _result.bytes : _result;
                                 if (!tBytes) return { error: 'tagged PDF generation returned no bytes' };
@@ -12207,10 +12240,38 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               const _pass = _checks.filter(c => c && c.status === 'pass').length;
                               const _fail = _checks.filter(c => c && c.status === 'fail').length;
                               const _warn = _checks.filter(c => c && c.status === 'warn').length;
+                              const _isUa2Self = !!(_pev && _pev.uaClaim && _pev.uaClaim.pdfuaPart === 2);
+                              const _u2Info = _pev && _pev.pdfUa2Checks ? _pev.pdfUa2Checks : null;
+                              const _mmlAfCount = (_pev && _pev.cellChecks && _pev.cellChecks.formulasWithMathMlAf) || 0;
+                              const _waInfo = _pev && _pev.widgetAnnots && _pev.widgetAnnots.total > 0 ? _pev.widgetAnnots : null;
                               return (
                                 <details className="mt-1 mx-2 px-3 py-2 text-xs border border-emerald-100 rounded-lg bg-emerald-50/40">
-                                  <summary data-help-ignore="true" className="cursor-pointer font-bold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 rounded">🔎 {t('pdf_audit.selfcheck.title') || 'PDF/UA-1 self-check (exported bytes)'} — {_pass}/{_checks.length} {t('pdf_audit.selfcheck.pass') || 'rules pass'}{_fail ? ` · ${_fail} ${t('pdf_audit.selfcheck.failed') || 'failed'}` : ''}{_warn ? ` · ${_warn} ${t('pdf_audit.selfcheck.warn') || 'warn'}` : ''}</summary>
-                                  <p className="text-[11px] text-slate-600 italic mt-1 mb-2">{t('pdf_audit.selfcheck.note') || "AlloFlow's own PDF/UA-1 (ISO 14289-1) rules, re-parsed from the exported PDF bytes — a self-check, not certification. For an ISO verdict, validate in veraPDF or PAC 2024."}</p>
+                                  <summary data-help-ignore="true" className="cursor-pointer font-bold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 rounded">🔎 {_isUa2Self ? 'PDF/UA-2 self-check (exported bytes)' : (t('pdf_audit.selfcheck.title') || 'PDF/UA-1 self-check (exported bytes)')} — {_pass}/{_checks.length} {t('pdf_audit.selfcheck.pass') || 'rules pass'}{_fail ? ` · ${_fail} ${t('pdf_audit.selfcheck.failed') || 'failed'}` : ''}{_warn ? ` · ${_warn} ${t('pdf_audit.selfcheck.warn') || 'warn'}` : ''}</summary>
+                                  <p className="text-[11px] text-slate-600 italic mt-1 mb-2">{_isUa2Self ? "AlloFlow's own PDF/UA-2 (ISO 14289-2) rules, re-parsed from the exported PDF bytes — a self-check, not certification. For an ISO verdict, validate in veraPDF." : (t('pdf_audit.selfcheck.note') || "AlloFlow's own PDF/UA-1 (ISO 14289-1) rules, re-parsed from the exported PDF bytes — a self-check, not certification. For an ISO verdict, validate in veraPDF or PAC 2024.")}</p>
+                                  {(_isUa2Self || _mmlAfCount > 0 || _waInfo) && (
+                                    <div className="flex flex-wrap gap-1.5 mb-2 text-[10px]">
+                                      {_isUa2Self && _u2Info && (
+                                        <span className={'px-2 py-0.5 rounded font-medium ' + (_u2Info.hasPdf2SsnNamespace && _u2Info.rootDocumentHasPdf2Namespace ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')}>
+                                          PDF 2.0 NS: {_u2Info.hasPdf2SsnNamespace && _u2Info.rootDocumentHasPdf2Namespace ? 'OK' : 'Missing'}
+                                        </span>
+                                      )}
+                                      {_isUa2Self && _u2Info && (
+                                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-medium">
+                                          /SD: {_u2Info.outlineItemsWithSd}/{_u2Info.outlineItemsTotal} outlines · {_u2Info.internalLinksWithSd}/{_u2Info.internalLinksTotal} links
+                                        </span>
+                                      )}
+                                      {_mmlAfCount > 0 && (
+                                        <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-medium">
+                                          MathML /AF: {_mmlAfCount}
+                                        </span>
+                                      )}
+                                      {_waInfo && (
+                                        <span className={'px-2 py-0.5 rounded font-medium ' + (_waInfo.withTu === _waInfo.total && _waInfo.withStructParent === _waInfo.total ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')}>
+                                          Form widgets: {_waInfo.withTu}/{_waInfo.total} /TU · {_waInfo.withStructParent}/{_waInfo.total} tagged
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
                                   <ul className="space-y-1">
                                     {_checks.map((c, i) => (
                                       <li key={i} className="flex items-start gap-1.5 leading-snug">
@@ -12238,7 +12299,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     const _manualRun = _beginVeraPdfValidation(_manualArtifact, _manualSourceHtml);
                                     setVeraPdfBusy(true); setVeraPdfResult(null);
                                     try {
-                                      const _vr = await runVeraPdfValidation(_manualRun.bytes);
+                                      const _manualProfile = (_manualValidation && _manualValidation.postExportValidator && _manualValidation.postExportValidator.uaClaim && _manualValidation.postExportValidator.uaClaim.pdfuaPart === 2) ? 'ua2' : _pdfUaProfile();
+                                      const _vr = await runVeraPdfValidation(_manualRun.bytes, _manualProfile);
                                       // Hash the exact buffer passed to the validator, then commit only if neither
                                       // the artifact, bound validation, HTML, nor a newer validation request changed.
                                       const _vbh = await _sha256OfBytes(_manualRun.bytes);
@@ -12260,24 +12322,38 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   className="font-bold text-indigo-700 hover:underline disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 rounded">
                                   {veraPdfBusy
                                     ? '⏳ ' + (t('pdf_audit.verapdf.running') || 'Validating with veraPDF… (first run downloads ~25 MB, ~15s)')
-                                    : '🔎 ' + (t('pdf_audit.verapdf.btn') || 'Independently validate with veraPDF (ISO 14289-1)')}
+                                    : '🔎 ' + (pdfUaPart === 2 ? 'Independently validate with veraPDF (ISO 14289-2 · PDF/UA-2)' : (t('pdf_audit.verapdf.btn') || 'Independently validate with veraPDF (ISO 14289-1)'))}
                                 </button>
                                 <label className="flex items-start gap-1.5 mt-1 text-[10px] text-slate-600 cursor-pointer" title={t('pdf_audit.verapdf.auto_toggle_title') || 'When on, AlloFlow opens + warms the veraPDF validator during Make Accessible and validates the tagged output automatically — no extra click. Turn off to validate only on demand.'}>
                                   <input type="checkbox" checked={pdfAutoVeraPdf} onChange={(e) => setPdfAutoVeraPdf(e.target.checked)} className="mt-0.5 rounded" aria-label={t('pdf_audit.verapdf.auto_toggle_aria') || 'Auto-validate with veraPDF after Make Accessible'} />
                                   <span>{t('pdf_audit.verapdf.auto_toggle') || 'Auto-validate with veraPDF after every Make Accessible (recommended)'}</span>
                                 </label>
+                                <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-700">
+                                  <label htmlFor="alloflow-pdfua-standard" className="font-semibold">Tagged PDF standard:</label>
+                                  <select
+                                    id="alloflow-pdfua-standard"
+                                    value={pdfUaPart}
+                                    onChange={(e) => setPdfUaPart(Number(e.target.value) === 2 ? 2 : 1)}
+                                    aria-label="Tagged PDF accessibility standard (PDF/UA-1 or PDF/UA-2)"
+                                    className="px-1.5 py-0.5 rounded border border-indigo-200 bg-white text-slate-800 text-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-700">
+                                    <option value={1}>PDF/UA-1 (ISO 14289-1 · default)</option>
+                                    <option value={2}>PDF/UA-2 (ISO 14289-2 · PDF 2.0 + MathML)</option>
+                                  </select>
+                                </div>
                                 {_currentVeraPdfResult && _currentVeraPdfResult.error && (
-                                  <p className="text-amber-700 mt-1">{t('pdf_audit.verapdf.unavailable') || 'veraPDF validation unavailable'} ({_currentVeraPdfResult.error}) — {t('pdf_audit.verapdf.fallback') || 'rely on the self-check above and verify in PAC 2024.'}</p>
+                                  <p className="text-amber-700 mt-1">{t('pdf_audit.verapdf.unavailable') || 'veraPDF validation unavailable'} ({_currentVeraPdfResult.error}) — {t('pdf_audit.verapdf.fallback') || 'rely on the self-check above and verify externally in PAC 2024.'}</p>
                                 )}
                                 {_currentVeraPdfResult && !_currentVeraPdfResult.error && (
                                   <div className="mt-1">
                                     <p className="font-bold">{_currentVeraPdfResult.compliant
-                                      ? '✅ ' + ((t("pdf_audit.verapdf.automated_checks_pass") || "No failures in veraPDF's automated PDF/UA-1 checks (some PDF/UA checks need a person)"))
+                                      ? '✅ ' + (_currentVeraPdfResult.profile === 'ua2'
+                                        ? "No failures in veraPDF's automated PDF/UA-2 checks (some PDF/UA checks need a person)"
+                                        : (t("pdf_audit.verapdf.automated_checks_pass") || "No failures in veraPDF's automated PDF/UA-1 checks (some PDF/UA checks need a person)"))
                                       : '❌ ' + ((_currentVeraPdfResult.failedRules ? _currentVeraPdfResult.failedRules.length : 0) + ' ' + (t('pdf_audit.verapdf.failed') || 'rule(s) failed (veraPDF)'))}</p>
                                     {_currentVeraPdfResult.failedRules && _currentVeraPdfResult.failedRules.length > 0 && (
                                       <ul className="space-y-1 mt-1">
                                         {_currentVeraPdfResult.failedRules.map((f, i) => (
-                                          <li key={i} className="text-red-700 leading-snug">{__t("pdf_audit.ui.iso_14289_1", "ISO 14289-1 §")}{f.clause} {__t("pdf_audit.ui.test", "(test")} {f.testNumber}): {f.message}{f.count > 1 ? ' ×' + f.count : ''}</li>
+                                          <li key={i} className="text-red-700 leading-snug">{_currentVeraPdfResult.profile === 'ua2' ? 'ISO 14289-2 §' : __t("pdf_audit.ui.iso_14289_1", "ISO 14289-1 §")}{f.clause} {__t("pdf_audit.ui.test", "(test")} {f.testNumber}): {f.message}{f.count > 1 ? ' ×' + f.count : ''}</li>
                                         ))}
                                       </ul>
                                     )}
@@ -12418,7 +12494,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       const _bytes = pendingPdfBase64 ? Uint8Array.from(atob(pendingPdfBase64.includes(',') ? pendingPdfBase64.split(',')[1] : pendingPdfBase64), c => c.charCodeAt(0)) : null;
                                       if (_bytes && createTaggedPdf) {
                                         const _tbm = pdfMetaOverride || {};
-                                        const _re = await createTaggedPdf(_bytes, _freshFixResult, { title: (_tbm.title && _tbm.title.trim()) || pdfFixResult.title || (pendingPdfFile?.name || 'document.pdf'), lang: (_tbm.lang && _tbm.lang.trim()) || 'en', author: (_tbm.author && _tbm.author.trim()) || undefined, subject: 'Restored via Tier B re-run' });
+                                        const _re = await createTaggedPdf(_bytes, _freshFixResult, { title: (_tbm.title && _tbm.title.trim()) || pdfFixResult.title || (pendingPdfFile?.name || 'document.pdf'), lang: (_tbm.lang && _tbm.lang.trim()) || 'en', author: (_tbm.author && _tbm.author.trim()) || undefined, subject: 'Restored via Tier B re-run', ..._pdfUaOpt() });
                                         const afterTd = _re && _re.roundTrip && _re.roundTrip.textDiff;
                                         const afterResidual = afterTd && typeof afterTd.residualMissingCount === 'number' ? afterTd.residualMissingCount : null;
                                         // These are NEW bytes (the restored content was re-tagged) that veraPDF never validated.
@@ -13612,7 +13688,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!_requireFreshCompanion(pdfFixResult._translation, 'This translation')) return;
                                 let _translatedReaderHtml;
                                 try { _translatedReaderHtml = _viewSanitizeMarkupForExport(pdfFixResult._translation.html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The translated HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
-                                const blob = new Blob([_wrapAsReaderApp(_translatedReaderHtml)], { type: 'text/html' });
+                                const blob = new Blob([_wrapAsReaderApp(_translatedReaderHtml)], { type: 'text/html;charset=utf-8' });
                                 safeDownloadBlob(blob, (pendingPdfFile?.name || 'document').replace(/\.(pdf|docx|pptx)$/i, '') + '-' + (pdfFixResult._translation.langCode || 'translated') + '.html');
                                 addToast('🌐 ' + (t('toasts.translated_html_dl') || 'Translated HTML downloaded.'), 'success');
                               }} className="px-3 py-2 bg-sky-100 border border-sky-300 text-sky-800 rounded-xl font-bold text-xs hover:bg-sky-200">
@@ -13708,7 +13784,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!_requireFreshCompanion(pdfFixResult._plainLanguage, 'This plain-language version')) return;
                                 let _plainReaderHtml;
                                 try { _plainReaderHtml = _viewSanitizeMarkupForExport(pdfFixResult._plainLanguage.html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The plain-language HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
-                                const blob = new Blob([_wrapAsReaderApp(_plainReaderHtml)], { type: 'text/html' });
+                                const blob = new Blob([_wrapAsReaderApp(_plainReaderHtml)], { type: 'text/html;charset=utf-8' });
                                 safeDownloadBlob(blob, (pendingPdfFile?.name || 'document').replace(/\.(pdf|docx|pptx)$/i, '') + '-plain-language.html');
                                 addToast('🪶 ' + (t('toasts.plain_html_dl') || 'Plain-language HTML downloaded.'), 'success');
                               }} className="px-3 py-2 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-xl font-bold text-xs hover:bg-emerald-200">
@@ -17332,7 +17408,7 @@ Return ONLY the plain-language summary.`, false));
                           const _dm = { title: (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, ''), lang: _deriveDocMeta(pdfFixResult?.accessibleHtml, pendingPdfFile?.name).lang };
                           let outBytes = fielded.bytes, tagNote = '';
                           try {
-                            const tagged = await createTaggedPdf(fielded.bytes, pdfFixResult, _dm);
+                            const tagged = await createTaggedPdf(fielded.bytes, pdfFixResult, { ..._dm, ..._pdfUaOpt() });
                             const tBytes = tagged && tagged.bytes ? tagged.bytes : tagged;
                             const _fillableVerdict = _alloTaggedPdfDeliveryVerdict(tagged);
                             if (tBytes && _fillableVerdict.ok) {

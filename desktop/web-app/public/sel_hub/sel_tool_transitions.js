@@ -56,7 +56,7 @@
     return !!(e && (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || (e.nativeEvent && e.nativeEvent.keyCode === 229)));
   }
 
-  var LOCAL_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|suicidal|hurt\s+myself|cut\s+myself|self[\s-]?harm|overdose)\b/i;
+  var LOCAL_CRISIS_RE = /\b(?:kill\s+myself|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|suicidal|hurt\s+myself|cut\s+myself|self[\s-]?harm|overdose|my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me|being\s+(?:abused|beaten|molested|hurt)\s+at\s+home|not\s+safe\s+at\s+home|hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time)|touched\s+me\s+(?:inappropriately|badly|where)|afraid\s+to\s+go\s+home|sexually\s+abused?|shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
 
   function trUid() {
     return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
@@ -183,7 +183,7 @@
       var a11yClick = ctx.a11yClick;
       var celebrate = ctx.celebrate;
       var callGemini = ctx.callGemini;
-      var _trAiOn = ctx.aiAvailable !== false && (function (fn) { if (typeof window.__alloAiUsable === 'function') { try { return !!window.__alloAiUsable('text', fn); } catch (_) { return false; } } return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true; })(callGemini);
+      var _trAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false; if (typeof window !== 'undefined') { if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return !!window.SelHub.isAiUsable('text', fn); if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false; var qm = window.__alloQrStudentMode; if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false; var mp = window.ALLOFLOW_MANAGED_AI_POLICY; if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false; var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy); if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false; if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false; } return true; } catch (_) { return false; } })(callGemini);
       var onSafetyFlag = ctx.onSafetyFlag || null;
       var band = typeof ctx.gradeBand === 'string' && ctx.gradeBand ? ctx.gradeBand : 'elementary';
       var aliveRef = typeof React.useRef === 'function' ? React.useRef(true) : { current: true };
@@ -933,7 +933,7 @@
             'A one-page artifact you can bring to a counselor, school psychologist, case manager, family member, or new teacher. Names what is changing, where you are in the change curve, what is holding you steady, and your next steps.'
           ),
           h('div', { className: 'no-print', style: { marginBottom: 14, textAlign: 'center' } },
-            h('button', { type: 'button', onClick: function() { try { window.print(); } catch (e) {} }, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: BTN_BD, cursor: 'pointer', background: _trCHC ? '#000000' : 'linear-gradient(135deg, #0369a1, #075985)', color: BTN_FG, fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF')
+            h('button', { type: 'button', onClick: function() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: BTN_BD, cursor: 'pointer', background: _trCHC ? '#000000' : 'linear-gradient(135deg, #0369a1, #075985)', color: BTN_FG, fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF')
           ),
           h('style', null,
             '@media print { body * { visibility: hidden !important; } ' +

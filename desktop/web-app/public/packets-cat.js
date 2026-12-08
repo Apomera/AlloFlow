@@ -6,7 +6,7 @@
 
   var api = window.AlloPacketCat;
   var POOL_INDEX_URL = 'packets_cat_pools/index.json';
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (id) { return (typeof document !== 'undefined' && document) ? document.getElementById(id) : null; };
   var el = function (tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -566,6 +566,7 @@
 
   function setPoolReady(pool, noteText) {
     loadedPool = pool;
+    if (typeof document === 'undefined' || !document) return;
     var ok = !!(pool && Array.isArray(pool.items) && pool.items.length >= 16);
     if ($('cat-begin')) $('cat-begin').disabled = !ok;
     if ($('cat-save-offline')) $('cat-save-offline').disabled = !ok;

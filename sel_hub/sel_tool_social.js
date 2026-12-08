@@ -1515,7 +1515,7 @@ window.SelHub = window.SelHub || {
   }
   function _socCrisisKey(profileId) { return 'allo_soc_crisis_v1:' + String(profileId || 'default'); }
   function _socReadCrisisRecords(profileId) {
-    var parsed = _socSafeJsonParse(_socStoreGet('localStorage', _socCrisisKey(profileId)));
+    var parsed = _socSafeJsonParse(_socStoreGet('sessionStorage', _socCrisisKey(profileId)));
     return Array.isArray(parsed) ? parsed.filter(function(r) { return r && typeof r === 'object'; }).slice(-50) : [];
   }
   function _socPersistCrisis(profileId, rawText, screen) {
@@ -1525,7 +1525,7 @@ window.SelHub = window.SelHub || {
     var recs = _socReadCrisisRecords(profileId);
     for (var i = 0; i < recs.length; i++) { if (recs[i].h === hVal) return; }
     recs.push({ ts: Date.now(), h: hVal, layer: String((screen && screen.layer) || 'L4'), category: String((screen && screen.category) || 'crisis_social') });
-    _socStoreSet('localStorage', _socCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
+    _socStoreSet('sessionStorage', _socCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
   }
   function _socHasPersistedCrisis(profileId, rawText) {
     var norm = _SOC_ENGINE.normalizeCrisisText(rawText);

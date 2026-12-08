@@ -419,11 +419,15 @@ function StudentSaveAdventurePanel({
   };
   const isPanelTtsProviderOff = () => {
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const rawCfg = window.localStorage.getItem('alloflow_ai_config');
-        if (rawCfg) {
-          const parsedCfg = JSON.parse(rawCfg);
-          if (parsedCfg && parsedCfg.ttsProvider === 'off') return true;
+      if (typeof window !== 'undefined') {
+        if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
+        if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
+        if (window.localStorage) {
+          const rawCfg = window.localStorage.getItem('alloflow_ai_config');
+          if (rawCfg) {
+            const parsedCfg = JSON.parse(rawCfg, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
+            if (parsedCfg && parsedCfg.ttsProvider === 'off') return true;
+          }
         }
       }
     } catch (_) {}
@@ -461,7 +465,8 @@ function StudentSaveAdventurePanel({
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const utter = new window.SpeechSynthesisUtterance(spoken);
-        utter.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en-US';
+        const rawPanelLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en-US').trim();
+        utter.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawPanelLang) ? rawPanelLang : 'en-US';
         utter.rate = effectiveRate;
         if (typeof window.__alloVoiceVolume === 'number' && Number.isFinite(window.__alloVoiceVolume)) {
           utter.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
@@ -524,7 +529,7 @@ function StudentSaveAdventurePanel({
             <Save size={20} />
           </div>
           <div>
-            <h4 id={saveTitleId} className={cx('font-bold text-sm', styles.saveTitle)}>{tr('student.save_banner_title', 'Save your work')}</h4>
+            <h4 id={saveTitleId} aria-level={2} className={cx('font-bold text-sm', styles.saveTitle)}>{tr('student.save_banner_title', 'Save your work')}</h4>
             <p className={cx('text-xs', styles.saveText)}>{bt(tr('student.save_banner_desc', 'Save a copy to your device or submit when ready.'))}</p>
             {hasSaveableWork === false && (
               <p data-student-save-empty-hint="true" className={cx('text-xs mt-1 font-medium', styles.muted)}>

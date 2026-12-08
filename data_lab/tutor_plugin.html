@@ -442,11 +442,14 @@
       if (window.location && window.location.origin && o === window.location.origin) return true;
       var u = new URL(o);
       var host = (u.hostname || '').toLowerCase();
-      if ((u.protocol === 'http:' || u.protocol === 'https:') && /^(localhost|127\.0\.0\.1|\[::1\]|data-lab\.test)$/.test(host)) return true;
+      if ((u.protocol === 'http:' || u.protocol === 'https:') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host)) return true;
       if (u.protocol !== 'https:') return false;
+      if (/\.usercontent\.goog$/.test(host) || /\.googleusercontent\.com$/.test(host) || /\.idx\.google(?:\.com)?$/.test(host)) {
+        var declared = window.location && window.location.search && typeof URLSearchParams === 'function' ? new URLSearchParams(window.location.search).get('host') : '';
+        return !!declared && o === declared;
+      }
       return host === 'alloflow-cdn.pages.dev' || /\.alloflow-cdn\.pages\.dev$/.test(host) ||
-             host === 'alloflow.org' || /\.alloflow\.org$/.test(host) ||
-             /\.usercontent\.goog$/.test(host);
+             host === 'alloflow.org' || /\.alloflow\.org$/.test(host);
     } catch (_) { return false; }
   }
   var verifiedTopOrigin = '';

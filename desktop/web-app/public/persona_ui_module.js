@@ -35,13 +35,23 @@ var Sparkles = _lazyIcon('Sparkles');
 var Trash2 = _lazyIcon('Trash2');
 var _personaStepIdSeq = 0;
 var _personaUiAiUsable = function (kind) {
-  if (typeof window === 'undefined') return false;
-  if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true) return false;
-  if (window.callGemini && window.callGemini._alloQrBlocked === true) return false;
-  if (kind === 'images' && window.callImagen && window.callImagen._alloQrBlocked === true) return false;
-  if (typeof window.__alloAiUsable === 'function') return Boolean(window.__alloAiUsable(kind));
-  if (kind === 'images') return typeof window.callImagen === 'function' && !window.callImagen._alloQrBlocked;
-  return typeof window.callGemini === 'function' && !window.callGemini._alloQrBlocked;
+  try {
+    if (typeof window === 'undefined') return false;
+    if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+    var qm = window.__alloQrStudentMode;
+    if (qm === true || qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false)) return false;
+    var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || Array.isArray(mp.connections) && mp.connections.length === 0)) return false;
+    var sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+    if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || typeof sp.isAiHidden === 'function' && sp.isAiHidden() || typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind || 'text'))) return false;
+    if (window.callGemini && window.callGemini._alloQrBlocked === true) return false;
+    if (kind === 'images' && window.callImagen && window.callImagen._alloQrBlocked === true) return false;
+    if (typeof window.__alloAiUsable === 'function') return Boolean(window.__alloAiUsable(kind));
+    if (kind === 'images') return typeof window.callImagen === 'function' && !window.callImagen._alloQrBlocked;
+    return typeof window.callGemini === 'function' && !window.callGemini._alloQrBlocked;
+  } catch (_) {
+    return false;
+  }
 };
 var _usePersonaAiConfigTick = function () {
   var st = useState(0);

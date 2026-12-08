@@ -1599,6 +1599,8 @@
       activeTileIdx = 0;
       remember();
       drawFolderEditor();
+      var focusEl = ($('remove-folder') && !$('remove-folder').disabled) ? $('remove-folder') : $('add-folder');
+      if (focusEl && typeof focusEl.focus === 'function') { try { focusEl.focus(); } catch (_) {} }
     });
 
     // Step 2 tile controls
@@ -1747,6 +1749,8 @@
       activeTileIdx--;
       remember();
       drawFolderEditor();
+      var focusEl = ($('t-move-up') && !$('t-move-up').disabled) ? $('t-move-up') : $('t-move-down');
+      if (focusEl && typeof focusEl.focus === 'function') { try { focusEl.focus(); } catch (_) {} }
     });
     if ($('t-move-down')) $('t-move-down').addEventListener('click', function () {
       var f = currentFolder();
@@ -1757,6 +1761,8 @@
       activeTileIdx++;
       remember();
       drawFolderEditor();
+      var focusEl = ($('t-move-down') && !$('t-move-down').disabled) ? $('t-move-down') : $('t-move-up');
+      if (focusEl && typeof focusEl.focus === 'function') { try { focusEl.focus(); } catch (_) {} }
     });
     if ($('t-delete')) $('t-delete').addEventListener('click', function () {
       var f = currentFolder();
@@ -1767,6 +1773,8 @@
       activeTileIdx = Math.max(0, activeTileIdx - 1);
       remember();
       drawFolderEditor();
+      var focusEl = ($('t-delete') && !$('t-delete').disabled) ? $('t-delete') : ($('t-label') || $('add-tile'));
+      if (focusEl && typeof focusEl.focus === 'function') { try { focusEl.focus(); } catch (_) {} }
     });
 
     if ($('apply-bulk')) $('apply-bulk').addEventListener('click', function () {

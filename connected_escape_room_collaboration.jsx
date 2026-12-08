@@ -8,7 +8,7 @@ const tr = (t, key, fallback, params = {}) => {
 // AI text uses the Assess view's light markdown when it is loaded; plain text otherwise.
 const cerMd = () => (window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown) || { inline: v => v == null ? '' : String(v), block: v => v == null ? '' : String(v), plain: v => v == null ? '' : String(v) };
 function loadRoomWorkspace(room, storageKey) {
-  try { const saved = storageKey && sessionStorage.getItem(storageKey); if (saved && saved.length < 10000) return engine.restoreWorkspace(room, JSON.parse(saved)); } catch (_) {}
+  try { const saved = storageKey && sessionStorage.getItem(storageKey); if (saved && saved.length < 10000) return engine.restoreWorkspace(room, JSON.parse(saved, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)); } catch (_) {}
   return engine.restoreWorkspace(room, null);
 }
 export function useRoomWorkspace(room, storageKey) {

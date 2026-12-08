@@ -43,7 +43,7 @@
         if (Array.isArray(enhanced) && enhanced.length) return enhanced.map(function (sentence) { return cleanText(sentence, 800); }).filter(Boolean);
       } catch (_) {}
     }
-    return (text.match(/[^.!?\n]+(?:[.!?]+|$)/g) || [text]).map(function (sentence) { return cleanText(sentence, 800); }).filter(Boolean);
+    return (text.match(/[^.!?。！？؟\n]+(?:[.!?。！？؟]+|$)/g) || [text]).map(function (sentence) { return cleanText(sentence, 800); }).filter(Boolean);
   }
 
   function frequency(items) {

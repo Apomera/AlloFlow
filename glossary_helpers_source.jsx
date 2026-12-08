@@ -261,10 +261,37 @@ const applyAIConfig = (config, deps) => {
 
 const _ghSanitizeUntrusted = (v, maxLen = 800) => String(v == null ? '' : v)
   .replace(/[\u0000-\u001F\u007F]/g, ' ')
-  .replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '')
+  .replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '')
   .replace(/\s+/g, ' ')
   .trim()
   .slice(0, maxLen);
+
+const _ghAiUsable = (kind, fn) => {
+  try {
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      const qr = window.__alloQrStudentMode;
+      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object') {
+        if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return false;
+        if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+        if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return false;
+        if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+      }
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp != null) {
+        if (typeof mp !== 'object' || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off' || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+        if ((kind || 'text') !== 'text') return false;
+      }
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
 
 const handleGenerateTermEtymology = async (index, term, deps) => {
   const safeDeps = (deps && typeof deps === 'object') ? deps : {};
@@ -274,14 +301,7 @@ const handleGenerateTermEtymology = async (index, term, deps) => {
   const safeT = typeof t === 'function' ? t : () => '';
   try { if (typeof window !== 'undefined' && window._DEBUG_GLOSSARY) console.log("[GlossaryHelpers] handleGenerateTermEtymology fired"); } catch(_) {}
     if (!generatedContent || generatedContent.type !== 'glossary') return;
-    if (typeof callGemini !== 'function' || callGemini._alloQrBlocked || (typeof window !== 'undefined' && (
-      window.__alloStudentAiDisabled === true ||
-      window.__alloAiSecretsLocked === true ||
-      window.__alloQrStudentMode === true ||
-      window._alloQrBlocked === true ||
-      (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false) ||
-      (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', callGemini))
-    ))) return;
+    if (!_ghAiUsable('text', callGemini)) return;
     const task = beginGlossaryTask(safeDeps, index, ['term', 'def', 'etymology', 'roots', 'etymologyByLang'], 'etymology');
     if (!task) return;
     task.busy(setIsGeneratingEtymology, true);
@@ -535,14 +555,7 @@ const handleGenerateTermExampleSentence = async (index, term, deps) => {
   const safeToast = typeof addToast === 'function' ? addToast : () => {};
   const safeT = typeof t === 'function' ? t : () => '';
     if (!generatedContent || generatedContent.type !== 'glossary') return;
-    if (typeof callGemini !== 'function' || callGemini._alloQrBlocked || (typeof window !== 'undefined' && (
-      window.__alloStudentAiDisabled === true ||
-      window.__alloAiSecretsLocked === true ||
-      window.__alloQrStudentMode === true ||
-      window._alloQrBlocked === true ||
-      (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false) ||
-      (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', callGemini))
-    ))) return;
+    if (!_ghAiUsable('text', callGemini)) return;
     const task = beginGlossaryTask(safeDeps, index, ['term', 'def', 'example'], 'exampleSentence');
     if (!task) return;
     task.busy(setIsGeneratingExampleSentence, true);

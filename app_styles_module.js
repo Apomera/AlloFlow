@@ -1212,7 +1212,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(.bg-slate-100, .bg-gray-100, .bg-stone-100, .bg-indigo-100, .bg-blue-100, .bg-sky-100, .bg-cyan-100, .bg-teal-100, .bg-green-100, .bg-emerald-100, .bg-lime-100, .bg-yellow-100, .bg-amber-100, .bg-orange-100, .bg-red-100, .bg-rose-100, .bg-pink-100, .bg-fuchsia-100, .bg-purple-100, .bg-violet-100) {
             background-color: var(--allo-rt-surface-muted) !important;
         }
-        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where([role="dialog"], dialog[open], .allo-popover-solid, [role="menu"], [role="listbox"], details) {
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where([role="dialog"]:not([data-immersive-reader="true"]), dialog[open]:not([data-immersive-reader="true"]), .allo-popover-solid, [role="menu"], [role="listbox"], details) {
             background-color: var(--allo-rt-surface-raised) !important;
             color: var(--allo-rt-fg) !important;
             border-color: var(--allo-rt-border) !important;
@@ -1237,7 +1237,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             background-color: var(--allo-rt-control) !important;
             color: var(--allo-rt-fg) !important;
         }
-        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]) {
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage) {
             background-image: none !important;
             background-color: var(--allo-rt-control) !important;
             color: var(--allo-rt-fg) !important;
@@ -1245,16 +1245,16 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             box-shadow: none !important;
         }
         [data-reading-theme="highContrast"] { --allo-rt-hover-ink: #000000; }
-        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):hover:not(:disabled) {
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage):hover:not(:disabled) {
             background-color: var(--allo-rt-surface-hover) !important;
             color: var(--allo-rt-hover-ink, var(--allo-rt-fg)) !important;
         }
         /* A yellow hover surface needs dark ink, including nested labels and icons. */
-        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):hover:not(:disabled) :where(*) {
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage):hover:not(:disabled) :where(*) {
             color: inherit !important;
         }
-        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"])[aria-pressed="true"],
-        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"])[aria-checked="true"] {
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage)[aria-pressed="true"],
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage)[aria-checked="true"] {
             background-color: var(--allo-rt-hl) !important;
             color: var(--allo-rt-fg) !important;
             border-color: var(--allo-rt-border) !important;
@@ -1567,26 +1567,26 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             /* Content actions use the reading palette even when contrast mode's
                global button rule is active. The visible border preserves meaning
                without relying on a saturated fill that may clash with the tint. */
-            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]) {
+            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage) {
                 background-image: none !important;
                 background-color: var(--allo-rt-control) !important;
                 color: var(--allo-rt-fg) !important;
                 border-color: var(--allo-rt-border) !important;
                 box-shadow: none !important;
             }
-            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):hover:not(:disabled) {
+            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage):hover:not(:disabled) {
                 background-color: var(--allo-rt-surface-hover) !important;
                 color: var(--allo-rt-hover-ink, var(--allo-rt-fg)) !important;
             }
-            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):hover:not(:disabled) :where(*) {
+            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage):hover:not(:disabled) :where(*) {
                 color: inherit !important;
             }
-            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):is([aria-pressed="true"], [aria-checked="true"], [aria-current="true"], [aria-current="page"]) {
+            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage):is([aria-pressed="true"], [aria-checked="true"], [aria-current="true"], [aria-current="page"]) {
                 background-color: var(--allo-rt-hl) !important;
                 color: var(--allo-rt-fg) !important;
                 border-color: var(--allo-rt-border) !important;
             }
-            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme="highContrast"] :where(button, [role="button"]):is(:hover:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [aria-current="true"], [aria-current="page"]) {
+            :is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme="highContrast"] :where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage):is(:hover:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [aria-current="true"], [aria-current="page"]) {
                 background-color: #ffff00 !important;
                 color: #000000 !important;
             }
@@ -1761,12 +1761,12 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             }
             /* The word-help card is a non-modal dialog; without it here, the white
                dialog rule above left dark-theme text on white (1.05:1). */
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([role="dialog"][aria-modal="true"], [data-word-help-card]) {
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([role="dialog"][aria-modal="true"]:not([data-immersive-reader="true"]), [data-word-help-card]) {
                 background-color: var(--adapted-surface) !important;
                 color: var(--adapted-ink) !important;
                 border-color: var(--allo-rt-border, #64748b) !important;
             }
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([role="dialog"][aria-modal="true"], [data-word-help-card]) :where(div, span, p, section)[class*="bg-"] {
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([role="dialog"][aria-modal="true"]:not([data-immersive-reader="true"]), [data-word-help-card]) :where(div, span, p, section)[class*="bg-"] {
                 background-color: var(--allo-rt-surface-muted, var(--adapted-surface)) !important;
                 color: var(--adapted-ink) !important;
             }

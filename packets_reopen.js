@@ -96,6 +96,7 @@
     var plain = s.replace(/&#x([0-9a-f]+);?/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
       .replace(/&#(\d+);?/g, function (_, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
       .replace(/&(colon|newline|tab);/gi, function (_, name) { return name.toLowerCase() === 'colon' ? ':' : ''; });
+    if (plain.indexOf('\\') >= 0 || /<!(?:doctype|entity)/i.test(plain) || /<\?(?!xml\s)/i.test(plain)) return false;
     var packed = plain.replace(/[\x00-\x20]+/g, '');
     var bare = function (value) { return String(value || '').replace(/[\x00-\x20]+/g, ''); };
     if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignObject|iframe|embed|object|audio|video|animate\w*|set|handler|listener)\b/i.test(plain)) return false;
@@ -307,6 +308,11 @@
       var hp = lesson.helpPlan;
       var lad = hp.ladder === 'short' || hp.ladder === 'none' || hp.ladder === 'full' ? hp.ladder : (hp.mode === 'check' ? 'none' : 'full');
       out.helpPlan = { mode: hp.mode, before: hp.before === true, afterMiss: hp.afterMiss === true, afterItem: hp.afterItem === true, ladder: lad };
+      if (hp.mode === 'dynamic' && hp.format === 'sandwich') out.helpPlan.format = 'sandwich';
+    }
+    if (isObject(lesson.teach) && isObject(lesson.teach.l1Bridge) && typeof lesson.teach.l1Bridge.lang === 'string') {
+      var brLang = lesson.teach.l1Bridge.lang.trim().toLowerCase().replace(/_/g, '-').split('-')[0];
+      if (/^[a-z]{2,8}$/.test(brLang)) out.l1Bridge = { lang: brLang };
     }
     if (typeof lesson.phase === 'string') {
       var ph = lesson.phase.replace(/\s+/g, ' ').trim().slice(0, 60);

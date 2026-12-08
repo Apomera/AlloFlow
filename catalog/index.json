@@ -1,7 +1,203 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T00:10:19.946Z",
+  "generated_at": "2026-12-07T09:30:56.590Z",
   "entries": [
+    {
+      "slug": "shapes_sorting_size_grade_k",
+      "title": "2D & 3D Shapes, Sorting & Comparing Size — Illustrated Edition",
+      "subject": "Math",
+      "grade_level": "K",
+      "tags": [
+        "shapes-sorting-size-grade-k",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-07T03:45:00.000Z",
+      "path": "allopacks/current/shapes_sorting_size_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.MATH.CONTENT.K.G.A.2",
+          "description": "correctly name shapes regardless of their orientations or overall size"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.K.G.A.3",
+          "description": "identify shapes as two-dimensional flat or three-dimensional solid"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.K.G.B.4",
+          "description": "analyze and compare two- and three-dimensional shapes using informal language to describe their similarities, differences, and parts"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.K.MD.A.2",
+          "description": "directly compare two objects with a measurable attribute in common to see which has more of or less of the attribute"
+        },
+        {
+          "code": "CCSS.MATH.CONTENT.K.MD.B.3",
+          "description": "classify objects into given categories and count the numbers of objects in each category"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/Math/Content/K/G/",
+          "title": "Common Core State Standards: Kindergarten Geometry (K.G.A.2, K.G.A.3, K.G.B.4)"
+        },
+        {
+          "url": "https://www.thecorestandards.org/Math/Content/K/MD/",
+          "title": "Common Core State Standards: Kindergarten Measurement & Data (K.MD.A.2, K.MD.B.3)"
+        }
+      ],
+      "created_at": "2026-12-07T03:45:00.000Z",
+      "updated_at": null,
+      "share_slug": "shapes-sorting-size-grade-k"
+    },
+    {
+      "slug": "acids_bases_buffers_titration_grade10_12",
+      "title": "Acids, Bases, Buffers & Titration Curves — Illustrated Edition",
+      "subject": "Science",
+      "grade_level": "10-12",
+      "tags": [
+        "acids-bases-buffers-titration",
+        "ngss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-07T04:05:00.000Z",
+      "path": "allopacks/current/acids_bases_buffers_titration_grade10_12.allopack.json",
+      "standards": [
+        {
+          "code": "NGSS HS-PS1-6",
+          "description": "refine the design of a chemical system by specifying a change in conditions that would produce increased amounts of products at equilibrium"
+        },
+        {
+          "code": "NGSS HS-PS1-7",
+          "description": "use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction"
+        },
+        {
+          "code": "AP Chemistry Unit 8",
+          "description": "Acids and Bases: pH/pOH, strong vs. weak equilibria, titration curves, indicators, buffers, and Henderson-Hasselbalch"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/books/chemistry-2e/pages/14-introduction",
+          "title": "OpenStax Chemistry 2e — Chapter 14: Acid-Base Equilibria (CC BY 4.0)"
+        },
+        {
+          "url": "https://www.nextgenscience.org/pe/hs-ps1-6-matter-and-its-interactions",
+          "title": "NGSS High School Physical Science: HS-PS1-6 & HS-PS1-7 (Chemical Equilibria & Conservation)"
+        },
+        {
+          "url": "https://alloflow.dev/titration-lab",
+          "title": "AlloFlow Interactive Titration Lab (Exact Aqueous pH & Buffer Capacity Simulator)"
+        }
+      ],
+      "created_at": "2026-12-07T04:05:00.000Z",
+      "updated_at": null,
+      "share_slug": "acids-bases-buffers-titration-grade10-12"
+    },
     {
       "slug": "ai_literacy_verification_grade7_12",
       "title": "AI Literacy, Verification & Lateral Reading — Illustrated Edition",
@@ -3863,6 +4059,102 @@
       "share_slug": "fractions-number-line-grade4"
     },
     {
+      "slug": "gas_laws_kinetics_equilibrium_grade10_12",
+      "title": "Gas Laws, Collision Kinetics & Chemical Equilibrium — Illustrated Edition",
+      "subject": "Science",
+      "grade_level": "10-12",
+      "tags": [
+        "gas-laws-kinetics-equilibrium",
+        "ngss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-07T04:10:00.000Z",
+      "path": "allopacks/current/gas_laws_kinetics_equilibrium_grade10_12.allopack.json",
+      "standards": [
+        {
+          "code": "NGSS HS-PS1-5",
+          "description": "apply scientific principles and evidence to explain the effects of changing temperature or concentration on reaction rate"
+        },
+        {
+          "code": "NGSS HS-PS1-6",
+          "description": "refine the design of a chemical system by specifying a change in conditions to increase products at equilibrium"
+        },
+        {
+          "code": "AP Chemistry Units 3, 5 & 7",
+          "description": "Ideal Gas Law, Kinetic Molecular Theory, Maxwell-Boltzmann Distributions, Collision Theory, Activation Energy & Catalysts, Dynamic Equilibrium, Q vs. K, and Le Chatelier’s Principle"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/books/chemistry-2e/pages/9-introduction",
+          "title": "OpenStax Chemistry 2e — Chapters 9, 12 & 13: Gases, Kinetics, and Equilibrium (CC BY 4.0)"
+        },
+        {
+          "url": "https://www.nextgenscience.org/pe/hs-ps1-5-matter-and-its-interactions",
+          "title": "NGSS High School Physical Science: HS-PS1-5 & HS-PS1-6 (Reaction Rates & Chemical Equilibrium)"
+        },
+        {
+          "url": "https://alloflow.dev/particle-lab3d",
+          "title": "AlloFlow Interactive Particle Lab 3D (Kinetic Molecular Theory, Gas Laws & Collision Kinetics)"
+        }
+      ],
+      "created_at": "2026-12-07T04:10:00.000Z",
+      "updated_at": null,
+      "share_slug": "gas-laws-kinetics-equilibrium-grade10-12"
+    },
+    {
       "slug": "sel_healthy_boundaries_conflict_grade9_12",
       "title": "Healthy Boundaries, Peer Pressure & Conflict Resolution — Illustrated Edition",
       "subject": "SEL / Character",
@@ -4598,6 +4890,98 @@
       "created_at": "2026-07-21T10:00:00.000Z",
       "updated_at": null,
       "share_slug": "main-idea-grade4"
+    },
+    {
+      "slug": "maps_globes_places_grade_k",
+      "title": "Maps, Globes & Where We Live — Illustrated Edition",
+      "subject": "Social Studies",
+      "grade_level": "K",
+      "tags": [
+        "maps-globes-places-grade-k",
+        "c3",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-07T03:48:00.000Z",
+      "path": "allopacks/current/maps_globes_places_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "NCSS C3 D2.Geo.1.K-2",
+          "description": "construct maps, graphs, and other representations of familiar places"
+        },
+        {
+          "code": "NCSS C3 D2.Geo.2.K-2",
+          "description": "use maps, graphs, photographs, and other representations to describe places and the relationships and interactions that shape them"
+        },
+        {
+          "code": "NCSS C3 D2.Geo.3.K-2",
+          "description": "use maps, globes, and other simple geographic models to identify cultural and environmental characteristics of places"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.socialstudies.org/standards/c3",
+          "title": "NCSS C3 Framework: Kindergarten–Grade 2 Geography (D2.Geo.1, D2.Geo.2, D2.Geo.3.K-2)"
+        },
+        {
+          "url": "https://education.nationalgeographic.org/resource/map-skills-elementary-students/",
+          "title": "National Geographic Education: Map Skills for Elementary Students (Kindergarten)"
+        }
+      ],
+      "created_at": "2026-12-07T03:48:00.000Z",
+      "updated_at": null,
+      "share_slug": "maps-globes-places-grade-k"
     },
     {
       "slug": "moon_phases_grade6",
@@ -6028,6 +6412,106 @@
       "share_slug": "rhetorical-analysis-grade9-10"
     },
     {
+      "slug": "right_triangle_trigonometry_grade9_11",
+      "title": "Right-Triangle Trigonometry, Similarity & the Unit Circle — Illustrated Edition",
+      "subject": "Math",
+      "grade_level": "9-11",
+      "tags": [
+        "right-triangle-trigonometry",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-07T04:25:00.000Z",
+      "path": "allopacks/current/right_triangle_trigonometry_grade9_11.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.MATH.HSG.SRT.C.6",
+          "description": "understand that by similarity, side ratios in right triangles are properties of the angles in the triangle, leading to definitions of trigonometric ratios"
+        },
+        {
+          "code": "CCSS.MATH.HSG.SRT.C.7",
+          "description": "explain and use the relationship between the sine and cosine of complementary angles"
+        },
+        {
+          "code": "CCSS.MATH.HSG.SRT.C.8",
+          "description": "use trigonometric ratios and the Pythagorean Theorem to solve right triangles in applied problems"
+        },
+        {
+          "code": "CCSS.MATH.HSF.TF.A.2",
+          "description": "explain how the unit circle extends trigonometric functions to all real numbers"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://openstax.org/books/algebra-and-trigonometry-2e/pages/7-introduction-to-the-unit-circle-sine-and-cosine-functions",
+          "title": "OpenStax Algebra and Trigonometry 2e — Chapters 7 & 8: The Unit Circle & Right-Triangle Trigonometry (CC BY 4.0)"
+        },
+        {
+          "url": "https://www.thecorestandards.org/Math/Content/HSG/SRT/",
+          "title": "Common Core State Standards for High School Mathematics: HSG.SRT.C.6–8 & HSF.TF.A.2"
+        },
+        {
+          "url": "https://alloflow.dev/",
+          "title": "AlloFlow Interactive Math Lab & STEM Graphing Tools"
+        }
+      ],
+      "created_at": "2026-12-07T04:25:00.000Z",
+      "updated_at": null,
+      "share_slug": "right-triangle-trigonometry-grade9-11"
+    },
+    {
       "slug": "decimal_place_value_grade5",
       "title": "Same Digits, Different Values — Decimals — Illustrated Edition",
       "subject": "Math",
@@ -6491,6 +6975,102 @@
       "created_at": "2026-12-06T09:20:00.000Z",
       "updated_at": null,
       "share_slug": "statistics-correlation-causation-grade9-12"
+    },
+    {
+      "slug": "story_characters_setting_grade_k",
+      "title": "Story Characters, Setting & Key Details — Illustrated Edition",
+      "subject": "English Language Arts",
+      "grade_level": "K",
+      "tags": [
+        "story-characters-setting-grade-k",
+        "ccss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-07T03:47:00.000Z",
+      "path": "allopacks/current/story_characters_setting_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "CCSS.ELA-LITERACY.RL.K.1",
+          "description": "with prompting and support, ask and answer questions about key details in a text"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RL.K.2",
+          "description": "with prompting and support, retell familiar stories, including key details"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RL.K.3",
+          "description": "with prompting and support, identify characters, settings, and major events in a story"
+        },
+        {
+          "code": "CCSS.ELA-LITERACY.RL.K.7",
+          "description": "with prompting and support, describe the relationship between illustrations and the story in which they appear"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.thecorestandards.org/ELA-Literacy/RL/K/",
+          "title": "Common Core State Standards: Kindergarten Reading Literature (RL.K.1, RL.K.2, RL.K.3, RL.K.7)"
+        },
+        {
+          "url": "https://www.readingrockets.org/",
+          "title": "Reading Rockets: Story Maps & Retelling for Kindergarten Readers"
+        }
+      ],
+      "created_at": "2026-12-07T03:47:00.000Z",
+      "updated_at": null,
+      "share_slug": "story-characters-setting-grade-k"
     },
     {
       "slug": "story_retell_grade2",
@@ -7832,6 +8412,102 @@
       "created_at": "2026-07-20T02:00:00.000Z",
       "updated_at": null,
       "share_slug": "weather-vs-climate-grade5"
+    },
+    {
+      "slug": "weather_seasons_sunlight_grade_k",
+      "title": "Weather, Seasons & Sunlight Warmth — Illustrated Edition",
+      "subject": "Science",
+      "grade_level": "K",
+      "tags": [
+        "weather-seasons-sunlight-grade-k",
+        "ngss",
+        "memory-aid",
+        "applied-challenge",
+        "illustrated"
+      ],
+      "credit": "AlloFlow flagship; AI-authored, educator review pending",
+      "license": "CC-BY-4.0",
+      "submitted_at": "2026-12-07T03:46:00.000Z",
+      "path": "allopacks/current/weather_seasons_sunlight_grade_k.allopack.json",
+      "standards": [
+        {
+          "code": "NGSS K-ESS2-1",
+          "description": "use and share observations of local weather conditions to describe patterns over time"
+        },
+        {
+          "code": "NGSS K-PS3-1",
+          "description": "make observations to determine the effect of sunlight on Earth’s surface"
+        },
+        {
+          "code": "NGSS K-PS3-2",
+          "description": "use tools and materials to design and build a structure that will reduce the warming effect of sunlight on an area"
+        },
+        {
+          "code": "NGSS K-ESS3-2",
+          "description": "ask questions to obtain information about the purpose of weather forecasting to prepare for and respond to severe weather"
+        }
+      ],
+      "review_status": null,
+      "resource_count": 12,
+      "resource_types": [
+        {
+          "type": "anchor-chart",
+          "count": 1
+        },
+        {
+          "type": "applied-challenge",
+          "count": 1
+        },
+        {
+          "type": "concept-sort",
+          "count": 1
+        },
+        {
+          "type": "directions",
+          "count": 1
+        },
+        {
+          "type": "faq",
+          "count": 1
+        },
+        {
+          "type": "glossary",
+          "count": 1
+        },
+        {
+          "type": "image",
+          "count": 2
+        },
+        {
+          "type": "memory-aid",
+          "count": 1
+        },
+        {
+          "type": "quiz",
+          "count": 1
+        },
+        {
+          "type": "sentence-frames",
+          "count": 1
+        },
+        {
+          "type": "simplified",
+          "count": 1
+        }
+      ],
+      "source_links": [
+        {
+          "url": "https://www.nextgenscience.org/topic-arrangement/kweather-and-climate",
+          "title": "Next Generation Science Standards: Kindergarten Weather & Climate (K-ESS2-1, K-PS3-1, K-PS3-2, K-ESS3-2)"
+        },
+        {
+          "url": "https://scijinks.gov/",
+          "title": "NOAA SciJinks: Weather & Seasons for Young Learners"
+        }
+      ],
+      "created_at": "2026-12-07T03:46:00.000Z",
+      "updated_at": null,
+      "share_slug": "weather-seasons-sunlight-grade-k"
     },
     {
       "slug": "data_and_typical_grade6",

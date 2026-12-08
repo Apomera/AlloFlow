@@ -667,7 +667,8 @@
       form: form,
       formBadge: wsFormBadgeLabel(form),
       formSeed: formSeed,
-      easier: easier,
+      isCheck: isCheckMode,
+      easier: isCheckMode ? false : easier,
       fontId: fontId,
       font: wsFontEntry(fontId),
       pageSize: pageSize,
@@ -1552,7 +1553,7 @@
             type: 'boxes',
             columns: 1,
             items: [{
-              title: 'Multiplication Array Workspace (' + trD + ' rows by ' + tcD + ' columns)',
+              title: 'Multiplication Array Workspace (10 \u00d7 10 grid)',
               detail: 'Shade or draw the rectangular array, then complete: Rows: ____  \u00d7  Columns: ____  =  ________',
               writeLines: 2,
             }],
@@ -2048,7 +2049,9 @@
     state.adaptiveScaffold = !!res.adaptiveScaffold;
     state.form = res.form || 'Form A';
     state.timeLimitMin = res.timeLimitS ? String(Math.round(res.timeLimitS / 60)) : '';
-    state.allowReadAloudInCheck = res.allowReadAloudInCheck !== false;
+    if (res.mode === 'probe') {
+      state.allowReadAloudInCheck = res.allowReadAloudInCheck !== false;
+    }
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});
     state.stationMode = !!res.stationMode;

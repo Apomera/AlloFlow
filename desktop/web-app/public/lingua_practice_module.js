@@ -902,18 +902,19 @@
   function _lpIsSharedStudentDevice() {
     try {
       if (typeof window === 'undefined') return false;
+      var qm = window.__alloQrStudentMode;
+      var qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
       return window.__alloStudentView === true
         || window.__alloLearnerRoleActive === true
-        || Boolean(window.__alloQrStudentMode)
+        || qrActive
         || window.__alloIndependentMode === true;
     } catch (_) { return false; }
   }
   function _lpStorage() {
-    try {
-      if (_lpIsSharedStudentDevice() && typeof sessionStorage !== 'undefined' && sessionStorage) return sessionStorage;
-      if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
-    } catch (_) {}
-    return null;
+    if (_lpIsSharedStudentDevice()) {
+      try { return (typeof sessionStorage !== 'undefined' && sessionStorage) ? sessionStorage : null; } catch (_) { return null; }
+    }
+    try { return (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null; } catch (_) { return null; }
   }
   function read(key, fallback) {
     try {
@@ -2994,7 +2995,7 @@
       if (typeof window !== 'undefined' && window.localStorage) {
         var raw = window.localStorage.getItem('alloflow_ai_config');
         if (raw) {
-          var cfg = JSON.parse(raw);
+          var cfg = JSON.parse(raw, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
           if (cfg && cfg.ttsProvider === 'off') return true;
         }
       }
@@ -4761,7 +4762,7 @@ useEffect(function(){
         return Object.assign({},old,{saved:list});});
     }
     function togglePicQuiz(){
-      setPicQuiz(function(old){var next=!old;if(!previewMode)try{localStorage.setItem(PIC_QUIZ_KEY,next?'1':'0');}catch(_){}return next;});
+      setPicQuiz(function(old){var next=!old;if(!previewMode)try{writeRaw(PIC_QUIZ_KEY,next?'1':'0');}catch(_){}return next;});
     }
     function resetLabSupport(){labSupportRef.current={itemId:'',plays:0,replay:false,slow:false,hint:false};}
     function labSupportFor(item){

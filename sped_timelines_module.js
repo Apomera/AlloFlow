@@ -38,14 +38,13 @@ function spedVaultBackend() {
     const sw = typeof window !== "undefined" && window.AlloModules && window.AlloModules.SensitiveWorkspace;
     if (!sw || typeof sw.getStatus !== "function") return { mode: "local", storage: localStorage };
     const phase = sw.getStatus()?.phase;
-    if (phase === "new") return { mode: "local", storage: localStorage };
     if (phase === "ready") {
       const sess = typeof sw.getSession === "function" ? sw.getSession("sped-timelines") : null;
-      if (sess && sess.storage) return { mode: "vault", storage: sess.storage };
+      if (sess && sess.storage) return { mode: "vault", storage: sess.storage, session: sess, phase: "ready", sw };
     }
-    return { mode: "locked", storage: null };
+    return { mode: "locked", storage: null, phase: phase || "locked", setupRequired: phase === "new", sw };
   } catch (_) {
-    return { mode: "locked", storage: null };
+    return { mode: "locked", storage: null, phase: "locked", setupRequired: false, sw: null };
   }
 }
 function spedLoad(key, fallback) {
@@ -53,10 +52,26 @@ function spedLoad(key, fallback) {
     const b = spedVaultBackend();
     if (b.mode === "locked") return fallback;
     let raw = b.mode === "vault" ? b.storage.getItem(key) : localStorage.getItem(key);
-    if (!raw && b.mode === "vault") {
-      try {
-        raw = localStorage.getItem(key);
-      } catch (_) {
+    if (b.mode === "vault") {
+      if (!raw) {
+        let legacyRaw = null;
+        try {
+          legacyRaw = localStorage.getItem(key);
+        } catch (_) {
+        }
+        if (legacyRaw) {
+          raw = legacyRaw;
+          try {
+            b.storage.setItem(key, legacyRaw);
+            localStorage.removeItem(key);
+          } catch (_) {
+          }
+        }
+      } else {
+        try {
+          localStorage.removeItem(key);
+        } catch (_) {
+        }
       }
     }
     if (!raw) return fallback;
@@ -222,7 +237,7 @@ function spedHtml(cases, today) {
     const meta = SPED_BAND_META[c.band] || { label: c.band };
     return "<tr><td><strong>" + esc(c.code) + "</strong></td><td>" + esc(type ? type.label : c.type) + "</td><td>" + esc(c.provider || "—") + "</td><td>" + esc(c.keyDate || "—") + "</td><td>" + esc(c.dueDate || "—") + "</td><td>" + (c.daysUntil == null ? "—" : esc(String(c.daysUntil))) + "</td><td>" + esc(meta.label) + "</td><td>" + esc(c.completedAt || "") + "</td></tr>";
   }).join("");
-  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>SpEd Timelines — ` + esc(today) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:960px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 8px}.summary{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.pill{border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:12px;background:#f8fafc}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}th{background:#f1f5f9;font-weight:700}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>Special Education Compliance Timelines</h1><p style="font-size:12px;color:#475569">Exported ' + esc(today) + " · " + rollup.cases.length + ' timeline(s)</p><div class="summary"><span class="pill"><strong>Overdue:</strong> ' + (rollup.counts.overdue || 0) + '</span><span class="pill"><strong>Urgent (≤14d):</strong> ' + (rollup.counts.urgent || 0) + '</span><span class="pill"><strong>Due in 30d:</strong> ' + (rollup.counts.soon || 0) + '</span><span class="pill"><strong>On track:</strong> ' + (rollup.counts.ok || 0) + '</span><span class="pill"><strong>No due date:</strong> ' + (rollup.counts.undated || 0) + '</span><span class="pill"><strong>Completed:</strong> ' + (rollup.counts.done || 0) + "</span></div><table><thead><tr><th>Student Code</th><th>Timeline Type</th><th>Provider</th><th>Key Date</th><th>Due Date</th><th>Days</th><th>Status</th><th>Completed</th></tr></thead><tbody>" + (rowsHtml || '<tr><td colspan="8">No timelines recorded.</td></tr>') + "</tbody></table></main><footer>Working prefills (IDEA 60-calendar-day fallback for evaluations; anniversary dates for annual/triennial) — state rules and school calendars govern; verify against your state timeline. Generated locally in AlloFlow.</footer></body></html>";
+  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none';"><meta name="referrer" content="no-referrer"><title>SpEd Timelines — ` + esc(today) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:960px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 8px}.summary{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.pill{border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:12px;background:#f8fafc}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}th{background:#f1f5f9;font-weight:700}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}tr{break-inside:avoid}}</style></head><body><main><h1>Special Education Compliance Timelines</h1><p style="font-size:12px;color:#475569">Exported ' + esc(today) + " · " + rollup.cases.length + ' timeline(s)</p><div class="summary"><span class="pill"><strong>Overdue:</strong> ' + (rollup.counts.overdue || 0) + '</span><span class="pill"><strong>Urgent (≤14d):</strong> ' + (rollup.counts.urgent || 0) + '</span><span class="pill"><strong>Due in 30d:</strong> ' + (rollup.counts.soon || 0) + '</span><span class="pill"><strong>On track:</strong> ' + (rollup.counts.ok || 0) + '</span><span class="pill"><strong>No due date:</strong> ' + (rollup.counts.undated || 0) + '</span><span class="pill"><strong>Completed:</strong> ' + (rollup.counts.done || 0) + "</span></div><table><thead><tr><th>Student Code</th><th>Timeline Type</th><th>Provider</th><th>Key Date</th><th>Due Date</th><th>Days</th><th>Status</th><th>Completed</th></tr></thead><tbody>" + (rowsHtml || '<tr><td colspan="8">No timelines recorded.</td></tr>') + "</tbody></table></main><footer>Working prefills (IDEA 60-calendar-day fallback for evaluations; anniversary dates for annual/triennial) — state rules and school calendars govern; verify against your state timeline. Generated locally in AlloFlow.</footer></body></html>";
 }
 function spedIcs(cases, today) {
   const icsEsc = (v) => String(v == null ? "" : v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n").replace(/\r/g, "");
@@ -346,8 +361,28 @@ function SpedTimelinesPanel(props) {
   const [tab, setTab] = React.useState("dashboard");
   const [form, setForm] = React.useState({ code: "", type: "initial_eval", provider: "", keyDate: "", dueDate: "" });
   const [armDelete, setArmDelete] = React.useState(null);
+  const [vaultTick, setVaultTick] = React.useState(0);
   const importInputRef = React.useRef(null);
   const dialogRef = React.useRef(null);
+  React.useEffect(() => {
+    if (typeof window === "undefined") return void 0;
+    const onVaultStatus = () => {
+      setVaultTick((n) => n + 1);
+      const b = spedVaultBackend();
+      if (b.mode === "vault") {
+        const nextCases = spedLoad(SPED_CASES_KEY, []);
+        const nextCfg = spedLoad(SPED_CONFIG_KEY, {});
+        const safeObj = nextCfg && typeof nextCfg === "object" && !Array.isArray(nextCfg) ? nextCfg : {};
+        const validDays = typeof safeObj.evalDays === "number" || typeof safeObj.evalDays === "string" ? safeObj.evalDays : 60;
+        casesDirtyRef.current = false;
+        configDirtyRef.current = false;
+        setCases(Array.isArray(nextCases) ? nextCases.filter((c) => c && typeof c === "object") : []);
+        setConfig({ ...safeObj, evalDays: validDays });
+      }
+    };
+    window.addEventListener("alloflow:sensitive-workspace-status", onVaultStatus);
+    return () => window.removeEventListener("alloflow:sensitive-workspace-status", onVaultStatus);
+  }, []);
   React.useEffect(() => {
     if (casesDirtyRef.current) spedStore(SPED_CASES_KEY, cases);
   }, [cases]);
@@ -498,7 +533,25 @@ function SpedTimelinesPanel(props) {
       if (wasTop && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === "function") previousFocus.focus();
     };
   }, []);
-  const vaultLocked = spedVaultBackend().mode === "locked";
+  const vaultBackend = React.useMemo(() => spedVaultBackend(), [vaultTick]);
+  const vaultLocked = vaultBackend.mode === "locked";
+  const runProtectedExport = (format, doExport) => {
+    const b = spedVaultBackend();
+    if (b.mode === "locked") {
+      addToast(tt("spedtl.vault_locked_export", "Unlock or set up Protected Workspace before exporting SpEd timeline records."), "warning");
+      return;
+    }
+    if (b.mode === "vault" && b.session && typeof b.session.confirmAndAssertCanExport === "function") {
+      Promise.resolve().then(() => b.session.confirmAndAssertCanExport({ format, feature: "sped-timelines" })).then((res) => {
+        if (res === false || res && res.allowed === false) return;
+        doExport();
+      }).catch(() => {
+        addToast(tt("spedtl.export_blocked", "Export cancelled or blocked by Protected Workspace policy."), "warning");
+      });
+      return;
+    }
+    doExport();
+  };
   const today = spedToday();
   const rollup = React.useMemo(() => spedRollup(cases, today), [cases, today]);
   const [dueDateManual, setDueDateManual] = React.useState(false);
@@ -585,16 +638,18 @@ function SpedTimelinesPanel(props) {
     setCases((list) => list.map((c) => c.id === id ? { ...c, completedAt: done ? nowDay : null } : c));
   };
   const exportJson = () => {
-    const nowDay = spedToday();
-    const payload = { kind: "alloflow-sped-timelines", version: 1, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), config, cases };
-    spedDownload(
-      "sped-timelines-" + nowDay + ".json",
-      "application/json",
-      JSON.stringify(payload, null, 2),
-      addToast,
-      tt("spedtl.export_toast", "Export started — check your downloads."),
-      tt("spedtl.export_failed", "Export failed: ")
-    );
+    runProtectedExport("json", () => {
+      const nowDay = spedToday();
+      const payload = { kind: "alloflow-sped-timelines", version: 1, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), config, cases };
+      spedDownload(
+        "sped-timelines-" + nowDay + ".json",
+        "application/json",
+        JSON.stringify(payload, null, 2),
+        addToast,
+        tt("spedtl.export_toast", "Export started — check your downloads."),
+        tt("spedtl.export_failed", "Export failed: ")
+      );
+    });
   };
   const importJson = (file) => {
     if (spedVaultBackend().mode === "locked") {
@@ -805,7 +860,45 @@ function SpedTimelinesPanel(props) {
           speakingRef.current = false;
           if (mountedRef.current) setIsSpeaking(false);
         };
-        window.speechSynthesis.speak(u);
+        (function(_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {
+                }
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function(k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {
+                    }
+                    return;
+                  }
+                }
+              } catch (_) {
+              }
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {
+          }
+          window.speechSynthesis.speak(_u);
+        })(u);
         return;
       }
     } catch (_) {
@@ -869,7 +962,22 @@ function SpedTimelinesPanel(props) {
         className: "min-h-11 px-3 py-2 rounded-lg border border-violet-300 bg-violet-50 text-violet-800 text-xs font-bold hover:bg-violet-100"
       },
       tt("spedtl.eligibility_link", "Review evaluation, eligibility & safeguards")
-    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, tt("spedtl.eligibility_link_note", "Opens the generic guide; no timeline data is transferred."))), /* @__PURE__ */ React.createElement("div", { className: "p-4", role: "tabpanel", id: "spedtl-tabpanel", "aria-labelledby": "spedtl-tab-" + tab, tabIndex: -1 }, vaultLocked && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-2 mb-3" }, tt("spedtl.vault_locked_banner", "Sensitive Workspace is locked. Unlock it before adding or editing timelines.")), tab === "dashboard" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3" }, ["overdue", "urgent", "soon", "ok"].map((band) => {
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, tt("spedtl.eligibility_link_note", "Opens the generic guide; no timeline data is transferred."))), /* @__PURE__ */ React.createElement("div", { className: "p-4", role: "tabpanel", id: "spedtl-tabpanel", "aria-labelledby": "spedtl-tab-" + tab, tabIndex: -1 }, vaultLocked && /* @__PURE__ */ React.createElement("div", { role: "status", className: "text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3 mb-3 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", null, vaultBackend.setupRequired ? tt("spedtl.vault_setup_banner", "Set up Protected Workspace before adding or editing SpEd timelines on this device.") : tt("spedtl.vault_locked_banner", "Sensitive Workspace is locked. Unlock it before adding or editing timelines.")), vaultBackend.sw && (typeof vaultBackend.sw.openUnlock === "function" || typeof vaultBackend.sw.ensure === "function") && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          try {
+            if (typeof vaultBackend.sw.openUnlock === "function") vaultBackend.sw.openUnlock("sped-timelines");
+            else if (typeof vaultBackend.sw.ensure === "function") Promise.resolve(vaultBackend.sw.ensure()).then(() => setVaultTick((n) => n + 1)).catch(() => {
+            });
+          } catch (_) {
+          }
+        },
+        className: "min-h-11 px-3 py-1.5 rounded-lg bg-amber-700 text-white font-bold hover:bg-amber-800"
+      },
+      vaultBackend.setupRequired ? tt("spedtl.vault_setup_btn", "Set up Protected Workspace") : tt("spedtl.vault_unlock_btn", "Unlock Protected Workspace")
+    )), tab === "dashboard" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3" }, ["overdue", "urgent", "soon", "ok"].map((band) => {
       const activeBand = dashBandFilter === band;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -1081,10 +1189,10 @@ function SpedTimelinesPanel(props) {
       "button",
       {
         type: "button",
-        onClick: () => {
+        onClick: () => runProtectedExport("csv", () => {
           const nowDay = spedToday();
           spedDownload("CONFIDENTIAL-sped-timelines-" + nowDay + ".csv", "text/csv;charset=utf-8", "\uFEFF" + spedCsv(cases, nowDay), addToast, tt("spedtl.export_toast", "Export started — check your downloads."), tt("spedtl.export_failed", "Export failed: "));
-        },
+        }),
         className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"),
@@ -1095,10 +1203,10 @@ function SpedTimelinesPanel(props) {
       {
         type: "button",
         "data-sped-export-html": "true",
-        onClick: () => {
+        onClick: () => runProtectedExport("html", () => {
           const nowDay = spedToday();
           spedDownload("CONFIDENTIAL-sped-timelines-" + nowDay + ".html", "text/html;charset=utf-8", spedHtml(cases, nowDay), addToast, tt("spedtl.export_toast", "Export started — check your downloads."), tt("spedtl.export_failed", "Export failed: "));
-        },
+        }),
         className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "🖨️"),
@@ -1109,7 +1217,7 @@ function SpedTimelinesPanel(props) {
       {
         type: "button",
         "data-sped-export-ics": "true",
-        onClick: () => {
+        onClick: () => runProtectedExport("ics", () => {
           const nowDay = spedToday();
           const ics = spedIcs(cases, nowDay);
           if (ics.indexOf("BEGIN:VEVENT") === -1) {
@@ -1117,7 +1225,7 @@ function SpedTimelinesPanel(props) {
             return;
           }
           spedDownload("CONFIDENTIAL-sped-timelines-" + nowDay + ".ics", "text/calendar;charset=utf-8", ics, addToast, tt("spedtl.export_toast", "Export started — check your downloads."), tt("spedtl.export_failed", "Export failed: "));
-        },
+        }),
         className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "📅"),

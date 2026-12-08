@@ -3934,11 +3934,11 @@ window.StemLab = window.StemLab || {
                     'aria-label': t('stem.logiclab.logic_expression_input', 'Logic expression input'),
                     className: "min-w-0 flex-1 px-3 py-2 rounded-lg border border-violet-500 text-sm font-mono text-violet-800 bg-white focus:ring-2 focus:ring-violet-400 outline-none"
                   }),
-                  React.createElement("button", { style: { minHeight: 44, minWidth: 44 }, "aria-label": t('stem.logiclab.remove_last_character', 'Delete last character'),
+                  React.createElement("button", { type: 'button', style: { minHeight: 44, minWidth: 44 }, "aria-label": t('stem.logiclab.remove_last_character', 'Delete last character'),
                     onClick: function() { upd({ expression: expr.slice(0,-1).trimEnd() }); },
                     className: "px-3 py-2 bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-lg text-sm"
                   }, t('stem.logiclab.remove_last_character', 'Delete last character')),
-                  React.createElement("button", { "aria-label": t('stem.logiclab.clear', "Clear"),
+                  React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.clear', "Clear"),
                     onClick: function() { upd({ expression: '' }); },
                     className: "px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-lg text-sm"
                   }, t('stem.logiclab.clear_2', "Clear"))
@@ -3948,7 +3948,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "flex items-center gap-3 mb-4 p-3 bg-white rounded-xl border border-violet-200" },
                   React.createElement("code", { className: "text-lg font-mono font-bold text-violet-800 flex-1" }, expr),
 
-                  React.createElement("button", { "aria-label": t('stem.logiclab.toggle_english_and_formal_notation', "Toggle English and Formal notation"),
+                  React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.toggle_english_and_formal_notation', "Toggle English and Formal notation"),
 
                     onClick: function() { upd({ showEnglish: !showEnglish }); },
 
@@ -3991,7 +3991,7 @@ window.StemLab = window.StemLab || {
 
                   PRESETS.map(function(p) {
 
-                    return React.createElement("button", { "aria-label": t('stem.logiclab.load_preset_aria', 'Load preset: {label}').replace('{label}', p.label),
+                    return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.load_preset_aria', 'Load preset: {label}').replace('{label}', p.label),
 
                       key: p.label,
 
@@ -4021,7 +4021,7 @@ window.StemLab = window.StemLab || {
                     _t2.type === 'tautology' ? 'Always TRUE! You found a tautology!' : 'Always FALSE! You found a contradiction!'
                   ),
                   claimed ? React.createElement("span", { className: "px-4 py-2 text-xs font-black text-amber-800" }, t('stem.logiclab.xp_claimed', '\u2713 XP claimed')) :
-                  React.createElement("button", { "aria-label": t('stem.logiclab.claim_xp', "Claim XP"),
+                  React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.claim_xp', "Claim XP"),
                     onClick: function() {
                       var xp = _t2.type === 'tautology' ? 10 : 5;
                       if (!payOnce(claimKey, xp, 'Found '+_t2.type)) return;
@@ -4867,7 +4867,7 @@ window.StemLab = window.StemLab || {
                     // Solved, not merely passed over: selecting Level 4 used to tick L1-L3.
                     var isCompleted = !!(d.solvedProofs && Object.prototype.hasOwnProperty.call(d.solvedProofs, 'L' + ci) && d.solvedProofs['L' + ci] === true) || (ci === currentChallenge && proofComplete && !aiProof);
 
-                    return React.createElement("button", { "aria-label": t('stem.logiclab.select_proof_level_aria', 'Select proof challenge: Level {level}').replace('{level}', ci + 1),
+                    return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.select_proof_level_aria', 'Select proof challenge: Level {level}').replace('{level}', ci + 1),
 
                       key: ci,
 
@@ -4962,7 +4962,7 @@ window.StemLab = window.StemLab || {
 
                       var isSelected = (Array.isArray(d.selectedSteps) ? d.selectedSteps : []).indexOf('P' + pi) !== -1;
 
-                      return React.createElement("button", { "aria-label": t('stem.logiclab.drag_or_click_to_select', "Drag or click to select"),
+                      return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.drag_or_click_to_select', "Drag or click to select"),
                         key: pi, draggable: true,
                         onDragStart: function(e) { _drag.proofKey = 'P'+pi; e.dataTransfer.effectAllowed='move'; },
                         onClick: function() {
@@ -5074,7 +5074,7 @@ window.StemLab = window.StemLab || {
 
                       var isSelected = (Array.isArray(d.selectedSteps) ? d.selectedSteps : []).indexOf('S' + si) !== -1;
 
-                      return React.createElement("button", { "aria-label": t('stem.logiclab.select_derivation_step_aria', 'Select derivation step {num}: {result}').replace('{num}', si + 1).replace('{result}', step.result),
+                      return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.select_derivation_step_aria', 'Select derivation step {num}: {result}').replace('{num}', si + 1).replace('{result}', step.result),
                         key: si,
                         style: { animation: si === proofSteps.length-1 ? 'logicPop 0.3s ease-out' : 'none' },
                         onClick: function() {
@@ -5107,7 +5107,7 @@ window.StemLab = window.StemLab || {
 
                     React.createElement("div", { className: "flex gap-2 mt-2" },
 
-                      React.createElement("button", { "aria-label": t('stem.logiclab.undo', "Undo"),
+                      React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.undo', "Undo"),
 
                         onClick: function() {
 
@@ -5125,7 +5125,7 @@ window.StemLab = window.StemLab || {
 
                       }, t('stem.logiclab.undo_2', "\u21A9 Undo")),
 
-                      React.createElement("button", { "aria-label": t('stem.logiclab.reset_proof_steps', "Reset proof steps"),
+                      React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.reset_proof_steps', "Reset proof steps"),
 
                         onClick: function() { upd({ proofSteps: [], proofComplete: false, selectedSteps: [], fallacyNote: null }); },
 
@@ -5141,7 +5141,7 @@ window.StemLab = window.StemLab || {
 
                   // Hint
 
-                  React.createElement("button", { "aria-label": t('stem.logiclab.toggle_proof_hint', "Toggle proof hint"),
+                  React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.toggle_proof_hint', "Toggle proof hint"),
 
                     onClick: function() { upd({ showHint: !d.showHint }); },
 
@@ -5161,7 +5161,7 @@ window.StemLab = window.StemLab || {
 
                   RULES.filter(function(rule) { return ruleVisible(rule.id); }).map(function(rule) {
 
-                    return React.createElement("button", { "aria-label": t('stem.logiclab.apply_rule_aria', 'Apply rule: {rule}').replace('{rule}', rule.name),
+                    return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.apply_rule_aria', 'Apply rule: {rule}').replace('{rule}', rule.name),
 
                       key: rule.id,
 
@@ -5268,6 +5268,7 @@ window.StemLab = window.StemLab || {
                     if (hiddenCount === 0 && !showAllRules) return null;
                     if (showAllRules && _llBandRules !== null && !aiProof) {
                       return React.createElement("button", {
+                        type: 'button',
                         "aria-label": t('stem.logiclab.hide_advanced_rules', "Hide advanced rules"),
                         onClick: function() { upd({ showAllRules: false }); },
                         className: "w-full px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-violet-50 text-violet-600 border border-violet-300 hover:bg-violet-100 transition-all"
@@ -5275,6 +5276,7 @@ window.StemLab = window.StemLab || {
                     }
                     if (hiddenCount > 0) {
                       return React.createElement("button", {
+                        type: 'button',
                         "aria-label": t('stem.logiclab.show_all_rules', "Show all inference rules"),
                         onClick: function() { upd({ showAllRules: true }); },
                         className: "w-full px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-slate-50 text-slate-600 border border-slate-300 hover:bg-violet-50 transition-all"
@@ -5313,7 +5315,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("span", { className: "font-black text-violet-800 text-sm" }, "Score: " + score),
                 React.createElement("span", { className: "text-violet-300 font-bold" }, "|"),
                 React.createElement("span", { className: "font-black text-amber-600 text-sm" }, "\uD83D\uDD25 Streak: " + streak + " (Best: " + bestStreak + ")"),
-                React.createElement("button", { "aria-label": t('stem.logiclab.reset_challenge_score', "Reset challenge score"), onClick: function(){upd({score:0,streak:0,bestStreak:0});}, className: "ml-auto text-[0.6875rem] text-slate-600 hover:text-red-400 font-bold" }, t('stem.logiclab.reset_2', "Reset"))
+                React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.reset_challenge_score', "Reset challenge score"), onClick: function(){upd({score:0,streak:0,bestStreak:0});}, className: "ml-auto text-[0.6875rem] text-slate-600 hover:text-red-400 font-bold" }, t('stem.logiclab.reset_2', "Reset"))
               ),
 
               // Challenge type tabs
@@ -5323,7 +5325,7 @@ window.StemLab = window.StemLab || {
 
                   var active = challengeMode === ct[0];
 
-                  return React.createElement("button", { "aria-label": t('stem.logiclab.switch_challenge_mode_aria', 'Switch to {mode} challenge mode').replace('{mode}', ct[2]),
+                  return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.switch_challenge_mode_aria', 'Switch to {mode} challenge mode').replace('{mode}', ct[2]),
 
                     key: ct[0],
 
@@ -5432,7 +5434,7 @@ window.StemLab = window.StemLab || {
 
                   challengeAnswer === null && React.createElement("div", { className: "flex gap-3 justify-center flex-wrap" },
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.valid', "Valid"),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.valid', "Valid"),
                       onClick: function() {
                         var correct = f.valid === true;
                         var ns = correct ? streak + 1 : 0; var nb = Math.max(bestStreak, ns);
@@ -5445,7 +5447,7 @@ window.StemLab = window.StemLab || {
 
                     }, t('stem.logiclab.valid_2', "\u2705 Valid")),
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.invalid_fallacy', "Invalid (Fallacy)"),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.invalid_fallacy', "Invalid (Fallacy)"),
                       onClick: function() {
                         var correct = f.valid === false;
                         var ns = correct ? streak + 1 : 0; var nb = Math.max(bestStreak, ns);
@@ -5481,7 +5483,7 @@ window.StemLab = window.StemLab || {
 
                     React.createElement("div", { className: "flex gap-2 mt-3 flex-wrap" },
 
-                      React.createElement("button", { "aria-label": t('stem.logiclab.next', "Next"),
+                      React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.next', "Next"),
 
                         onClick: function() { upd({ challengeIdx: challengeIdx + 1, challengeAnswer: null, challengeChosen: null, aiFallacy: null, aiChallengeAnswer: null, aiChallengeChosen: null }); },
 
@@ -5551,7 +5553,7 @@ window.StemLab = window.StemLab || {
 
                   aiChallengeAnswer === null && React.createElement("div", { className: "flex gap-3 justify-center flex-wrap" },
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.valid_3', "Valid"),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.valid_3', "Valid"),
 
                       onClick: function() {
                         var ok = af.valid === true;
@@ -5564,7 +5566,7 @@ window.StemLab = window.StemLab || {
 
                     }, t('stem.logiclab.valid_4', "\u2705 Valid")),
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.invalid_fallacy_3', "Invalid (Fallacy)"),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.invalid_fallacy_3', "Invalid (Fallacy)"),
 
                       onClick: function() {
                         var ok = af.valid === false;
@@ -5702,7 +5704,7 @@ window.StemLab = window.StemLab || {
 
                               : React.createElement("div", { className: "flex gap-1 justify-center" },
 
-                                  React.createElement("button", { "aria-label": "T",
+                                  React.createElement("button", { type: 'button', "aria-label": "T",
 
                                     onClick: function() { answerQf(ri, true); },
 
@@ -5710,7 +5712,7 @@ window.StemLab = window.StemLab || {
 
                                   }, "T"),
 
-                                  React.createElement("button", { "aria-label": "F",
+                                  React.createElement("button", { type: 'button', "aria-label": "F",
 
                                     onClick: function() { answerQf(ri, false); },
 
@@ -5759,7 +5761,7 @@ window.StemLab = window.StemLab || {
                     })(),
 
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.next_challenge', "Next Challenge"),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.next_challenge', "Next Challenge"),
 
                       onClick: function() { upd({ challengeIdx: challengeIdx + 1, qfAnswers: {}, qfWhyRow: null }); },
 
@@ -5817,11 +5819,11 @@ window.StemLab = window.StemLab || {
 
                   challengeAnswer === null && React.createElement("div", { className: "flex gap-3 justify-center flex-wrap" },
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.yes_aria', "Yes"), onClick: function() { var ok = det.answer === true; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce('detective:' + (challengeIdx % DETECTIVE.length), 3, 'Detective reasoning', { challengeAnswer: c, challengeChosen: true }); else upd({ challengeAnswer: c, challengeChosen: true }); }, className: "px-6 py-3 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-xl border-2 border-emerald-600 transition-all text-sm" }, t('stem.logiclab.yes', "\u2705 Yes")),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.yes_aria', "Yes"), onClick: function() { var ok = det.answer === true; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce('detective:' + (challengeIdx % DETECTIVE.length), 3, 'Detective reasoning', { challengeAnswer: c, challengeChosen: true }); else upd({ challengeAnswer: c, challengeChosen: true }); }, className: "px-6 py-3 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-xl border-2 border-emerald-600 transition-all text-sm" }, t('stem.logiclab.yes', "\u2705 Yes")),
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.no_aria', "No"), onClick: function() { var ok = det.answer === false; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce('detective:' + (challengeIdx % DETECTIVE.length), 3, 'Detective reasoning', { challengeAnswer: c, challengeChosen: false }); else upd({ challengeAnswer: c, challengeChosen: false }); }, className: "px-6 py-3 bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl border-2 border-red-600 transition-all text-sm" }, t('stem.logiclab.no', "\u274C No")),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.no_aria', "No"), onClick: function() { var ok = det.answer === false; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce('detective:' + (challengeIdx % DETECTIVE.length), 3, 'Detective reasoning', { challengeAnswer: c, challengeChosen: false }); else upd({ challengeAnswer: c, challengeChosen: false }); }, className: "px-6 py-3 bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl border-2 border-red-600 transition-all text-sm" }, t('stem.logiclab.no', "\u274C No")),
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.can_t_tell', "Can't tell"), onClick: function() { var ok = det.answer === 'unknown'; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce('detective:' + (challengeIdx % DETECTIVE.length), 3, 'Detective reasoning', { challengeAnswer: c, challengeChosen: 'unknown' }); else upd({ challengeAnswer: c, challengeChosen: 'unknown' }); }, className: "px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl border-2 border-slate-300 transition-all text-sm" }, t('stem.logiclab.can_t_tell_2', "\u2753 Can't tell"))
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.can_t_tell', "Can't tell"), onClick: function() { var ok = det.answer === 'unknown'; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce('detective:' + (challengeIdx % DETECTIVE.length), 3, 'Detective reasoning', { challengeAnswer: c, challengeChosen: 'unknown' }); else upd({ challengeAnswer: c, challengeChosen: 'unknown' }); }, className: "px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl border-2 border-slate-300 transition-all text-sm" }, t('stem.logiclab.can_t_tell_2', "\u2753 Can't tell"))
 
                   ),
 
@@ -5839,7 +5841,7 @@ window.StemLab = window.StemLab || {
 
                     React.createElement("div", { className: "flex gap-2 mt-3 flex-wrap" },
 
-                      React.createElement("button", { onClick: function() { upd({ challengeIdx: challengeIdx + 1, challengeAnswer: null, challengeChosen: null, aiDetective: null, aiChallengeAnswer: null, aiChallengeChosen: null }); }, className: "px-4 py-2 bg-violet-600 text-white text-xs font-bold rounded-lg hover:bg-violet-700 transition-all" }, t('stem.logiclab.next_3', "Next \u2192")),
+                      React.createElement("button", { type: 'button', onClick: function() { upd({ challengeIdx: challengeIdx + 1, challengeAnswer: null, challengeChosen: null, aiDetective: null, aiChallengeAnswer: null, aiChallengeChosen: null }); }, className: "px-4 py-2 bg-violet-600 text-white text-xs font-bold rounded-lg hover:bg-violet-700 transition-all" }, t('stem.logiclab.next_3', "Next \u2192")),
 
                       React.createElement("button", { type: "button", "aria-label": _aiOn ? t('stem.logiclab.ai_mystery', "AI Mystery") : t('stem.logiclab.new_mystery_offline_aria', "Generate new detective mystery"),
 
@@ -5900,11 +5902,11 @@ window.StemLab = window.StemLab || {
 
                   aiChallengeAnswer === null && React.createElement("div", { className: "flex gap-3 justify-center flex-wrap" },
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.yes_aria', "Yes"), onClick: function() { var ok = ad.answer === true; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce(adSig, 5, 'AI detective reasoning', { aiChallengeAnswer: c, aiChallengeChosen: true }); else upd({ aiChallengeAnswer: c, aiChallengeChosen: true }); }, className: "px-6 py-3 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-xl border-2 border-emerald-600 transition-all text-sm" }, t('stem.logiclab.yes_2', "\u2705 Yes")),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.yes_aria', "Yes"), onClick: function() { var ok = ad.answer === true; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce(adSig, 5, 'AI detective reasoning', { aiChallengeAnswer: c, aiChallengeChosen: true }); else upd({ aiChallengeAnswer: c, aiChallengeChosen: true }); }, className: "px-6 py-3 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-xl border-2 border-emerald-600 transition-all text-sm" }, t('stem.logiclab.yes_2', "\u2705 Yes")),
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.no_aria', "No"), onClick: function() { var ok = ad.answer === false; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce(adSig, 5, 'AI detective reasoning', { aiChallengeAnswer: c, aiChallengeChosen: false }); else upd({ aiChallengeAnswer: c, aiChallengeChosen: false }); }, className: "px-6 py-3 bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl border-2 border-red-600 transition-all text-sm" }, t('stem.logiclab.no_2', "\u274C No")),
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.no_aria', "No"), onClick: function() { var ok = ad.answer === false; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce(adSig, 5, 'AI detective reasoning', { aiChallengeAnswer: c, aiChallengeChosen: false }); else upd({ aiChallengeAnswer: c, aiChallengeChosen: false }); }, className: "px-6 py-3 bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-xl border-2 border-red-600 transition-all text-sm" }, t('stem.logiclab.no_2', "\u274C No")),
 
-                    React.createElement("button", { "aria-label": t('stem.logiclab.can_t_tell_3', "Can't tell"), onClick: function() { var ok = ad.answer === 'unknown'; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce(adSig, 5, 'AI detective reasoning', { aiChallengeAnswer: c, aiChallengeChosen: 'unknown' }); else upd({ aiChallengeAnswer: c, aiChallengeChosen: 'unknown' }); }, className: "px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl border-2 border-slate-300 transition-all text-sm" }, t('stem.logiclab.can_t_tell_4', "\u2753 Can't tell"))
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.can_t_tell_3', "Can't tell"), onClick: function() { var ok = ad.answer === 'unknown'; var c = ok ? 'correct' : 'wrong'; if (ok) payOnce(adSig, 5, 'AI detective reasoning', { aiChallengeAnswer: c, aiChallengeChosen: 'unknown' }); else upd({ aiChallengeAnswer: c, aiChallengeChosen: 'unknown' }); }, className: "px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl border-2 border-slate-300 transition-all text-sm" }, t('stem.logiclab.can_t_tell_4', "\u2753 Can't tell"))
 
                   ),
 
@@ -6769,7 +6771,7 @@ window.StemLab = window.StemLab || {
 
             React.createElement("div", { className: "mt-6" },
 
-              React.createElement("button", { "aria-label": t('stem.logiclab.toggle_educational_panel_what_is_propo', "Toggle educational panel: What is Propositional Logic"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.toggle_educational_panel_what_is_propo', "Toggle educational panel: What is Propositional Logic"),
 
                 onClick: function() { if (!showEdu) payOnce('learn', 5, 'First logic session', { showEdu: true }); else upd({ showEdu: false }); },
 
@@ -6868,7 +6870,7 @@ window.StemLab = window.StemLab || {
 
             !isEmbedded && React.createElement("div", { className: "mt-6 text-center" },
 
-              React.createElement("button", { "aria-label": t('stem.logiclab.back_to_tools', "Back to Tools"),
+              React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.back_to_tools', "Back to Tools"),
 
                 onClick: function() { setStemLabTool(null); },
 

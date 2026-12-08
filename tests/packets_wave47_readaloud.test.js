@@ -98,13 +98,16 @@ function bootPacket(html, opts = {}) {
   return { dom, win: dom.window, doc, speech, start };
 }
 
-async function expectClosedVerified(html) {
+// 2026-12-07: goDeeper = how many alloflow.dev "Go deeper" addresses the file may carry (a STEM Lab practice file: 1,
+// since 2026-11-29; the verifier allows exactly that address). Every other "http" must still be the policy tag.
+async function expectClosedVerified(html, goDeeper = 0) {
   const report = await verifyCore.verifyPacket(html);
   expect(report.ok).toBe(true);
   expect(report.result).toBe('closed');
   expect(report.counts.look).toBe(0);
   expect(report.counts.notExpected).toBe(0);
-  expect(html.split('http').length - 1).toBe(html.split('http-equiv').length - 1);
+  expect(html.split('https://alloflow.dev/').length - 1).toBe(goDeeper);
+  expect(html.split('http').length - 1).toBe(html.split('http-equiv').length - 1 + goDeeper);
 }
 
 describe('Wave 47 Read Aloud — Choice / Sort / Sequence / Writing (packet_choice_builder.js)', () => {
@@ -263,7 +266,7 @@ describe('Wave 47 Read Aloud — STEM Lab (packet_stem_lab_builder.js)', () => {
         datasetCsv: st.datasetCsv,
         unit: st.unit,
       });
-      await expectClosedVerified(made.html);
+      await expectClosedVerified(made.html, 1);
 
       const t = bootPacket(made.html, { audioSpeed: 'slow' });
       t.start();

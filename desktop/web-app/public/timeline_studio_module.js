@@ -166,29 +166,46 @@
     return true;
   }
 
-  var _TS_CRISIS_RE = /\b(?:kill\s+my\s*self|suicid(?:e|al)|end\s+my\s+life|want\s+to\s+die|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut\s+my\s*self|overdose|shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|weapon|knife)\s+to\s+school)\b/i;
+  var _TS_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _TS_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _TS_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|weapon|knife)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
   var _TS_CRISIS_MSG = 'We paused generating a timeline here. If you or someone you know is in crisis, please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.';
   function screenTimelineCrisis(raw, onSafetyFlag) {
     var s = String(raw == null ? '' : raw);
-    if (!s.trim()) return false;
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+    if (!s) return false;
     var flagged = null;
     try {
       if (typeof window !== 'undefined') {
-        var sc = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker;
-        if (sc && typeof sc.check === 'function') {
-          var r = sc.check(s, { surface: 'timeline_studio' });
-          if (Array.isArray(r) ? r.some(function (f) { return f && (f.category === 'self_harm' || f.severity === 'critical'); }) : (r && (r.action === 'block' || r.flagged === true || r.severity === 'critical' || r.blocked === true))) flagged = r;
+        if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+          var sr = window.SelHub.safeRehearseCheck(s, { toolId: 'timeline_studio', onSafetyFlag: onSafetyFlag });
+          if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) flagged = sr;
         }
-        if (!flagged && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
-          var sr = window.SelHub.safeRehearseCheck(s, { toolId: 'timeline_studio' });
-          if (sr && (sr.action === 'block' || sr.safe === false || sr.blocked === true)) flagged = sr;
+        if (!flagged && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          var cs = window.SelHub.scanForCrisis(s);
+          if (cs && (cs.tier >= 3 || cs.crisis === true || cs.flagged === true)) flagged = cs;
+        }
+        if (!flagged) {
+          var sc = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker);
+          if (sc && typeof sc.check === 'function') {
+            var r = sc.check(s, { surface: 'timeline_studio' });
+            flagged = Array.isArray(r)
+              ? r.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); })
+              : (r && (r.action === 'block' || r.flagged === true || r.severity === 'critical' || r.blocked === true) ? r : null);
+          }
         }
       }
     } catch (_) {}
-    if (!flagged && _TS_CRISIS_RE.test(s)) flagged = { category: 'self_harm', severity: 'critical', matched: 'crisis_fallback' };
+    if (!flagged) {
+      if (_TS_CRISIS_SELF_RE.test(s)) flagged = { category: 'self_harm', severity: 'critical', matched: 'crisis_fallback' };
+      else if (_TS_CRISIS_ABUSE_RE.test(s)) flagged = { category: 'abuse_disclosure', severity: 'critical', matched: 'crisis_fallback' };
+      else if (_TS_CRISIS_OTHERS_RE.test(s)) flagged = { category: 'harm_to_others', severity: 'critical', matched: 'crisis_fallback' };
+    }
     if (flagged) {
-      if (typeof onSafetyFlag === 'function') { try { onSafetyFlag({ tool: 'timeline_studio', severity: 'critical', category: 'self_harm', timestamp: Date.now() }); } catch (_) {} }
-      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal(); } catch (_) {}
+      var cat = (flagged && typeof flagged.category === 'string' && flagged.category) ? flagged.category : 'self_harm';
+      if (typeof onSafetyFlag === 'function') { try { onSafetyFlag({ tool: 'timeline_studio', source: 'timeline_studio', severity: 'critical', category: cat, context: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Timeline Studio', contentSnippet: s.slice(0, 200) }); } catch (_) {}
       return true;
     }
     return false;

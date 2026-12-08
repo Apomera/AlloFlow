@@ -1745,7 +1745,27 @@ const syncProgressToFirestore = async (deps) => {
   if (!activeSessionCode || !studentNickname) return;
   try {
     setIsProgressSyncing(true);
-    const safeId = studentNickname.replace(/[^a-zA-Z0-9_-]/g, "_");
+    const _rawNick = String(studentNickname || "").trim();
+    const _nfcNick = (() => {
+      try {
+        return _rawNick.normalize("NFC");
+      } catch (_) {
+        return _rawNick;
+      }
+    })();
+    const safeId = /^[a-zA-Z0-9_-]{1,80}$/.test(_nfcNick) ? _nfcNick : (() => {
+      const asciiPrefix = _nfcNick.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 28);
+      let h1 = 2166136261 >>> 0;
+      let h2 = 2654435769 >>> 0;
+      const bytes = typeof TextEncoder !== "undefined" ? new TextEncoder().encode(_nfcNick) : Array.from(_nfcNick, (ch) => ch.codePointAt(0) || 0);
+      for (let bi = 0; bi < bytes.length; bi += 1) {
+        const b = bytes[bi] & 255;
+        h1 = Math.imul(h1 ^ b, 16777619) >>> 0;
+        h2 = Math.imul(h2 ^ b + bi & 255, 2246822507) >>> 0;
+      }
+      const hashHex = h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+      return (asciiPrefix ? asciiPrefix + "_" : "u_") + hashHex;
+    })();
     const progressRef = doc(db, "artifacts", appId, "public", "data", "sessions", activeSessionCode, "studentProgress", safeId);
     const quizAvg = (() => {
       const quizItems = history.filter((h) => h.type === "quiz");
@@ -4282,6 +4302,65 @@ const _PK_CRISIS_PATTERNS = [
   { category: "abuse_disclosure", re: /\b(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|brother|parent|teacher|coach)\s+(?:hits|beats|hurts|abuses|touches)\s+me|being\s+(?:abused|beaten|hit)\s+at\s+home|touched\s+me\s+inappropriately|molest(?:ed|ing)\s+me)\b/i },
   { category: "harm_to_others", re: /\b(?:going\s+to\s+(?:shoot|kill|stab|hurt)\s+(?:everyone|people|students|classmates|my\s+teacher|at\s+school)|bring\s+a\s+gun\s+to\s+school|shoot\s+up\s+(?:the\s+)?school)\b/i }
 ];
+const _screenSocraticCrisis = (text, { toolId = "socratic_tutor", source = "socratic", SafetyContentChecker = null, handleAiSafetyFlag = null } = {}) => {
+  const sample = String(text || "").trim();
+  if (!sample) return false;
+  let blocked = false;
+  if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
+    try {
+      const res = window.SelHub.safeRehearseCheck(sample, { toolId, onSafetyFlag: handleAiSafetyFlag });
+      if (res && (res.action === "block" || res.action === "crisis")) blocked = true;
+    } catch (_) {
+    }
+  }
+  if (!blocked && typeof window !== "undefined") {
+    const checker = SafetyContentChecker && typeof SafetyContentChecker.check === "function" ? SafetyContentChecker : window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker || null;
+    try {
+      const flags = checker && typeof checker.check === "function" ? checker.check(sample) : null;
+      const list = Array.isArray(flags) ? flags : flags && Array.isArray(flags.flags) ? flags.flags : [];
+      const crit = list.find((f) => f && (f.severity === "critical" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others"));
+      if (crit) {
+        blocked = true;
+        if (typeof handleAiSafetyFlag === "function") {
+          try {
+            handleAiSafetyFlag({ ...crit, tool: toolId, source, context: sample.slice(0, 100), timestamp: Date.now() });
+          } catch (_) {
+          }
+        }
+      }
+    } catch (_) {
+    }
+  }
+  if (!blocked) {
+    let norm = sample;
+    try {
+      norm = sample.normalize("NFKC");
+    } catch (_) {
+    }
+    norm = norm.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, "");
+    for (let pi = 0; pi < _PK_CRISIS_PATTERNS.length; pi += 1) {
+      if (_PK_CRISIS_PATTERNS[pi].re.test(norm)) {
+        blocked = true;
+        if (typeof handleAiSafetyFlag === "function") {
+          try {
+            handleAiSafetyFlag({ category: _PK_CRISIS_PATTERNS[pi].category, severity: "critical", tool: toolId, source, context: sample.slice(0, 100), timestamp: Date.now() });
+          } catch (_) {
+          }
+        }
+        break;
+      }
+    }
+  }
+  if (blocked) {
+    try {
+      if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.showCrisisModal === "function") {
+        window.SelHub.showCrisisModal({ toolName: "Socratic Tutor", contentSnippet: sample.slice(0, 120) });
+      }
+    } catch (_) {
+    }
+  }
+  return blocked;
+};
 const handleSocraticSubmit = async (inputOverride = null, deps, socraticOptions = null) => {
   const { isPlaying, isPaused, isMuted, selectedVoice, voiceSpeed, voiceVolume, currentUiLanguage, leveledTextLanguage, selectedLanguages, gradeLevel, studentInterests, sourceTopic, sourceLength, sourceTone, textFormat, inputText, leveledTextCustomInstructions, standardsInput, targetStandards, dokLevel, history, generatedContent, pdfFixResult, fluencyAssessments, currentFluencyText, isFluencyRecording, fluencyAudioBlob, studentNickname, activeSessionCode, activeSessionAppId, appId, apiKey, studentResponses, studentReflections, socraticMessages, socraticInput, isSocraticThinking, socraticChatHistory, studentProjectSettings, persistedLessonDNA, isAutoConfigEnabled, resourceCount, fullPackTargetGroup, rosterKey, enableEmojiInline, isShowMeMode, flashcardIndex, flashcardLang, flashcardMode, standardDeckLang, playbackSessionRef, audioRef, isPlayingRef, playbackRateRef, persistentVoiceMapRef, lastReadTurnRef, projectFileInputRef, fluencyRecorderRef, fluencyChunksRef, fluencyStreamRef, setIsPlaying, setIsPaused, setPlayingContentId, setError, setSocraticMessages, setSocraticInput, setIsSocraticThinking, setSocraticChatHistory, setIsFluencyRecording, setFluencyAssessments, setFluencyAudioBlob, setCurrentFluencyText, setStudentReflections, setInputText, setIsExtracting, setGenerationStep, setIsProcessing, setActiveView, setGeneratedContent, setHistory, setSelectedLanguages, addToast, t, warnLog, debugLog, callGemini, callGeminiVision, callTTS, cleanJson, safeJsonParse, fetchTTSBytes, addBlobUrl, stopPlayback, splitTextToSentences, sanitizeTruncatedCitations, normalizeResourceLinks, extractSourceTextForProcessing, getReadableContent, handleGenerate, handleScoreUpdate, flyToElement, getStageElementId, detectClimaxArchetype, pcmToWav, pcmToMp3, storageDB, AVAILABLE_VOICES, SOCRATIC_SYSTEM_PROMPT, _isCanvasEnv, _ttsState, personaState, adventureState, glossaryAudioCache, playingContentId, aiSafetyFlags, focusData, gameCompletions, globalPoints, isCanvas, labelChallengeResults, pasteEvents, wordSoundsHistory, adventureChanceMode, adventureCustomInstructions, adventureDifficulty, adventureFreeResponseEnabled, adventureInputMode, adventureLanguageMode, completedActivities, escapeRoomState, externalCBMScores, fidelityLog, flashcardEngagement, interventionLogs, isIndependentMode, phonemeMastery, pointHistory, probeHistory, saveFileName, saveType, studentProgressLog, surveyResponses, timeOnTask, wordSoundsAudioLibrary, wordSoundsBadges, wordSoundsConfusionPatterns, wordSoundsDailyProgress, wordSoundsFamilies, wordSoundsScore, focusMode, latestGlossary, toFocusText, personaReflectionInput, fluencyStatus, fluencyTimeLimit, selectedGrammarErrors, audioBufferRef, activeBlobUrlsRef, alloBotRef, isSystemAudioActiveRef, lastHandleSpeakRef, playbackTimeoutRef, recognitionRef, fluencyStartTimeRef, setIsGeneratingAudio, setPlaybackState, setDoc, setIsProgressSyncing, setLastProgressSync, setIsSaveActionPulsing, setLastJsonFileSave, setShowSaveModal, setStudentProgressLog, setIsGradingReflection, setIsPersonaReflectionOpen, setPersonaReflectionInput, setPersonaState, setReflectionFeedback, setShowReadThisPage, setFluencyFeedback, setFluencyResult, setFluencyStatus, setFluencyTimeRemaining, setFluencyTranscript, setShowFluencyConfetti, setSelectedGrammarErrors, releaseBlob, getSideBySideContent, playSequence: playSequence2, sessionCounter, SafetyContentChecker, db, doc, getFocusRatio, MathSymbol, getDefaultTitle, handleRestoreView, highlightGlossaryTerms, playSound, handleAiSafetyFlag, analyzeFluencyWithGemini, calculateLocalFluencyMetrics, applyGlobalCitations, chunkText, stickers, generationSignal } = deps;
   try {
@@ -4383,65 +4462,13 @@ const handleSocraticSubmit = async (inputOverride = null, deps, socraticOptions 
     }
   }
   if (isSocraticThinking || _socraticInFlight) return;
-  if (textToSend) {
-    let _socBlocked = false;
-    if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
-      try {
-        const _socRes = window.SelHub.safeRehearseCheck(textToSend, { toolId: "socratic_tutor", onSafetyFlag: handleAiSafetyFlag });
-        if (_socRes && (_socRes.action === "block" || _socRes.action === "crisis")) _socBlocked = true;
-      } catch (_) {
-      }
-    }
-    if (!_socBlocked && typeof window !== "undefined") {
-      const _socChecker = SafetyContentChecker && typeof SafetyContentChecker.check === "function" ? SafetyContentChecker : window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker || null;
-      try {
-        const _socFlags = _socChecker && typeof _socChecker.check === "function" ? _socChecker.check(textToSend) : null;
-        const _socList = Array.isArray(_socFlags) ? _socFlags : _socFlags && Array.isArray(_socFlags.flags) ? _socFlags.flags : [];
-        const _socCrit = _socList.find((f) => f && (f.severity === "critical" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others"));
-        if (_socCrit) {
-          _socBlocked = true;
-          if (typeof handleAiSafetyFlag === "function") {
-            try {
-              handleAiSafetyFlag({ ..._socCrit, tool: "socratic_tutor", source: "socratic", context: textToSend.slice(0, 100), timestamp: Date.now() });
-            } catch (_) {
-            }
-          }
-        }
-      } catch (_) {
-      }
-    }
-    if (!_socBlocked) {
-      let _socNorm = textToSend;
-      try {
-        _socNorm = textToSend.normalize("NFKC");
-      } catch (_) {
-      }
-      _socNorm = _socNorm.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, "");
-      for (let _pi = 0; _pi < _PK_CRISIS_PATTERNS.length; _pi++) {
-        if (_PK_CRISIS_PATTERNS[_pi].re.test(_socNorm)) {
-          _socBlocked = true;
-          if (typeof handleAiSafetyFlag === "function") {
-            try {
-              handleAiSafetyFlag({ category: _PK_CRISIS_PATTERNS[_pi].category, severity: "critical", tool: "socratic_tutor", source: "socratic", context: textToSend.slice(0, 100), timestamp: Date.now() });
-            } catch (_) {
-            }
-          }
-          break;
-        }
-      }
-    }
-    if (_socBlocked) {
-      const userMsg2 = { role: "user", text: textToSend };
-      const pauseMsg = "I want to pause our tutoring session for a moment. Your wellbeing matters more than any lesson \u2014 please talk to a trusted adult (a teacher, counselor, or family member), call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).";
-      try {
-        if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.showCrisisModal === "function") window.SelHub.showCrisisModal();
-      } catch (_) {
-      }
-      setSocraticMessages((prev) => [...prev, userMsg2, { role: "model", text: pauseMsg, safetyPaused: true }]);
-      if (!inputOverride) setSocraticInput("");
-      setIsSocraticThinking(false);
-      return;
-    }
+  if (textToSend && _screenSocraticCrisis(textToSend, { toolId: "socratic_tutor", source: "socratic", SafetyContentChecker, handleAiSafetyFlag })) {
+    const userMsg2 = { role: "user", text: textToSend };
+    const pauseMsg = "I want to pause our tutoring session for a moment. Your wellbeing matters more than any lesson \u2014 please talk to a trusted adult (a teacher, counselor, or family member), call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).";
+    setSocraticMessages((prev) => [...prev, userMsg2, { role: "model", text: pauseMsg, safetyPaused: true }]);
+    if (!inputOverride) setSocraticInput("");
+    setIsSocraticThinking(false);
+    return;
   }
   if (!_socraticAiUsable("text", callGemini)) {
     const userMsg2 = { role: "user", text: textToSend };
@@ -4625,19 +4652,8 @@ const handleSocraticTeachBackCheck = async (explanationText, deps, opts = {}) =>
   if (cleanExplanation.length < 6) {
     return { error: "Write at least a short sentence explaining the idea in your own words first." };
   }
-  if (typeof window !== "undefined") {
-    try {
-      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
-        const res = window.SelHub.safeRehearseCheck(cleanExplanation, { toolId: "socratic_teachback", onSafetyFlag: handleAiSafetyFlag });
-        if (res && res.action === "block") return { error: "Please pause and talk with a trusted adult, counselor, or call/text 988 for support.", safetyPaused: true };
-      } else if (SafetyContentChecker && typeof SafetyContentChecker.check === "function") {
-        const flags = SafetyContentChecker.check(cleanExplanation);
-        if (Array.isArray(flags) && flags.some((f) => f && f.severity === "critical")) {
-          return { error: "Please pause and talk with a trusted adult, counselor, or call/text 988 for support.", safetyPaused: true };
-        }
-      }
-    } catch (_) {
-    }
+  if (_screenSocraticCrisis(cleanExplanation, { toolId: "socratic_teachback", source: "socratic_teachback", SafetyContentChecker, handleAiSafetyFlag })) {
+    return { error: "Please pause and talk with a trusted adult, counselor, or call/text 988 for support.", safetyPaused: true };
   }
   if (!_socraticAiUsable("text", callGemini)) {
     return { error: "AI mastery check is unavailable while AI is off. Use Save Study Note below instead." };
@@ -4780,19 +4796,8 @@ const handleSaveOfflineSocraticTakeaway = (takeawayText, deps) => {
   const { sourceTopic, targetStandards, dokLevel, history, inputText, generatedContent, setHistory, handleScoreUpdate, addToast, SafetyContentChecker, handleAiSafetyFlag } = deps || {};
   const cleanText = String(takeawayText || "").trim().slice(0, 2500);
   if (cleanText.length < 4) return { error: "Write a short study takeaway before saving." };
-  if (typeof window !== "undefined") {
-    try {
-      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
-        const res = window.SelHub.safeRehearseCheck(cleanText, { toolId: "socratic_offline_note", onSafetyFlag: handleAiSafetyFlag });
-        if (res && res.action === "block") return { error: "Please pause and talk with a trusted adult, counselor, or call/text 988 for support.", safetyPaused: true };
-      } else if (SafetyContentChecker && typeof SafetyContentChecker.check === "function") {
-        const flags = SafetyContentChecker.check(cleanText);
-        if (Array.isArray(flags) && flags.some((f) => f && f.severity === "critical")) {
-          return { error: "Please pause and talk with a trusted adult, counselor, or call/text 988 for support.", safetyPaused: true };
-        }
-      }
-    } catch (_) {
-    }
+  if (_screenSocraticCrisis(cleanText, { toolId: "socratic_offline_note", source: "socratic_offline_note", SafetyContentChecker, handleAiSafetyFlag })) {
+    return { error: "Please pause and talk with a trusted adult, counselor, or call/text 988 for support.", safetyPaused: true };
   }
   const safeHistory = Array.isArray(history) ? history : [];
   const latestAnalysis = safeHistory.slice().reverse().find((h) => h && h.type === "analysis");

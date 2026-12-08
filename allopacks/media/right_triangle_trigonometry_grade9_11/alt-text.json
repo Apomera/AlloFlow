@@ -1,0 +1,74 @@
+{
+  "trg-term-right-triangle": {
+    "file": "trg-term-right-triangle.webp",
+    "alt": "An ice-blue three-sided polygon with slate-navy legs, an amber square corner emblem at the bottom-left, and a bold coral diagonal edge.",
+    "altSource": "vision",
+    "altHash": "img-2k7-ac1a0f73"
+  },
+  "trg-term-hypotenuse": {
+    "file": "trg-term-hypotenuse.webp",
+    "alt": "A geometric three-sided shape with muted light-gray perpendicular legs and a thick glowing coral diagonal edge highlighted with crisp shimmer marks.",
+    "altSource": "vision",
+    "altHash": "img-303-4ee5165d"
+  },
+  "trg-term-similar-triangles": {
+    "file": "trg-term-similar-triangles.webp",
+    "alt": "Three nested geometric wedges anchored from a single golden bottom-left corner, scaling progressively with emerald, teal, and indigo parallel vertical edges up to a shared diagonal ray.",
+    "altSource": "vision",
+    "altHash": "img-33z-8a36305c"
+  },
+  "trg-term-opposite-adjacent": {
+    "file": "trg-term-opposite-adjacent.webp",
+    "alt": "A geometric three-sided figure with an amber corner wedge at bottom-left, a bold sapphire horizontal bottom leg, a bold emerald vertical far leg, and a pale gray diagonal.",
+    "altSource": "vision",
+    "altHash": "img-257-b2c25823"
+  },
+  "trg-term-trig-ratio": {
+    "file": "trg-term-trig-ratio.webp",
+    "alt": "A circular navy emblem enclosing a vertical emerald bar stacked above a horizontal navy divider and a longer slanted coral bar below.",
+    "altSource": "vision",
+    "altHash": "img-68f-cc66d6aa"
+  },
+  "trg-term-inverse-trig": {
+    "file": "trg-term-inverse-trig.webp",
+    "alt": "A side-comparison badge on the left connected by a glowing golden curved arrow sweeping toward an amber wedge opened between two crisp navy rays on the right.",
+    "altSource": "vision",
+    "altHash": "img-5hj-d05aee54"
+  },
+  "trg-term-elevation-angle": {
+    "file": "trg-term-elevation-angle.webp",
+    "alt": "A dark-navy surveyor tripod standing on a green strip, pairing a dashed horizontal reference line with an upward amber ray aiming at a red-and-white lighthouse and shading the emerald wedge between them.",
+    "altSource": "vision",
+    "altHash": "img-4wn-008a499c"
+  },
+  "trg-term-unit-circle": {
+    "file": "trg-term-unit-circle.webp",
+    "alt": "An indigo ring centered on unmarked gray crosshairs with a coral radius arm meeting a crimson rim dot, a vertical emerald drop-line, and a sapphire horizontal leg.",
+    "altSource": "vision",
+    "altHash": "img-49b-6667ce06"
+  },
+  "trg-panel-triangle-anatomy-ratios": {
+    "file": "trg-panel-triangle-anatomy-ratios.webp",
+    "alt": "A color-coded right triangle with coral hypotenuse, emerald vertical side, sapphire base, and amber angle wedge beside three stacked matching color-bar ratio pairs.",
+    "altSource": "vision",
+    "altHash": "img-6i7-b71ac9dd"
+  },
+  "trg-panel-similar-scaling-triangles": {
+    "file": "trg-panel-similar-scaling-triangles.webp",
+    "alt": "Three nested right triangles sharing one amber acute angle, a continuous coral diagonal ray, a sapphire base, and three parallel emerald vertical legs at increasing scales.",
+    "altSource": "vision",
+    "altHash": "img-58j-3cf1a9c4"
+  },
+  "trg-panel-elevation-depression-sightlines": {
+    "file": "trg-panel-elevation-depression-sightlines.webp",
+    "alt": "A coastal lighthouse on a cliff and a sailboat below linked by a golden diagonal sightline, two parallel dashed horizontal lines, and two congruent emerald angle wedges.",
+    "altSource": "vision",
+    "altHash": "img-c2f-48c626f1"
+  },
+  "trg-panel-unit-circle-bridge": {
+    "file": "trg-panel-unit-circle-bridge.webp",
+    "alt": "An indigo unit circle containing a color-coded right triangle projected straight across via a dashed emerald guide line to the matching height on a smooth emerald sine wave.",
+    "altSource": "vision",
+    "altHash": "img-8tb-68a5a26b"
+  }
+}

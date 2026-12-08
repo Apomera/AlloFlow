@@ -201,7 +201,7 @@
     function exportNotebook() {
       if (typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function' || typeof document === 'undefined' || !document.body) return;
       try {
-        var blob = new Blob([JSON.stringify({ schema: 'alloflow.perception.gallery', version: 1, observations: state.observations }, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), link = document.createElement('a');
+        var blob = new Blob([JSON.stringify({ schema: 'alloflow.perception.gallery', version: 1, observations: state.observations }, null, 2)], { type: 'application/json;charset=utf-8' }), url = URL.createObjectURL(blob), link = document.createElement('a');
         link.href = url; link.download = 'perception-gallery-observations.json'; document.body.appendChild(link); link.click(); link.remove();
         var _setTimeout = (global && global.setTimeout) || setTimeout;
         if (typeof _setTimeout === 'function') _setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);

@@ -186,11 +186,53 @@
   }
   var SAFE_IMG_URI_RE = /^data:image\/(?:png|jpeg|webp|gif|svg\+xml)[;,]/i;
   var MAX_IMG_URI_LEN = Math.floor(1.5 * 1024 * 1024);
+  function isSafeHandoffSvgDataUri(uri) {
+    if (typeof uri !== 'string' || uri.length > 512 * 1024) return false;
+    if (uri.indexOf('\\') >= 0) return false;
+    var comma = uri.indexOf(',');
+    if (comma < 0) return false;
+    var head = uri.slice(0, comma).toLowerCase();
+    var body = uri.slice(comma + 1);
+    var decoded = '';
+    try {
+      if (/;base64/i.test(head)) {
+        if (typeof atob === 'function') decoded = atob(body.replace(/\s+/g, ''));
+        else if (typeof Buffer !== 'undefined') decoded = Buffer.from(body, 'base64').toString('utf8');
+        else return false;
+      } else {
+        decoded = decodeURIComponent(body);
+      }
+    } catch (_) { return false; }
+    if (!decoded || decoded.length > 512 * 1024) return false;
+    if (decoded.indexOf('\\') >= 0 || /<\?(?!xml\s)/i.test(decoded)) return false;
+    var trimmed = decoded.replace(/^\uFEFF/, '').replace(/^(?:\s*<\?xml\s[^>]*\?>|\s*<!--[\s\S]*?-->)+/i, '').trim();
+    if (!/^<svg[\s>]/i.test(trimmed) || !/<\/svg>\s*$/i.test(trimmed)) return false;
+    if (/<!(?:DOCTYPE|ENTITY)\b/i.test(trimmed) || /<\?(?!xml\s)/i.test(trimmed)) return false;
+    if (/&#/i.test(trimmed) || /&(colon|tab|newline);/i.test(trimmed)) return false;
+    if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignObject|iframe|frame|object|embed|audio|video|set|animate\w*|handler|listener|use|style|meta|link|base)\b/i.test(trimmed)) return false;
+    if (/[\s"'\/]on[a-z]+\s*=/i.test(trimmed) || /\bxml:base\s*=/i.test(trimmed)) return false;
+    if (/[\s"'\/]src(?:doc)?\s*=/i.test(trimmed) || /(?:-(?:webkit|moz)-)?image-set\s*\(/i.test(trimmed)) return false;
+    var packed = trimmed.replace(/[\x00-\x20]+/g, '');
+    if (/(?:java|vb|live)script:/i.test(packed) || /data:(?:text\/html|image\/svg\+xml|application\/xhtml\+xml)/i.test(packed)) return false;
+    if (/@import\b|@font-face\b|@namespace\b|expression\s*\(/i.test(trimmed)) return false;
+    var bare = function (value) { return String(value || '').replace(/[\x00-\x20]+/g, ''); };
+    var m, hrefRe = /(?:[\s"'\/])(?:[^\s<>"'=/:]+:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*))/gi;
+    while ((m = hrefRe.exec(trimmed))) {
+      if (bare(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]).charAt(0) !== '#') return false;
+    }
+    var urlRe = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))/gi;
+    while ((m = urlRe.exec(trimmed))) {
+      if (bare(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]).charAt(0) !== '#') return false;
+    }
+    return true;
+  }
   function sanitizeImgUri(uri) {
     if (typeof uri !== 'string') return '';
     var s = uri.trim();
     if (!s || s.length > MAX_IMG_URI_LEN) return '';
-    return SAFE_IMG_URI_RE.test(s) ? s : '';
+    if (!SAFE_IMG_URI_RE.test(s)) return '';
+    if (/^data:image\/svg\+xml/i.test(s)) return isSafeHandoffSvgDataUri(s) ? s : '';
+    return s;
   }
   function sanitizeLang(value) {
     if (typeof value !== 'string') return '';
@@ -262,8 +304,9 @@
             item.line = Math.floor(Number(sr.line));
           }
           if (typeof sr.quote === 'string' && sr.quote.trim()) item.quote = sr.quote.trim().slice(0, 120);
-          if (typeof sr.imgUri === 'string' && /^data:image\/(?:png|jpeg|webp|svg\+xml)[;,]/i.test(sr.imgUri) && sr.imgUri.length <= 512 * 1024) {
-            item.imgUri = sr.imgUri;
+          var cleanImg = sanitizeImgUri(sr.imgUri);
+          if (cleanImg && cleanImg.length <= 512 * 1024) {
+            item.imgUri = cleanImg;
           }
           if (typeof sr.alt === 'string' && sr.alt.trim()) item.alt = sr.alt.trim().slice(0, 120);
           if (typeof sr.audioUri === 'string' && /^data:audio\/(?:mpeg|mp3|wav);base64,[A-Za-z0-9+/]+=*$/i.test(sr.audioUri) && sr.audioUri.length <= 3 * 1024 * 1024) {
@@ -402,6 +445,11 @@
       if (wsGloss) wsOut.bilingualGlossary = wsGloss;
       if (draft.stationMode === true) wsOut.stationMode = true;
       if (typeof draft.helpMode === 'string' && /^(practice|dynamic|check|custom)$/i.test(draft.helpMode.trim())) wsOut.helpMode = draft.helpMode.trim().toLowerCase();
+      // 2026-12-07: what a result asks the maker to teach next: the format of Dynamic practice, the target sound and
+      // the sound picked instead. Plain sound names only; the maker checks them against the sounds it knows.
+      if (typeof draft.dynamicFormat === 'string' && /^(graduated|sandwich)$/i.test(draft.dynamicFormat.trim())) wsOut.dynamicFormat = draft.dynamicFormat.trim().toLowerCase();
+      if (typeof draft.sound === 'string' && /^[a-z_]{1,16}$/i.test(draft.sound.trim())) wsOut.sound = draft.sound.trim().toLowerCase();
+      if (typeof draft.confused === 'string' && /^[a-z_]{1,16}$/i.test(draft.confused.trim())) wsOut.confused = draft.confused.trim().toLowerCase();
       if (draft.helpPlan && typeof draft.helpPlan === 'object' && !Array.isArray(draft.helpPlan)) {
         var hpOut = {};
         if (typeof draft.helpPlan.mode === 'string' && /^(practice|dynamic|check|custom)$/i.test(draft.helpPlan.mode.trim())) hpOut.mode = draft.helpPlan.mode.trim().toLowerCase();
@@ -458,7 +506,13 @@
     return api.putDraft(draft).then(function () {
       var url = target + DRAFT_HASH;
       if (openNewTab === true && typeof root.open === 'function') {
-        root.open(url, '_blank', 'noopener');
+        var winRef = null;
+        try { winRef = root.open(url, '_blank'); } catch (_) { winRef = null; }
+        if (winRef) {
+          try { winRef.opener = null; } catch (_) {}
+        } else if (root.location) {
+          root.location.href = url;
+        }
       } else if (root.location) {
         root.location.href = url;
       }
@@ -2619,7 +2673,7 @@
           if (pingTimer) { root.clearTimeout(pingTimer); pingTimer = 0; }
           try {
             ch.postMessage({ type: 'append-zip', reqId: reqId, name: String(file.name || 'sealed-qr-results.zip').slice(0, 160), bytes: buf });
-            ackTimer = root.setTimeout(function () { finish(false); }, 500);
+            ackTimer = root.setTimeout(function () { finish(false); }, 4500);
           } catch (_) { finish(false); }
         } else if (msg.type === 'ack') {
           finish(true);
@@ -3064,6 +3118,24 @@
       var note = entry.note ? (' — ' + String(entry.note).trim()) : '';
       lines.push('- ' + name + role + note);
     });
+    // 2026-12-07: a bundle with a Teacher script says how the script, the student file and a Check fit into one lesson.
+    var roleFile = function (wanted) {
+      for (var fi = 0; fi < files.length; fi++) {
+        var f = files[fi];
+        if (f && typeof f === 'object' && String(f.role || '').trim() === wanted && String(f.name || '').trim()) return String(f.name).trim();
+      }
+      return '';
+    };
+    var scriptFile = roleFile('Teacher script');
+    if (scriptFile && !isCheck) {
+      var studentFile = roleFile('Student digital');
+      lines.push('');
+      lines.push('LESSON ORDER');
+      lines.push('------------');
+      lines.push('1. Teach with the Teacher script (' + scriptFile + ').');
+      lines.push('2. Students do the file' + (studentFile ? ' (' + studentFile + ')' : '') + '.');
+      lines.push('3. Re-check with a Check form. Make one in the maker: choose Check in step 1.');
+    }
     lines.push('');
     lines.push('DISTRIBUTION TIPS');
     lines.push('-----------------');

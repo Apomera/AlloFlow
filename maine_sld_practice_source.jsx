@@ -350,7 +350,7 @@ function MaineSldPracticePanel(props) {
   }, []);
   React.useEffect(() => { confirmRef.current = confirm; if (confirm) { confirmTriggerRef.current = document.activeElement; const el = dialogRef.current && dialogRef.current.querySelector('[data-confirm-dialog] button'); if (el) el.focus(); } else if (confirmTriggerRef.current && confirmTriggerRef.current.isConnected) { confirmTriggerRef.current.focus(); confirmTriggerRef.current = null; } }, [confirm]);
   const download = () => {
-    const blob = new Blob([JSON.stringify(Core.exportWorksheet(state, data), null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(Core.exportWorksheet(state, data), null, 2)], { type: 'application/json;charset=utf-8' });
     const href = URL.createObjectURL(blob);
     try {
       const link = document.createElement('a'); link.href = href; link.download = 'Maine-SLD-Case-Lab-Worksheet.json'; link.click();

@@ -392,10 +392,24 @@
   // keeps its own lightweight prefs and also honors the app-wide font choice.
   var READER_PREFS_KEY = 'allo_reading_lib_prefs';
   var READER_PREFS_DEFAULTS = { font: 'default', textScale: 1, lineHeight: 0, letterSpacing: 0, wordSpacing: 0, theme: 'default', ruler: false, columnWidth: 0, rulerHeight: 68 };
+  function _rlStudentStorage() {
+    try {
+      if (typeof window !== 'undefined' && (
+        (typeof window.__alloShouldSuppressLearnerDeviceStorage === 'function' && window.__alloShouldSuppressLearnerDeviceStorage()) ||
+        Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloStudentMode === true ||
+        window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true ||
+        (window.__alloDeviceVault && typeof window.__alloDeviceVault.isSharedDevice === 'function' && window.__alloDeviceVault.isSharedDevice())
+      )) {
+        return window.sessionStorage;
+      }
+      return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (_) { return null; }
+  }
   function readerStorageKey(key, scope) { return scope ? key + ':profile:' + encodeURIComponent(scope) : key; }
   function loadReaderPrefs(scope) {
     try {
-      var raw = localStorage.getItem(readerStorageKey(READER_PREFS_KEY, scope));
+      var st = _rlStudentStorage();
+      var raw = st ? st.getItem(readerStorageKey(READER_PREFS_KEY, scope)) : null;
       var p = raw ? _rlSafeJsonParse(raw) : {};
       var out = {};
       for (var k in READER_PREFS_DEFAULTS) out[k] = (p && _rlHasOwn.call(p, k) && p[k] != null) ? p[k] : READER_PREFS_DEFAULTS[k];
@@ -403,19 +417,19 @@
     } catch (_) { return Object.assign({}, READER_PREFS_DEFAULTS); }
   }
   function saveReaderPrefs(p, scope) {
-    try { localStorage.setItem(readerStorageKey(READER_PREFS_KEY, scope), JSON.stringify(p)); } catch (_) {}
+    try { var st = _rlStudentStorage(); if (st) st.setItem(readerStorageKey(READER_PREFS_KEY, scope), JSON.stringify(p)); } catch (_) {}
   }
 
   // Per-book reading position (resume where you left off) and bookmarks. Keyed
-  // by slug in small localStorage maps; both degrade to no-ops if storage is
+  // by slug in small storage maps; both degrade to no-ops if storage is
   // unavailable. Position is only tracked for long-form texts (picture books
   // are short enough to just reopen at the start).
   var READER_POS_KEY = 'allo_reading_lib_pos';
   var READER_BM_KEY = 'allo_reading_lib_bookmarks';
   function readMap(key) {
-    try { var m = _rlSafeJsonParse(localStorage.getItem(key) || '{}'); return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {}; } catch (_) { return {}; }
+    try { var st = _rlStudentStorage(); var m = _rlSafeJsonParse((st ? st.getItem(key) : null) || '{}'); return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {}; } catch (_) { return {}; }
   }
-  function writeMap(key, m) { try { localStorage.setItem(key, JSON.stringify(m)); } catch (_) {} }
+  function writeMap(key, m) { try { var st = _rlStudentStorage(); if (st) st.setItem(key, JSON.stringify(m)); } catch (_) {} }
   function loadReadingPos(slug, scope) {
     if (!slug || _rlUnsafeKey(slug)) return 0;
     var map = readMap(readerStorageKey(READER_POS_KEY, scope));
@@ -546,12 +560,13 @@
   var WORD_BANK_CAP = 200;
   function loadWordBank(scope) {
     try {
-      var v = _rlSafeJsonParse(localStorage.getItem(readerStorageKey(WORD_BANK_KEY, scope)) || '[]');
+      var st = _rlStudentStorage();
+      var v = _rlSafeJsonParse((st ? st.getItem(readerStorageKey(WORD_BANK_KEY, scope)) : null) || '[]');
       return Array.isArray(v) ? v : [];
     } catch (_) { return []; }
   }
   function saveWordBank(list, scope) {
-    try { localStorage.setItem(readerStorageKey(WORD_BANK_KEY, scope), JSON.stringify((list || []).slice(0, WORD_BANK_CAP))); } catch (_) {}
+    try { var st = _rlStudentStorage(); if (st) st.setItem(readerStorageKey(WORD_BANK_KEY, scope), JSON.stringify((list || []).slice(0, WORD_BANK_CAP))); } catch (_) {}
   }
   function addToWordBank(entry, scope) {
     var list = loadWordBank(scope).filter(function (w) {

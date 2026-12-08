@@ -428,7 +428,7 @@ describe('Wave 160 — Dark-mode, high-contrast, & forced-colors CSS + mirrors, 
     const sp = g.AlloPacketStarterPacks;
     const allPacks = sp.PACKS || [];
     const rtlKits = allPacks.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p)));
-    expect(allPacks.length).toBe(64);
-    expect(rtlKits.length).toBe(44);
+    expect(allPacks.length).toBe(65);
+    expect(rtlKits.length).toBe(45);
   });
 });

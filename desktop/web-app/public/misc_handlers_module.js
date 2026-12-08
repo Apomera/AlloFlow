@@ -1260,29 +1260,31 @@ const handleLoadProject = (e, deps) => {
             // SEL Hub engagement (streak, per-tool usage). The hub itself
             // listens for the custom event so a load mid-session refreshes
             // its UI without remount.
+            const _restoreStore = _miscStudentStorage();
+            const _mirrorWrite = (k, v) => { try { if (_restoreStore) _restoreStore.setItem(k, v); } catch (e) {} };
             if (rawData.selEngagement && typeof rawData.selEngagement === 'object') {
                 try {
                     window.__alloflowSelEngagement = rawData.selEngagement;
                     if (rawData.selEngagement.streak) {
-                        try { localStorage.setItem('alloflow_sel_streak', JSON.stringify(rawData.selEngagement.streak)); } catch (e) {}
+                        _mirrorWrite('alloflow_sel_streak', JSON.stringify(rawData.selEngagement.streak));
                     }
                     if (rawData.selEngagement.toolUsage) {
-                        try { localStorage.setItem('alloflow_sel_tool_usage', JSON.stringify(rawData.selEngagement.toolUsage)); } catch (e) {}
+                        _mirrorWrite('alloflow_sel_tool_usage', JSON.stringify(rawData.selEngagement.toolUsage));
                     }
                     window.dispatchEvent(new CustomEvent('alloflow-sel-engagement-restored'));
                 } catch (e) { warnLog && warnLog('SEL engagement restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
             // BirdLab persistent state (life list, badges). Same pattern as
-            // SEL engagement: write to window slot, mirror to localStorage,
+            // SEL engagement: write to window slot, mirror to scoped student storage,
             // dispatch event for live re-hydration of an open BirdLab tool.
             if (rawData.birdLab && typeof rawData.birdLab === 'object') {
                 try {
                     window.__alloflowBirdLab = rawData.birdLab;
                     if (rawData.birdLab.lifeList) {
-                        try { localStorage.setItem('birdLab.lifeList.v1', JSON.stringify(rawData.birdLab.lifeList)); } catch (e) {}
+                        _mirrorWrite('birdLab.lifeList.v1', JSON.stringify(rawData.birdLab.lifeList));
                     }
                     if (rawData.birdLab.badges) {
-                        try { localStorage.setItem('birdLab.badges.v1', JSON.stringify(rawData.birdLab.badges)); } catch (e) {}
+                        _mirrorWrite('birdLab.badges.v1', JSON.stringify(rawData.birdLab.badges));
                     }
                     window.dispatchEvent(new CustomEvent('alloflow-birdlab-restored'));
                 } catch (e) { warnLog && warnLog('BirdLab restore failed:', _projectDiagnosticErrorSummary(e)); }
@@ -1296,10 +1298,8 @@ const handleLoadProject = (e, deps) => {
                     : {};
                 restoredPetsLab._replace = true;
                 window.__alloflowPetsLab = restoredPetsLab;
-                try {
-                    localStorage.setItem('petsLab.state.v2', JSON.stringify(restoredPetsLab));
-                    localStorage.setItem('petsLab.state.v1', JSON.stringify(restoredPetsLab));
-                } catch (e) {}
+                _mirrorWrite('petsLab.state.v2', JSON.stringify(restoredPetsLab));
+                _mirrorWrite('petsLab.state.v1', JSON.stringify(restoredPetsLab));
                 window.dispatchEvent(new CustomEvent('alloflow-petslab-restored'));
             } catch (e) { warnLog && warnLog('PetsLab restore failed:', _projectDiagnosticErrorSummary(e)); }
             // OpticsLab AP-quiz concept mastery. Mirrors the rest of the
@@ -1307,7 +1307,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.opticsLab && typeof rawData.opticsLab === 'object') {
                 try {
                     window.__alloflowOpticsLab = rawData.opticsLab;
-                    try { localStorage.setItem('opticsLab.state.v1', JSON.stringify(rawData.opticsLab)); } catch (e) {}
+                    _mirrorWrite('opticsLab.state.v1', JSON.stringify(rawData.opticsLab));
                     window.dispatchEvent(new CustomEvent('alloflow-opticslab-restored'));
                 } catch (e) { warnLog && warnLog('OpticsLab restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1315,7 +1315,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.statsLab && typeof rawData.statsLab === 'object') {
                 try {
                     window.__alloflowStatsLab = rawData.statsLab;
-                    try { localStorage.setItem('statsLab.state.v1', JSON.stringify(rawData.statsLab)); } catch (e) {}
+                    _mirrorWrite('statsLab.state.v1', JSON.stringify(rawData.statsLab));
                     window.dispatchEvent(new CustomEvent('alloflow-statslab-restored'));
                 } catch (e) { warnLog && warnLog('StatsLab restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1324,10 +1324,10 @@ const handleLoadProject = (e, deps) => {
                 try {
                     window.__alloflowWeldLab = rawData.weldLab;
                     if (rawData.weldLab.defectCatalog) {
-                        try { localStorage.setItem('weldLab.defectCatalog.v1', JSON.stringify(rawData.weldLab.defectCatalog)); } catch (e) {}
+                        _mirrorWrite('weldLab.defectCatalog.v1', JSON.stringify(rawData.weldLab.defectCatalog));
                     }
                     if (rawData.weldLab.badges) {
-                        try { localStorage.setItem('weldLab.badges.v1', JSON.stringify(rawData.weldLab.badges)); } catch (e) {}
+                        _mirrorWrite('weldLab.badges.v1', JSON.stringify(rawData.weldLab.badges));
                     }
                     window.dispatchEvent(new CustomEvent('alloflow-weldlab-restored'));
                 } catch (e) { warnLog && warnLog('WeldLab restore failed:', _projectDiagnosticErrorSummary(e)); }
@@ -1336,7 +1336,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.renewablesLab && typeof rawData.renewablesLab === 'object') {
                 try {
                     window.__alloflowRenewablesLab = rawData.renewablesLab;
-                    try { localStorage.setItem('renewablesLab.state.v1', JSON.stringify(rawData.renewablesLab)); } catch (e) {}
+                    _mirrorWrite('renewablesLab.state.v1', JSON.stringify(rawData.renewablesLab));
                     window.dispatchEvent(new CustomEvent('alloflow-renewableslab-restored'));
                 } catch (e) { warnLog && warnLog('RenewablesLab restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1344,7 +1344,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.firstResponse && typeof rawData.firstResponse === 'object') {
                 try {
                     window.__alloflowFirstResponse = rawData.firstResponse;
-                    try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(rawData.firstResponse)); } catch (e) {}
+                    _mirrorWrite('firstResponse.state.v1', JSON.stringify(rawData.firstResponse));
                     window.dispatchEvent(new CustomEvent('alloflow-firstresponse-restored'));
                 } catch (e) { warnLog && warnLog('FirstResponse restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1352,7 +1352,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.throwlab && typeof rawData.throwlab === 'object') {
                 try {
                     window.__alloflowThrowLab = rawData.throwlab;
-                    try { localStorage.setItem('throwlab.state.v1', JSON.stringify(rawData.throwlab)); } catch (e) {}
+                    _mirrorWrite('throwlab.state.v1', JSON.stringify(rawData.throwlab));
                     window.dispatchEvent(new CustomEvent('alloflow-throwlab-restored'));
                 } catch (e) { warnLog && warnLog('ThrowLab restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1360,7 +1360,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.playlab && typeof rawData.playlab === 'object') {
                 try {
                     window.__alloflowPlayLab = rawData.playlab;
-                    try { localStorage.setItem('playlab.state.v1', JSON.stringify(rawData.playlab)); } catch (e) {}
+                    _mirrorWrite('playlab.state.v1', JSON.stringify(rawData.playlab));
                     window.dispatchEvent(new CustomEvent('alloflow-playlab-restored'));
                 } catch (e) { warnLog && warnLog('PlayLab restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1368,7 +1368,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.assessmentLiteracy && typeof rawData.assessmentLiteracy === 'object') {
                 try {
                     window.__alloflowAssessmentLiteracy = rawData.assessmentLiteracy;
-                    try { localStorage.setItem('assessmentLiteracy.state.v1', JSON.stringify(rawData.assessmentLiteracy)); } catch (e) {}
+                    _mirrorWrite('assessmentLiteracy.state.v1', JSON.stringify(rawData.assessmentLiteracy));
                     window.dispatchEvent(new CustomEvent('alloflow-assessmentliteracy-restored'));
                 } catch (e) { warnLog && warnLog('AssessmentLiteracy restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1377,26 +1377,26 @@ const handleLoadProject = (e, deps) => {
                 try {
                     window.__alloflowRoadReady = rawData.roadReady;
                     if (rawData.roadReady.permitMastery) {
-                        try { localStorage.setItem('roadReady.permitMastery.v1', JSON.stringify(rawData.roadReady.permitMastery)); } catch (e) {}
+                        _mirrorWrite('roadReady.permitMastery.v1', JSON.stringify(rawData.roadReady.permitMastery));
                     }
                     if (rawData.roadReady.permitStats) {
-                        try { localStorage.setItem('roadReady.permitStats.v1', JSON.stringify(rawData.roadReady.permitStats)); } catch (e) {}
+                        _mirrorWrite('roadReady.permitStats.v1', JSON.stringify(rawData.roadReady.permitStats));
                     }
                     if (rawData.roadReady.parkingBest) {
-                        try { localStorage.setItem('roadReady.parkingBest.v1', JSON.stringify(rawData.roadReady.parkingBest)); } catch (e) {}
+                        _mirrorWrite('roadReady.parkingBest.v1', JSON.stringify(rawData.roadReady.parkingBest));
                     }
                     window.dispatchEvent(new CustomEvent('alloflow-roadready-restored'));
                 } catch (e) { warnLog && warnLog('RoadReady restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
             // SEL Hub teacher-authored Stations (custom curated tool bundles
-            // with quests). Mirror to window slot AND localStorage, then fire
+            // with quests). Mirror to window slot AND scoped storage, then fire
             // a custom event so an open SEL Hub re-hydrates its savedStations
             // state from the window slot without remount.
             if (rawData.selStations && (Array.isArray(rawData.selStations) || typeof rawData.selStations === 'object')) {
                 try {
                     window.__alloflowSelStations = rawData.selStations;
                     if (Array.isArray(rawData.selStations)) {
-                        try { localStorage.setItem('alloflow_sel_stations', JSON.stringify(rawData.selStations)); } catch (e) {}
+                        _mirrorWrite('alloflow_sel_stations', JSON.stringify(rawData.selStations));
                     }
                     window.dispatchEvent(new CustomEvent('alloflow-sel-stations-restored'));
                 } catch (e) { warnLog && warnLog('SEL stations restore failed:', _projectDiagnosticErrorSummary(e)); }
@@ -1406,7 +1406,7 @@ const handleLoadProject = (e, deps) => {
             if (rawData.selProgress && typeof rawData.selProgress === 'object') {
                 try {
                     window.__alloflowSelProgress = rawData.selProgress;
-                    try { localStorage.setItem('alloflow_sel_station_progress', JSON.stringify(rawData.selProgress)); } catch (e) {}
+                    _mirrorWrite('alloflow_sel_station_progress', JSON.stringify(rawData.selProgress));
                     window.dispatchEvent(new CustomEvent('alloflow-sel-progress-restored'));
                 } catch (e) { warnLog && warnLog('SEL progress restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1425,14 +1425,13 @@ const handleLoadProject = (e, deps) => {
                         safeSelData[toolId] = rawData.selToolData[toolId];
                     });
                     window.__alloflowSelToolData = Object.assign({}, safeSelData);
-                    // Also mirror each SEL-scoped per-tool legacy key so tools that
-                    // read directly from localStorage on mount pick up the restore,
-                    // while refusing arbitrary/sensitive localStorage key overwrites.
+                    // Also mirror each SEL-scoped per-tool legacy key to scoped student storage,
+                    // while refusing arbitrary/sensitive key overwrites.
                     Object.keys(safeSelData).forEach(function (toolId) {
                         try {
                             var slot = safeSelData[toolId];
                             if (slot && typeof slot === 'object' && isSafeSelLegacyKey(slot._lsKey)) {
-                                localStorage.setItem(slot._lsKey, JSON.stringify(slot._lsValue !== undefined ? slot._lsValue : slot));
+                                _mirrorWrite(slot._lsKey, JSON.stringify(slot._lsValue !== undefined ? slot._lsValue : slot));
                             }
                         } catch (e) {}
                     });
@@ -1442,7 +1441,7 @@ const handleLoadProject = (e, deps) => {
             if (Array.isArray(rawData.selSnapshots)) {
                 try {
                     window.__alloflowSelSnapshots = rawData.selSnapshots;
-                    try { localStorage.setItem('alloflow_sel_snapshots', JSON.stringify(rawData.selSnapshots)); } catch (e) {}
+                    _mirrorWrite('alloflow_sel_snapshots', JSON.stringify(rawData.selSnapshots));
                     window.dispatchEvent(new CustomEvent('alloflow-sel-snapshots-restored'));
                 } catch (e) { warnLog && warnLog('SEL snapshots restore failed:', _projectDiagnosticErrorSummary(e)); }
             }
@@ -1453,7 +1452,7 @@ const handleLoadProject = (e, deps) => {
             try {
                 const restoredStudentArtifacts = Array.isArray(rawData.studentArtifacts) ? rawData.studentArtifacts : [];
                 window.__alloflowStudentArtifacts = restoredStudentArtifacts;
-                try { localStorage.setItem('alloflow_student_artifacts', JSON.stringify(restoredStudentArtifacts)); } catch (e) {}
+                _mirrorWrite('alloflow_student_artifacts', JSON.stringify(restoredStudentArtifacts));
                 window.dispatchEvent(new CustomEvent('alloflow-student-artifacts-restored'));
             } catch (e) { warnLog && warnLog('Student artifacts restore failed:', _projectDiagnosticErrorSummary(e)); }
             // Rehydrate sticker overlays across ALL resources (stickersByResource)

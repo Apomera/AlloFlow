@@ -11,6 +11,43 @@
 (function (root) {
   'use strict';
 
+  var SEL_CRISIS_SELF_HARM_RE = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i;
+  var SEL_CRISIS_ABUSE_RE = /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var SEL_CRISIS_HARM_OTHERS_RE = /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var SEL_CRISIS_MSG = 'You matter and help is available right now. Please talk to a trusted adult or school counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.';
+
+  function normalizeCrisisText(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    return s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+  }
+
+  function scanSelPacketCrisis(raw) {
+    var s = normalizeCrisisText(raw);
+    if (!s) return null;
+    if (SEL_CRISIS_SELF_HARM_RE.test(s)) return { flagged: true, category: 'self_harm' };
+    if (SEL_CRISIS_ABUSE_RE.test(s)) return { flagged: true, category: 'abuse_disclosure' };
+    if (SEL_CRISIS_HARM_OTHERS_RE.test(s)) return { flagged: true, category: 'harm_to_others' };
+    return null;
+  }
+
+  function makeCrisisBanner(ctx) {
+    var el = ctx.el('div', { class: 'sel-crisis-alert', role: 'alert', 'aria-live': 'assertive', 'data-sel-crisis-alert': '', hidden: true, text: SEL_CRISIS_MSG });
+    return {
+      el: el,
+      check: function (text) {
+        var hit = scanSelPacketCrisis(text);
+        if (hit) {
+          el.hidden = false;
+          el.setAttribute('data-crisis-category', hit.category);
+          return hit;
+        }
+        return null;
+      },
+      clear: function () { el.hidden = true; el.removeAttribute('data-crisis-category'); },
+    };
+  }
+
   var VERSION = 1;
   var ACTIVITIES = ['sel_first_then', 'sel_task_chunks', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'];
   var CORE_MIXED_ACTIVITIES = ['sel_first_then', 'sel_focus_timer', 'sel_calm_toolkit', 'sel_udl_reflect'];
@@ -20,6 +57,8 @@
     '.sel-prompt{margin:0;font-size:1.18rem;font-weight:700;line-height:1.4}',
     '.sel-sub{margin:0;color:var(--muted);font-size:.95rem;line-height:1.45}',
     '.sel-privacy{margin:0;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);border-inline-start:4px solid var(--accent);background:var(--soft);font-size:.92rem;line-height:1.45}',
+    '.sel-crisis-alert{margin:0;padding:12px 14px;border-radius:12px;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;font-size:.94rem;font-weight:700;line-height:1.45}',
+    '.sel-crisis-alert[hidden]{display:none}',
     '.sel-readout{margin:0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}',
     '.sel-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.sel-actions button{min-height:44px}',
@@ -136,7 +175,9 @@
   }
 
   function clone(v) {
-    return JSON.parse(JSON.stringify(v));
+    return JSON.parse(JSON.stringify(v), function (k, val) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : val;
+    });
   }
 
   function fnv1a(text) {
@@ -150,8 +191,15 @@
   }
 
   function slug(text, max) {
-    var s = str(text, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return (s || 'student-toolkit').slice(0, max || 44);
+    var raw = str(text, 80);
+    var s = '';
+    try {
+      s = raw.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+    } catch (_) {
+      s = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    if (!s && raw) s = 'student-toolkit-' + fnv1a(raw);
+    return (s || 'student-toolkit').slice(0, max || 44).replace(/-+$/, '') || 'student-toolkit';
   }
 
   function codeName(raw) {
@@ -228,6 +276,29 @@
     var listEl = ctx.el('ul', { class: 'ft-steps', 'data-ft-steps': '' });
     wrap.appendChild(listEl);
 
+    var ftCrisis = (function () {
+      var selfRe = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i;
+      var abuseRe = /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+      var othersRe = /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+      var msg = 'You matter and help is available right now. Please talk to a trusted adult or school counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.';
+      var box = ctx.el('div', { class: 'sel-crisis-alert', role: 'alert', 'aria-live': 'assertive', 'data-sel-crisis-alert': '', hidden: true, text: msg });
+      return {
+        el: box,
+        check: function (raw) {
+          var s = String(raw == null ? '' : raw);
+          try { s = s.normalize('NFKC'); } catch (_) {}
+          s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+          var cat = !s ? '' : selfRe.test(s) ? 'self_harm' : abuseRe.test(s) ? 'abuse_disclosure' : othersRe.test(s) ? 'harm_to_others' : '';
+          if (!cat) return null;
+          box.hidden = false;
+          box.setAttribute('data-crisis-category', cat);
+          return { flagged: true, category: cat };
+        },
+        clear: function () { box.hidden = true; box.removeAttribute('data-crisis-category'); },
+      };
+    })();
+    wrap.appendChild(ftCrisis.el);
+
     var addInputId = 'ft-add-' + String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
     var addInput = ctx.el('input', {
       id: addInputId,
@@ -236,7 +307,10 @@
       autocomplete: 'off',
       placeholder: 'Optional personal step (stays on this screen)',
       'data-ft-add-input': '',
-      on: { keydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); addBtn.click(); } } },
+      on: {
+        input: function () { ftCrisis.check(addInput.value); },
+        keydown: function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addBtn.click(); } },
+      },
     });
     var addBtn = ctx.el('button', {
       type: 'button',
@@ -245,6 +319,7 @@
         if (locked || steps.length >= 12) return;
         var txt = String(addInput.value || '').replace(/\s+/g, ' ').trim().slice(0, 90);
         if (!txt) return;
+        if (ftCrisis.check(txt)) return;
         steps.push({ id: 'c' + (steps.length + 1), text: txt, done: false, custom: true });
         addInput.value = '';
         paint(true, steps.length - 1);
@@ -580,6 +655,29 @@
     var listEl = ctx.el('ul', { class: 'ft-steps', 'data-ck-steps': '' });
     wrap.appendChild(listEl);
 
+    var ckCrisis = (function () {
+      var selfRe = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i;
+      var abuseRe = /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+      var othersRe = /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+      var msg = 'You matter and help is available right now. Please talk to a trusted adult or school counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.';
+      var box = ctx.el('div', { class: 'sel-crisis-alert', role: 'alert', 'aria-live': 'assertive', 'data-sel-crisis-alert': '', hidden: true, text: msg });
+      return {
+        el: box,
+        check: function (raw) {
+          var s = String(raw == null ? '' : raw);
+          try { s = s.normalize('NFKC'); } catch (_) {}
+          s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+          var cat = !s ? '' : selfRe.test(s) ? 'self_harm' : abuseRe.test(s) ? 'abuse_disclosure' : othersRe.test(s) ? 'harm_to_others' : '';
+          if (!cat) return null;
+          box.hidden = false;
+          box.setAttribute('data-crisis-category', cat);
+          return { flagged: true, category: cat };
+        },
+        clear: function () { box.hidden = true; box.removeAttribute('data-crisis-category'); },
+      };
+    })();
+    wrap.appendChild(ckCrisis.el);
+
     var uid = String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
     var addInput = ctx.el('input', {
       id: 'ck-add-' + uid,
@@ -588,7 +686,10 @@
       autocomplete: 'off',
       placeholder: 'Optional personal chunk (stays on this screen)',
       'data-ck-add-input': '',
-      on: { keydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); addBtn.click(); } } },
+      on: {
+        input: function () { ckCrisis.check(addInput.value); },
+        keydown: function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addBtn.click(); } },
+      },
     });
     var addMinInput = ctx.el('input', {
       id: 'ck-add-min-' + uid,
@@ -609,6 +710,7 @@
           if (locked || steps.length >= 12) return;
           var txt = String(addInput.value || '').replace(/\s+/g, ' ').trim().slice(0, 90);
           if (!txt) return;
+          if (ckCrisis.check(txt)) return;
           var mins = Math.max(0, Math.min(60, Math.round(Number(addMinInput.value) || 0)));
           steps.push({ id: 'kc' + (steps.length + 1), text: txt, minutes: mins, done: false, custom: true });
           addInput.value = '';
@@ -1540,6 +1642,29 @@
     var readout = ctx.el('p', { class: 'sel-readout', 'data-ur-readout': '' });
     wrap.appendChild(readout);
 
+    var urCrisis = (function () {
+      var selfRe = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i;
+      var abuseRe = /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+      var othersRe = /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+      var msg = 'You matter and help is available right now. Please talk to a trusted adult or school counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.';
+      var box = ctx.el('div', { class: 'sel-crisis-alert', role: 'alert', 'aria-live': 'assertive', 'data-sel-crisis-alert': '', hidden: true, text: msg });
+      return {
+        el: box,
+        check: function (raw) {
+          var s = String(raw == null ? '' : raw);
+          try { s = s.normalize('NFKC'); } catch (_) {}
+          s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+          var cat = !s ? '' : selfRe.test(s) ? 'self_harm' : abuseRe.test(s) ? 'abuse_disclosure' : othersRe.test(s) ? 'harm_to_others' : '';
+          if (!cat) return null;
+          box.hidden = false;
+          box.setAttribute('data-crisis-category', cat);
+          return { flagged: true, category: cat };
+        },
+        clear: function () { box.hidden = true; box.removeAttribute('data-crisis-category'); },
+      };
+    })();
+    wrap.appendChild(urCrisis.el);
+
     // Explicit opt-in consent box (defaulted OFF)
     var consentId = 'ur-share-' + uid;
     var consentBox = ctx.el('input', { id: consentId, type: 'checkbox', 'data-sel-share-consent': '' });
@@ -1559,6 +1684,7 @@
     };
 
     var syncConsent = function () {
+      urCrisis.check((goalInput.value || '') + ' ' + (nextInput.value || ''));
       if (locked || typeof ctx.checkNote !== 'function') return;
       var shared = consentBox.checked ? buildSharedText() : '';
       ctx.checkNote('shared_note', shared ? { t: shared } : null);

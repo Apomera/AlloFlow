@@ -651,7 +651,7 @@
         { word: 'quiz', definition: 'a short test', example: 'We have a spelling quiz tomorrow.' },
         { word: 'project', definition: 'a big piece of school work that takes time to plan and do', example: 'Our science project is about plants.' },
         { word: 'grade', definition: 'a letter or number that shows how well you did on schoolwork', example: 'She got a good grade on her essay.', sense: 'n1' },
-        { word: 'credit', definition: 'points you earn for passing a class, needed to graduate', example: 'You earn one credit for passing this class.', sense: 'nx1' },
+        { word: 'credit', definition: 'points you earn for passing a class, needed to graduate', example: 'You earn one credit for passing this class.', sense: 'n3' },
         { word: 'semester', definition: 'one half of the school year', example: 'This class lasts one semester.' },
         { word: 'elective', definition: 'a class you choose to take that is not required', example: 'Art is my favorite elective.', sense: 'n1' },
         { word: 'binder', definition: 'a cover with rings that holds papers with holes', example: 'Put your notes in your binder.' },

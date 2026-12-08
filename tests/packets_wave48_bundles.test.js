@@ -206,6 +206,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
     const entries = readZipEntries(cap.bytes);
     const names = Object.keys(entries).sort();
     expect(names).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
@@ -214,6 +215,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
       '06-Worksheet-Independent.docx',
       '07-Word-Cards.docx',
       '08-Offline-Audio-Companion.html',
+      '09-Teacher-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
@@ -270,10 +272,12 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
 
     const entries = readZipEntries(cap.bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
       '04-Teacher-Answer-Key.html',
+      '09-Teacher-Script.html',
     ]);
   }, 15000);
 
@@ -326,6 +330,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
     const entries = readZipEntries(cap.bytes);
     const names = Object.keys(entries).sort();
     expect(names).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
@@ -392,6 +397,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
 
     const entries = readZipEntries(cap.bytes);
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',

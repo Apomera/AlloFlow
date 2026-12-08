@@ -2732,6 +2732,7 @@
     show('print', false);
     show('preview-worksheet', false);
     show('download-worksheet', false);
+    show('download-script', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -2900,6 +2901,7 @@
     show('print', true);
     show('preview-worksheet', true);
     show('download-worksheet', true);
+    show('download-script', !isReadAlongCheckMode());
     show('download-docx', true);
     show('download-cornell', true);
     show('download-cornell-docx', true);
@@ -3373,6 +3375,152 @@
     };
   }
 
+  // ---------------------------------------------------------------------------
+  // 2026-12-07: Teacher script (read-aloud). A printable page for the adult, built only from the teacher's own
+  // passage and questions: before reading, during reading (where to stop), after reading (each question, its
+  // answer, and what to say after a miss). The miss steps are the student file's own step-by-step help
+  // (word_sounds_take_home/check_adapters/read_along.js: Listen again, Look back, Fewer choices, Show me).
+  // Nothing here describes the passage: the page has no words about it that the teacher did not type.
+  // Not made for a check.
+  // ---------------------------------------------------------------------------
+  // The wrong choice the file keeps at "Fewer choices" (read_along.js applyFewerChoices): the same one here.
+  function scriptKeptWrong(q) {
+    var wrongs = [], fh = 0, fs = String(q.id || '') + '|' + String(q.prompt || ''), i;
+    for (i = 0; i < q.choices.length; i++) if (i !== q.answer) wrongs.push(i);
+    if (!wrongs.length) return -1;
+    for (i = 0; i < fs.length; i++) fh = (fh * 31 + fs.charCodeAt(i)) >>> 0;
+    return wrongs[fh % wrongs.length];
+  }
+  // The mixed order a "put in order" question starts in (read_along.js initialOrderFor): read aloud in that order.
+  function scriptMixedOrder(q) {
+    var len = q.events.length, arr = [], seedText = String(q.id || '') + '|' + String(q.prompt || '') + '|' + q.events.join('|'), h = 0x811c9dc5, i;
+    for (i = 0; i < seedText.length; i++) { h ^= seedText.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+    h = h || 1;
+    for (i = 0; i < len; i++) arr.push(i);
+    for (i = len - 1; i > 0; i--) {
+      h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+      var j = h % (i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    if (arr.every(function (v, idx) { return v === idx; })) arr.push(arr.shift());
+    return arr;
+  }
+  // opts: { title, lang, rtl, mode, pages: [[sentence, ...], ...], questions: [{ id, prompt, kind, choices, answer, events, evidence }] }
+  // evidence: places of sentences in the whole passage, counted from 0 (as the maker saves them).
+  function buildReadAloudScriptHtml(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    if (isReadAlongCheckMode({ mode: o.mode || 'practice' })) return '';
+    var title = String(o.title || '').replace(/\s+/g, ' ').trim();
+    var lang = String(o.lang || 'en');
+    var pages = (Array.isArray(o.pages) ? o.pages : []).map(function (p) { return (Array.isArray(p) ? p : []).map(function (s) { return s && typeof s === 'object' ? String(s.text || '') : String(s == null ? '' : s); }); });
+    var total = 0;
+    pages.forEach(function (p) { total += p.length; });
+    var all = [];
+    pages.forEach(function (p) { p.forEach(function (s) { all.push(s); }); });
+    var say = function (text) { return '&ldquo;<span lang="' + wsEsc(lang) + '" dir="auto">' + wsEsc(text) + '</span>&rdquo;'; };
+    // Where each question's answer is, when the maker knows it: after its last marked sentence. Otherwise after the passage.
+    var list = (Array.isArray(o.questions) ? o.questions : []).filter(function (q) { return q && q.prompt; }).map(function (q, at) {
+      var ev = (Array.isArray(q.evidence) ? q.evidence : []).map(function (n) { return Math.floor(Number(n)); }).filter(function (n) { return n >= 0 && n < total; }).sort(function (a, b) { return a - b; });
+      return { q: q, at: at, ev: ev, stop: ev.length ? ev[ev.length - 1] : -1 };
+    });
+    list.sort(function (a, b) { return (a.stop < 0 ? total : a.stop) - (b.stop < 0 ? total : b.stop) || a.at - b.at; });
+    list.forEach(function (row, i) { row.n = i + 1; });
+    var stopsAt = Object.create(null), atEnd = [];
+    list.forEach(function (row) { if (row.stop < 0) atEnd.push(row); else (stopsAt[row.stop] = stopsAt[row.stop] || []).push(row); });
+    var stopLine = function (rows, lead) {
+      return '<p class="stop" data-script-stop>' + lead + ' ' + rows.map(function (row) { return 'question ' + row.n + ': ' + say(row.q.prompt); }).join(' Then ') + '</p>';
+    };
+    var during = '', cursor = 0;
+    pages.forEach(function (p, pi) {
+      var run = [], out = '';
+      var flush = function () { if (run.length) { out += '<p class="passage" lang="' + wsEsc(lang) + '" dir="auto">' + run.map(wsEsc).join(' ') + '</p>'; run = []; } };
+      p.forEach(function (s) {
+        run.push(s);
+        if (stopsAt[cursor]) { flush(); out += stopLine(stopsAt[cursor], 'Stop and ask'); }
+        cursor++;
+      });
+      flush();
+      during += '<div class="page">' + (pages.length > 1 ? '<h3>Page ' + (pi + 1) + '</h3>' : '') + out + '</div>\n';
+    });
+    if (atEnd.length) during += stopLine(atEnd, 'After the passage, ask') + '\n';
+    var blocks = list.map(function (row) {
+      var q = row.q, kind = q.kind === 'mc' || q.kind === 'tf' || q.kind === 'order' ? q.kind : 'open';
+      var evText = row.ev.map(function (n) { return all[n]; }).join(' ');
+      var right = (kind === 'mc' || kind === 'tf') && Array.isArray(q.choices) && typeof q.answer === 'number' && q.choices[q.answer] != null ? String(q.choices[q.answer]) : '';
+      var html = '<div class="q" data-script-q="' + row.n + '"><h3>Question ' + row.n + '</h3>\n<p>Ask: ' + say(q.prompt) + '</p>\n';
+      if (kind === 'mc' && Array.isArray(q.choices)) html += '<p>Then read the choices: ' + q.choices.map(say).join(', ') + '.</p>\n';
+      if (kind === 'tf') html += '<p>Then ask: &ldquo;True or false?&rdquo;</p>\n';
+      if (kind === 'order' && Array.isArray(q.events)) html += '<p>Then read the events in this mixed order: ' + scriptMixedOrder(q).map(function (i) { return say(q.events[i]); }).join(', ') + '.</p>\n';
+      if (right) html += '<p data-script-answer><strong>Answer:</strong> ' + say(right) + '</p>\n';
+      else if (kind === 'order' && Array.isArray(q.events)) html += '<p data-script-answer><strong>Answer, in order:</strong> ' + q.events.map(function (e, i) { return (i + 1) + '. ' + say(e); }).join(' ') + '</p>\n';
+      else html += '<p data-script-answer><strong>Answer:</strong> this is an open question, and the maker has no answer for it. Listen for an answer that fits the passage.</p>\n';
+      html += evText ? '<p data-script-where><strong>Where it is in the passage:</strong> ' + say(evText) + '</p>\n'
+        : '<p data-script-where>No sentence of the passage is marked for this question.</p>\n';
+      var steps = ['<li><strong>Listen again.</strong> Say: &ldquo;Listen again.&rdquo; Read the question once more.</li>'];
+      steps.push('<li><strong>Look back.</strong> Say: &ldquo;Let&rsquo;s look back.&rdquo; ' + (evText ? 'Point to this and read it again: ' + say(evText) : 'Read the passage again.') + '</li>');
+      if (kind === 'mc' && Array.isArray(q.choices) && q.choices.length > 2 && right) {
+        var keep = scriptKeptWrong(q), pair = [q.answer, keep].sort(function (a, b) { return a - b; });
+        if (keep >= 0) steps.push('<li><strong>Fewer choices.</strong> Say: &ldquo;It is one of these two.&rdquo; Read only: ' + say(q.choices[pair[0]]) + ' and ' + say(q.choices[pair[1]]) + '.</li>');
+      }
+      if (kind === 'order' && Array.isArray(q.events)) steps.push('<li><strong>Fewer choices.</strong> Say: &ldquo;This one comes first.&rdquo; Read: ' + say(q.events[0]) + ' Then ask for the rest in order.</li>');
+      if (right) steps.push('<li><strong>Show me.</strong> Say: &ldquo;Here is the answer.&rdquo; Read: ' + say(right) + (evText ? ' Then point to its sentence and read it again.' : '') + '</li>');
+      else if (kind === 'order' && Array.isArray(q.events)) steps.push('<li><strong>Show me.</strong> Say: &ldquo;Here is the order.&rdquo; Read the events in order' + (evText ? ', then point to their sentences and read them again.' : '.') + '</li>');
+      html += '<p>' + (kind === 'open' ? 'If the answer does not fit the passage:' : 'After a miss, one step at a time. Stop as soon as the student gets it.') + '</p>\n<ol>\n' + steps.join('\n') + '\n</ol>\n</div>';
+      return html;
+    });
+    var n = list.length;
+    var before = ['<li>Sit where the student can see the words.</li>'];
+    if (title) before.push('<li>Say: &ldquo;We are going to read ' + wsEsc(title) + '.&rdquo;</li>');
+    before.push('<li>Say: &ldquo;Listen and follow along while I read.' + (n ? ' I will stop and ask you ' + (n === 1 ? 'a question' : 'some questions') + '.' : '') + '&rdquo;</li>');
+    var css = '@page{margin:12mm}*{box-sizing:border-box}' +
+      'body{margin:0;padding:14px 18px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.45;color:#000000;background:#ffffff}' +
+      'h1{font-size:1.45em;margin:0 0 2px}h2{font-size:1.15em;margin:16px 0 4px;border-bottom:1px solid #000000}h3{font-size:1em;margin:10px 0 2px}p{margin:4px 0}' +
+      '.sub{color:#333333}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}' +
+      '.passage{font-size:1.1em;line-height:1.6;margin:6px 0}' +
+      '.stop{border:1.5px solid #000000;border-radius:6px;padding:5px 8px;margin:6px 0;font-weight:600}' +
+      '.q{break-inside:avoid;border-top:1px solid #808080;margin-top:8px;padding-top:2px}' +
+      '@media print{.screen{display:none}body{padding:0}}';
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + wsEsc('Teacher script: ' + (title || 'Read along')) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teacher script: read-aloud</h1>\n' +
+      '<p class="sub">' + (title ? wsEsc(title) + '. ' : '') + 'For the adult who reads with the student. Say the words in quotes. The passage and the questions are your own, as you typed them.</p>\n' +
+      '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
+      '<h2>Before reading</h2>\n<ol>\n' + before.join('\n') + '\n</ol>\n' +
+      '<h2>During reading</h2>\n<p>Read the passage aloud.' + (n ? ' Stop at each boxed line and ask the question.' : '') + '</p>\n' + during +
+      '<h2>After reading</h2>\n' +
+      (n ? '<p>Ask any question you have not asked yet. Each question has its answer and what to say after a miss. The steps have the same names as the step-by-step help in the student file.</p>\n' + blocks.join('\n') + '\n'
+        : '<p>This passage has no questions yet. Add comprehension questions in the maker and they will be here.</p>\n') +
+      '</body>\n</html>\n';
+  }
+  function currentReadAloudScriptOpts() {
+    var lesson = state.made && state.made.lesson;
+    var items = lesson && Array.isArray(lesson.blocks) && lesson.blocks[0] && Array.isArray(lesson.blocks[0].items) ? lesson.blocks[0].items : null;
+    var pages = [], questions = [], total = 0;
+    if (items) {
+      items.forEach(function (it) {
+        var lines = (it && Array.isArray(it.lines) ? it.lines : []).map(function (l) { return String((l && l.text) || ''); });
+        total += lines.length;
+        pages.push(lines);
+        (it && Array.isArray(it.questions) ? it.questions : []).forEach(function (q) { questions.push(q); });
+      });
+    }
+    // The file's own pages and its mixed choices when the file is made; otherwise the passage as one page.
+    if (!items || total !== state.sentences.length) {
+      pages = [state.sentences.slice()];
+      questions = typeof builder.cleanQuestions === 'function' ? builder.cleanQuestions(state.questions || [], { maxSentences: state.sentences.length }) : [];
+    }
+    return { title: String(($('f-title') && $('f-title').value) || '').replace(/\s+/g, ' ').trim(), lang: passageLang(), mode: isReadAlongCheckMode() ? 'check' : 'practice', pages: pages, questions: questions };
+  }
+  function downloadReadAloudScript() {
+    if (!state.sentences.length || isReadAlongCheckMode()) return;
+    var html = buildReadAloudScriptHtml(currentReadAloudScriptOpts());
+    if (!html) return;
+    var url = '';
+    try { url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); } catch (_) { url = ''; }
+    if (!url) { setText('file-problem', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.'); return; }
+    download(url, titleStem() + '-teacher-script.html');
+    win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+  }
   function downloadWorksheet() {
     if (!state.sentences.length) return;
     var html = buildReadAlongWorksheetHtml(currentWorksheetOpts(true));
@@ -4370,6 +4518,7 @@
     show('ra-copy-summary-row', false);
     show('preview-worksheet', false);
     show('download-worksheet', false);
+    show('download-script', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -4859,6 +5008,7 @@
     if ($('print')) $('print').addEventListener('click', function () { drawPaper(); if (typeof win.print === 'function') win.print(); });
     if ($('preview-worksheet')) $('preview-worksheet').addEventListener('click', openReadAlongWorksheetPreview);
     if ($('download-worksheet')) $('download-worksheet').addEventListener('click', downloadWorksheet);
+    if ($('download-script')) $('download-script').addEventListener('click', downloadReadAloudScript);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadReadAlongDocx);
     if ($('download-cornell')) $('download-cornell').addEventListener('click', function () { downloadReadAlongCornellHtml(); });
     if ($('download-cornell-docx')) $('download-cornell-docx').addEventListener('click', function () { downloadReadAlongCornellDocx(); });
@@ -5213,6 +5363,8 @@
     downloadReadAlongCornellHtml: downloadReadAlongCornellHtml,
     downloadReadAlongCornellDocx: downloadReadAlongCornellDocx,
     currentReadAlongPreviewPayload: currentReadAlongPreviewPayload,
+    buildReadAloudScriptHtml: buildReadAloudScriptHtml,
+    currentReadAloudScriptOpts: currentReadAloudScriptOpts,
     downloadReadAlongDocx: downloadReadAlongDocx,
     buildReadAlongDocxPayload: buildReadAlongDocxPayload,
   };

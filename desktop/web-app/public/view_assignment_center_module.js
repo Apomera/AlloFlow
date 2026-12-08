@@ -266,7 +266,9 @@ function AssignmentCenterModal({
     }
     try {
       if (typeof window.__alloReadAloudProfileRevision === 'string') {
-        const rev = JSON.parse(window.__alloReadAloudProfileRevision);
+        const rev = JSON.parse(window.__alloReadAloudProfileRevision, function (k, v) {
+          return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+        });
         if (Array.isArray(rev) && String(rev[0] || '').trim().toLowerCase() === 'off') return true;
       }
     } catch (_) {}

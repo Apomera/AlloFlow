@@ -440,14 +440,15 @@ describe('2. Monochrome CSS & Packets Maker wiring invariants', () => {
     expect(printWs.hidden).toBe(true);
     expect(printWs.textContent.trim()).toBe('Print activity worksheet');
 
-    // Exact pinned script list preserved (including offline picture coverage scripts)
+    // Exact pinned script list preserved (including offline picture coverage, phoneme bank, bilingual & L1 phonology scripts)
     const scripts = [...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'));
     expect(scripts).toEqual([
       'packets-page.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js',
       'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js', 'word_sounds_symbols_en.js',
       'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
-      'packets_my_words.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js',
-      'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets-make.js',
+      'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js',
+      'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js',
+      'packets_l1_phonology.js', 'packets-make.js',
     ]);
 
     const makeJs = read('packets-make.js');

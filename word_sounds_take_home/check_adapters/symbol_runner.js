@@ -40,7 +40,7 @@ module.exports = {
     var dots = Number.isInteger(dotsNum) && dotsNum >= 1 && dotsNum <= 9 ? dotsNum : 0;
     var rawChoices = Array.isArray(p.choices) ? p.choices : [answer];
     var choices = [];
-    var seen = {};
+    var seen = Object.create(null);
     for (var i = 0; i < rawChoices.length && choices.length < 6; i++) {
       var c = String(rawChoices[i] == null ? '' : rawChoices[i]).replace(/\s+/g, ' ').trim();
       var k = c.toLowerCase();
@@ -61,7 +61,7 @@ module.exports = {
     var flankerCenter = Number.isInteger(Number(p.flankerCenter)) && Number(p.flankerCenter) >= 0 && Number(p.flankerCenter) < word.length ? Number(p.flankerCenter) : -1;
     var stroopInk = typeof p.stroopInk === 'string' && /^#[0-9a-f]{6}$/i.test(p.stroopInk.trim()) ? p.stroopInk.trim() : '';
     var allowedShapes = { '●': 1, '▲': 1, '■': 1, '★': 1 };
-    var stroopShape = typeof p.stroopShape === 'string' && allowedShapes[p.stroopShape.trim()] ? p.stroopShape.trim() : '';
+    var stroopShape = typeof p.stroopShape === 'string' && Object.prototype.hasOwnProperty.call(allowedShapes, p.stroopShape.trim()) ? p.stroopShape.trim() : '';
     var sizePair = null;
     if (p.sizePair && typeof p.sizePair === 'object') {
       var spL = String(p.sizePair.left == null ? '' : p.sizePair.left).replace(/\s+/g, ' ').trim().slice(0, 8);
@@ -103,7 +103,7 @@ module.exports = {
     var isLockOn = item.control === 'lockon';
     var aimLane = isLockOn ? (item.lane === 1 ? 0 : 1) : item.lane;
     var lockedOn = !isLockOn;
-    var tried = {};
+    var tried = Object.create(null);
     var outcome = null;
 
     var imgSrc = item.image ? ctx.image(item.image) : null;

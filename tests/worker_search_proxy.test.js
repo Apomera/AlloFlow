@@ -326,7 +326,7 @@ describe('worker GET /source-metadata', () => {
       .mockResolvedValueOnce(new Response('<html><head><title>Ignored fallback</title><meta name="citation_doi" content="10.1234/example"><script type="application/ld+json">{"@type":"Book","name":"The Yellow Wallpaper","author":{"@type":"Person","name":"Charlotte Perkins Gilman"},"datePublished":"1892","identifier":"9781234567890"}</script></head></html>', { status: 200, headers: { 'Content-Type': 'text/html' } }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await worker.fetch(get('https://w.dev/source-metadata?url=https%3A%2F%2Fexample.org%2Fstart'), {});
+    const res = await worker.fetch(get('https://w.dev/source-metadata?url=https%3A%2F%2Fexample.org%2Fstart'), { SEARCH_RATE: kvStub() });
     const body = await res.json();
 
     expect(res.status).toBe(200);
@@ -341,9 +341,58 @@ describe('worker GET /source-metadata', () => {
     vi.stubGlobal('caches', cacheStub());
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 302, headers: { Location: 'http://127.0.0.1/private' } })));
 
-    const res = await worker.fetch(get('https://w.dev/source-metadata?url=https%3A%2F%2Fexample.org%2Fstart'), {});
+    const res = await worker.fetch(get('https://w.dev/source-metadata?url=https%3A%2F%2Fexample.org%2Fstart'), { SEARCH_RATE: kvStub() });
     expect(res.status).toBe(502);
     expect((await res.json()).error).toBe('metadata-redirect-invalid');
+  });
+
+  it('fails closed on /source-metadata when SEARCH_RATE is unbound', async () => {
+    vi.stubGlobal('caches', cacheStub());
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await worker.fetch(get('https://w.dev/source-metadata?url=https%3A%2F%2Fexample.org%2Fstart'), {});
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toBe('rate-limited');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('blocks .localdomain, .arpa, and metadata.goog SSRF targets, rotates search IP HMAC keys daily, and sets security headers on OPTIONS', async () => {
+    vi.stubGlobal('caches', cacheStub());
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    for (const bad of ['http://localhost.localdomain/x', 'http://1.0.0.127.in-addr.arpa/', 'http://metadata.goog/computeMetadata/v1/']) {
+      const res = await worker.fetch(get('https://w.dev/source-metadata?url=' + encodeURIComponent(bad)), {});
+      expect(res.status, bad).toBe(400);
+      expect((await res.json()).error).toBe('invalid-source-url');
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Public OPTIONS preflight carries strict security headers
+    const preflight = await worker.fetch(new Request('https://w.dev/search', { method: 'OPTIONS' }), {});
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(preflight.headers.get('x-frame-options')).toBe('DENY');
+    expect(preflight.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(preflight.headers.get('strict-transport-security')).toContain('max-age=31536000');
+
+    // Rate-limit key rotates across UTC days and depends on RATE_LIMIT_SALT (not unsalted static SHA-256)
+    vi.useFakeTimers();
+    try {
+      const kv1 = kvStub();
+      const kv2 = kvStub();
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ organic: [] }), { status: 200 })));
+      vi.setSystemTime(new Date('2026-12-07T12:00:00Z'));
+      await worker.fetch(get('https://w.dev/search?q=day1', { 'CF-Connecting-IP': '203.0.113.5' }), { SERPER_API_KEY: 'k', SEARCH_RATE: kv1, RATE_LIMIT_SALT: 'salt-a' });
+      vi.setSystemTime(new Date('2026-12-08T12:00:00Z'));
+      await worker.fetch(get('https://w.dev/search?q=day2', { 'CF-Connecting-IP': '203.0.113.5' }), { SERPER_API_KEY: 'k', SEARCH_RATE: kv2, RATE_LIMIT_SALT: 'salt-a' });
+      const key1 = [...kv1.store.keys()].find((k) => k.startsWith('searchrate:')).split(':')[1];
+      const key2 = [...kv2.store.keys()].find((k) => k.startsWith('searchrate:')).split(':')[1];
+      expect(key1).toMatch(/^[a-f0-9]{32}$/);
+      expect(key2).toMatch(/^[a-f0-9]{32}$/);
+      expect(key1).not.toBe(key2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 });

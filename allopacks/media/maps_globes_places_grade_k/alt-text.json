@@ -1,0 +1,74 @@
+{
+  "mgp-term-map": {
+    "file": "mgp-term-map.webp",
+    "alt": "An unfolded cream parchment bird’s-eye paper drawing showing green wooded parks, winding beige roads, two red-roofed houses, and a curving blue river.",
+    "altSource": "vision",
+    "altHash": "img-8t3-811dbdb1"
+  },
+  "mgp-term-globe": {
+    "file": "mgp-term-globe.webp",
+    "alt": "A round three-dimensional cobalt-blue and emerald-green model of planet Earth tilted neatly inside a warm golden brass tabletop stand.",
+    "altSource": "vision",
+    "altHash": "img-ezf-eb302f0b"
+  },
+  "mgp-term-land": {
+    "file": "mgp-term-land.webp",
+    "alt": "Rolling emerald-green hills dotted with small pine trees curving down to a warm golden meadow island.",
+    "altSource": "vision",
+    "altHash": "img-5tj-c6878cb6"
+  },
+  "mgp-term-water": {
+    "file": "mgp-term-water.webp",
+    "alt": "A circular emblem showing layered turquoise and blue curling ocean waves meeting a winding sky-blue river between green grassy banks.",
+    "altSource": "vision",
+    "altHash": "img-f07-68794e66"
+  },
+  "mgp-term-symbol": {
+    "file": "mgp-term-symbol.webp",
+    "alt": "Three rounded cream square picture tiles arranged in a triangle showing a tiny red house, a green pine tree, and a golden five-point star.",
+    "altSource": "vision",
+    "altHash": "img-4jj-3d45e7e4"
+  },
+  "mgp-term-map-key": {
+    "file": "mgp-term-map-key.webp",
+    "alt": "A brown-framed cream legend box showing three rows—a red house, green tree, and blue wave paired with colored bars—with a sparkling gold unlock tool at the corner.",
+    "altSource": "vision",
+    "altHash": "img-6pn-6d28d23e"
+  },
+  "mgp-term-near-far": {
+    "file": "mgp-term-near-far.webp",
+    "alt": "A curving cobblestone path stretching from a large close-up red-roofed cottage in the foreground to a tiny distant red-roofed cottage on a remote green hill.",
+    "altSource": "vision",
+    "altHash": "img-9gb-f9e0daf2"
+  },
+  "mgp-term-neighborhood": {
+    "file": "mgp-term-neighborhood.webp",
+    "alt": "A cheerful community cluster of colorful homes, a red schoolhouse with bell and blue flag, leafy green park trees, and a curving sidewalk.",
+    "altSource": "vision",
+    "altHash": "img-k7f-caab8279"
+  },
+  "mgp-panel-map-vs-globe": {
+    "file": "mgp-panel-map-vs-globe.webp",
+    "alt": "Split comparison: left shows an unfolded flat world map with green continents and blue oceans; right shows a round three-dimensional Earth globe mounted in a brass tabletop stand.",
+    "altSource": "vision",
+    "altHash": "img-khf-f21fe5f0"
+  },
+  "mgp-panel-neighborhood-key": {
+    "file": "mgp-panel-neighborhood-key.webp",
+    "alt": "An overhead neighborhood map on the left showing a red schoolhouse, houses, paved roads, pine park, and blue river paired with a four-row icon-and-swatch Map Key box on the right.",
+    "altSource": "vision",
+    "altHash": "img-faf-24452b2e"
+  },
+  "mgp-panel-classroom-birdseye": {
+    "file": "mgp-panel-classroom-birdseye.webp",
+    "alt": "Top-down floor plan of a Kindergarten classroom showing a round rainbow circle rug in the center, two green activity tables and bookshelves on the left, an art table on the right, and a doorway arc at top right.",
+    "altSource": "vision",
+    "altHash": "img-dif-03feb014"
+  },
+  "mgp-panel-position-words": {
+    "file": "mgp-panel-position-words.webp",
+    "alt": "A sunny park scene showing a spotted puppy sitting beside a wooden bench on the left, a leafy tree standing between two yellow flowerbeds in the center, and a winding path leading to a distant playground slide on the right.",
+    "altSource": "vision",
+    "altHash": "img-c2r-5eba2de4"
+  }
+}

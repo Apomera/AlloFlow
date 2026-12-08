@@ -477,7 +477,7 @@
     // Annotated pages also need /Tabs /S (§7.18.3) so keyboard tab order follows structure.
     var linkAnnotsTotal = 0, linkAnnotsWithContents = 0, linkAnnotsWithStructParent = 0;
     var internalLinksTotal = 0, internalLinksWithSd = 0;
-    var widgetAnnotsTotal = 0, widgetAnnotsWithTu = 0, widgetAnnotsWithStructParent = 0;
+    var widgetAnnotsTotal = 0, widgetAnnotsWithTu = 0, widgetAnnotsWithContents = 0, widgetAnnotsWithStructParent = 0;
     var pagesWithAnnots = 0, pagesWithAnnotsTabsS = 0;
     var _hasValidSd = function (actionObj) {
       if (!actionObj || !actionObj.get) return false;
@@ -517,6 +517,7 @@
               if (wParent && wParent.get) tuText = decodeCatalogStr(wParent.get(nm('TU'))).trim();
             }
             if (tuText.length > 0) widgetAnnotsWithTu++;
+            if (decodeCatalogStr(annot.get(nm('Contents'))).trim().length > 0) widgetAnnotsWithContents++;
             if (annot.get(nm('StructParent')) != null) widgetAnnotsWithStructParent++;
           }
         }
@@ -755,6 +756,11 @@
         pass('PDF/UA-2 structure destinations /SD on outlines & internal links (ISO 14289-2 8.8)',
           (outlineItemsTotal === outlineItemsWithSd) && (internalLinksTotal === internalLinksWithSd),
           'outlines: ' + outlineItemsWithSd + '/' + outlineItemsTotal + ' with /SD; internal links: ' + internalLinksWithSd + '/' + internalLinksTotal + ' with /SD');
+        if (widgetAnnotsTotal > 0) {
+          pass('PDF/UA-2 widget annotations have /Contents description (ISO 14289-2 8.10.2.3)',
+            widgetAnnotsWithContents === widgetAnnotsTotal,
+            widgetAnnotsWithContents + '/' + widgetAnnotsTotal + ' with /Contents');
+        }
       }
       // The evidence-based declaration contract: a pdfuaid:part=1|2 claim in the
       // XMP must be backed by zero orphaned content leaves. A WITHHELD claim is
@@ -825,10 +831,12 @@
         outlineItemsWithSd: outlineItemsWithSd,
         internalLinksTotal: internalLinksTotal,
         internalLinksWithSd: internalLinksWithSd,
+        widgetsWithContents: widgetAnnotsWithContents,
       },
       widgetAnnots: {
         total: widgetAnnotsTotal,
         withTu: widgetAnnotsWithTu,
+        withContents: widgetAnnotsWithContents,
         withStructParent: widgetAnnotsWithStructParent,
       },
       uaClaim: {

@@ -155,7 +155,9 @@ describe('what the file carries', () => {
       const asked = maze.buildMazePacket(Object.assign({ title: 'Meadow Check', mode: 'probe', loader, passage: PASSAGE, readAloud: clips }, extra));
       expect(asked.html).toBe(plain.html);
       expect(asked.readAloud).toBeUndefined();
-      expect(asked.html).not.toContain('data-mz-read-aloud');
+      // 2026-12-07: every file's CSS now names [data-mz-read-aloud] (forced-colors rule, 2026-12-07), so the bare name
+      // can no longer tell the files apart. The button's own code ('data-mz-read-aloud': in the renderer) still does.
+      expect(asked.html).not.toContain("'data-mz-read-aloud':");
     }
   });
 
@@ -163,7 +165,7 @@ describe('what the file carries', () => {
     const plain = practice(input);
     for (const off of [undefined, null, false, 'yes', []]) expect(practice(input, { readAloud: off }).html).toBe(plain.html);
     expect(plain.html).toContain('"maze_reading":function renderMazeReading(');
-    expect(plain.html).not.toContain('data-mz-read-aloud');
+    expect(plain.html).not.toContain("'data-mz-read-aloud':");
     expect(plain.html).not.toContain('kit.deviceVoice=');
     const lesson = verifyCore.readParts(plain.html).lesson;
     expect(lesson.audio).toEqual({});
@@ -443,7 +445,7 @@ describe('the maker page', () => {
     expect(m.$('summary-facts').textContent).toMatch(/; the read-aloud recordings are \d+ KB of it\)/);
     expect(m.$('summary-rows').textContent).toContain(`Recorded voice for 2 of ${n} sentences`);
     const file = await m.blobs.at(-1).text();
-    expect(file).toContain('data-mz-read-aloud');
+    expect(file).toContain("'data-mz-read-aloud':");
     expect(file).toContain('kit.deviceVoice=');
 
     // Check mode: hidden, and the file has none.
@@ -455,7 +457,7 @@ describe('the maker page', () => {
     m.$('next-2').click();
     await wait(30);
     const check = await m.blobs.at(-1).text();
-    expect(check).not.toContain('data-mz-read-aloud');
+    expect(check).not.toContain("'data-mz-read-aloud':");
     expect(m.$('summary-rows').textContent).not.toContain('Recorded voice');
 
     // A new visit with the same saved settings: practice, box off.

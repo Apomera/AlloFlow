@@ -1244,6 +1244,7 @@ function AdventureView(props) {
   React.useEffect(() => { setStatusToolsOpen(adventureInputMode === 'system' || adventureInputMode === 'debate'); }, [adventureInputMode]);
   // ── P2P Adventure Democracy Mode 2.0 state (timer, written proposals, Single vs Top-3 Ranked Choice IRV) ──
   var [p2pProposalDraft, setP2pProposalDraft] = React.useState('');
+  var [p2pCrisisAlert, setP2pCrisisAlert] = React.useState(false);
   var [p2pProposalSent, setP2pProposalSent] = React.useState(false);
   var [selectedProposalIds, setSelectedProposalIds] = React.useState([]);
   var [p2pBallotMode, setP2pBallotMode] = React.useState('ranked3');
@@ -2167,17 +2168,53 @@ function AdventureView(props) {
         );
       }
       if ((adventureFreeResponseEnabled || democracyActive) && onSubmitP2pProposal) {
+        var checkAdventureProposalCrisis = function (raw) {
+          var norm = String(raw == null ? '' : raw);
+          try { norm = norm.normalize('NFKC'); } catch (_) {}
+          norm = norm.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+          if (!norm) return null;
+          try {
+            var checker = typeof window !== 'undefined' && ((window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker)));
+            if (checker && typeof checker.check === 'function') {
+              var res = checker.check(norm);
+              if (Array.isArray(res)) {
+                var hit = res.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); });
+                if (hit) return { flagged: true, category: hit.category || 'self_harm' };
+              } else if (res && (res.blocked || res.flagged || res.isCrisis || res.severity === 'critical')) {
+                return { flagged: true, category: res.category || 'self_harm' };
+              }
+            }
+          } catch (_) {}
+          if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(norm)) return { flagged: true, category: 'self_harm' };
+          if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(norm)) return { flagged: true, category: 'abuse_disclosure' };
+          if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(norm)) return { flagged: true, category: 'harm_to_others' };
+          return null;
+        };
+        var submitSafeP2pProposal = function () {
+          var trimmed = p2pProposalDraft.trim();
+          if (!trimmed) return;
+          var crisisHit = checkAdventureProposalCrisis(trimmed);
+          if (crisisHit) {
+            setP2pCrisisAlert(true);
+            try { if (typeof props.onSafetyFlag === 'function') props.onSafetyFlag({ tool: 'adventure_p2p_proposal', category: crisisHit.category, severity: 'critical', timestamp: Date.now() }); } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Adventure Mode', contentSnippet: trimmed.slice(0, 200) }); } catch (_) {}
+            return;
+          }
+          setP2pCrisisAlert(false);
+          onSubmitP2pProposal(trimmed);
+          setP2pProposalDraft('');
+          setP2pProposalSent(true);
+        };
         return (
           <div data-adventure-p2p-proposal className={cardCls} role="region" aria-label="Send written idea to teacher">
             <strong className="block">Suggest what the class should do next (private P2P to teacher)</strong>
             <div className="flex flex-col sm:flex-row gap-2">
-              <input type="text" value={p2pProposalDraft} onChange={function (e) { setP2pProposalDraft(e.target.value); }}
+              <input type="text" value={p2pProposalDraft} onChange={function (e) { setP2pProposalDraft(e.target.value); if (p2pCrisisAlert) setP2pCrisisAlert(false); }}
                 onKeyDown={function (e) {
+                  if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
                   if (e.key === 'Enter' && p2pProposalDraft.trim()) {
                     e.preventDefault();
-                    onSubmitP2pProposal(p2pProposalDraft.trim());
-                    setP2pProposalDraft('');
-                    setP2pProposalSent(true);
+                    submitSafeP2pProposal();
                   }
                 }}
                 maxLength={280}
@@ -2187,15 +2224,11 @@ function AdventureView(props) {
               />
               <button type="button" data-adventure-send-proposal
                 disabled={!p2pProposalDraft.trim()}
-                onClick={function () {
-                  if (!p2pProposalDraft.trim()) return;
-                  onSubmitP2pProposal(p2pProposalDraft.trim());
-                  setP2pProposalDraft('');
-                  setP2pProposalSent(true);
-                }}
+                onClick={submitSafeP2pProposal}
                 className="min-h-11 rounded-lg bg-teal-700 px-3.5 py-2 font-black text-white hover:bg-teal-800 disabled:opacity-50"
               >Send to teacher</button>
             </div>
+            {p2pCrisisAlert && <div role="alert" data-adventure-crisis-alert="true" className="rounded-lg border-2 border-red-600 bg-red-50 p-2.5 text-xs font-bold text-red-900">If you or someone you know is in crisis, please talk to a trusted adult, call or text 988 (Suicide &amp; Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.</div>}
             {p2pProposalSent && <p role="status" className="m-0 font-bold text-emerald-600">✓ Idea sent privately to your teacher’s device.</p>}
           </div>
         );

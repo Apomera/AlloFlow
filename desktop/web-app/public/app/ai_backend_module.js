@@ -3837,6 +3837,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
 
         // Check ttsProvider override from AI Backend Settings
         if (_ttsOvr === 'browser') return this._browserSpeechSynthesis(text, speed, speechProfile.locale || speechProfile.baseLanguage);
+        if (_isStudentOrQrAiBlocked('media')) return this._browserSpeechSynthesis(text, speed, speechProfile.locale || speechProfile.baseLanguage);
         if (_ttsOvr === 'gemini') return this._geminiTTS(text, voice, speed, speechProfile, signal, forceRefresh);
         if (_ttsOvr === 'local') return this._openaiTTS(text, voice, speed, speechProfile, signal, forceRefresh);
 
@@ -4015,6 +4016,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
     }
 
     async _geminiTTS(text, voice, speed, speechProfile, signal = null, forceRefresh = false) {
+        if (_isStudentOrQrAiBlocked('media')) throw managedAIError();
         // Cache check
         const cacheKey = this._ttsCacheKey(text, voice, speed, speechProfile, 'gemini');
         if (!forceRefresh && this._ttsCache.has(cacheKey)) {
@@ -4125,6 +4127,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
     }
 
     async _openaiTTS(text, voice, speed, speechProfile, signal = null, forceRefresh = false, edgeOnly = false) {
+        if (_isStudentOrQrAiBlocked('media')) throw managedAIError();
         // TTS tiering: Kokoro (high quality) → Edge TTS (wide language) → browser fallback
         const edgeEndpoints = [
             'http://localhost:5001/v1/audio/speech',  // Edge TTS (28 neural voices, 20 langs)

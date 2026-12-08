@@ -328,7 +328,9 @@ describe('Wave 44 Pillar 3: Embedded Math Visual Aids in DOCX & Step 3 Options',
     const zipBlob = blobs[blobs.length - 1];
     const zipBytes = Buffer.concat(zipBlob.parts.map((p) => Buffer.from(p)));
     const entries = parseStoreZip(zipBytes);
+    // 2026-12-07: every Classroom Bundle now opens with 00-README.txt (buildBundleReadme, added 2026-12-06).
     expect(Object.keys(entries).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Math-Practice.html',
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',

@@ -33,7 +33,7 @@ const MANIFEST = 'packets-site-manifest.json';
 
 // Files the pages load while they run. `from` writes each address in `files` as a quoted string.
 const RUNTIME = [
-  { from: 'packets-make.js', how: 'fetch (sound banks, word store index)', files: ['audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json', 'word_audio_shards/index.json'] },
+  { from: 'packets-make.js', how: 'fetch (sound banks, word store index)', files: ['audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json', 'audio_bank_teach.json', 'audio_bank_nonwords.json', 'audio_bank_directions_pt_br.json', 'word_audio_shards/index.json'] },
   { from: 'packets-make.js', how: 'adds a script', files: ['packets_audio_kit.js', 'word_picture_matcher.js'] },
   { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'audio_bank/words.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
   { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js'] },

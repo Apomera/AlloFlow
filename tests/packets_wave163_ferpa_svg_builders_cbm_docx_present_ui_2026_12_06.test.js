@@ -626,7 +626,7 @@ describe('Wave 163 Workstream C — DOCX, Present, Read-Along, Compile, Makers &
         expect(sha256(dir + '/' + file), `${dir}/${file}`).toBe(want);
       }
     }
-    expect(PACKS.PACKS.length).toBe(64);
-    expect(PACKS.PACKS.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length).toBe(44);
+    expect(PACKS.PACKS.length).toBe(65);
+    expect(PACKS.PACKS.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length).toBe(45);
   });
 });

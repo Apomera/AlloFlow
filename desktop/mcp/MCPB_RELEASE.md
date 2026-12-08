@@ -16,6 +16,25 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.0
+
+- **PDF/UA-2 (ISO 14289-2:2024) with native MathML:** Opt into `pdfua_part: 2` across tagged PDF
+  export (`original_layout` and `clean_rebuild`), `validate_pdf_ua`, and the portable skill scripts.
+  Outputs emit PDF 2.0 (`/Namespace http://iso.org/pdf2/ssn`), MathML `/AF` associated files on
+  `/Formula` structure elements, `/Outlines` `/SD`+`/SE`, and internal `/Link` `/SD` references,
+  verified locally with bundled `veraPDF --flavour ua2` (`pdfua_part: 1` remains the default).
+- **Explicit export modes & offline fonts:** Choose `export_mode: "original_layout"` (in-place
+  tagging) or `"clean_rebuild"` (re-rendered accessible layout) on finalize/remediate tools. Stage 7
+  missing-font substitution now bundles 16 verified offline Liberation/DejaVu/Noto fonts.
+- **Modern MCP protocol capabilities:** Adds `resources/templates/list`, `resources/read`, and
+  `resources/subscribe` (`alloflow://jobs/{job_id}/status|events|result`), `completion/complete`,
+  `logging/setLevel` + `notifications/message`, `elicitation/create` confirmation prompts on
+  high-impact PDF release/finalization tools, `roots/list` workspace-boundary awareness,
+  `ALLOFLOW_MCP_TOOLSETS` filtering, and live `sampling/createMessage` with automatic polling-bridge
+  fallback if the host rejects or times out mid-run.
+- **Spreadsheet & HTML/alt-text hardening:** Per-sheet truncation disclosures (`truncatedSheets`),
+  250-page large-table cap, and contextual button/link label repairs.
+
 ## Requirements
 
 Claude Desktop supplies the Node runtime for this extension; other MCP hosts need Node 22.12 or newer

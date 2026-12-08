@@ -374,10 +374,10 @@ async function exchangeAccessCode(
       Accept: "application/json",
     },
     body,
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(15_000),
   });
-  if (!response.ok) {
+  if ((response.status >= 300 && response.status < 400) || !response.ok) {
     await response.body?.cancel().catch(() => undefined);
     throw new PilotError("institution_login_failed", 401);
   }
@@ -746,7 +746,7 @@ async function refreshAccessToken(
         client_id: env.ACCESS_CLIENT_ID as string,
         client_secret: env.ACCESS_CLIENT_SECRET as string,
       }),
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(15_000),
     });
   } catch {
@@ -755,7 +755,7 @@ async function refreshAccessToken(
       statusCode: 503,
     });
   }
-  if (!response.ok) {
+  if ((response.status >= 300 && response.status < 400) || !response.ok) {
     await response.body?.cancel().catch(() => undefined);
     if (response.status === 400 || response.status === 401) {
       throw new OAuthError("invalid_grant", {

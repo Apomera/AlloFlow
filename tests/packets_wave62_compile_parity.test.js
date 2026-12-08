@@ -483,7 +483,9 @@ describe('Wave 62 Worksheet Print Options (#f-ws-font, #f-ws-page-size, #f-ws-re
     const dl = p.downloads.at(-1);
     expect(dl.name).toMatch(/-classroom-bundle\.zip$/);
     const files = parseZipToMap(new Uint8Array(await dl.blob.arrayBuffer()));
+    // 2026-12-07: every Classroom Bundle now opens with 00-README.txt (buildBundleReadme, added 2026-12-06).
     expect(Object.keys(files).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
@@ -517,7 +519,9 @@ describe('Wave 62 Worksheet Print Options (#f-ws-font, #f-ws-page-size, #f-ws-re
     p.$('download-bundle').click();
     await until(() => p.downloads.length > before, 'Bundle without docx');
     const files = parseZipToMap(new Uint8Array(await p.downloads.at(-1).blob.arrayBuffer()));
+    // 2026-12-07: 00-README.txt is in the bundle too (added 2026-12-06); still no .docx when packets_docx.js is missing.
     expect(Object.keys(files).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',

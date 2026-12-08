@@ -980,7 +980,7 @@ function PersonaChatView(props) {
     var busy = personaState.isLoading || panelChoicePending;
     var send = function () {
       if (busy || personaStudentTextAiOff || !value.trim()) return;
-      var crisis = _pcScreenCrisis(value);
+      var crisis = _pcScreenCrisis(value, { onSafetyFlag: props.onSafetyFlag || props.handleAiSafetyFlag || null, source: panel ? 'persona_panel_chat' : 'persona_single_chat' });
       if (crisis) { setPersonaCrisisBanner(crisis.message); return; }
       if (personaCrisisBanner) setPersonaCrisisBanner(null);
       if (panel) { if (typeof handlePanelChatSubmit === 'function') handlePanelChatSubmit(value); }
@@ -1043,7 +1043,7 @@ function PersonaChatView(props) {
               var merged = ((prev ? prev + ' ' : '') + spoken).slice(0, 2000);
               setPersonaInput(merged);
               if (personaAutoSend && merged.trim() && !busy && !personaStudentTextAiOff) {
-                var crisis = _pcScreenCrisis(merged);
+                var crisis = _pcScreenCrisis(merged, { onSafetyFlag: props.onSafetyFlag || props.handleAiSafetyFlag || null, source: panel ? 'persona_panel_dictate' : 'persona_single_dictate' });
                 if (crisis) { setPersonaCrisisBanner(crisis.message); return; }
                 if (panel) { if (typeof handlePanelChatSubmit === 'function') handlePanelChatSubmit(merged); }
                 else if (typeof handlePersonaChatSubmit === 'function') handlePersonaChatSubmit(merged);
@@ -1123,7 +1123,7 @@ function PersonaChatView(props) {
   };
   var _submitPersonaReflection = function () {
     if (personaStudentTextAiOff || reflectionSubmitPendingRef.current || reflectionBusy || isGeneratingReflectionPrompt || !personaReflectionText.trim() || typeof handleSaveReflection !== 'function') return;
-    var crisis = _pcScreenCrisis(personaReflectionText);
+    var crisis = _pcScreenCrisis(personaReflectionText, { onSafetyFlag: props.onSafetyFlag || props.handleAiSafetyFlag || null, source: 'persona_reflection' });
     if (crisis) {
       setPersonaCrisisBanner(crisis.message);
       if (typeof setReflectionFeedback === 'function') setReflectionFeedback({ feedback: crisis.message, score: null, xpEarned: 0 });

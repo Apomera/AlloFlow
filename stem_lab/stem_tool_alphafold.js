@@ -34,13 +34,14 @@
   // may drive the bridge. Opaque origins (file://) report "null", which postMessage
   // rejects as a target, so those fall back to '*' and rely on the source check.
   var ALPHAFOLD_ORIGIN = (function () {
-    try { var o = new URL(ALPHAFOLD_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : '*'; } catch (_) { return '*'; }
+    try { var o = new URL(ALPHAFOLD_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : 'null'; } catch (_) { return 'null'; }
   })();
+  var ALPHAFOLD_POST_TARGET = ALPHAFOLD_ORIGIN !== 'null' ? ALPHAFOLD_ORIGIN : '*';
   var _alphafoldPopup = null; // module scope: a still-open pop-up keeps working after a remount
   function _alphafoldBridgeTrusted(ev, win) {
     var src = ev && ev.source;
     if (!src || (src !== win && src !== _alphafoldPopup)) return false;
-    return ALPHAFOLD_ORIGIN === '*' || ev.origin === ALPHAFOLD_ORIGIN;
+    return ev.origin === ALPHAFOLD_ORIGIN;
   }
 
   if (typeof document !== 'undefined' && !document.getElementById('alphafold-launcher-css')) {
@@ -478,7 +479,7 @@
         if (!popup || popup.closed) return;
         _win.current = popup;
         var activeTheme = ctx.theme === 'light' || ctx.theme === 'contrast' ? ctx.theme : 'dark';
-        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, ALPHAFOLD_ORIGIN); } catch (_) {}
+        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, ALPHAFOLD_POST_TARGET); } catch (_) {}
       }, [ctx.theme]);
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _bandState = React.useState('all'); var confidenceBand = _bandState[0], setConfidenceBand = _bandState[1];
@@ -745,7 +746,8 @@
         setCautiousClaim(safeClip(matchRec.cautiousClaim, 600));
         setNextTest(safeClip(matchRec.nextTest, 600));
       }, [prefillAccession]);
-      var explorerLaunchUrl = ALPHAFOLD_URL + '&lang=' + encodeURIComponent(ctx.lang || 'en') + '&theme=' + encodeURIComponent(ctx.theme || 'dark') + (prefillAccession ? '&accession=' + encodeURIComponent(prefillAccession) : '');
+      var hostParam = (window.location && window.location.origin && window.location.origin !== 'null') ? ('&host=' + encodeURIComponent(window.location.origin)) : '';
+      var explorerLaunchUrl = ALPHAFOLD_URL + '&lang=' + encodeURIComponent(ctx.lang || 'en') + '&theme=' + encodeURIComponent(ctx.theme || 'dark') + (prefillAccession ? '&accession=' + encodeURIComponent(prefillAccession) : '') + hostParam;
       var openedCount = progress.openedCount || (progress.opened ? 1 : 0);
       var lookupCount = progress.lookupCount || 0;
       var preparedCount = progress.sequencePreparedCount || 0;
@@ -1033,7 +1035,7 @@
         if (!_alphafoldBridgeTrusted(ev, activePopup)) return;
         if (data.type === 'allocaf-hello') {
           if (activePopup && ev.source !== activePopup) return;
-          try { if (ev.source) ev.source.postMessage({ type: 'allocaf-ready', ai: aiOn, cellAtlasHandoff: companionHandoffPayload() }, ALPHAFOLD_ORIGIN); } catch (_) {}
+          try { if (ev.source) ev.source.postMessage({ type: 'allocaf-ready', ai: aiOn, cellAtlasHandoff: companionHandoffPayload() }, ALPHAFOLD_POST_TARGET); } catch (_) {}
           setPopupState('open');
           return;
         }
@@ -1052,7 +1054,7 @@
         if ((!isCoachRequest && !isGuideRequest && !isVariantRequest) || !data.id) return;
         var replyTo = ev.source || activePopup;
         var respond = function (payload) {
-          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'allocaf-ai-response', id: data.id }, payload), ALPHAFOLD_ORIGIN); } catch (_) {}
+          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'allocaf-ai-response', id: data.id }, payload), ALPHAFOLD_POST_TARGET); } catch (_) {}
         };
         if (!aiOn) { respond({ error: 'ai-disabled' }); return; }
         var _afScreen = (window.StemLab && typeof window.StemLab.screenCrisisText === 'function') ? window.StemLab.screenCrisisText : null;
@@ -1081,7 +1083,8 @@
 
       function openExplorer(accessionOverride) {
         var targetAcc = (typeof accessionOverride === 'string' && /^[A-Z0-9-]{3,24}$/.test(accessionOverride)) ? accessionOverride : prefillAccession;
-        var launchUrl = ALPHAFOLD_URL + '&lang=' + encodeURIComponent(ctx.lang || 'en') + '&theme=' + encodeURIComponent(ctx.theme || 'dark') + (targetAcc ? '&accession=' + encodeURIComponent(targetAcc) : '');
+        var hostParam = (window.location && window.location.origin && window.location.origin !== 'null') ? ('&host=' + encodeURIComponent(window.location.origin)) : '';
+        var launchUrl = ALPHAFOLD_URL + '&lang=' + encodeURIComponent(ctx.lang || 'en') + '&theme=' + encodeURIComponent(ctx.theme || 'dark') + (targetAcc ? '&accession=' + encodeURIComponent(targetAcc) : '') + hostParam;
         var existing = (_win.current && !_win.current.closed) ? _win.current : ((_alphafoldPopup && !_alphafoldPopup.closed) ? _alphafoldPopup : null);
         if (existing && !existing.closed && !targetAcc) {
           _win.current = existing;

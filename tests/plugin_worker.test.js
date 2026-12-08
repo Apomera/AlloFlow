@@ -119,6 +119,29 @@ describe('worker /submitPlugin', () => {
     const p = validPayload(); p.plugin.source = 'x'.repeat(500001);
     expect((await postPlugin(p, env)).status).toBe(400);
   });
+
+  it('defaults omitted license to AGPL-3.0-or-later and accepts AGPLv3-compatible OSI software licenses', async () => {
+    const env = { PLUGIN_SUBMISSIONS: fakeKv() };
+    const omitted = validPayload(); delete omitted.metadata.license;
+    expect((await postPlugin(omitted, env)).status).toBe(201);
+    const key = Object.keys(env.PLUGIN_SUBMISSIONS.store)[0];
+    expect(JSON.parse(env.PLUGIN_SUBMISSIONS.store[key].v).metadata.license).toBe('AGPL-3.0-or-later');
+
+    for (const lic of ['AGPL-3.0-or-later', 'GPL-3.0-or-later', 'MIT', 'Apache-2.0', 'BSD-3-Clause']) {
+      const p = validPayload(); p.metadata.license = lic;
+      expect((await postPlugin(p, { PLUGIN_SUBMISSIONS: fakeKv() })).status, lic).toBe(201);
+    }
+  });
+
+  it('rejects Creative Commons content licenses on executable .js plugin submissions (400)', async () => {
+    for (const lic of ['CC-BY-SA-4.0', 'CC-BY-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-NC-4.0']) {
+      const env = { PLUGIN_SUBMISSIONS: fakeKv() };
+      const p = validPayload(); p.metadata.license = lic;
+      const res = await postPlugin(p, env);
+      expect(res.status, lic).toBe(400);
+      expect(Object.keys(env.PLUGIN_SUBMISSIONS.store)).toHaveLength(0);
+    }
+  });
 });
 
 describe('worker /submitPlugin structural sanity (non-blocking)', () => {

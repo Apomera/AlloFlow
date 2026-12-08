@@ -2029,12 +2029,14 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     expect(exploreSummaryBadge.textContent).toMatch(new RegExp(`\\d+ of ${allPackCardsCount} packs started · [\\d,]+ total questions`));
     const catalogSortSelect = host.querySelector('[data-test-prep-catalog-sort="true"]');
     expect(catalogSortSelect).toBeTruthy();
-    const inProgressCb = host.querySelector('[data-test-prep-catalog-in-progress="true"]');
-    expect(inProgressCb).toBeTruthy();
-    expect(inProgressCb.checked).toBe(false);
+    // "In progress only" duplicated "Started only" (one condition), so only the button remains.
+    expect(host.querySelector('[data-test-prep-catalog-in-progress="true"]')).toBeFalsy();
+    const startedOnlyBtn = host.querySelector('[data-test-prep-explore-started-only="true"]');
+    expect(startedOnlyBtn).toBeTruthy();
+    expect(startedOnlyBtn.getAttribute('aria-pressed')).toBe('false');
     expect(host.querySelector('[data-test-prep-explore-reset-filters="true"]')).toBeFalsy();
-    await click(inProgressCb);
-    expect(host.querySelector('[data-test-prep-catalog-in-progress="true"]').checked).toBe(true);
+    await click(startedOnlyBtn);
+    expect(host.querySelector('[data-test-prep-explore-started-only="true"]').getAttribute('aria-pressed')).toBe('true');
     const inProgressCardsCount = host.querySelectorAll('[data-test-prep-pack-id]').length;
     expect(inProgressCardsCount).toBeGreaterThanOrEqual(1);
     expect(inProgressCardsCount).toBeLessThan(allPackCardsCount);
@@ -2042,7 +2044,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     expect(exploreResetBtn).toBeTruthy();
     await click(exploreResetBtn);
     expect(host.querySelector('[data-test-prep-explore-reset-filters="true"]')).toBeFalsy();
-    expect(host.querySelector('[data-test-prep-catalog-in-progress="true"]').checked).toBe(false);
+    expect(host.querySelector('[data-test-prep-explore-started-only="true"]').getAttribute('aria-pressed')).toBe('false');
     expect(host.querySelectorAll('[data-test-prep-pack-id]').length).toBe(allPackCardsCount);
     const apSubjectPills = Array.from(host.querySelectorAll('[data-test-prep-ap-subject-filter]'));
     if (apSubjectPills.length > 0) {

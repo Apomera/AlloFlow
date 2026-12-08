@@ -1827,6 +1827,8 @@ const ALLOBOT_VIEWPORT_GUTTER = 10;
 const ALLOBOT_POSITION_EXTENT = ALLOBOT_AVATAR_WIDTH + ALLOBOT_VIEWPORT_GUTTER;
 const ALLOBOT_HUD_TOP_UNITS = 54;
 const ALLOBOT_HUD_HEADROOM_PX = Math.ceil(ALLOBOT_HUD_TOP_UNITS * (ALLOBOT_RENDER_PX / 100)) + ALLOBOT_VIEWPORT_GUTTER;
+const ALLOBOT_DEFAULT_REST = Object.freeze({ x: 24, y: 20 });
+const ALLOBOT_PHONE_MAX_WIDTH = 768;
 const ALLOBOT_PROP_SAFE_GUTTER = 46;
 const ALLOBOT_ANIMATION_CLASS_BY_NAME = Object.freeze({
   "wave-hello": "animate-allo-wave-hello",
@@ -1960,6 +1962,55 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
       window.removeEventListener("alloflow-bottom-chrome-change", syncBottomChrome);
     };
   }, [showStemLab, mood]);
+  const phoneRestWanted = position.x === ALLOBOT_DEFAULT_REST.x && position.y === ALLOBOT_DEFAULT_REST.y && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH;
+  const [phoneRestTop, setPhoneRestTop] = useState(0);
+  const phoneRestAppliedRef = useRef(0);
+  useEffect(() => {
+    if (!phoneRestWanted || typeof window === "undefined" || typeof document === "undefined") {
+      setPhoneRestTop(0);
+      return void 0;
+    }
+    let frame = 0;
+    let watched = [];
+    const useRaf = typeof window.requestAnimationFrame === "function";
+    const measure = () => {
+      frame = 0;
+      let next = 0;
+      let targets = [];
+      try {
+        const area = document.getElementById("allo-resource");
+        const header = document.querySelector("header.allo-premium-header");
+        targets = [area, header].filter(Boolean);
+        const rect = area ? area.getBoundingClientRect() : null;
+        if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
+          const top = Math.ceil(rect.top) + ALLOBOT_VIEWPORT_GUTTER;
+          if (top <= (window.innerHeight || 768) / 2) next = top;
+        }
+      } catch (_) {
+      }
+      if (observer && (targets.length !== watched.length || targets.some((el, i) => el !== watched[i]))) {
+        observer.disconnect();
+        targets.forEach((el) => observer.observe(el));
+        watched = targets;
+      }
+      setPhoneRestTop((prev) => prev === next ? prev : next);
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = useRaf ? window.requestAnimationFrame(measure) : window.setTimeout(measure, 16);
+    };
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    measure();
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (frame) {
+        if (useRaf && typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(frame);
+        else window.clearTimeout(frame);
+      }
+      if (observer) observer.disconnect();
+      window.removeEventListener("resize", schedule);
+    };
+  }, [phoneRestWanted, activeView, generatedContent, isStudentMode, showStemLab]);
   const [keyboardMoveStatus, setKeyboardMoveStatus] = useState("");
   const [isHovered, setIsHovered] = useState(false);
   const [isControlFocused, setIsControlFocused] = useState(false);
@@ -3493,7 +3544,8 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
     setPosition((current) => {
       return clampAlloBotPosition({
         x: current.x + movement.x * step,
-        y: current.y + movement.y * step
+        // On a phone AlloBot may be resting below its stored spot; move from where it is seen.
+        y: (phoneRestAppliedRef.current > 0 && current.x === ALLOBOT_DEFAULT_REST.x && current.y === ALLOBOT_DEFAULT_REST.y ? phoneRestAppliedRef.current : current.y) + movement.y * step
       }, window.innerWidth, window.innerHeight, current);
     });
     setKeyboardMoveStatus(`AlloBot moved ${movement.label}${e.shiftKey ? " by a larger step" : ""}.`);
@@ -3846,7 +3898,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
     try {
       const rect = containerRef.current?.getBoundingClientRect?.();
       if (rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.right) && Number.isFinite(rect.top)) {
-        const activeHeadroomLift = Number.isFinite(hudHeadroomLift) ? hudHeadroomLift : 0;
+        const activeHeadroomLift = phoneRestAppliedRef.current > 0 ? 0 : Number.isFinite(hudHeadroomLift) ? hudHeadroomLift : 0;
         visualPosition = clampAlloBotPosition({
           x: window.innerWidth - rect.right,
           y: rect.top - activeHeadroomLift
@@ -4350,7 +4402,9 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
   const safeViewportH = typeof window !== "undefined" && Number.isFinite(window.innerHeight) && window.innerHeight > 120 ? window.innerHeight : 768;
   const safeViewportW = Number.isFinite(viewportWidth) && viewportWidth > 120 ? viewportWidth : 1024;
   const bottomSafeMaxTop = !isDragging && bottomChromeClearance > 0 ? Math.max(26, safeViewportH - bottomChromeClearance - ALLOBOT_POSITION_EXTENT) : Infinity;
-  const clearedBaseTop = Math.min(baseTop, bottomSafeMaxTop);
+  const phoneRestApplied = !isDragging && phoneRestWanted && phoneRestTop > baseTop;
+  phoneRestAppliedRef.current = phoneRestApplied ? phoneRestTop : 0;
+  const clearedBaseTop = Math.min(phoneRestApplied ? phoneRestTop : baseTop, bottomSafeMaxTop);
   const renderedTop = touchControlsVisible ? Math.min(Math.max(26, clearedBaseTop), Math.max(26, Math.min(safeViewportH - 94, bottomSafeMaxTop))) : clearedBaseTop;
   const renderedRight = touchControlsVisible ? Math.min(Math.max(26, baseRight), Math.max(26, safeViewportW - 94)) : baseRight;
   return /* @__PURE__ */ React.createElement("aside", { "aria-label": t("bot.assistant_landmark") || "AlloBot assistant" }, /* @__PURE__ */ React.createElement("p", { id: moveInstructionsId, className: "sr-only" }, t("bot.move_instructions") || "Use the arrow keys to move AlloBot. Hold Shift with an arrow key for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, keyboardMoveStatus), /* @__PURE__ */ React.createElement("style", null, `
@@ -4959,6 +5013,7 @@ const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, 
       tabIndex: isSleeping ? void 0 : 0,
       "data-help-key": "bot_avatar",
       "data-allobot-hud-lift": hudHeadroomLift > 0 ? String(hudHeadroomLift) : void 0,
+      "data-allobot-phone-rest": phoneRestApplied ? "true" : void 0,
       "data-allobot-bottom-clearance": bottomChromeClearance > 0 ? String(bottomChromeClearance) : void 0,
       "aria-keyshortcuts": isSleeping ? void 0 : "ArrowLeft ArrowRight ArrowUp ArrowDown",
       "aria-describedby": isSleeping ? void 0 : moveInstructionsId,

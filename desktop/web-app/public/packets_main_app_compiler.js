@@ -3154,7 +3154,7 @@
 
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
     var manifest = null;
-    try { manifest = block ? JSON.parse(block[1]) : null; } catch (_) { manifest = null; }
+    try { manifest = block ? JSON.parse(block[1], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (_) { manifest = null; }
     var sha = typeof loader.sha256 === 'function' ? loader.sha256(html).hex : '';
 
     return {

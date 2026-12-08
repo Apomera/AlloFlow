@@ -3681,11 +3681,17 @@
       dyslexia: { bg: '#fcf8e4', fg: '#3f3b31', dark: false },
       dim: { bg: '#adb3bd', fg: '#000000', dark: false },
     };
-    var effectiveImmersiveThemeKey = (globalReadingSettings && globalReadingSettings.readingTheme) || (readingTheme || null);
+    var globalThemeKey = (globalReadingSettings && globalReadingSettings.readingTheme) || (readingTheme || null);
+    var localThemeKey = (immersiveSettings && typeof immersiveSettings.themeKey === 'string' && _immPalettes[immersiveSettings.themeKey]) ? immersiveSettings.themeKey : null;
+    var localBgLower = String((immersiveSettings && immersiveSettings.bgColor) || '').toLowerCase();
+    var localHasCustomColor = !!(localBgLower && localBgLower !== '#ffffff' && localBgLower !== '#fdfbf7');
+    var effectiveImmersiveThemeKey = (globalThemeKey && globalThemeKey !== 'default')
+      ? globalThemeKey
+      : (localThemeKey || (localHasCustomColor ? null : (globalThemeKey || 'default')));
     var effectiveThemePalette = (effectiveImmersiveThemeKey && _immPalettes[effectiveImmersiveThemeKey]) ? _immPalettes[effectiveImmersiveThemeKey] : null;
     var effectiveImmersiveBg = effectiveThemePalette ? effectiveThemePalette.bg : (immersiveSettings?.bgColor || '#ffffff');
     var effectiveImmersiveFg = effectiveThemePalette ? effectiveThemePalette.fg : (immersiveSettings?.fontColor || '#1e293b');
-    var effectiveImmersiveDark = effectiveThemePalette ? !!effectiveThemePalette.dark : (effectiveImmersiveBg === '#1a1a2e' || effectiveImmersiveBg === '#000000');
+    var effectiveImmersiveDark = effectiveThemePalette ? !!effectiveThemePalette.dark : (effectiveImmersiveBg === '#1a1a2e' || effectiveImmersiveBg === '#000000' || effectiveImmersiveBg === '#0f172a');
     var effectiveImmersiveTextSize = (globalReadingSettings && Number.isFinite(Number(globalReadingSettings.baseFontSize)))
       ? Number(globalReadingSettings.baseFontSize)
       : (Number.isFinite(Number(baseFontSize)) ? Number(baseFontSize) : (Number(immersiveSettings?.textSize) || 18));
@@ -4154,15 +4160,42 @@
         } catch (_) {}
         return splitTextToSentences(part);
       };
+      var blockSeq = 0;
+      var parseParagraphWithBlocks = function (rawPara) {
+        if (isTableText(rawPara)) return [];
+        var lines = String(rawPara || '').split('\n');
+        var groups = [];
+        lines.forEach(function (line) {
+          var trimmed = line.trim();
+          if (!trimmed || /^[-*_]{3,}$/.test(trimmed)) return;
+          var hMd = trimmed.match(/^(#{1,6})\s+(.+)$/);
+          var hHtml = !hMd && trimmed.match(/^<h([1-6])[^>]*>([\s\S]*?)<\/h\1>$/i);
+          var ol = !hMd && !hHtml && trimmed.match(/^(\d+)[.)]\s+(.+)$/);
+          var ul = !hMd && !hHtml && !ol && trimmed.match(/^[-+*]\s+(.+)$/);
+          var qt = !hMd && !hHtml && !ol && !ul && trimmed.match(/^>\s?(.*)$/);
+          if (hMd) { groups.push({ id: ++blockSeq, type: 'heading', level: hMd[1].length, raw: trimmed }); return; }
+          if (hHtml) { groups.push({ id: ++blockSeq, type: 'heading', level: Number(hHtml[1]) || 2, raw: trimmed }); return; }
+          if (ol) { groups.push({ id: ++blockSeq, type: 'li', ordered: true, listIndex: Number(ol[1]) || 1, raw: trimmed }); return; }
+          if (ul) { groups.push({ id: ++blockSeq, type: 'li', ordered: false, raw: trimmed }); return; }
+          if (qt) { groups.push({ id: ++blockSeq, type: 'quote', raw: trimmed }); return; }
+          var prev = groups[groups.length - 1];
+          if (prev && prev.type === 'p') prev.raw += ' ' + trimmed;
+          else groups.push({ id: ++blockSeq, type: 'p', raw: trimmed });
+        });
+        return groups.flatMap(function (g) {
+          var meta = { id: g.id, type: g.type, level: g.level || 0, ordered: !!g.ordered, listIndex: g.listIndex || 0 };
+          return splitForReadAloud(g.raw).map(function (sentence) { return { raw: sentence, block: meta }; });
+        });
+      };
       var splitBlock = function (block) {
-        return String(block || '').split(/\n{2,}/).flatMap(function (p) { return isTableText(p) ? [] : splitForReadAloud(p); });
+        return String(block || '').split(/\n{2,}/).flatMap(parseParagraphWithBlocks);
       };
       var parts = getSideBySideContent(text);
       var sourceList = [];
       var targetList = [];
       if (parts) {
-        sourceList = parts.source.flatMap(function (p) { return isTableText(p) ? [] : splitForReadAloud(p); });
-        targetList = parts.target.flatMap(function (p) { return isTableText(p) ? [] : splitForReadAloud(p); });
+        sourceList = parts.source.flatMap(parseParagraphWithBlocks);
+        targetList = parts.target.flatMap(parseParagraphWithBlocks);
       } else {
         var marker = '--- ENGLISH TRANSLATION ---';
         var markerIndex = text.indexOf(marker);
@@ -4175,7 +4208,8 @@
       }
       var counts = new Map();
       var makeEntries = function (list, language, scope) {
-        return list.map(function (sentence, index) {
+        return list.map(function (item, index) {
+          var sentence = item && typeof item === 'object' ? item.raw : item;
           var cleaned = cleanSentenceForAudio(sentence);
           if (!cleaned || !cleaned.trim()) return null;
           // Match Phase K and the shared service exactly: occurrence is scoped
@@ -4186,6 +4220,7 @@
           counts.set(countKey, occurrence + 1);
           return {
             text: cleaned,
+            block: item && typeof item === 'object' ? (item.block || null) : null,
             language: language || 'English',
             occurrence: occurrence,
             identity: scope + ':' + index + ':' + occurrence
@@ -4215,6 +4250,29 @@
     var immersiveSentenceOfWord = React.useMemo(function () {
       return isImmersiveReaderActive && Array.isArray(generatedContent?.immersiveData) ? alignImmersiveWords(generatedContent.immersiveData, immersiveSentences, cleanSentenceForAudio) : [];
     }, [isImmersiveReaderActive, generatedContent?.immersiveData, immersiveSentences]);
+    // Share the exact highlighted Immersive Reader sentence list with the host's
+    // Sentence Stepper audio effect so spoken audio and highlighted indices never drift
+    // on markdown tables, side-by-side layouts, or teacher-only blocks.
+    React.useEffect(function () {
+      if (typeof window === 'undefined') return;
+      var cid = generatedContent?.id || null;
+      if (!isImmersiveReaderActive || !Array.isArray(immersiveSentences) || !immersiveSentences.length) {
+        if (window.__alloImmersiveStepperSentences && window.__alloImmersiveStepperSentences.contentId === cid) {
+          window.__alloImmersiveStepperSentences = null;
+        }
+        return;
+      }
+      window.__alloImmersiveStepperSentences = {
+        contentId: cid,
+        sentences: immersiveSentences.map(function (s) { return cleanSentenceForAudio(s); }),
+        language: leveledTextLanguage || ''
+      };
+      return function () {
+        if (typeof window !== 'undefined' && window.__alloImmersiveStepperSentences && window.__alloImmersiveStepperSentences.contentId === cid) {
+          window.__alloImmersiveStepperSentences = null;
+        }
+      };
+    }, [isImmersiveReaderActive, generatedContent?.id, immersiveSentences, leveledTextLanguage]);
     // Syllable markers: saved by a teacher, else worked out on this device for this text.
     var syllableCore = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.SyllablePrep : null;
     var savedSyllableLookup = React.useMemo(function () {
@@ -4357,23 +4415,33 @@
       }
     };
     var handleTapWordPicture = React.useCallback(function (rawWord) {
-      var clean = String(rawWord || '').replace(/\s+/g, ' ').trim();
+      var clean = String(rawWord || '').replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').trim();
       if (!clean) return;
       var preparedImages = generatedContent?.preparedWordImages || generatedContent?.data?.preparedWordImages || null;
       var runWithBank = function (bank) {
-        if (!bank || typeof bank.pictureForWordAsync !== 'function') return;
+        if (!bank || typeof bank.pictureForWordAsync !== 'function') {
+          setTapPictureCard({ word: clean, dataUri: '', credit: null, missing: true });
+          return;
+        }
         bank.pictureForWordAsync(clean, { preparedImages: preparedImages, offlineOnly: !(typeof window !== 'undefined' && window.ALLOFLOW_ALLOW_NC_SYMBOLS === true) }).then(function (hit) {
           if (hit && hit.dataUri) {
             setTapPictureCard({ word: clean, dataUri: hit.dataUri, credit: hit.credit || null, source: hit.source || hit.set || 'mulberry' });
           } else {
             setTapPictureCard({ word: clean, dataUri: '', credit: null, missing: true });
           }
-        }).catch(function () {});
+        }).catch(function () {
+          setTapPictureCard({ word: clean, dataUri: '', credit: null, missing: true });
+        });
       };
       var bank = typeof window !== 'undefined' && (window.AlloModules?.SymbolBank || window.AlloSymbolBank);
-      if (bank) runWithBank(bank);
-      else if (typeof window !== 'undefined' && typeof window.__alloEnsureSymbolBank === 'function') {
-        window.__alloEnsureSymbolBank().then(runWithBank).catch(function () {});
+      if (bank) {
+        setTapPictureCard({ word: clean, dataUri: '', credit: null, loading: true });
+        runWithBank(bank);
+      } else if (typeof window !== 'undefined' && typeof window.__alloEnsureSymbolBank === 'function') {
+        setTapPictureCard({ word: clean, dataUri: '', credit: null, loading: true });
+        window.__alloEnsureSymbolBank().then(runWithBank).catch(function () {
+          setTapPictureCard({ word: clean, dataUri: '', credit: null, missing: true });
+        });
       }
     }, [generatedContent]);
     var immersiveInteractionRef = React.useRef(null);
@@ -4404,6 +4472,7 @@
     var karaokeEntries = React.useMemo(() => getReadAloudSentenceEntriesForText(simplifiedReadAloudText, leveledTextLanguage),
       [simplifiedReadAloudText, leveledTextLanguage, readingTranslationLanguage]);
     var karaokeReaderSentences = React.useMemo(() => karaokeEntries.map(entry => entry.text), [karaokeEntries]);
+    var karaokeReaderBlocks = React.useMemo(() => karaokeEntries.map(entry => entry.block || null), [karaokeEntries]);
     var karaokeLanguages = React.useMemo(() => karaokeEntries.map(entry => simplifiedLanguageTag(entry.language)), [karaokeEntries]);
     legacyPlaybackSentences.current = comparisonKaraoke?.sentences || karaokeReaderSentences;
     // Announcing every sentence again, in English, talked over the voice that
@@ -7566,8 +7635,9 @@
       </div>;
     }
 
-    return <>{renderStudentPreview()}<div ref={readerSurfaceRef} data-adapted-reader={isTeacherMode ? "teacher" : "student"} className="space-y-6">{comparisonKaraoke && listenAlongIsCurrent && !isEditingLeveledText && !props.isStudentPreview && KaraokeReaderOverlay && <KaraokeReaderOverlay listeningPlace={comparisonKaraoke.listeningPlace} requestedVoice={selectedVoice} isOpen={true} isTeacher={isTeacherMode} playbackOnly={!!isCompareMode} readingTheme={effectiveImmersiveThemeKey} captureOn={!isCompareMode ? saveTtsAsPlayed : undefined} onCaptureChange={!isCompareMode ? setSaveTtsAsPlayedEnabled : undefined} onClose={closeListenAlong} text={comparisonKaraoke.text} sentenceList={comparisonKaraoke.sentences} sentenceLanguages={comparisonKaraoke.languages} language={simplifiedLanguageTag(comparisonKaraoke.language)} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} getAudioUrl={getComparisonKaraokeAudioUrl} />}<span className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-read-aloud-status>{activeReadAloudStatus}</span>{isImmersiveReaderActive && generatedContent?.immersiveData && <div ref={immersiveDialogRef} role="dialog" aria-modal="true" data-immersive-reader="true" data-allow-reading-ruler="true" data-immersive-theme-tone={effectiveImmersiveDark ? 'dark' : 'light'} aria-label={_simplifiedSafeT(t, 'immersive.title', 'Immersive Reader')} tabIndex={-1} onKeyDown={e => containSimplifiedModalFocus(e, immersiveDialogRef.current, handleCloseImmersiveReader)} className="fixed inset-0 z-[200] overflow-y-auto animate-in motion-reduce:animate-none fade-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none flex flex-col font-sans" style={{
-        backgroundColor: effectiveImmersiveSettings.bgColor || '#ffffff'
+    return <>{renderStudentPreview()}<div ref={readerSurfaceRef} data-adapted-reader={isTeacherMode ? "teacher" : "student"} className="space-y-6">{comparisonKaraoke && listenAlongIsCurrent && !isEditingLeveledText && !props.isStudentPreview && KaraokeReaderOverlay && <KaraokeReaderOverlay listeningPlace={comparisonKaraoke.listeningPlace} requestedVoice={selectedVoice} isOpen={true} isTeacher={isTeacherMode} playbackOnly={!!isCompareMode} readingTheme={effectiveImmersiveThemeKey} captureOn={!isCompareMode ? saveTtsAsPlayed : undefined} onCaptureChange={!isCompareMode ? setSaveTtsAsPlayedEnabled : undefined} onClose={closeListenAlong} text={comparisonKaraoke.text} sentenceList={comparisonKaraoke.sentences} sentenceBlocks={Array.isArray(comparisonKaraoke.entries) ? comparisonKaraoke.entries.map(e => e && e.block ? e.block : null) : undefined} sentenceLanguages={comparisonKaraoke.languages} language={simplifiedLanguageTag(comparisonKaraoke.language)} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} getAudioUrl={getComparisonKaraokeAudioUrl} />}<span className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-read-aloud-status>{activeReadAloudStatus}</span>{isImmersiveReaderActive && generatedContent?.immersiveData && <div ref={immersiveDialogRef} role="dialog" aria-modal="true" data-immersive-reader="true" data-allow-reading-ruler="true" data-immersive-theme-tone={effectiveImmersiveThemeKey === 'highContrast' ? 'high-contrast' : (effectiveImmersiveDark ? 'dark' : 'light')} aria-label={_simplifiedSafeT(t, 'immersive.title', 'Immersive Reader')} tabIndex={-1} onKeyDown={e => containSimplifiedModalFocus(e, immersiveDialogRef.current, handleCloseImmersiveReader)} className="fixed inset-0 z-[200] overflow-y-auto animate-in motion-reduce:animate-none fade-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none flex flex-col font-sans" style={{
+        backgroundColor: effectiveImmersiveSettings.bgColor || '#ffffff',
+        color: effectiveImmersiveSettings.fontColor || '#1e293b'
       }}><ImmersiveToolbar settings={effectiveImmersiveSettings} setSettings={setImmersiveSettings} readingTheme={effectiveImmersiveThemeKey} onClose={handleCloseImmersiveReader} onGeneratePOS={handleGeneratePOSData} isGeneratingPOS={isAnalyzingPos} posReady={!!generatedContent?.posEnriched} posOnDevice={!!syllableCore && syllableCore.languageCode(leveledTextLanguage) === 'en'} onGenerateSyllables={handleReaderSyllables} isGeneratingSyllables={isAnalyzingPos || isDeviceSyllablesLoading} syllablesReady={!!generatedContent?.posEnriched || !!activeSyllableLookup} syllablesOnDevice={syllablesWorkOnDevice} playbackRate={playbackRate} setPlaybackRate={setPlaybackRate} lineHeight={effectiveImmersiveSettings.lineHeight} setLineHeight={setLineHeight} letterSpacing={effectiveImmersiveSettings.letterSpacing} setLetterSpacing={setLetterSpacing} isFocusReaderActive={isFocusReaderActive} onToggleFocusReader={() => setIsFocusReaderActive(!isFocusReaderActive)} isChunkReaderActive={isChunkReaderActive} onToggleChunkReader={() => {
           setIsChunkReaderActive(!isChunkReaderActive);
           setChunkReaderIdx(0);
@@ -7591,7 +7661,7 @@
               window.speechSynthesis && window.speechSynthesis.cancel();
             } catch (e) {}
           }
-        }} totalSentences={immersiveSentences.length || 1} picturesOnTap={picturesOnTap} onTogglePicturesOnTap={() => { setPicturesOnTap(prev => !prev); setTapPictureCard(null); }} />{picturesOnTap && tapPictureCard && (() => { const _picTone = effectiveImmersiveThemeKey === 'highContrast' ? 'high-contrast' : effectiveImmersiveDark ? 'dark' : 'light'; const _picSurface = _picTone === 'high-contrast' ? 'border-2 border-yellow-400 bg-black text-yellow-300' : _picTone === 'dark' ? 'border border-slate-600 bg-slate-900 text-slate-100' : 'border border-slate-300 bg-white text-slate-900'; const _picSub = _picTone === 'high-contrast' ? 'text-yellow-200' : _picTone === 'dark' ? 'text-slate-300' : 'text-slate-600'; const _picClose = _picTone === 'high-contrast' ? 'border-yellow-400 text-yellow-300 hover:bg-yellow-400 hover:text-black' : _picTone === 'dark' ? 'border-slate-600 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'; return <div role="status" data-pictures-on-tap-card data-pictures-on-tap-theme={_picTone} className={`fixed bottom-4 right-4 z-[240] flex items-center gap-3 rounded-xl p-3 shadow-lg max-w-xs ${_picSurface}`}>{tapPictureCard.dataUri ? <img src={tapPictureCard.dataUri} alt={tapPictureCard.word} className="h-16 w-16 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1" /> : null}<div className="min-w-0 flex-1"><p className="text-sm font-bold truncate">{tapPictureCard.word}</p>{tapPictureCard.missing ? <p className={`text-xs ${_picSub}`}>{viewText('simplified.no_offline_picture', 'No offline picture for this word.')}</p> : (tapPictureCard.credit && <p className={`text-[11px] ${_picSub}`}>{tapPictureCard.credit.notice || (tapPictureCard.credit.set + (tapPictureCard.credit.license ? ' (' + tapPictureCard.credit.license + ')' : ''))}</p>)}</div><button type="button" onClick={() => setTapPictureCard(null)} aria-label={viewText('common.close', 'Close')} className={`min-h-11 min-w-11 rounded-lg border px-2 text-xs font-bold ${_picClose}`}>×</button></div>; })()}<ErrorBoundary fallbackMessage="Reading overlay encountered an error. Please close and reopen."><FocusReaderOverlay language={leveledTextLanguage} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} readingTheme={effectiveImmersiveThemeKey} isOpen={isFocusReaderActive} onClose={handleCloseSpeedReader} text={simplifiedDisplayBody} /><PerspectiveCrawlOverlay language={leveledTextLanguage} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} isOpen={isCrawlReaderActive} onClose={() => setIsCrawlReaderActive(false)} text={immersiveFresh ? generatedContent.immersiveData.map(w => w.pos === 'newline' ? '\n\n' : w.text).join(' ').replace(/[ \t]*\n\n[ \t]*/g, '\n\n').replace(/\n{3,}/g, '\n\n').trim() : simplifiedDisplayBody} /><KaraokeReaderOverlay language={simplifiedLanguageTag(leveledTextLanguage)} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} readingTheme={effectiveImmersiveThemeKey} listeningPlace={immersiveListeningPlace} requestedVoice={selectedVoice} isOpen={isKaraokeOverlayActive} isTeacher={isTeacherMode} onClose={() => setIsKaraokeOverlayActive(false)} getAudioUrl={getKaraokeAudioUrl} sentenceList={karaokeReaderSentences} captureOn={saveTtsAsPlayed} onCaptureChange={setSaveTtsAsPlayedEnabled} text={immersiveFresh ? generatedContent.immersiveData.filter(w => w.pos !== 'newline').map(w => w.text).join(' ') : simplifiedDisplayBody} /></ErrorBoundary><div data-immersive-passage tabIndex={0} role="region" aria-label={viewText('simplified.passage', 'Reading passage')} className="flex-grow overflow-y-auto p-5 md:p-16 custom-scrollbar relative z-10 focus-visible:outline focus-visible:outline-2"><div className={`max-w-4xl mx-auto transition-all duration-300`} style={{
+        }} totalSentences={immersiveSentences.length || 1} picturesOnTap={picturesOnTap} onTogglePicturesOnTap={() => { setPicturesOnTap(prev => !prev); setTapPictureCard(null); }} />{picturesOnTap && tapPictureCard && (() => { const _picTone = effectiveImmersiveThemeKey === 'highContrast' ? 'high-contrast' : effectiveImmersiveDark ? 'dark' : 'light'; const _picSurface = _picTone === 'high-contrast' ? 'border-2 border-yellow-400 bg-black text-yellow-300' : _picTone === 'dark' ? 'border border-slate-600 bg-slate-900 text-slate-100' : 'border border-slate-300 bg-white text-slate-900'; const _picSub = _picTone === 'high-contrast' ? 'text-yellow-200' : _picTone === 'dark' ? 'text-slate-300' : 'text-slate-600'; const _picClose = _picTone === 'high-contrast' ? 'border-yellow-400 text-yellow-300 hover:bg-yellow-400 hover:text-black' : _picTone === 'dark' ? 'border-slate-600 text-slate-200 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'; return <div role="status" data-pictures-on-tap-card data-pictures-on-tap-theme={_picTone} className={`fixed bottom-4 right-4 z-[240] flex items-center gap-3 rounded-xl p-3 shadow-lg max-w-xs ${_picSurface}`}>{tapPictureCard.dataUri ? <img src={tapPictureCard.dataUri} alt={tapPictureCard.word} className="h-16 w-16 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1" /> : null}<div className="min-w-0 flex-1"><p className="text-sm font-bold truncate">{tapPictureCard.word}</p>{tapPictureCard.loading ? <p className={`text-xs ${_picSub}`}>{viewText('simplified.loading_offline_picture', 'Loading offline picture…')}</p> : tapPictureCard.missing ? <p className={`text-xs ${_picSub}`}>{viewText('simplified.no_offline_picture', 'No offline picture for this word.')}</p> : (tapPictureCard.credit && <p className={`text-[11px] ${_picSub}`}>{tapPictureCard.credit.notice || (tapPictureCard.credit.set + (tapPictureCard.credit.license ? ' (' + tapPictureCard.credit.license + ')' : ''))}</p>)}</div><button type="button" onClick={() => setTapPictureCard(null)} aria-label={viewText('common.close', 'Close')} className={`min-h-11 min-w-11 rounded-lg border px-2 text-xs font-bold ${_picClose}`}>×</button></div>; })()}<ErrorBoundary fallbackMessage="Reading overlay encountered an error. Please close and reopen."><FocusReaderOverlay language={leveledTextLanguage} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} readingTheme={effectiveImmersiveThemeKey} isOpen={isFocusReaderActive} onClose={handleCloseSpeedReader} text={simplifiedDisplayBody} /><PerspectiveCrawlOverlay language={leveledTextLanguage} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} isOpen={isCrawlReaderActive} onClose={() => setIsCrawlReaderActive(false)} text={immersiveFresh ? generatedContent.immersiveData.filter(w => w.pos !== 'markdown').map(w => w.pos === 'newline' ? '\n\n' : w.text).join(' ').replace(/[ \t]*\n\n[ \t]*/g, '\n\n').replace(/\n{3,}/g, '\n\n').trim() : simplifiedDisplayBody} /><KaraokeReaderOverlay language={simplifiedLanguageTag(leveledTextLanguage)} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} readingTheme={effectiveImmersiveThemeKey} listeningPlace={immersiveListeningPlace} requestedVoice={selectedVoice} isOpen={isKaraokeOverlayActive} isTeacher={isTeacherMode} onClose={() => setIsKaraokeOverlayActive(false)} getAudioUrl={getKaraokeAudioUrl} sentenceList={karaokeReaderSentences} sentenceBlocks={karaokeReaderBlocks} captureOn={saveTtsAsPlayed} onCaptureChange={setSaveTtsAsPlayedEnabled} text={immersiveFresh ? generatedContent.immersiveData.filter(w => w.pos !== 'newline' && w.pos !== 'markdown').map(w => w.text).join(' ') : simplifiedDisplayBody} /></ErrorBoundary><div data-immersive-passage tabIndex={0} role="region" aria-label={viewText('simplified.passage', 'Reading passage')} className="flex-grow overflow-y-auto p-5 md:p-16 custom-scrollbar relative z-10 focus-visible:outline focus-visible:outline-2"><div className={`max-w-4xl mx-auto transition-all duration-300`} style={{
             color: effectiveImmersiveSettings.fontColor || '#1e293b',
             fontSize: (effectiveImmersiveSettings.textSize || 18) + 'px',
             lineHeight: effectiveImmersiveSettings.lineHeight,
@@ -7616,7 +7686,7 @@
             const displayLang = generatedContent?.config?.language || leveledTextLanguage;
             const displayInterests = generatedContent?.config?.interests || studentInterests || [];
             const displayStandards = generatedContent?.config?.standards || standardsInput;
-            return <div className="flex min-w-0 flex-wrap items-center gap-2"><h4 className={isTeacherMode ? "break-words font-sans text-sm font-semibold text-slate-800" : "break-words font-sans text-xl font-bold text-slate-900"}>{isTeacherMode ? (protectedOriginal ? readerText('simplified.header_original', 'Original text') : readerText('simplified.header_adapted', 'Adapted text') + ' · ' + `${_simplifiedSafeT(t, 'simplified.target_level_label', 'Target Level')}: ${displayGrade}`) : generatedContent?.title || generatedContent?.topic || sourceTopic || readerText('simplified.your_reading', 'Your reading')}</h4>{isTeacherMode && !protectedOriginal && instructionalRole !== 'primary' && <span data-companion-summary className="text-sm text-slate-600">{viewText('simplified.companion_reading_hint', 'Use alongside the original.')}</span>}{displayLang !== 'English' && <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-bold border border-blue-200">{displayLang}</span>}{isTeacherMode && displayInterests.length > 0 && <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-bold border border-red-200 flex items-center gap-1"><Heart size={10} /> {_simplifiedSafeT(t, 'simplified.engagement_optimized', 'Engagement Optimized')}</span>}{isTeacherMode && typeof displayStandards === 'string' && displayStandards && <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold border border-green-200 flex items-center gap-1 cursor-help" title={`${_simplifiedSafeT(t, 'simplified.label_standard', 'Standard')}: ${displayStandards}`}><CheckCircle size={10} />{displayStandards.length > 20 ? displayStandards.substring(0, 20) + '...' : displayStandards}</span>}</div>;
+            return <div className="flex min-w-0 flex-wrap items-center gap-2"><h4 aria-level={3} className={isTeacherMode ? "break-words font-sans text-sm font-semibold text-slate-800" : "break-words font-sans text-xl font-bold text-slate-900"}>{isTeacherMode ? (protectedOriginal ? readerText('simplified.header_original', 'Original text') : readerText('simplified.header_adapted', 'Adapted text') + ' · ' + `${_simplifiedSafeT(t, 'simplified.target_level_label', 'Target Level')}: ${displayGrade}`) : generatedContent?.title || generatedContent?.topic || sourceTopic || readerText('simplified.your_reading', 'Your reading')}</h4>{isTeacherMode && !protectedOriginal && instructionalRole !== 'primary' && <span data-companion-summary className="text-sm text-slate-600">{viewText('simplified.companion_reading_hint', 'Use alongside the original.')}</span>}{displayLang !== 'English' && <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-bold border border-blue-200">{displayLang}</span>}{isTeacherMode && displayInterests.length > 0 && <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-bold border border-red-200 flex items-center gap-1"><Heart size={10} /> {_simplifiedSafeT(t, 'simplified.engagement_optimized', 'Engagement Optimized')}</span>}{isTeacherMode && typeof displayStandards === 'string' && displayStandards && <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold border border-green-200 flex items-center gap-1 cursor-help" title={`${_simplifiedSafeT(t, 'simplified.label_standard', 'Standard')}: ${displayStandards}`}><CheckCircle size={10} />{displayStandards.length > 20 ? displayStandards.substring(0, 20) + '...' : displayStandards}</span>}</div>;
           })()}</div>}<div className={`flex items-center gap-2 ${isZenMode ? 'justify-center mb-4' : 'justify-center'}`}><div data-reader-toolbar-layout className="flex flex-col gap-1 items-center min-w-0 w-full"><div className="w-full min-w-0"><div role="group" aria-label={readerText('simplified.reading_actions', 'Reading tools')} data-reader-primary-tools className="flex flex-wrap justify-start w-full min-w-0 bg-white rounded-xl p-1.5 border border-slate-200 gap-2"><div data-reader-mode-buttons className="flex min-w-0 flex-wrap items-center gap-1">
               {[
                 ['read', 'simplified.read_mode', 'Read', Volume2],

@@ -556,6 +556,7 @@ body.pc-on > :not(.pc) { display: none !important; }
   html[data-pc-page-size="letter"] .pc-ws-sheet { page: pc-letter; }
   body.pc-on, body.pc-on.paper-on { background: #ffffff; color: #000000; }
   body.pc-on.paper-on #paper { display: none !important; }
+  body.pc-on.paper-on > #print-di-script-view:not([hidden]),
   body.pc-on.paper-on > #print-read-along-worksheet-view:not([hidden]),
   body.pc-on.paper-on > #worksheet-audio-view:not([hidden]),
   body.pc-on.paper-on > #print-worksheet-view:not([hidden]),
@@ -577,7 +578,7 @@ body.pc-on > :not(.pc) { display: none !important; }
 
 @media (forced-colors: active) {
   .pc-sheet { border: 1px solid CanvasText; }
-  .pc-audio-stage, .pc-audio-controls, .pc-audio-item, .pc-audio-ceiling, .pc-cust-group, .pc-cust-sec-card, .pc-cust-item-row, .pc-cust-chip { border: 2px solid CanvasText; }
+  .pc-audio-stage, .pc-audio-controls, .pc-audio-item, .pc-audio-ceiling, .pc-cust-group, .pc-cust-sec-card, .pc-cust-item-row, .pc-cust-chip, .pc-di-sec, .pc-di-item, .pc-di-bridge, .pc-di-say, .pc-di-long { border: 2px solid CanvasText; }
   .pc-audio-item.is-active { border-color: Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -718,3 +719,79 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-score-sum h3 { margin: 0 0 5px; font-size: 11.5pt; color: #000000; }
 .pc-score-obs { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 9.5pt; margin: 6px 0 8px; }
 .pc-score-wline { height: 20px; border-bottom: 1px solid #000000; margin-bottom: 4px; }
+
+/* Printable Direct Instruction Teacher Script (token-driven on screen, monochrome in print) */
+.pc-sheet.pc-ws-sheet.pc-di-sheet {
+  max-width: 52rem; display: flex; flex-direction: column; gap: 0.9rem;
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius); box-shadow: none;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .pc-sheet.pc-ws-sheet.pc-di-sheet {
+  border-width: 2px; border-color: var(--line-strong); box-shadow: none;
+}
+.pc-di-head { border-bottom: 2px solid var(--accent); padding-bottom: 0.7rem; }
+.pc-di-title { margin: 0 0 0.25rem; font-size: 1.4rem; color: var(--ink); }
+.pc-di-sub { margin: 0 0 0.35rem; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+.pc-di-obj { margin: 0 0 0.35rem; font-size: 0.98rem; color: var(--ink); }
+.pc-di-notice { margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--accent); }
+.pc-di-sec { border: 1.5px solid var(--line-strong); border-radius: var(--radius); padding: 0.8rem 1rem; background: var(--bg); color: var(--ink); }
+.pc-di-l1 { break-inside: avoid; page-break-inside: avoid; }
+.pc-di-sec h4 { margin: 0 0 0.35rem; font-size: 1.05rem; color: var(--ink); break-after: avoid; page-break-after: avoid; }
+.pc-di-intent { margin: 0 0 0.5rem; font-size: 0.92rem; color: var(--muted); font-style: italic; }
+.pc-di-say { border-left: 4px solid var(--accent); padding-left: 0.75rem; margin: 0.45rem 0; break-inside: avoid; page-break-inside: avoid; }
+.pc-di-do { margin: 0.45rem 0; }
+.pc-di-label { margin: 0 0 0.2rem; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.pc-di-list, .pc-di-steps { margin: 0.2rem 0 0.4rem; padding-left: 1.25rem; }
+.pc-di-list li, .pc-di-steps li { margin: 0.2rem 0; }
+.pc-di-items { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
+.pc-di-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.75rem; padding: 0.35rem 0.55rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); break-inside: avoid; page-break-inside: avoid; }
+.pc-di-item-main { min-width: 5.5rem; color: var(--ink); }
+.pc-di-item-sub { flex: 1 1 14rem; color: var(--muted); font-size: 0.92rem; }
+.pc-di-tally { margin-left: auto; font-size: 0.84rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.pc-di-guard { margin: 0 0 0.4rem; font-weight: 700; color: var(--ink); }
+.pc-di-bridge { margin: 0.55rem 0 0; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1.5px dashed var(--accent); background: var(--surface); color: var(--ink); font-weight: 600; break-inside: avoid; page-break-inside: avoid; }
+.pc-di-tbl { width: 100%; border-collapse: collapse; margin-top: 0.4rem; font-size: 0.94rem; }
+.pc-di-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+.pc-di-tbl th, .pc-di-tbl td { border: 1px solid var(--line-strong); padding: 0.35rem 0.55rem; text-align: left; color: var(--ink); overflow-wrap: anywhere; }
+.pc-di-tbl th { background: var(--surface); font-weight: 700; }
+.pc-di-foot { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--line-strong); padding-top: 0.55rem; }
+.pc-di-foot p { margin: 0.2rem 0; }
+/* 2026-12-07: the Teacher script's own parts. A heading stays with the lines under it (.pc-di-keep), short blocks
+   are not split over two pages, and a long script starts each activity on a new page (.pc-di-break, print only). */
+.pc-di-tag { margin: 0 0 0.35rem; font-size: 0.95rem; color: var(--ink); }
+.pc-di-long { margin: 0.4rem 0; padding: 0.4rem 0.65rem; border: 1.5px solid var(--line-strong); border-radius: 6px; font-weight: 700; color: var(--ink); }
+.pc-di-howto { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.pc-di-head, .pc-di-keep, .pc-di-group, .pc-di-box { break-inside: avoid; page-break-inside: avoid; }
+.pc-di-label, .pc-di-intent, .pc-di-key { break-after: avoid; page-break-after: avoid; }
+.pc-di-group { margin: 0.5rem 0; }
+.pc-di-turn-note { font-weight: 400; text-transform: none; letter-spacing: 0; font-style: italic; }
+.pc-di-cue { color: var(--ink); }
+.pc-di-do { list-style: none; margin: 0.4rem 0; padding: 0; font-size: 0.92rem; color: var(--ink); }
+.pc-di-key { margin: 0.5rem 0 0; font-size: 0.88rem; color: var(--muted); }
+.pc-di-follow-line { margin: 0.2rem 0; font-size: 0.94rem; color: var(--ink); overflow-wrap: anywhere; }
+@media (max-width: 36rem) {
+  .pc-di-tbl { display: block; overflow-x: auto; }
+}
+@media print {
+  .pc-sheet.pc-ws-sheet.pc-di-sheet { max-width: none !important; display: block !important; margin: 0 !important; padding: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; }
+  .pc-di-sheet, .pc-di-sheet * { font-size: 10.5pt !important; line-height: 1.36 !important; }
+  .pc-di-sheet .pc-di-title { font-size: 16pt !important; }
+  .pc-di-sheet .pc-di-sec h4 { font-size: 12pt !important; margin-bottom: 3px !important; }
+  .pc-di-sheet .pc-di-label, .pc-di-sheet .pc-di-label *, .pc-di-sheet .pc-di-tally, .pc-di-sheet .pc-di-key, .pc-di-sheet .pc-di-howto, .pc-di-sheet .pc-di-foot, .pc-di-sheet .pc-di-foot p { font-size: 9.5pt !important; }
+  .pc-di-head { padding-bottom: 5px !important; margin-bottom: 8px !important; }
+  .pc-di-head p { margin: 2px 0 !important; }
+  .pc-di-sec { margin-bottom: 8px !important; padding: 6px 9px !important; }
+  .pc-di-say, .pc-di-group, .pc-di-do { margin: 4px 0 !important; }
+  .pc-di-list, .pc-di-steps { margin: 2px 0 3px !important; }
+  .pc-di-list li, .pc-di-steps li { margin: 1px 0 !important; }
+  .pc-di-intent { margin-bottom: 3px !important; }
+  .pc-di-items { margin-top: 4px !important; gap: 2px !important; }
+  .pc-di-item { padding: 2px 5px !important; gap: 2px 7px !important; }
+  .pc-di-rows { display: block !important; columns: 2; column-gap: 7mm; }
+  .pc-di-rows .pc-di-item { margin: 0 0 2px !important; }
+  .pc-di-item-main { min-width: 3.6rem !important; }
+  .pc-di-item-sub { flex: 1 1 8rem !important; }
+  .pc-di-break { break-before: page; page-break-before: always; }
+  .pc-di-sheet, .pc-di-head, .pc-di-say, .pc-di-sec, .pc-di-item, .pc-di-bridge, .pc-di-long, .pc-di-tbl th, .pc-di-tbl td, .pc-di-foot { background: #ffffff !important; color: #000000 !important; border-color: #000000 !important; }
+  .pc-di-sub, .pc-di-notice, .pc-di-tag, .pc-di-howto, .pc-di-intent, .pc-di-label, .pc-di-item-sub, .pc-di-tally, .pc-di-key, .pc-di-do, .pc-di-follow-line, .pc-di-foot { color: #000000 !important; }
+}

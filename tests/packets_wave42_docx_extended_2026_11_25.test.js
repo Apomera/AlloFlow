@@ -116,7 +116,13 @@ describe('Wave 42: Extended offline OOXML .docx builders (packets_docx.js)', () 
     expect(horizXml).toContain('Write each product on the line.');
     expect(horizXml).toContain('7 \u00D7 8 = ');
     expect(horizXml).toContain('______');
-    expect(horizXml).toContain('Hint: Think 7 x 4 doubled');
+    // 2026-12-07: since 2026-12-06 a timed worksheet counts as a check (isProbeMath = a time limit or check mode) and
+    // prints no hints. The same fact on an untimed worksheet still prints its hint.
+    expect(horizXml).not.toContain('Hint:');
+    const untimedXml = inspectDocx(Docx.buildMathWorksheetDocx({
+      title: 'Hints', facts: [{ a: 7, b: 8, op: 'mul', answer: '56', hint: 'Think 7 x 4 doubled' }],
+    })).byName['word/document.xml'];
+    expect(untimedXml).toContain('Hint: Think 7 x 4 doubled');
     expect(horizXml).toContain('______ + 8 = 14');
     expect(horizXml).toContain('<w:br w:type="page"/>');
     const [studentPart, keyPart] = horizXml.split('<w:br w:type="page"/>');

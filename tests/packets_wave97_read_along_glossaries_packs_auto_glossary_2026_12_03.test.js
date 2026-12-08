@@ -250,7 +250,7 @@ describe('Wave 97 Task 3: In-Place Bilingual Family Kit Coverage Across All Make
     const SP = ctx.AlloPacketStarterPacks;
     const VERIFY = ctx.AlloPacketVerify;
 
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
     const biPacks = SP.filterPacks({ features: ['Bilingual Family Kit'] });
     expect(biPacks.length).toBeGreaterThanOrEqual(18);
 

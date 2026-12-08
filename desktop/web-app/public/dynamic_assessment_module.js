@@ -2778,7 +2778,7 @@
     (sessions || []).forEach(function (s) {
       function txt(x) {
         var raw = String(x === undefined || x === null ? "" : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
-        var safe = /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
+        var safe = /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
         return '"' + safe.replace(/"/g, '""') + '"';
       }
       function num(x) { return typeof x === "number" && Number.isFinite(x) ? x.toFixed(4) : ""; }
@@ -2956,7 +2956,7 @@
       function num(x) { return typeof x === "number" && Number.isFinite(x) ? x.toFixed(3) : ""; }
       function txt(x) {
         var raw = String(x === undefined || x === null ? "" : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
-        var safe = /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
+        var safe = /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(raw) ? "'" + raw : raw;
         return '"' + safe.replace(/"/g, '""') + '"';
       }
       rows.push([

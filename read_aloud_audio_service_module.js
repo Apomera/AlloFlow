@@ -1004,6 +1004,21 @@ const createReadAloudLegacyBridge = (dependencies = {}) => {
         ? dependencies.isCancelled
         : () => false;
     const SUPPORTED_TYPES = new Set(['simplified', 'faq', 'glossary']);
+    const STRUCTURED_KARAOKE_TYPES = new Set([
+        'anchor-chart',
+        'dbq',
+        'lesson-plan',
+        'note-taking',
+        'outline',
+        'timeline',
+        'quiz',
+        'brainstorm',
+        'sentence-frames',
+        'concept-sort',
+        'math',
+        'analysis',
+        'image',
+    ]);
     const ADAPTER_VERSION = 1;
 
     function safeCall(fn, fallback, args) {
@@ -1016,7 +1031,10 @@ const createReadAloudLegacyBridge = (dependencies = {}) => {
 
     function resourceTypeOf(resource) {
         const type = String(resource && resource.type || '').trim().toLowerCase();
-        return SUPPORTED_TYPES.has(type) || (typeof window !== 'undefined' && window.AlloModules?.ResourceReadAloud?.supports(type)) ? type : null;
+        return SUPPORTED_TYPES.has(type)
+            || STRUCTURED_KARAOKE_TYPES.has(type)
+            || (typeof window !== 'undefined' && window.AlloModules?.ResourceReadAloud?.supports(type))
+            ? type : null;
     }
 
     function cleanText(value, context) {
@@ -1123,6 +1141,26 @@ const createReadAloudLegacyBridge = (dependencies = {}) => {
         return descriptorsFromList(flattened, context);
     }
 
+    function fallbackAnchorChartSegments(resource, context) {
+        const d = resource && resource.data && typeof resource.data === 'object' ? resource.data : {};
+        const flattened = [];
+        const add = (value, segmentId) => {
+            const spoken = cleanText(value, context);
+            if (spoken) flattened.push({ text: spoken, segmentId, scopeId: 'main' });
+        };
+        add(d.title, 'anchor/title/0');
+        add(d.subtitle, 'anchor/subtitle/0');
+        (Array.isArray(d.sections) ? d.sections : []).forEach((sec, secIdx) => {
+            if (!sec || typeof sec !== 'object') return;
+            add(sec.label, 'anchor/section/' + secIdx + '/label/0');
+            (Array.isArray(sec.bullets) ? sec.bullets : []).forEach((b, bIdx) => {
+                add(b, 'anchor/section/' + secIdx + '/bullet/' + bIdx + '/0');
+            });
+        });
+        add(d.footer, 'anchor/footer/0');
+        return descriptorsFromList(flattened, context);
+    }
+
     function canonicalResourceSegments(resource, resourceType, context) {
         if (enumerateResourceSegments) {
             const enumerated = safeCall(enumerateResourceSegments, null, [resource, context]);
@@ -1133,8 +1171,14 @@ const createReadAloudLegacyBridge = (dependencies = {}) => {
         const registry = typeof window !== 'undefined' && window.AlloModules?.ResourceReadAloud;
         if (registry?.supports(resourceType)) return descriptorsFromList(registry.enumerate(resource), context);
         if (resourceType === 'faq') return fallbackFaqSegments(resource, context);
+        if (resourceType === 'anchor-chart') return fallbackAnchorChartSegments(resource, context);
         if (resourceType === 'glossary' && typeof enumerateGlossaryReadAloudSegments === 'function') {
             return descriptorsFromList(enumerateGlossaryReadAloudSegments(resource, context || {}), context);
+        }
+        const kr = typeof window !== 'undefined' ? window.AlloModules?.KaraokeResourceReadAloud : null;
+        if (STRUCTURED_KARAOKE_TYPES.has(resourceType) && kr && typeof kr.enumerateSegments === 'function') {
+            const enumerated = safeCall(kr.enumerateSegments, null, [resource, context || {}]);
+            if (Array.isArray(enumerated) && enumerated.length) return descriptorsFromList(enumerated, context);
         }
         return [];
     }

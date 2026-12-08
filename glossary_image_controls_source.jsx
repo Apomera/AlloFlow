@@ -89,14 +89,34 @@ ${SCOPES.map(sc => `${sc} button:focus-visible, ${sc} a:focus-visible, ${sc} inp
 }
 _ensureGlossaryImageControlsA11yCss();
 
-function _isGlossaryAiBlocked(fn) {
-  if (typeof window === 'undefined') return false;
-  if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true || window.__alloOfflineOnly === true) return true;
-  if (fn && fn._alloQrBlocked === true) return true;
+function _isGlossaryExternalSearchBlocked() {
   try {
+    if (typeof window === 'undefined') return false;
+    if (window._isDesktopBundledApp === true || window.__alloOfflineOnly === true || window.__ALLOFLOW_DESKTOP_OFFLINE__ === true || window._alloQrBlocked === true) return true;
+    const qr = window.__alloQrStudentMode;
+    if (qr === true || (qr && typeof qr === 'object' && (qr.active === true || qr.allowExternalSearch === false || qr.aiEnabled === false || qr.aiPolicy === 'off'))) return true;
+    const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp && typeof mp === 'object' && (mp.enabled === false || mp.allowExternalSearch === false || (mp.version === 1 && mp.allowExternalSearch !== true))) return true;
+    return false;
+  } catch (_) { return true; }
+}
+function _isGlossaryAiBlocked(fn) {
+  try {
+    if (typeof window === 'undefined') return false;
+    const qr = window.__alloQrStudentMode;
+    const qrBlocked = qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'));
+    if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || qrBlocked || window.__alloOfflineOnly === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return true;
+    if (fn && fn._alloQrBlocked === true) return true;
+    const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp != null) {
+      // Managed AI v1 prohibits all non-text AI (including image generation/editing) as well as disabled/empty policies.
+      return true;
+    }
+    const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+    if (sp && (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) || (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('images')))) return true;
     if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('images', fn)) return true;
-  } catch (_) {}
-  return false;
+    return false;
+  } catch (_) { return true; }
 }
 function glossaryAiDoor(kind, t) {
   try {
@@ -145,8 +165,8 @@ function readGlossaryImageFile(file, signal, allowSvg = false) {
 async function searchGlossaryMulberry(query, signal) {
   const q = String(query || '').trim();
   if (!q) return [];
-  if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) {
-    throw new Error('Online Mulberry symbol search is disabled in offline Desktop mode.');
+  if (_isGlossaryExternalSearchBlocked()) {
+    throw new Error('Online Mulberry symbol search is disabled by your offline or school session policy.');
   }
   // The glossary's primary term column is English, independent of UI language.
   const response = await fetch('https://globalsymbols.com/api/v1/labels/search?query=' + encodeURIComponent(q) + '&symbolset=mulberry&language=eng&language_iso_format=639-3&limit=30', { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
@@ -162,8 +182,8 @@ async function searchGlossaryMulberry(query, signal) {
   }).slice(0, 30);
 }
 async function prepareGlossaryMulberry(result, signal) {
-  if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) {
-    throw new Error('Online Mulberry symbol download is disabled in offline Desktop mode.');
+  if (_isGlossaryExternalSearchBlocked()) {
+    throw new Error('Online Mulberry symbol download is disabled by your offline or school session policy.');
   }
   if (!_isSafeGlossaryMulberryUrl(result?.url)) throw new Error('This symbol has no usable image.');
   const response = await fetch(result.url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });

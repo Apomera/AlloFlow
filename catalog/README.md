@@ -149,7 +149,10 @@ Each approved entry is a JSON file with this shape:
 
 ## License
 
-Catalog entries inherit AGPL v3 from the AlloFlow project. Each entry's own `metadata.license` field selects the Creative Commons option chosen at submission (CC-BY-SA-4.0 by default; CC-BY-4.0, CC-BY-NC-SA-4.0, CC-BY-NC-4.0 or CC0 also accepted). The NC options forbid commercial reuse; AGPL itself does not.
+AlloFlow's **software and code** are licensed under GNU AGPL v3 (`AGPL-3.0-or-later`; see the root [LICENSE](../LICENSE) and [NOTICE.md](../NOTICE.md)). **Educational lesson content** in the catalog is licensed separately under each entry's own license field (`allopack.license` or `metadata.license`) rather than inheriting AGPL v3:
+
+- **First-party published AlloPacks** (`allopacks/current/`, listed in `published_allopacks.json`) use **`CC-BY-4.0`** (Creative Commons Attribution 4.0 International). Because `CC-BY-4.0` has no NonCommercial or ShareAlike restriction, these lesson packs combine cleanly with AlloFlow's AGPL v3 software and standalone HTML lesson exports. See [allopacks/LICENSE.md](../allopacks/LICENSE.md).
+- **Community lesson submissions** (`catalog/approved/`) select a Creative Commons content license in `metadata.license` at submission (`CC-BY-SA-4.0` by default; `CC-BY-4.0` and `CC0` are also recommended open OER options). The submission worker currently also accepts `CC-BY-NC-SA-4.0` and `CC-BY-NC-4.0`; any entry marked with an `NC` license forbids commercial reuse and is governed solely by its declared Creative Commons terms rather than AGPL v3.
 
 ## Standards
 

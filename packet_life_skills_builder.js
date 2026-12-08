@@ -133,7 +133,9 @@
   }
 
   function clone(v) {
-    return JSON.parse(JSON.stringify(v));
+    return JSON.parse(JSON.stringify(v), function (k, val) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : val;
+    });
   }
 
   function fnv1a(text) {
@@ -147,8 +149,15 @@
   }
 
   function slug(text, max) {
-    var s = str(text, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return (s || 'life-skills').slice(0, max || 44);
+    var raw = str(text, 80);
+    var s = '';
+    try {
+      s = raw.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+    } catch (_) {
+      s = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    if (!s && raw) s = 'life-skills-' + fnv1a(raw);
+    return (s || 'life-skills').slice(0, max || 44).replace(/-+$/, '') || 'life-skills';
   }
 
   function codeName(raw) {
@@ -3356,9 +3365,12 @@
     } else if (Array.isArray(lesson.homeLanguages)) {
       homeLanguages = lesson.homeLanguages.slice();
     }
+    var hasSigns = blocks.some(function (b) { return b && b.activity === 'life_signs'; });
     var isSignsOnly = blocks.length > 0 && blocks.every(function (b) { return b && b.activity === 'life_signs'; });
     var hasRaAcc = !!((lesson.check && lesson.check.readAloudAccommodation === true) || (manifest.check && manifest.check.readAloudAccommodation === true));
-    var allowReadAloudInCheck = mode === 'probe' && (hasRaAcc || (lesson.readAloud !== false && !isSignsOnly));
+    var readSignsAloudInCheck = mode === 'probe' && hasRaAcc && hasSigns;
+    var checkReadAloud = mode === 'probe' && (hasRaAcc || (lesson.readAloud !== false && !isSignsOnly));
+    var allowReadAloudInCheck = mode === 'probe' ? (hasRaAcc || isSignsOnly || lesson.readAloud !== false) : true;
     var rawGloss = mode === 'probe' ? null
       : ((lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object') ? lesson.bilingual.glossary
         : (lesson.bilingualGlossary && typeof lesson.bilingualGlossary === 'object' ? lesson.bilingualGlossary : null));
@@ -3381,8 +3393,9 @@
       stationMode: lesson.stationMode === true || manifest.stationMode === true,
       qrPublicKey: (lesson.qr && typeof lesson.qr.k === 'string') ? lesson.qr.k : '',
       learner: codeName(manifest.learner || ''),
-      readAloud: mode === 'probe' ? allowReadAloudInCheck : (lesson.readAloud !== false),
+      readAloud: mode === 'probe' ? checkReadAloud : (lesson.readAloud !== false),
       allowReadAloudInCheck: allowReadAloudInCheck,
+      readSignsAloudInCheck: readSignsAloudInCheck,
       teacherCode: teacherCode,
       notes: notes,
     };

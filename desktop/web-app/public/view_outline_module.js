@@ -48,7 +48,28 @@ ensureOutlinePolishCss();
 function _outlineAiDoor(t) {
   try {
     if (typeof window !== 'undefined') {
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) {
+        return {
+          disabled: true,
+          available: false
+        };
+      }
+      var qm = window.__alloQrStudentMode;
+      if (qm === true || qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false)) {
+        return {
+          disabled: true,
+          available: false
+        };
+      }
+      var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || Array.isArray(mp.connections) && mp.connections.length === 0)) {
+        return {
+          disabled: true,
+          available: false
+        };
+      }
+      var sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+      if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || typeof sp.isAiHidden === 'function' && sp.isAiHidden() || typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text'))) {
         return {
           disabled: true,
           available: false
@@ -71,10 +92,15 @@ function _outlineAiDoor(t) {
         };
       }
     }
-  } catch (_) {}
-  return {
-    disabled: false
-  };
+    return {
+      disabled: false
+    };
+  } catch (_) {
+    return {
+      disabled: true,
+      available: false
+    };
+  }
 }
 function _outlineEscapeHtml(value) {
   return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -317,7 +343,7 @@ function outlineBuildStudyHtml(opts) {
   };
   var _olLang = _olLangMap[_olRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_olRawLang) ? _olRawLang : 'en');
   var _olDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_olLang) ? 'rtl' : 'ltr';
-  return '<!DOCTYPE html><html lang="' + esc(_olLang) + '" dir="' + _olDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Concept Outline: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0 0 8px;color:' + pal.heading + ';border-left:4px solid ' + pal.accent + ';padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + pal.okBg + ';border:2px solid ' + pal.okBorder + ';color:' + pal.okFg + '}ul{margin:6px 0 0;padding-left:20px}li{margin-bottom:4px;font-size:13px}.notes{white-space:pre-wrap;background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';padding:10px 12px;border-radius:6px;font-size:13px;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-size:12px;font-style:italic}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff;color:#0f172a}header{border-bottom-color:#ea580c}h1{color:#7c2d12}h2{color:#9a3412;border-left-color:#f97316}.card{background:#fff;border:1px solid #cbd5e1}.notes{background:#f8fafc;color:#0f172a}.meta,.muted,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128506;&#65039; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Type:</strong> ' + esc(audit.structureType) + '</span>' + '<span><strong>Sections:</strong> ' + audit.branchCount + '</span>' + '<span><strong>Key Points:</strong> ' + audit.itemCount + '</span>' + (audit.crossLinkCount > 0 ? '<span><strong>Cross-Links:</strong> ' + audit.crossLinkCount + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '</div></header><main>' + overrideHtml + (branchesHtml || '<p class="muted">No sections available.</p>') + notesHtml + '</main><footer>Generated by AlloFlow Graphic Organizer &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  return '<!DOCTYPE html><html lang="' + esc(_olLang) + '" dir="' + _olDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Concept Outline: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0 0 8px;color:' + pal.heading + ';border-inline-start:4px solid ' + pal.accent + ';padding-inline-start:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + pal.okBg + ';border:2px solid ' + pal.okBorder + ';color:' + pal.okFg + '}ul{margin:6px 0 0;padding-inline-start:20px}li{margin-bottom:4px;font-size:13px}.notes{white-space:pre-wrap;background:' + pal.subBg + ';border-inline-start:3px solid ' + pal.accent + ';padding:10px 12px;border-radius:6px;font-size:13px;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-size:12px;font-style:italic}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff;color:#0f172a}header{border-bottom-color:#ea580c}h1{color:#7c2d12}h2{color:#9a3412;border-left-color:#f97316}.card{background:#fff;border:1px solid #cbd5e1}.notes{background:#f8fafc;color:#0f172a}.meta,.muted,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128506;&#65039; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Type:</strong> ' + esc(audit.structureType) + '</span>' + '<span><strong>Sections:</strong> ' + audit.branchCount + '</span>' + '<span><strong>Key Points:</strong> ' + audit.itemCount + '</span>' + (audit.crossLinkCount > 0 ? '<span><strong>Cross-Links:</strong> ' + audit.crossLinkCount + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '</div></header><main>' + overrideHtml + (branchesHtml || '<p class="muted">No sections available.</p>') + notesHtml + '</main><footer>Generated by AlloFlow Graphic Organizer &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 function OutlineView(props) {
   ensureOutlinePolishCss();
@@ -563,7 +589,41 @@ function OutlineView(props) {
       }
       u.onend = finished;
       u.onerror = finished;
-      window.speechSynthesis.speak(u);
+      (function (_u) {
+        try {
+          if (typeof window !== "undefined") {
+            if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+              try {
+                if (_u && typeof _u.onend === "function") _u.onend();
+              } catch (_) {}
+              return;
+            }
+            try {
+              var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+              if (_rc) {
+                var _pc = JSON.parse(_rc, function (k, v) {
+                  return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
+                });
+                if (_pc && _pc.ttsProvider === "off") {
+                  try {
+                    if (_u && typeof _u.onend === "function") _u.onend();
+                  } catch (_) {}
+                  return;
+                }
+              }
+            } catch (_) {}
+            if (_u) {
+              if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+              }
+              if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+              if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+            }
+          }
+        } catch (_) {}
+        window.speechSynthesis.speak(_u);
+      })(u);
     }
   };
   var controlSize = {

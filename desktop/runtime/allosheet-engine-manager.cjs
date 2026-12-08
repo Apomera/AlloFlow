@@ -399,7 +399,7 @@ function validateAsarEntrypoint(asarPath, relativeEntrypoint) {
     ) {
       throw new Error('The Grist ASAR Pickle payload is invalid.');
     }
-    header = JSON.parse(headerPickle.subarray(8, 8 + stringBytes).toString('utf8'));
+    header = JSON.parse(headerPickle.subarray(8, 8 + stringBytes).toString('utf8'), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
   } finally {
     fs.closeSync(fd);
   }
@@ -545,7 +545,7 @@ async function defaultDownloadArchive({ url, destinationPath, signal, maxBytes, 
   let response = null;
   for (let hop = 0; hop <= MAX_DOWNLOAD_REDIRECTS; hop += 1) {
     if (verifyDns) {
-      await assertPublicTarget(new URL(currentUrl), typeof lookup === 'function' ? lookup : undefined);
+      await assertPublicTarget(new URL(currentUrl), typeof lookup === 'function' ? { lookup } : {});
     }
     const hopController = new AbortController();
     const onAbort = () => { try { hopController.abort(); } catch (_) {} };
@@ -1001,7 +1001,7 @@ function createAlloSheetEngineManager(options = {}) {
       assertNoSymlinkPath(appDataDir, asarContainer);
       assertNoSymlinkPath(appDataDir, paths.markerPath);
       validateAsarEntrypoint(asarContainer, asarTarget.insideRelative);
-      const actualMarker = JSON.parse(fs.readFileSync(paths.markerPath, 'utf8'));
+      const actualMarker = JSON.parse(fs.readFileSync(paths.markerPath, 'utf8'), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
       const expected = expectedInstallMarker();
       valid = Object.entries(expected).every(([key, value]) => actualMarker[key] === value);
     } catch (_) {

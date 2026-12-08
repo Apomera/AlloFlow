@@ -9888,7 +9888,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               if (typeof saveSnapshot === 'function') saveSnapshot('companionPlanting', 'Community Garden · Day ' + cgDay, exportPayload);
               var url, link;
               try {
-                var blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+                var blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json;charset=utf-8' });
                 url = URL.createObjectURL(blob);
                 link = document.createElement('a');
                 link.href = url;

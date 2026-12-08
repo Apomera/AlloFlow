@@ -414,7 +414,42 @@
       mode: 'practice', activityTitles: {}, blocks: [{ activity: plan.activity, items: items }], feedback: { correct: [], retry: null }, audio: {}, images: {}, submit: null };
     lesson.activityTitles[plan.activity] = adapter.title;
     lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks]));
+    // 2026-12-07: teach a missed fact. Written beside the cards, so the cards, the lesson id and the revision
+    // are the same with the switch on or off. teachMissed: false leaves it out.
+    if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader);
     return lesson;
+  }
+
+  // The fact that goes with a missed fact on its teaching card: the fact turned around (8 × 7 for 7 × 8), or
+  // the + or × fact a take-away or a division comes from (4 + 5 for 9 − 4, 4 × 6 for 24 ÷ 4). None when that
+  // fact, its turnaround, or the other fact of the same family (9 − 5) is a card of this file: the card must
+  // not show the answer to a question the file still asks.
+  function goesWith(f, inFile) {
+    var answer = answerOf(f), other = null;
+    if (f.op === 'add' || f.op === 'mul') other = turnaround(f);
+    else if (f.op === 'sub' && answer >= 0) other = fact(f.b, answer, 'add');
+    else if (f.op === 'div' && Number.isSafeInteger(answer)) other = fact(f.b, answer, 'mul');
+    if (!other || keyOf(other) === keyOf(f) || inFile[keyOf(other)]) return null;
+    var turned = f.op === 'sub' || f.op === 'div' ? turnaround(other) : null, rel = related(f);
+    if ((turned && inFile[keyOf(turned)]) || (rel && inFile[keyOf(rel)])) return null;
+    return other;
+  }
+  // lesson.teachFacts: { rows: [{ a, b, op, also? }], by: { cardId: rowIndex } }, one row per fact of the file.
+  function teachFactsFor(cards, items, loader) {
+    var inFile = Object.create(null), at = Object.create(null), rows = [], by = {};
+    cards.forEach(function (card) { inFile[keyOf(card.fact)] = true; });
+    cards.forEach(function (card, i) {
+      var f = card.fact, k = keyOf(f);
+      if (at[k] === undefined) {
+        var row = { a: f.a, b: f.b, op: f.op };
+        var other = goesWith(f, inFile);
+        if (other) { try { var w = factWord(other, loader); row.also = { word: w.word, answer: w.answer }; } catch (_) {} }
+        at[k] = rows.length;
+        rows.push(row);
+      }
+      by[items[i].id] = at[k];
+    });
+    return { rows: rows, by: by };
   }
 
   // A practice file's answers are whole numbers. buildHtml embeds core.soundAnswerMatches in every
@@ -446,6 +481,8 @@
     var title = text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120);
     if (title) { lesson.title = title; lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks])); }
     if (o.repeatMissed === true && lesson.mode !== 'probe') lesson.repeatMissed = true;
+    // 2026-12-07: the maker's "teach a missed fact" switch, off. The file is then the file with no teaching.
+    if (o.teachMissed === false || lesson.mode === 'probe') delete lesson.teachFacts;
     var labels = {};
     if (o.labels && typeof o.labels === 'object' && !Array.isArray(o.labels)) {
       Object.keys(o.labels).forEach(function (k) {

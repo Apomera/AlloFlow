@@ -25,7 +25,21 @@ import { BoardRefine, BoardVersions, GenerationReport, DraftRecovery } from './l
 import { boardChanges, balanceAnswerPositions } from './lesson_board_quality.js';
 import { learningReport, saveReport } from './lesson_board_results.js';
 import { recordResponses, recordReveal, readResponses } from './lesson_board_responses.js';
-const deviceStorage = () => { try { return window.localStorage; } catch (_) { return null; } };
+const _lbIsSharedStudentDevice = () => {
+  try {
+    if (typeof window === 'undefined') return false;
+    const qm = window.__alloQrStudentMode;
+    const qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+    return window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true;
+  } catch (_) { return false; }
+};
+const deviceStorage = () => {
+  try {
+    if (typeof window === 'undefined') return null;
+    if (_lbIsSharedStudentDevice()) return window.sessionStorage || null;
+    return window.localStorage || null;
+  } catch (_) { return null; }
+};
 import { useRoomDialog } from './connected_escape_room_accessibility.jsx';
 const React = window.React;
 const { useState, useEffect, useRef } = React;
@@ -94,8 +108,8 @@ function Confirmation({ title, message, confirm, onConfirm, onCancel, busy, t })
 export function LessonBoardSolo({ board, user, appId, onBack, preview = false, source, language, coverage, support:providedSupport, t }) {
   const uid = user?.uid || 'local', storageKey = preview ? '' : soloStorageKey(board, appId, uid), scope = (preview ? 'preview:' : '') + soloStorageKey(board, appId, uid), scopeRef = useRef(scope);
   scopeRef.current = scope;
-  const boardSupport = React.useMemo(() => { try { return providedSupport !== undefined ? prepareSupport(providedSupport,board) : readSupport(localStorage,board,appId,uid).support; } catch (_) { return null; } },[board,providedSupport,appId,uid]);
-  const readCurrent = () => { let legacy; try { legacy = sessionStorage; } catch (_) {} try { return readSolo(localStorage, board, appId, uid, legacy); } catch (_) { return { status: 'unavailable', revision: undefined }; } };
+  const boardSupport = React.useMemo(() => { try { return providedSupport !== undefined ? prepareSupport(providedSupport,board) : readSupport(deviceStorage(),board,appId,uid).support; } catch (_) { return null; } },[board,providedSupport,appId,uid]);
+  const readCurrent = () => { let legacy; try { legacy = sessionStorage; } catch (_) {} try { return readSolo(deviceStorage(), board, appId, uid, legacy); } catch (_) { return { status: 'unavailable', revision: undefined }; } };
   const initialState = () => {
     const saved = preview ? { status: 'memory', revision: null } : readCurrent(), run = saved.run || engine.emptyRun();
     return { ...saved, reportAttemptId: saved.reportAttemptId || engine.identity('learning'), scope, run, workspace: saved.workspace || soloWorkspace(board, run), issue: '', dirty: false };
@@ -108,7 +122,7 @@ export function LessonBoardSolo({ board, user, appId, onBack, preview = false, s
     if (scopeRef.current !== scope || current.current.scope !== scope) return false;
     if (preview || current.current.status === 'memory') { install({ ...next, status: 'memory', dirty: false, issue: '' }); return true; }
     let saved;
-    try { saved = saveSolo(localStorage, board, appId, uid, { run: next.run, workspace: next.workspace, reportAttemptId: next.reportAttemptId, expectedRevision: options.revision !== undefined ? options.revision : current.current.revision }); }
+    try { saved = saveSolo(deviceStorage(), board, appId, uid, { run: next.run, workspace: next.workspace, reportAttemptId: next.reportAttemptId, expectedRevision: options.revision !== undefined ? options.revision : current.current.revision }); }
     catch (_) { saved = { status: 'unavailable' }; }
     // Keep the same run object when only the workspace changed, so memoized board views do not replay history on every click.
     if (saved.status === 'saved') { const prior = current.current.run, run = prior && JSON.stringify(prior) === JSON.stringify(saved.run) ? prior : saved.run; install({ ...next, ...saved, run, scope, dirty: false, issue: '' }); return true; }
@@ -180,11 +194,28 @@ export function LessonBoardSolo({ board, user, appId, onBack, preview = false, s
   </>;
 }
 
+const _lbAiUsable = (kind, fn) => {
+  try {
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      const qm = window.__alloQrStudentMode;
+      if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false;
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false;
+      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind || 'text')))) return false;
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);
+    }
+    return true;
+  } catch (_) { return false; }
+};
+
 export function LessonBoardSetup({ inputText, generatedContent, language: requestedLanguage = 'English', callGemini, callImagen, history = [], user, appId, activeSessionCode, sessionData, allowLive = true, onClose, onLaunched, t }) {
   // Learner AI off (null or blocked fn): hide Generate/Refine; the ready-made sample still works.
-  const textAi = (() => { try { if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return window.__alloAiUsable('text', callGemini); } catch (_) {} return typeof callGemini === 'function' && !callGemini._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)); })();
+  const textAi = _lbAiUsable('text', callGemini);
   // Scenery art: the host decides image AI (blocked fns are truthy; local text backends have no images).
-  const sceneryImagen = (() => { try { if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return window.__alloAiUsable('images', callImagen); } catch (_) {} return typeof callImagen === 'function' && !callImagen._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)); })() ? callImagen : null;
+  const sceneryImagen = _lbAiUsable('images', callImagen) ? callImagen : null;
   const [useClassRoles, setUseClassRoles] = useState(false);
   const [playStyle,setPlayStyle] = useState('tabletop');
   const [importContext, setImportContext] = useState(null), nativeSource = engine.sourceText(inputText, generatedContent), nativeScope = requestedLanguage + ':' + nativeSource, nativeScopeRef = useRef(nativeScope);
@@ -200,7 +231,7 @@ export function LessonBoardSetup({ inputText, generatedContent, language: reques
   const scenery=useBoardScenery({board,scope,supportState,supportBusy,playing,library,appId,uid:user?.uid||'local',callImagen:sceneryImagen,onSupport:receiveSupport});
   const closeDialog = () => { scenery.cancel(true); request.current++; clearTimeout(generationBusy.current?.timer); generationBusy.current = null; onClose?.(); };
   closeRef.current = closeDialog;
-  const keepSupport=valid=>{if(!support)return; if(!hasSupport(support)&&supportState?.revision===null)return;const saved=saveSupport(localStorage,valid,appId,user?.uid||'local',support,supportState?.revision);receiveSupport(saved.support,saved.revision,valid);};
+  const keepSupport=valid=>{if(!support)return; if(!hasSupport(support)&&supportState?.revision===null)return;const saved=saveSupport(deviceStorage(),valid,appId,user?.uid||'local',support,supportState?.revision);receiveSupport(saved.support,saved.revision,valid);};
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; request.current++; clearTimeout(generationBusy.current?.timer); generationBusy.current = null; }; }, []);
   useEffect(() => { clearTimeout(generationBusy.current?.timer); generationBusy.current = null; request.current++; setStage(''); setError(''); const nextNotice = pendingNoticeRef.current; pendingNoticeRef.current = ''; setNotice(nextNotice); setBoard(null); setLibrary([]); setPlaying(''); setChoice(null); setVersions([]); setReport(null); setFailure(null); manual.current = false; try { const saved = readLibrary(localStorage, source, language); setLibrary(saved); setBoard(importContext?.board || saved[0] || null); } catch (error) { if (importContext?.board) setBoard(importContext.board); reportError(error); } }, [scope]);
   const reportError = error => { setError(error.message==='board-support-live-size'?tr(t,'support_live_size','This board has too much visual or vocabulary support for a shared session. Use shorter descriptions or fewer cues and terms before launching. Your board and pictures are kept.'):errorText(t, error)); if (error.code === 'board-library-full') setTimeout(() => { const saved = dialog.current?.querySelector('[data-board-library]'); if (saved) { saved.open = true; saved.querySelector('[data-replace-saved]')?.focus(); } }, 0); };
@@ -276,7 +307,7 @@ export function LessonBoardSetup({ inputText, generatedContent, language: reques
     } catch (error) { if (mounted.current && request.current === id) reportError(error); } finally { if (mounted.current && request.current === id) setStage(''); }
   };
   const coverage = React.useMemo(() => importContext ? null : assessmentCoverage(board,generatedContent), [board,generatedContent,importContext]);
-  const resume = (() => { try { let legacy;try{legacy=sessionStorage;}catch(_){}return soloStatus(localStorage, board, appId, user?.uid || 'local',legacy); } catch (_) { return { status: 'unavailable' }; } })();
+  const resume = (() => { try { let legacy;try{legacy=sessionStorage;}catch(_){}return soloStatus(deviceStorage(), board, appId, user?.uid || 'local',legacy); } catch (_) { return { status: 'unavailable' }; } })();
   const openFile = pack => { scenery.cancel(true);request.current++; setStage(''); const fileNotice = tr(t, 'file_opened', 'Board opened for review. It has not been saved or launched.'); pendingNoticeRef.current = fileNotice; setImportContext(pack); setSupportState(null);setBoard(pack.board); setPlaying(''); setChoice(null); setError(''); setNotice(fileNotice); setTimeout(() => dialog.current?.querySelector('[data-board-play-solo]')?.focus(), 0); };
   return <div className="lb-backdrop"><section className="lb lb-dialog" data-theme={board?.theme} data-play-style={playing?board?.playStyle:undefined} ref={dialog} role="dialog" aria-modal="true" aria-label={tr(t, 'title', 'Lesson board game')} tabIndex={-1}><Styles/><div className="lb-row lb-between"><h2>{tr(t, 'title', 'Lesson board game')}</h2><button type="button" onClick={closeDialog}>{tr(t, 'close', 'Close')}</button></div><BoardSceneryStatus status={scenery.status} onCancel={scenery.cancel} t={t}/>{playing&&notice&&<p className="lb-notice" role="status">{notice}</p>}{playing && board ? <LessonBoardSolo key={JSON.stringify([appId,user?.uid||'local',board])} board={board} support={support} user={user} appId={appId} preview={playing === 'preview'} coverage={coverageSnapshot(coverage)} source={source} language={language} t={t} onBack={() => { setPlaying(''); setTimeout(() => dialog.current?.querySelector('[data-board-play-solo]')?.focus(), 0); }}/> : <>
     {!board&&<section className="lb-panel" data-board-sample-intro><h3>{tr(t,'tabletop_sample_title','Start with a ready-made expedition')}</h3><p>{tr(t,'tabletop_sample_help','Explore Waterworks with a party pawn, buildable routes, sorting, connections and placement challenges. No AI connection is needed.')}</p><button type="button" data-board-sample disabled={!!stage||!!choice||supportBusy} onClick={()=>openFile({board:makeWaterworksBoard(),source:WATERWORKS_SOURCE,language:'English',sample:true})}>{tr(t,'tabletop_sample_open','Open Waterworks expedition')}</button></section>}
@@ -438,7 +469,7 @@ export function LessonBoardTeacher({ sessionData, appId, activeSessionCode, user
   const keepResults = kind => {
     const owner = user?.uid || window.__alloFirebase?.auth?.currentUser?.uid || state.hostId, context = { appId, owner, mode: 'teacher', attemptId: state.attemptId, sessionCode: activeSessionCode, coverage: state.assessmentCoverage }, report = learningReport(authBoard || state.board, run, sessionData.roster || {}, { ...context, responses: readResponses(deviceStorage(), context) });
     if (!report.learners.some(item => item.answered)) return true;
-    try { saveReport(localStorage, appId, owner, report); return true; }
+    try { saveReport(deviceStorage(), appId, owner, report); return true; }
     catch (failure) { const key = state.attemptId + ':' + kind; if (unsavedAllowed.current === key) return true; unsavedAllowed.current = key; setError(tr(t, 'report_autosave_failed', 'The class results could not be saved on this device: {reason} Download them from "Save or export learning results", or confirm again to continue without saving.', { reason: errorText(t, failure) })); return false; }
   };
   const commit = async kind => {

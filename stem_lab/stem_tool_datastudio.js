@@ -2614,6 +2614,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
             ].map(function (m) {
               var on = studioMode === m.id;
               return React.createElement("button", {
+                type: 'button',
                 style: isContrast
                   ? { minHeight: 40, whiteSpace: "normal", overflowWrap: "anywhere", background: '#000000', color: on ? '#00ff00' : '#ffff00', border: '2px solid ' + (on ? '#00ff00' : '#ffff00') }
                   : { minHeight: 40, whiteSpace: "normal", overflowWrap: "anywhere", background: on ? '#ffffff' : 'rgba(2,6,23,0.34)', color: on ? '#0c4a6e' : '#f0fdfa', border: '1px solid ' + (on ? '#ffffff' : 'rgba(255,255,255,0.35)') },
@@ -3964,9 +3965,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                 )
               ),
               tablePageCount > 1 && React.createElement("div", { className: "flex items-center justify-between gap-2 mt-2", role: "group", "aria-label": t('stem.datastudio.data_table_pagination','Data table pagination') },
-                React.createElement("button", { disabled: tablePage === 0, onClick: function() { updDS('tablePage', Math.max(0, tablePage - 1)); }, className: "px-2 py-1 rounded font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Previous"),
+                React.createElement("button", { type: 'button', disabled: tablePage === 0, onClick: function() { updDS('tablePage', Math.max(0, tablePage - 1)); }, className: "px-2 py-1 rounded font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Previous"),
                 React.createElement("span", { className: "font-semibold" }, "Table page " + (tablePage + 1) + " of " + tablePageCount),
-                React.createElement("button", { disabled: tablePage >= tablePageCount - 1, onClick: function() { updDS('tablePage', Math.min(tablePageCount - 1, tablePage + 1)); }, className: "px-2 py-1 rounded font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Next")
+                React.createElement("button", { type: 'button', disabled: tablePage >= tablePageCount - 1, onClick: function() { updDS('tablePage', Math.min(tablePageCount - 1, tablePage + 1)); }, className: "px-2 py-1 rounded font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Next")
               )
             ),
             displayRows.length === 0 && React.createElement("div", { role: "status", className: "rounded-xl p-3 text-sm font-bold text-center",
@@ -3986,7 +3987,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                 var labels = { none: '— None', asc: '↑ Asc', desc: t('stem.datastudio.desc', '↓ Desc') };
 
-                return React.createElement("button", { key: s,
+                return React.createElement("button", { type: 'button', key: s,
 
                   'aria-pressed': sortOrder === s,
                   onClick: function () { updDS('sortOrder', s); },
@@ -4035,7 +4036,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
               }),
 
-              (labelFilter || filterMin !== '' || filterMax !== '') && React.createElement("button", { "aria-label": t('stem.datastudio.clear', "Clear"),
+              (labelFilter || filterMin !== '' || filterMax !== '') && React.createElement("button", { type: 'button', "aria-label": t('stem.datastudio.clear', "Clear"),
 
                 onClick: function () { updDSMany({ labelFilter: '', filterMin: '', filterMax: '', tablePage: 0 }); },
 
@@ -4049,7 +4050,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
               // Trendline toggle (for line/scatter)
 
-              (chartType === 'line' || chartType === 'scatter') && React.createElement("button", { 'aria-pressed': !!showTrendline, onClick: function () { updDS('showTrendline', !showTrendline); },
+              (chartType === 'line' || chartType === 'scatter') && React.createElement("button", { type: 'button', 'aria-pressed': !!showTrendline, onClick: function () { updDS('showTrendline', !showTrendline); },
 
                 className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold ml-auto transition-all",
 
@@ -4176,7 +4177,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                     offlineSummary: { gradeBand: offlineSummary.gradeBand, headline: offlineSummary.headline, takeaway: offlineSummary.takeaway },
                     kernel: kernelResult ? { recipe: kernelRecipeId || null, sql: kernelSQL, backend: kernelResult.backend, provenance: kernelResult.provenance, rows: kernelResult.rows, notebook: { version: 1, entries: kernelHistory } } : { notebook: { version: 1, entries: kernelHistory } }
                   };
-                  var blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+                  var blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
                   a.href = url; a.download = (((chartTitle || 'analysis').replace(/[^a-z0-9 _-]/gi, '').trim() || 'analysis') + '.json');
                   a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
                   if (addToast) addToast(t('stem.datastudio.toast_json_exported', 'Analysis report exported.'), 'success');
@@ -4252,9 +4253,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
             // ── Local analytical workspace ──
             kernelHistory.length > 0 && React.createElement("div", { className: "rounded-2xl p-3", style: { background: _card, border: '1px solid ' + _border } },
               React.createElement("div", { className: "flex items-center gap-2" },
-                React.createElement("button", { onClick: function() { updDS('kernelHistoryVisible', !kernelHistoryVisible); }, className: "text-xs font-bold", style: { color: _accent } }, (kernelHistoryVisible ? "▾" : "▸") + " Query notebook (" + kernelHistory.length + ")"),
+                React.createElement("button", { type: 'button', onClick: function() { updDS('kernelHistoryVisible', !kernelHistoryVisible); }, className: "text-xs font-bold", style: { color: _accent } }, (kernelHistoryVisible ? "▾" : "▸") + " Query notebook (" + kernelHistory.length + ")"),
                 React.createElement("span", { className: "text-[0.625rem]", style: { color: _muted } }, "SQL metadata only; result values are not persisted here."),
-                React.createElement("button", { onClick: clearKernelHistory, className: "ml-auto px-2 py-1 rounded text-[0.625rem] font-bold", style: { background: _svgBg, border: '1px solid ' + _border, color: _muted } }, "Clear")
+                React.createElement("button", { type: 'button', onClick: clearKernelHistory, className: "ml-auto px-2 py-1 rounded text-[0.625rem] font-bold", style: { background: _svgBg, border: '1px solid ' + _border, color: _muted } }, "Clear")
               ),
               kernelHistoryVisible && React.createElement("div", { className: "mt-2 space-y-1.5" },
                 kernelHistory.slice().reverse().slice(0, 8).map(function(entry, index) {
@@ -4264,7 +4265,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                       React.createElement("code", { className: "block truncate text-[0.625rem] mt-0.5", title: entry.sql, style: { color: _text } }, entry.sql),
                       React.createElement("div", { className: "text-[0.5625rem] mt-0.5", style: { color: _muted } }, (entry.rowCount == null ? '?' : entry.rowCount) + " result rows · " + new Date(entry.timestamp).toLocaleString())
                     ),
-                    React.createElement("button", { onClick: function() { rerunKernelHistoryEntry(entry); }, className: "px-2 py-1 rounded text-[0.625rem] font-bold shrink-0", style: { background: _btnBg, color: '#fff' } }, "Rerun")
+                    React.createElement("button", { type: 'button', onClick: function() { rerunKernelHistoryEntry(entry); }, className: "px-2 py-1 rounded text-[0.625rem] font-bold shrink-0", style: { background: _btnBg, color: '#fff' } }, "Rerun")
                   );
                 })
               )
@@ -4284,7 +4285,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               ),
               React.createElement("textarea", { value: kernelSQL, onChange: function(e) { updDSMany({ kernelSQL: e.target.value, kernelRecipeId: '' }); }, rows: 2, spellCheck: false, "aria-label": t('stem.datastudio.local_analytical_sql_query','Local analytical SQL query'), className: "w-full px-2 py-1.5 rounded-lg text-[0.6875rem] font-mono", placeholder: t('stem.datastudio.select_count_as_row_count_from_data','SELECT COUNT(*) AS row_count FROM data'), style: { background: _svgBg, border: '1px solid ' + _border, color: _text, resize: 'vertical' } }),
               React.createElement("div", { className: "flex items-center gap-2 mt-2 flex-wrap" },
-                React.createElement("button", { onClick: function() { runKernelQuery(); }, disabled: kernelBusy || !dataRows.length, className: "px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold disabled:opacity-40", style: { background: _btnBg, color: _btnFg, border: '1px solid ' + _btnBorder } }, kernelBusy ? "⏳ Loading local engine…" : "▶ Run local query"),
+                React.createElement("button", { type: 'button', onClick: function() { runKernelQuery(); }, disabled: kernelBusy || !dataRows.length, className: "px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold disabled:opacity-40", style: { background: _btnBg, color: _btnFg, border: '1px solid ' + _btnBorder } }, kernelBusy ? "⏳ Loading local engine…" : "▶ Run local query"),
                 !dataRows.length && React.createElement("span", { className: "text-[0.625rem]", style: { color: _muted } }, "Add data first.")
               ),
               kernelError && React.createElement("div", { role: "alert", className: "mt-2 p-2 rounded-lg text-[0.6875rem]", style: { background: isContrast ? '#000000' : 'rgba(127,29,29,0.16)', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(248,113,113,0.35)'), color: isContrast ? '#ffff00' : (isDark ? '#fca5a5' : '#991b1b') } }, kernelError),
@@ -4305,9 +4306,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               React.createElement("div", { className: "flex items-center gap-2 mb-2" },
                 React.createElement("div", { className: "text-xs font-bold", style: { color: _accent } }, "Data (" + dataRows.length + " items" + (displayRows.length !== dataRows.length ? ', ' + displayRows.length + ' shown' : '') + ")"),
                 React.createElement("div", { className: "ml-auto flex gap-1", role: "group", "aria-label": t('stem.datastudio.data_change_history','Data change history') },
-                  React.createElement("button", { onClick: undoDataChange, disabled: !undoStack.length, "aria-label": t('stem.datastudio.undo_last_structural_data_change','Undo last structural data change'),
+                  React.createElement("button", { type: 'button', onClick: undoDataChange, disabled: !undoStack.length, "aria-label": t('stem.datastudio.undo_last_structural_data_change','Undo last structural data change'),
                     title: t('stem.datastudio.undo_imports_presets_additions_removals_or_c','Undo imports, presets, additions, removals, or clears'), className: "px-2 py-1 rounded text-[0.6875rem] font-bold disabled:opacity-40", style: { border: '1px solid ' + _border, color: _accent } }, "Undo"),
-                  React.createElement("button", { onClick: redoDataChange, disabled: !redoStack.length, "aria-label": t('stem.datastudio.redo_structural_data_change','Redo structural data change'),
+                  React.createElement("button", { type: 'button', onClick: redoDataChange, disabled: !redoStack.length, "aria-label": t('stem.datastudio.redo_structural_data_change','Redo structural data change'),
                     className: "px-2 py-1 rounded text-[0.6875rem] font-bold disabled:opacity-40", style: { border: '1px solid ' + _border, color: _accent } }, "Redo")
                 )
               ),
@@ -4374,7 +4375,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                 })),
 
-                React.createElement("button", { "aria-label": t('stem.datastudio.add', "+ Add"),
+                React.createElement("button", { type: 'button', "aria-label": t('stem.datastudio.add', "+ Add"),
 
                   onClick: function () {
 
@@ -4417,7 +4418,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                       onChange: function(e) { var next = dataRows.slice(), num = Number(e.target.value); if (isFinite(num)) { next[i] = Object.assign({}, row, { value: num }); updDS('dataRows', next); } },
                       className: "w-24 px-1 py-0.5 rounded font-mono text-right", style: { background: 'transparent', border: '1px solid transparent', color: _muted } }),
 
-                    React.createElement("button", { "aria-label": t('stem.datastudio.remove_row', "Remove row") + " " + (row.label || (i + 1)), onClick: function () { commitDataRows(dataRows.filter(function (_, j) { return j !== i; }), {}, 'Data row removed.'); },
+                    React.createElement("button", { type: 'button', "aria-label": t('stem.datastudio.remove_row', "Remove row") + " " + (row.label || (i + 1)), onClick: function () { commitDataRows(dataRows.filter(function (_, j) { return j !== i; }), {}, 'Data row removed.'); },
 
                       className: "text-red-400 hover:text-red-600 font-bold text-xs"
 
@@ -4429,14 +4430,14 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
               ),
               editorPageCount > 1 && React.createElement("div", { className: "flex items-center justify-between gap-2 mt-2", role: "group", "aria-label": t('stem.datastudio.data_editor_pagination','Data editor pagination') },
-                React.createElement("button", { disabled: editorPage === 0, onClick: function() { updDS('editorPage', Math.max(0, editorPage - 1)); }, className: "px-2 py-1 rounded text-[0.6875rem] font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Previous"),
+                React.createElement("button", { type: 'button', disabled: editorPage === 0, onClick: function() { updDS('editorPage', Math.max(0, editorPage - 1)); }, className: "px-2 py-1 rounded text-[0.6875rem] font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Previous"),
                 React.createElement("span", { className: "text-[0.6875rem] font-semibold" }, "Page " + (editorPage + 1) + " of " + editorPageCount),
-                React.createElement("button", { disabled: editorPage >= editorPageCount - 1, onClick: function() { updDS('editorPage', Math.min(editorPageCount - 1, editorPage + 1)); }, className: "px-2 py-1 rounded text-[0.6875rem] font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Next")
+                React.createElement("button", { type: 'button', disabled: editorPage >= editorPageCount - 1, onClick: function() { updDS('editorPage', Math.min(editorPageCount - 1, editorPage + 1)); }, className: "px-2 py-1 rounded text-[0.6875rem] font-bold disabled:opacity-40", style: { background: _btnBg, color: '#fff' } }, "Next")
               ),
 
               // Clear
 
-              dataRows.length > 0 && React.createElement("button", { "aria-label": t('stem.datastudio.clear_all', "Clear All"),
+              dataRows.length > 0 && React.createElement("button", { type: 'button', "aria-label": t('stem.datastudio.clear_all', "Clear All"),
 
                 onClick: function () { commitDataRows([], {}, 'All data rows cleared. Undo is available.'); },
 
@@ -4460,7 +4461,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               React.createElement("div", { className: "flex flex-wrap items-center gap-2", role: "group", "aria-label": t('stem.datastudio.combine_duplicate_labels','Combine duplicate labels') },
                 React.createElement("span", { className: "text-[0.6875rem] font-bold", style: { color: _muted } }, "COMBINE BY:"),
                 ['sum', 'mean', 'count'].map(function(method) {
-                  return React.createElement("button", { key: method, disabled: !duplicateLabelCount, onClick: function() { aggregateDuplicateLabels(method); },
+                  return React.createElement("button", { type: 'button', key: method, disabled: !duplicateLabelCount, onClick: function() { aggregateDuplicateLabels(method); },
                     className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold disabled:opacity-40", style: { border: '1px solid ' + _border, color: _accent } }, method.charAt(0).toUpperCase() + method.slice(1));
                 })
               )
@@ -4470,9 +4471,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               React.createElement("div", { className: "text-xs font-bold mb-1", style: { color: _accent } }, "Transform Lab"),
               React.createElement("p", { className: "text-[0.6875rem] mb-2", style: { color: _muted } }, "Transform every row. Each action is undoable."),
               React.createElement("div", { className: "flex flex-wrap gap-2" },
-                React.createElement("button", { onClick: function() { transformData('percent'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold", style: { border: '1px solid ' + _border, color: _accent } }, "Percent of total"),
-                React.createElement("button", { onClick: function() { transformData('cumulative'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold", style: { border: '1px solid ' + _border, color: _accent } }, "Cumulative total"),
-                React.createElement("button", { onClick: function() { transformData('zscore'); }, disabled: stdDev === 0, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold disabled:opacity-40", style: { border: '1px solid ' + _border, color: _accent } }, "Z-scores")
+                React.createElement("button", { type: 'button', onClick: function() { transformData('percent'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold", style: { border: '1px solid ' + _border, color: _accent } }, "Percent of total"),
+                React.createElement("button", { type: 'button', onClick: function() { transformData('cumulative'); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold", style: { border: '1px solid ' + _border, color: _accent } }, "Cumulative total"),
+                React.createElement("button", { type: 'button', onClick: function() { transformData('zscore'); }, disabled: stdDev === 0, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold disabled:opacity-40", style: { border: '1px solid ' + _border, color: _accent } }, "Z-scores")
               )
             ),
 
@@ -4480,7 +4481,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               React.createElement("span", { className: "text-[0.6875rem] font-bold", style: { color: _muted } }, "STD DEV:"),
               ['population', 'sample'].map(function(mode) {
                 var active = stdDevMode === mode;
-                return React.createElement("button", { key: mode, onClick: function() { updDS('stdDevMode', mode); }, "aria-pressed": active, disabled: mode === 'sample' && values.length < 2,
+                return React.createElement("button", { type: 'button', key: mode, onClick: function() { updDS('stdDevMode', mode); }, "aria-pressed": active, disabled: mode === 'sample' && values.length < 2,
                   className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold disabled:opacity-40", style: { background: active ? _btnBg : _card, color: active ? '#fff' : _text, border: '1px solid ' + _border } },
                   mode === 'population' ? "Population (N)" : "Sample (N-1)");
               })

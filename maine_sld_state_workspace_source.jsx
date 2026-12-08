@@ -200,7 +200,7 @@ function MaineSldStateRequirements(props) {
   };
   const download = () => {
     try {
-      const blob = new Blob([MState.serializeWorkspace(workspace)], { type: 'application/json' });
+      const blob = new Blob([MState.serializeWorkspace(workspace)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       try {
         const link = document.createElement('a'); link.href = url; link.download = 'SLD-State-References.json'; link.click();

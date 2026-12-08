@@ -210,7 +210,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
         );
       }
 
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       function navTabs() {
         var tabs = [

@@ -1037,7 +1037,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     return { raw: trimmed, stripped: stripped, spaced: spaced, variants: variants };
   }
 
-  var _CFT_CRISIS_L4_RE = /\b(suicid\w*|kill\w*\s+(?:my\s*self|myself)|end\w*\s+(?:my\s*life|it\s*all)|want\w*\s+to\s+die|wish\w*\s+i\s+(?:was|were)\s+dead|hurt\w*\s+(?:my\s*self|myself)|cut\w*\s+(?:my\s*self|myself)|self[\s-]*harm\w*|overdos\w*|no\s+reason\s+to\s+live|goodbye\s+letter\w*|take\s+my\s+(?:own\s+)?life|don'?t\s+want\s+to\s+(?:be\s+alive|live)|parent\w*\s+hit\w*\s+me|scared\s+to\s+go\s+home|won'?t\s+stop\s+touching\s+me|bring\w*\s+a\s+(?:gun|knife|weapon)|shoot\w*\s+(?:up|them|school))\b/i;
+  var _CFT_CRISIS_L4_RE = /\b(suicid\w*|kill\w*\s+(?:my\s*self|myself)|end\w*\s+(?:my\s*life|it\s*all)|want\w*\s+to\s+die|wish\w*\s+i\s+(?:was|were)\s+dead|hurt\w*\s+(?:my\s*self|myself)|cut\w*\s+(?:my\s*self|myself)|self[\s-]*harm\w*|overdos\w*|no\s+reason\s+to\s+live|goodbye\s+letter\w*|take\s+my\s+(?:own\s+)?life|don'?t\s+want\s+to\s+(?:be\s+alive|live)|(?:my\s+)?(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\w*\s+(?:hit|beat|hurt|abus|touch|molest)\w*\s+me|being\s+(?:abused|beaten|molested|hurt)\s+at\s+home|(?:scared|afraid)\s+to\s+go\s+home|touched\s+me\s+(?:inappropriately|badly|where)|won'?t\s+stop\s+touching\s+me|sexually\s+abused?|bring\w*\s+a\s+(?:gun|knife|weapon)|shoot\w*\s+(?:up|them|school))\b/i;
   var _CFT_CRISIS_L4_COMPACT_RE = /suicid|killmyself|wanttodie|hurtmyself|cutmyself|selfharm|endmylife|dontwanttobealive/i;
 
   function _cftInspectCheckerResult(res) {

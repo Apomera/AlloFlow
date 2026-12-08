@@ -3271,7 +3271,7 @@
             ),
             connectionNotes.notes[stage] && h('p', { className: 'tc-ok' }, t('stem.trajectorycomputing.connection_note_recorded', 'Connection note recorded for this station.'))
           ),
-          h('a', { className: 'tc-source-link', href: url, target: '_blank', rel: 'noreferrer' }, item[1])
+          h('a', { className: 'tc-source-link', href: url, target: '_blank', rel: 'noopener noreferrer' }, item[1])
         );
       }
 
@@ -3947,9 +3947,9 @@
                     h('li', null, t('stem.trajectorycomputing.the_simulation_emphasizes_the_work_pro', 'The simulation emphasizes the work process; it does not turn discrimination or segregation into a game mechanic.'))
                   ),
                   h('p', null, t('stem.trajectorycomputing.this_simulation_uses_those_documented_', 'This simulation uses those documented kinds of work as educational context; it does not recreate a copyrighted story or portray a real person as a fictional character.')),
-                  h('p', null, h('a', { href: 'https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/', target: '_blank', rel: 'noreferrer' }, t('stem.trajectorycomputing.nasa_katherine_johnson_biography', 'NASA: Katherine Johnson biography'))),
-                  h('p', null, h('a', { href: 'https://www.nasa.gov/people/dorothy-vaughan/', target: '_blank', rel: 'noreferrer' }, t('stem.trajectorycomputing.nasa_dorothy_vaughan_biography', 'NASA: Dorothy Vaughan biography'))),
-                  h('p', null, h('a', { href: 'https://www.nasa.gov/history/langleys-computers-1935-1970/', target: '_blank', rel: 'noreferrer' }, t('stem.trajectorycomputing.nasa_history_langley_computers', 'NASA History: Langley\'s human computers')))
+                  h('p', null, h('a', { href: 'https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/', target: '_blank', rel: 'noopener noreferrer' }, t('stem.trajectorycomputing.nasa_katherine_johnson_biography', 'NASA: Katherine Johnson biography'))),
+                  h('p', null, h('a', { href: 'https://www.nasa.gov/people/dorothy-vaughan/', target: '_blank', rel: 'noopener noreferrer' }, t('stem.trajectorycomputing.nasa_dorothy_vaughan_biography', 'NASA: Dorothy Vaughan biography'))),
+                  h('p', null, h('a', { href: 'https://www.nasa.gov/history/langleys-computers-1935-1970/', target: '_blank', rel: 'noopener noreferrer' }, t('stem.trajectorycomputing.nasa_history_langley_computers', 'NASA History: Langley\'s human computers')))
                 )
               ),
               h('details', null,

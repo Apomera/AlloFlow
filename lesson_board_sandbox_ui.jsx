@@ -51,13 +51,13 @@ export function PlanningSandbox({board,run,onInspect,onPlanChange,planRequest,lo
     if(!planRequest||planRequest.id===appliedRequest.current||planRequest.key!==key||!available)return;
     appliedRequest.current=planRequest.id;
     if(!Array.isArray(planRequest.plans)||planRequest.plans.length!==2||!planRequest.plans.every(entries=>Array.isArray(entries)&&entries.length>0&&entries.length<=PLAN_LIMIT))return;
-    const base=planningBase(run),requested=JSON.parse(JSON.stringify(planRequest.plans));
+    const base=planningBase(run),requested=JSON.parse(JSON.stringify(planRequest.plans), function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
     if(requested.some(entries=>{const result=simulatePlan(board,base,entries);return result.status==='invalid'||result.steps.length!==entries.length;}))return;
     setWorkspace({key,board,base,plans:requested});setActive(0);setIsOpen(true);if(root.current)root.current.open=true;
     setTimeout(()=>heading.current?.focus(),0);
   },[planRequest,key,available]);
   const route=editable&&isOpen&&plan?.status!=='invalid'?plan?.steps.map(step=>step.id)||[]:[],routeKey=JSON.stringify(route);
-  React.useEffect(()=>{routeCallback.current?.(JSON.parse(routeKey));},[routeKey]);
+  React.useEffect(()=>{routeCallback.current?.(JSON.parse(routeKey, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}));},[routeKey]);
   React.useEffect(()=>()=>routeCallback.current?.([]),[]);
   const title=index=>index===0?tr(t,'sandbox_plan_a','Plan A'):tr(t,'sandbox_plan_b','Plan B');
   const start=()=>{if(!available)return;if(root.current)root.current.open=true;setIsOpen(true);setWorkspace({key,board,base:planningBase(run),plans:[[],[]]});setActive(0);setTimeout(()=>heading.current?.focus(),0);};

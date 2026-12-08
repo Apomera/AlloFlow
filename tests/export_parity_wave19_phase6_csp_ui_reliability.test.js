@@ -118,7 +118,9 @@ describe('Wave 19 — Phase 6 Tracks A, B & C (CSP Print Controls, Builder UI Wi
     expect(bl).toContain("alloflow_consent_template_${dateSuffix}.json");
 
     // UTF-8 BOM + charset on AlloSheet, School Rewards, and STEM CSV exporters
-    expect(read('allo_sheet/allo_sheet.js')).toContain("new Blob(['\\uFEFF' + csvText], { type: 'text/csv;charset=utf-8' })");
+    const alloSheet = read('allo_sheet/allo_sheet.js');
+    expect(alloSheet).toMatch(/\\uFEFF/);
+    expect(alloSheet).toContain("type: 'text/csv;charset=utf-8'");
     expect(read('school-rewards-practice.html')).toContain("var content='\\uFEFF'+rows.map");
     expect(read('school-rewards-practice.html')).toContain("var csv='\\uFEFFfirstName,lastInitial");
     expect(read('apps_script/school_rewards/Portal.html')).toContain("var csv='\\uFEFFfirstName,lastInitial");

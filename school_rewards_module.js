@@ -657,7 +657,7 @@ function SrRecognitionWorksheet({ recognition, tt, addToast }) {
     if (!pending.total) return;
     const now = Date.now(), fileId = srNewAwardFileId();
     try {
-      const blob = new Blob([JSON.stringify(srBuildAwardFile(pending, fileId, now), null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(srBuildAwardFile(pending, fileId, now), null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;

@@ -376,9 +376,9 @@
         keySaveHint.textContent = activeKey.sample
           ? 'This is a sample key, for trying this page with made-up students. It cannot be saved and cannot be used for files you give to students. Press Clear key from tab, then make your own key.'
           : readOnly
-          ? 'Public key only: you can attach this key to student files in step 2. Unlocking student QR codes in step 3 needs the lead teacher\'s private key file (.json).'
+          ? 'Public key only: you can attach this key to student files in section B below. Unlocking student QR codes in step 1 above needs the lead teacher\'s private key file (.json).'
           : keyInBrowser
-          ? 'This browser keeps this key, both the public part and the private part, until you press Forget key in this browser or clear this site\'s data. This page can open codes from files made with it right away. Press Save private key (.json) for a backup, or to scan on another computer. (Files made with a QR password do not use this key: type the password in step 3.)'
+          ? 'This browser keeps this key, both the public part and the private part, until you press Forget key in this browser or clear this site\'s data. This page can open codes from files made with it right away. Press Save private key (.json) for a backup, or to scan on another computer. (Files made with a QR password do not use this key: type the password in step 1 above.)'
           : keySaved
           ? 'This browser could not keep this key, so it is only in this tab. Keep your private key file. You will need to load it again to scan in a new tab.'
           : 'This browser could not keep this key, so it is only in this tab. Press Save private key (.json) and put the file in your private teacher folder before you close the tab. Without the private key, nobody can read the results.';
@@ -446,7 +446,7 @@
         sealedWithUnsavedKey = false;
         if (pubOnlyFold) pubOnlyFold.open = false;
         renderKey();
-        setStatus(keyStatus, 'Loaded public key only (Key ID ' + activeKey.fingerprint + '). You can now attach it to files in step 2.', 'ok');
+        setStatus(keyStatus, 'Loaded public key only (Key ID ' + activeKey.fingerprint + '). You can now attach it to files in section B below.', 'ok');
       });
     }
 
@@ -786,12 +786,12 @@
       var files = Array.prototype.slice.call(fileList || []);
       if (!files.length) return;
       if (!activeKey) {
-        setStatus(sealStatus, 'Make or load a teacher key in step 1 first.', 'warn');
+        setStatus(sealStatus, 'Make or load a teacher key in section A above first.', 'warn');
         if (makeKeyBtn) makeKeyBtn.focus();
         return;
       }
       if (activeKey.sample) {
-        setStatus(sealStatus, 'The sample key is only for trying this page: it is never saved, so results from files made with it could not be read later. In step 1 press Clear key from tab, then make your own key.', 'warn');
+        setStatus(sealStatus, 'The sample key is only for trying this page: it is never saved, so results from files made with it could not be read later. In section A above press Clear key from tab, then make your own key.', 'warn');
         if (clearKeyBtn) clearKeyBtn.focus();
         return;
       }
@@ -1898,8 +1898,13 @@
 
     codeAddBtn.addEventListener('click', function () {
       if (codeAddBtn.disabled) return;
+      var res = ingestText(codeInput.value, false);
+      if (!res || !res.pending) {
+        if (res && res.added > 0 && !res.errors) codeInput.value = '';
+        return;
+      }
       codeAddBtn.disabled = true;
-      Promise.resolve(ingestText(codeInput.value, false).done).then(function (stats) {
+      Promise.resolve(res.done).then(function (stats) {
         if (stats && stats.added > 0 && !stats.errors) codeInput.value = '';
       }, function () {}).then(function () {
         codeAddBtn.disabled = false;

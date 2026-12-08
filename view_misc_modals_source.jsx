@@ -126,7 +126,7 @@ function AllobotEvidenceCard({ evidence, tx, renderFormattedText }) {
       {evidence.searchEntryPoint && <iframe title={tx('chat_guide.evidence_google_suggestions', 'Google Search suggestions')}
         className="w-full border-0 mt-2" style={{ height: 180 }} referrerPolicy="no-referrer"
         sandbox="allow-popups allow-popups-to-escape-sandbox"
-        srcDoc={'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">' + _vmSanitizeSearchEntryPoint(evidence.searchEntryPoint)} />}
+        srcDoc={'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' + _vmSanitizeSearchEntryPoint(evidence.searchEntryPoint)} />}
     </>}
   </section>;
 }
@@ -801,7 +801,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
   if (!(showUDLGuide)) return null;
   if (isCollapsed) {
       return (
-        <div ref={guideRef} role="dialog" aria-labelledby="udl-guide-title-collapsed" data-misc-modal="true"
+        <div ref={guideRef} id="udl-guide-panel" role="dialog" aria-labelledby="udl-guide-title-collapsed" data-misc-modal="true"
           style={{ zIndex: showStemLab ? 10490 : undefined, bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} className={`allo-docsuite fixed z-[100] right-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`}>
           <div className={`px-3 py-2 flex items-center gap-2 ${chatStyles.header}`}>
               <HelpCircle size={16} aria-hidden="true" />
@@ -832,7 +832,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
       );
   }
   return (
-        <div ref={guideRef} role="dialog" aria-labelledby="udl-guide-title" data-misc-modal="true"
+        <div ref={guideRef} id="udl-guide-panel" role="dialog" aria-labelledby="udl-guide-title" data-misc-modal="true"
           style={{ zIndex: showStemLab ? 10490 : undefined, maxWidth: isUDLGuideExpanded ? undefined : 'calc(100vw - 2rem)', bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} className={`allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-hidden transition-all ${isUDLGuideExpanded ? 'inset-4 top-24' : 'top-24 right-4 w-96'} ${isSpotlightMode ? 'opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto' : 'opacity-100'} ${chatStyles.container}`}>
           <div className={`p-4 flex justify-between items-center shrink-0 ${chatStyles.header}`}>
             {/* A real heading, not a bold div: it names the dialog (4.1.2) and
@@ -1678,7 +1678,7 @@ function PlatformDiagnosticsSection(props) { if (props && typeof props.t === 'fu
       } catch (e) { add('IndexedDB', 'fail', e.message); }
 
       try {
-        const u = URL.createObjectURL(new Blob(['probe'], { type: 'text/plain' }));
+        const u = URL.createObjectURL(new Blob(['probe'], { type: 'text/plain;charset=utf-8' }));
         const r = await fetch(u);
         const txt = await r.text();
         URL.revokeObjectURL(u);
@@ -1686,7 +1686,7 @@ function PlatformDiagnosticsSection(props) { if (props && typeof props.t === 'fu
       } catch (e) { add('Blob URLs (same window)', 'fail', e.message); }
 
       try {
-        const u = URL.createObjectURL(new Blob(['AlloFlow probe OK'], { type: 'text/plain' }));
+        const u = URL.createObjectURL(new Blob(['AlloFlow probe OK'], { type: 'text/plain;charset=utf-8' }));
         const a = document.createElement('a');
         a.href = u;
         a.download = 'alloflow-platform-probe.txt';

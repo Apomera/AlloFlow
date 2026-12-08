@@ -381,7 +381,9 @@
       try { inner = builder.parseProblems(problem.display); } catch (_) { inner = null; }
       if (inner && inner.length === 1 && inner[0].display == null && inner[0].left == null) { given = problem.answer; problem = inner[0]; }
     }
-    try { builtOne = builder.lessonFromMathProblems({ problems: [problem], allowRemainders: !!state.allowRemainders }); } catch (error) { return out(reason(error)); }
+    // 2026-12-07: state is not read yet when the page first draws its examples; reading it then threw, and the
+    // example under "Your own problems" came out empty.
+    try { builtOne = builder.lessonFromMathProblems({ problems: [problem], allowRemainders: !!(state && state.allowRemainders) }); } catch (error) { return out(reason(error)); }
     act = builtOne.blocks[0].activity;
     raw = builtOne.blocks[0].items[0];
     try { made = loader.CHECK_ADAPTERS[act].prepare(raw, {}); } catch (_) { made = null; }

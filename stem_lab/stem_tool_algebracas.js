@@ -2551,7 +2551,7 @@ onSpeak: function(formats) {
 
         var tabBar = h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '4px', marginBottom: '12px' }, role: 'tablist', 'aria-label': __alloT('stem.algebraCAS.algebra_cas_sections', 'Algebra CAS sections') },
           TABS.map(function(t, tabIndex) {
-            return h('button', { key: t.id, id: 'stem-algebracas-tab-' + t.id,
+            return h('button', { type: 'button', key: t.id, id: 'stem-algebracas-tab-' + t.id,
               onClick: function() { upd('tab', t.id); },
               onKeyDown: function(e) {
                 if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
@@ -2579,7 +2579,7 @@ onSpeak: function(formats) {
           return h('div', null,
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '6px', marginBottom: '10px' } },
               MODES.map(function(m) {
-                return h('button', { key: m.id, onClick: function() { updMulti({ mode: m.id, result: null, verify: null }); }, title: m.desc, 'aria-pressed': mode === m.id, style: btnStyle(mode === m.id) }, m.label);
+                return h('button', { type: 'button', key: m.id, onClick: function() { updMulti({ mode: m.id, result: null, verify: null }); }, title: m.desc, 'aria-pressed': mode === m.id, style: btnStyle(mode === m.id) }, m.label);
               })
             ),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' } },
@@ -2598,7 +2598,7 @@ onSpeak: function(formats) {
             h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '10px' } },
               h('span', { style: { fontSize: '10px', fontWeight: '700', color: MUTED } }, 'TRY:'),
               (_safeOwnGet(EXAMPLES, mode, null) || []).map(function(ex, i) {
-                return h('button', { key: i, onClick: function() { updMulti({ expression: ex, result: null, verify: null, stepCheck: null }); },
+                return h('button', { type: 'button', key: i, onClick: function() { updMulti({ expression: ex, result: null, verify: null, stepCheck: null }); },
                   style: { padding: '3px 8px', borderRadius: '8px', fontSize: '10px', fontFamily: 'monospace', background: CARD, border: '1px solid ' + BORDER, color: ACCENT, cursor: 'pointer' } }, ex);
               })
             ),
@@ -2716,7 +2716,7 @@ onSpeak: function(formats) {
               h('div', { style: { fontSize: '10px', fontWeight: '700', color: MUTED, marginBottom: '6px' } }, '\uD83D\uDCDC Recent (' + history.length + ')'),
               h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
                 history.slice().reverse().slice(0, 5).map(function(hi, i) {
-                  return h('button', { key: i, onClick: function() { updMulti({ expression: hi.expr, mode: hi.mode, result: hi.result, verify: hi.verify || null, stepCheck: null }); },
+                  return h('button', { type: 'button', key: i, onClick: function() { updMulti({ expression: hi.expr, mode: hi.mode, result: hi.result, verify: hi.verify || null, stepCheck: null }); },
                     style: { padding: '3px 8px', borderRadius: '8px', fontSize: '10px', fontFamily: 'monospace', background: CARD, border: '1px solid ' + BORDER, color: TEXT, cursor: 'pointer' } },
                     hi.mode + ': ' + hi.expr.substring(0, 20));
                 })
@@ -4076,7 +4076,7 @@ onSpeak: function(formats) {
                     h('div', { style: { fontSize: '9px', fontWeight: '700', textTransform: 'uppercase', color: isContrast ? '#ffff00' : '#c7d2fe' } }, m.label)
                   );
                 }),
-                h('button', { 'aria-label': __alloT('stem.algebraCAS.back', 'Back'), onClick: function() { setStemLabTool(null); },
+                h('button', { type: 'button', 'aria-label': __alloT('stem.algebraCAS.back', 'Back'), onClick: function() { setStemLabTool(null); },
                   style: isContrast
                     ? { padding: '7px 12px', borderRadius: '10px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00', fontWeight: '700', fontSize: '11px', cursor: 'pointer' }
                     : { padding: '7px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)', color: '#ffffff', fontWeight: '700', fontSize: '11px', cursor: 'pointer' }

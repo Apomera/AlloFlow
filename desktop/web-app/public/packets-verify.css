@@ -84,6 +84,7 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
 .grid-found td:first-child { font-variant-numeric: tabular-nums; }
 
 .copy-said { margin-top: 0.6rem; font-weight: 600; color: var(--ink); min-height: 1.6em; }
+.copy-said:empty { min-height: 0; margin-top: 0; }
 .copy-text { display: block; width: 100%; margin-top: 0.5rem; padding: 0.6rem 0.75rem; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
 .verdict .actions { margin-top: 1rem; padding-top: 0; border-top: 0; }
 

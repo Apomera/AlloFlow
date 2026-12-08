@@ -90,21 +90,58 @@ function _alloW2T(key, fallback, params) {
 }
 const StudentInteractionThemeFallbackContext = typeof window !== "undefined" && window.React && window.React.createContext ? window.React.createContext({ theme: "light", colorOverlay: "none" }) : null;
 const StudentInteractionLangFallbackContext = typeof window !== "undefined" && window.React && window.React.createContext ? window.React.createContext({ t: (k) => k }) : null;
-const _SI_CRISIS_RE = /\b(?:kill\s+my\s*self|end\s+my\s+life|want\s+to\s+die|commit\s+suicide|suicidal|hurt\s+myself|harm\s+myself|self[\s-]?harm|cut\s+myself|overdose\s+on|shoot\s+myself|hang\s+myself)\b/i;
+const _SI_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|commit\s+suicide|suicid\w*|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[\s-]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|shoot\s+my\s*self|hang\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+const _SI_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+const _SI_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
 const _SI_CRISIS_MESSAGE = "It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult right away. You can call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.";
-function _siScreenCrisis(text) {
-  const s = String(text || "").trim();
-  if (!s) return null;
+function _siScreenCrisis(text, onSafetyFlag) {
+  let s = String(text || "");
   try {
-    const checker = typeof window !== "undefined" && (window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyContentChecker);
-    if (checker && typeof checker.check === "function") {
-      const res = checker.check(s);
-      if (Array.isArray(res) && res.some((f) => f && (f.category === "self_harm" || f.severity === "crisis"))) return { blocked: true, message: _SI_CRISIS_MESSAGE };
-      if (res && typeof res === "object" && (res.severity === "crisis" || res.category === "self_harm" || res.crisis === true || res.blocked === true)) return { blocked: true, message: _SI_CRISIS_MESSAGE };
+    s = s.normalize("NFKC");
+  } catch (_) {
+  }
+  s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, "").trim();
+  if (!s) return null;
+  let hit = null;
+  const flagFn = typeof onSafetyFlag === "function" ? onSafetyFlag : null;
+  try {
+    if (typeof window !== "undefined") {
+      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === "function") {
+        const sr = window.SelHub.safeRehearseCheck(s, { toolId: "student_interaction", onSafetyFlag: flagFn });
+        if (sr && (sr.action === "block" || sr.action === "crisis" || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+      }
+      if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === "function") {
+        const sc = window.SelHub.scanForCrisis(s);
+        if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+      }
+      if (!hit) {
+        const checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker);
+        if (checker && typeof checker.check === "function") {
+          const res = checker.check(s);
+          hit = Array.isArray(res) ? res.find((f) => f && (f.severity === "critical" || f.severity === "crisis" || f.category === "self_harm" || f.category === "abuse_disclosure" || f.category === "harm_to_others")) : res && typeof res === "object" && (res.severity === "critical" || res.severity === "crisis" || res.category === "self_harm" || res.category === "abuse_disclosure" || res.category === "harm_to_others" || res.crisis === true || res.blocked === true) ? res : null;
+        }
+      }
     }
   } catch (_) {
   }
-  if (_SI_CRISIS_RE.test(s)) return { blocked: true, message: _SI_CRISIS_MESSAGE };
+  if (!hit) {
+    if (_SI_CRISIS_SELF_RE.test(s)) hit = { category: "self_harm", severity: "critical" };
+    else if (_SI_CRISIS_ABUSE_RE.test(s)) hit = { category: "abuse_disclosure", severity: "critical" };
+    else if (_SI_CRISIS_OTHERS_RE.test(s)) hit = { category: "harm_to_others", severity: "critical" };
+  }
+  if (hit) {
+    if (flagFn) {
+      try {
+        flagFn({ tool: "student_interaction", source: "student_interaction", category: hit.category || "self_harm", severity: "critical", context: s.slice(0, 120), timestamp: Date.now() });
+      } catch (_) {
+      }
+    }
+    try {
+      if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.showCrisisModal === "function") window.SelHub.showCrisisModal({ toolName: "Student Submission", contentSnippet: s.slice(0, 200) });
+    } catch (_) {
+    }
+    return { blocked: true, category: hit.category || "self_harm", message: _SI_CRISIS_MESSAGE };
+  }
   return null;
 }
 const cx = (...parts) => parts.filter(Boolean).join(" ");
@@ -508,7 +545,45 @@ function useStudentInteractionReadingSupport(active, resetKey) {
           speakingRef.current = false;
           setIsSpeaking(false);
         };
-        window.speechSynthesis.speak(utter);
+        (function(_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {
+                }
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function(k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {
+                    }
+                    return;
+                  }
+                }
+              } catch (_) {
+              }
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {
+          }
+          window.speechSynthesis.speak(_u);
+        })(utter);
       }
     } catch (_) {
       spokeSynthRef.current = false;

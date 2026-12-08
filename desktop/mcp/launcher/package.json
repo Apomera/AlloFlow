@@ -1,6 +1,6 @@
 {
   "name": "alloflow-remediation-mcp",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Universal launcher and one-command host setup for the local-first AlloFlow Document Accessibility MCP server (Antigravity, Codex, Claude Code, Cursor, Gemini CLI, VS Code, Claude Desktop).",
   "license": "AGPL-3.0-or-later",
   "author": {

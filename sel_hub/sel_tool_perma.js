@@ -199,13 +199,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
       var VALID_VIEWS = ['home', 'check', 'profile', 'reflect', 'print', 'about'];
       var view = VALID_VIEWS.indexOf(d.view) !== -1 ? d.view : 'home';
       function goto(v) { setP({ view: v }); }
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       var complete = isComplete(d.ratings);
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
+          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
             style: { background: 'rgba(255,255,255,0.05)', border: '1px solid #334155', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: _perFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _perFg('#fcd34d'), fontSize: 22, fontWeight: 900 } }, '🌻 PERMA Wellbeing'),
@@ -227,7 +227,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t) {
             var active = view === t.id;
-            return h('button', { key: t.id, id: 'perma-tab-' + t.id, 'aria-controls': 'perma-tabpanel', onClick: function() { goto(t.id); },
+            return h('button', { type: 'button', key: t.id, id: 'perma-tab-' + t.id, 'aria-controls': 'perma-tabpanel', onClick: function() { goto(t.id); },
               role: 'tab', 'aria-selected': active,
               style: { padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _perBd(active ? '#f59e0b' : '#334155'),
                 background: active ? (_perHC ? '#000000' : 'rgba(245,158,11,0.18)') : _perBg('#1e293b'),
@@ -269,14 +269,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           h('div', { style: { padding: 14, borderRadius: 10, background: _perBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #f59e0b', marginBottom: 10 } },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _perFg('#fde68a'), marginBottom: 8 } }, '✏️ Take the self-check'),
             h('div', { style: { fontSize: 12, color: _perFg('#94a3b8'), marginBottom: 8, lineHeight: 1.5 } }, '24 items, 0-10 scale, ~5 minutes. You can stop and come back.'),
-            h('button', { onClick: function() { goto('check'); }, 'aria-label': complete ? 'Re-take self-check' : 'Start self-check',
+            h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': complete ? 'Re-take self-check' : 'Start self-check',
               style: { padding: '10px 22px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 13 } },
               complete ? '✏️ Re-take' : '+ Start')
           ),
 
           complete ? h('div', { style: { padding: 14, borderRadius: 10, background: _perBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #22c55e', marginBottom: 10 } },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _perFg('#bbf7d0'), marginBottom: 8 } }, '📊 See your profile'),
-            h('button', { onClick: function() { goto('profile'); }, 'aria-label': 'See profile',
+            h('button', { type: 'button', onClick: function() { goto('profile'); }, 'aria-label': 'See profile',
               style: { padding: '10px 22px', borderRadius: 10, border: 'none', cursor: 'pointer', background: _perBg('#15803d'), color: _perFg('#fff'), fontWeight: 800, fontSize: 13 } }, '→ My profile')
           ) : null,
 
@@ -358,7 +358,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
                       'aria-valuetext': hasRating ? (v + ' out of 10') : 'Not yet rated',
                       'aria-label': 'Rate: ' + item.text }),
                     h('span', { style: { fontSize: 14, fontWeight: 800, color: hasRating ? _perInk(dom.color) : _perFg('#94a3b8'), minWidth: 40, textAlign: 'right' } }, hasRating ? v + '/10' : '–'),
-                    !hasRating ? h('button', { onClick: function() { setRating(item.id, 5); }, 'aria-label': 'Set rating to 5 for: ' + item.text,
+                    !hasRating ? h('button', { type: 'button', onClick: function() { setRating(item.id, 5); }, 'aria-label': 'Set rating to 5 for: ' + item.text,
                       style: { padding: '4px 8px', borderRadius: 4, border: '1px solid ' + _perDomainFill(dom.color), background: 'transparent', color: _perInk(dom.color), cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, 'Set') : null
                   )
                 );
@@ -367,7 +367,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           }),
 
           complete ? h('div', { style: { display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' } },
-            h('button', { onClick: function() { goto('profile'); }, style: { padding: '12px 24px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #166534 0%, #15803d 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 14 } },
+            h('button', { type: 'button', onClick: function() { goto('profile'); }, style: { padding: '12px 24px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #166534 0%, #15803d 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '📊 See my profile')
           ) : null,
 
@@ -385,7 +385,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
               h('div', { style: { fontSize: 36, marginBottom: 8 } }, '📊'),
               h('div', { style: { color: _perFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Need more items rated first'),
               h('div', { style: { color: _perFg('#94a3b8'), fontSize: 12 } }, 'Rate at least 6 items (1 per domain) to see your profile.'),
-              h('button', { onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
+              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
                 style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid #f59e0b', background: 'rgba(245,158,11,0.18)', color: _perFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Self-check')
             )
           );
@@ -401,7 +401,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           return h('div', null,
             h('div', { style: { padding: 20, borderRadius: 12, background: _perBg('#0f172a'), border: '1px solid ' + _perBd('#1e293b'), textAlign: 'center' } },
               h('div', { style: { color: _perFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'No valid ratings yet'),
-              h('button', { onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
+              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
                 style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid ' + _perBd('#f59e0b'), background: _perHC ? '#000000' : 'rgba(245,158,11,0.18)', color: _perFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Self-check')
             )
           );
@@ -484,10 +484,10 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           }),
 
           h('div', { style: { display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' } },
-            h('button', { onClick: function() { goto('reflect'); }, 'aria-label': 'Reflect on this',
+            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': 'Reflect on this',
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '💭 Reflect'),
-            h('button', { onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
               style: { padding: '10px 20px', borderRadius: 10, border: '1px solid #475569', background: _perBg('#1e293b'), color: _perFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -508,7 +508,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           return h('div', null,
             h('div', { style: { padding: 20, borderRadius: 12, background: _perBg('#0f172a'), border: '1px solid #1e293b', textAlign: 'center' } },
               h('div', { style: { color: _perFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Take the self-check first'),
-              h('button', { onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
+              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
                 style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid #f59e0b', background: 'rgba(245,158,11,0.18)', color: _perFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Self-check')
             )
           );
@@ -559,8 +559,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           h('div', { className: 'no-print', style: { display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap', padding: 12, background: 'rgba(245,158,11,0.10)', borderRadius: 8, border: '1px solid rgba(245,158,11,0.3)' } },
             h('div', { style: { flex: 1, minWidth: 200, fontSize: 12.5, color: _perFg('#fde68a'), lineHeight: 1.55 } },
               h('strong', null, '🖨 Print preview.')),
-            h('button', { onClick: printNow, style: { padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: printNow, style: { padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
               style: { padding: '8px 18px', borderRadius: 8, border: '1px solid #475569', background: _perBg('#1e293b'), color: _perFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 

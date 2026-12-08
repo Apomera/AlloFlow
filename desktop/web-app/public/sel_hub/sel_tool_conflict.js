@@ -1387,7 +1387,7 @@ window.SelHub = window.SelHub || {
   }
   function _cflCrisisKey(profileId) { return 'allo_cfl_crisis_v1:' + String(profileId || 'default'); }
   function _cflReadCrisisRecords(profileId) {
-    var raw = _cflSafeRead(function () { return window.localStorage.getItem(_cflCrisisKey(profileId)); }, null);
+    var raw = _cflSafeRead(function () { return window.sessionStorage.getItem(_cflCrisisKey(profileId)); }, null);
     if (typeof raw !== 'string' || !raw) return [];
     try {
       var arr = _cflSafeJsonParse(raw);
@@ -1400,7 +1400,7 @@ window.SelHub = window.SelHub || {
       var list = _cflReadCrisisRecords(profileId);
       for (var i = 0; i < list.length; i++) { if (list[i].h === hash) return; }
       list.push({ h: hash, layer: (screen && screen.layer) || 'L4', ts: new Date().toISOString() });
-      window.localStorage.setItem(_cflCrisisKey(profileId), JSON.stringify(list.slice(-20)));
+      window.sessionStorage.setItem(_cflCrisisKey(profileId), JSON.stringify(list.slice(-20)));
     } catch (_) {}
   }
   function _cflHasPersistedCrisis(profileId, raw) {
@@ -2755,7 +2755,7 @@ window.SelHub = window.SelHub || {
               var isChosen = cfChoice === i;
               var showResult = isChosen;
               return h('div', { key: i },
-                h('button', { 'aria-label': br.label,
+                h('button', { type: 'button', 'aria-label': br.label,
                   onClick: function() {
                     upd('cfChoice', i);
                     if (soundEnabled) { if (br.style === 'assertive') sfxCorrect(); else if (br.style === 'aggressive') sfxWrong(); else sfxClick(); }
@@ -2777,7 +2777,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next scenario
           cfChoice != null && h('div', { style: { textAlign: 'center' } },
-            h('button', { 'aria-label': 'Next Scenario',
+            h('button', { type: 'button', 'aria-label': 'Next Scenario',
               onClick: function() {
                 var newDone = cfCompleted + 1;
                 var branch = curCf.branches[cfChoice];
@@ -2845,12 +2845,12 @@ window.SelHub = window.SelHub || {
           ),
           // Actions
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 } },
-            h('button', { 'aria-label': isRevealed ? 'Example shown' : 'Show example I-statement',
+            h('button', { type: 'button', 'aria-label': isRevealed ? 'Example shown' : 'Show example I-statement',
               onClick: function() { upd('isRevealed', true); if (soundEnabled) sfxReveal(); },
               disabled: isRevealed,
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: isRevealed ? _cflBg('#334155') : _cflSolid(_cflFg('#6366f1')), color: _cflFg('#fff'), fontWeight: 600, fontSize: 13, cursor: isRevealed ? 'default' : 'pointer' }
             }, isRevealed ? 'Example shown \u2193' : '\uD83D\uDCA1 Show Example'),
-            h('button', { 'aria-label': 'Complete & Next',
+            h('button', { type: 'button', 'aria-label': 'Complete & Next',
               onClick: function() {
                 if (!isFeeling.trim()) { addToast('Fill in at least the "I feel" part!', 'info'); return; }
                 var _isPre = _cflPreflight(isFeeling, 'conflict', [isFeeling, isBecause, isNeed]);
@@ -2946,13 +2946,13 @@ window.SelHub = window.SelHub || {
           ),
           // Next
           deRevealed && h('div', { style: { textAlign: 'center' } },
-            h('button', { 'aria-label': 'Next Technique',
+            h('button', { type: 'button', 'aria-label': 'Next Technique',
               onClick: function() { upd({ deIdx: deIdx + 1, deRevealed: false }); if (soundEnabled) sfxClick(); ctx.announceToSR && ctx.announceToSR('Next technique loaded'); },
               style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
             }, 'Next Technique \u2192')
           ),
           !deRevealed && h('div', { style: { textAlign: 'center', marginTop: 4 } },
-            h('button', { 'aria-label': 'Skip', onClick: function() { upd({ deIdx: deIdx + 1, deRevealed: false }); if (soundEnabled) sfxClick(); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), fontSize: 11, cursor: 'pointer', textDecoration: 'underline' } }, 'Skip \u2192')
+            h('button', { type: 'button', 'aria-label': 'Skip', onClick: function() { upd({ deIdx: deIdx + 1, deRevealed: false }); if (soundEnabled) sfxClick(); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), fontSize: 11, cursor: 'pointer', textDecoration: 'underline' } }, 'Skip \u2192')
           ),
           // ── Bench A: Heat-Curve De-Escalation Response Simulator (deterministic, non-default tab) ──
           (function() {
@@ -3223,7 +3223,7 @@ window.SelHub = window.SelHub || {
           ),
           // Actions
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-            h('button', { 'aria-label': rpSaved ? 'Repair scenario saved' : 'Save repair reflection',
+            h('button', { type: 'button', 'aria-label': rpSaved ? 'Repair scenario saved' : 'Save repair reflection',
               onClick: function() {
                 if (!rpReflection.trim()) { addToast('Write a short reflection before saving!', 'info'); return; }
                 var _rpPre = _cflPreflight(rpReflection, 'conflict', [rpReflection]);
@@ -3251,7 +3251,7 @@ window.SelHub = window.SelHub || {
               disabled: rpSaved,
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: rpSaved ? _cflFg('#22c55e') : _cflSolid(ACCENT), color: _cflFg('#fff'), fontWeight: 600, fontSize: 13, cursor: rpSaved ? 'default' : 'pointer' }
             }, rpSaved ? '\u2705 Saved!' : '\uD83D\uDCBE Save'),
-            rpSaved && h('button', { 'aria-label': 'Next',
+            rpSaved && h('button', { type: 'button', 'aria-label': 'Next',
               onClick: function() { cflClearLiveKeys(['repair:rpReflection']); upd({ rpIdx: rpIdx + 1, rpReflection: '', rpSaved: false }); if (soundEnabled) sfxClick(); },
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
             }, 'Next \u2192')
@@ -3493,7 +3493,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
                   curQ.options.map(function(opt, oi) {
                     var styleColors = { competing: _cflFg('#ef4444'), avoiding: _cflFg('#94a3b8'), accommodating: _cflFg('#3b82f6'), compromising: _cflFg('#f59e0b'), collaborating: _cflFg('#10b981') };
-                    return h('button', { 
+                    return h('button', { type: 'button', 
                       key: oi,
                       onClick: function() {
                         var newAnswers = _cflSafeClone(sqAnswers);
@@ -3564,7 +3564,7 @@ window.SelHub = window.SelHub || {
             ),
             // Retake
             h('div', { style: { textAlign: 'center' } },
-              h('button', { 'aria-label': 'Retake Quiz',
+              h('button', { type: 'button', 'aria-label': 'Retake Quiz',
                 onClick: function() { upd({ sqAnswers: {}, sqDone: false, sqIdx: 0 }); if (soundEnabled) sfxClick(); },
                 style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\uD83D\uDD04 Retake Quiz')
@@ -3721,7 +3721,7 @@ window.SelHub = window.SelHub || {
               { mode: 'affirm', icon: '\uD83D\uDCAB', title: 'Affirmations', desc: 'Remind yourself of what\'s true when emotions lie' },
               { mode: 'scan', icon: '\uD83E\uDEC0', title: 'Body Scan', desc: 'Find and release tension in your body' }
             ].map(function(item) {
-              return h('button', { 
+              return h('button', { type: 'button', 
                 key: item.mode,
                 onClick: function() {
                   upd('cdMode', item.mode);
@@ -3770,11 +3770,11 @@ window.SelHub = window.SelHub || {
                 : 'Inhale through your nose (4s), hold your breath (7s), exhale slowly through your mouth (8s). Repeat 3-4 times.'
             ),
             h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-              h('button', { 'aria-label': 'Next Phase',
+              h('button', { type: 'button', 'aria-label': 'Next Phase',
                 onClick: function() { upd('cdBreathPhase', (cdBreathPhase + 1)); if (soundEnabled) playTone(220 + (cdBreathPhase % 3) * 110, 0.3, 'sine', 0.06); },
                 style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _cflSolid(ACCENT), color: _cflFg('#fff'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, 'Next Phase \u2192'),
-              h('button', { 'aria-label': 'Back',
+              h('button', { type: 'button', 'aria-label': 'Back',
                 onClick: function() { upd({ cdMode: 'menu', cdBreathPhase: 0 }); },
                 style: { padding: '10px 16px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\u2190 Back')
@@ -3796,7 +3796,7 @@ window.SelHub = window.SelHub || {
               h('p', { style: { fontSize: 13, color: _cflFg('#e2e8f0'), lineHeight: 1.6 } }, groundSenses[cdGroundStep].prompt)
             ),
             h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-              h('button', { 'aria-label': cdGroundStep < 4 ? 'Next Sense' : 'Complete grounding',
+              h('button', { type: 'button', 'aria-label': cdGroundStep < 4 ? 'Next Sense' : 'Complete grounding',
                 onClick: function() {
                   if (cdGroundStep < 4) {
                     upd('cdGroundStep', cdGroundStep + 1);
@@ -3813,7 +3813,7 @@ window.SelHub = window.SelHub || {
                 },
                 style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: cdGroundStep < 4 ? groundSenses[cdGroundStep].color : _cflFg('#22c55e'), color: _cflFg('#fff'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, cdGroundStep < 4 ? 'Next Sense \u2192' : '\u2705 Complete'),
-              h('button', { 'aria-label': 'Back',
+              h('button', { type: 'button', 'aria-label': 'Back',
                 onClick: function() { upd({ cdMode: 'menu', cdGroundStep: 0 }); },
                 style: { padding: '10px 16px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\u2190 Back')
@@ -3830,7 +3830,7 @@ window.SelHub = window.SelHub || {
               })
             ),
             h('div', { style: { textAlign: 'center' } },
-              h('button', { 'aria-label': 'Back',
+              h('button', { type: 'button', 'aria-label': 'Back',
                 onClick: function() { upd('cdMode', 'menu'); },
                 style: { padding: '10px 16px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\u2190 Back')
@@ -3870,7 +3870,7 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { fontSize: 14, color: _cflFg('#e2e8f0'), lineHeight: 1.7 } }, bodyParts[scanStep].prompt)
               ),
               h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-                h('button', { 'aria-label': scanStep < bodyParts.length - 1 ? 'Next Area \u2192' : '\u2705 Complete',
+                h('button', { type: 'button', 'aria-label': scanStep < bodyParts.length - 1 ? 'Next Area \u2192' : '\u2705 Complete',
                   onClick: function() {
                     if (scanStep < bodyParts.length - 1) {
                       upd('cdScanStep', scanStep + 1);
@@ -3887,7 +3887,7 @@ window.SelHub = window.SelHub || {
                   },
                   style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: scanStep < bodyParts.length - 1 ? _cflSolid('#8b5cf6') : _cflFg('#22c55e'), color: _cflFg('#fff'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
                 }, scanStep < bodyParts.length - 1 ? 'Next Area \u2192' : '\u2705 Complete'),
-                h('button', { 'aria-label': 'Back',
+                h('button', { type: 'button', 'aria-label': 'Back',
                   onClick: function() { upd({ cdMode: 'menu', cdScanStep: 0 }); },
                   style: { padding: '10px 16px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
                 }, '\u2190 Back')
@@ -4197,7 +4197,7 @@ window.SelHub = window.SelHub || {
             h('p', { style: { textAlign: 'center', color: _cflFg('#94a3b8'), fontSize: 12, marginBottom: 20 } }, 'Practice conflict resolution with AI-powered conversations.'),
             cflTs ? cflTs.renderSection({ onPlay: cflStartTeacher }) : null,
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-              h('button', { 'aria-label': 'Practice Mode',
+              h('button', { type: 'button', 'aria-label': 'Practice Mode',
                 onClick: function() { upd('rpModeRP', 'practice'); if (soundEnabled) sfxClick(); },
                 style: { display: 'flex', alignItems: 'center', gap: 14, padding: '20px 18px', borderRadius: 14, border: '2px solid ' + ACCENT + '44', background: ACCENT + '08', cursor: 'pointer', textAlign: 'left' }
               },
@@ -4208,7 +4208,7 @@ window.SelHub = window.SelHub || {
                   rpPracticeCompleted > 0 && h('div', { style: { fontSize: 11, color: _cflFg(ACCENT), marginTop: 4 } }, rpPracticeCompleted + ' completed')
                 )
               ),
-              h('button', { 'aria-label': 'Mediation Mode',
+              h('button', { type: 'button', 'aria-label': 'Mediation Mode',
                 onClick: function() { upd('rpModeRP', 'mediation'); if (soundEnabled) sfxClick(); },
                 style: { display: 'flex', alignItems: 'center', gap: 14, padding: '20px 18px', borderRadius: 14, border: '2px solid #8b5cf644', background: '#8b5cf608', cursor: 'pointer', textAlign: 'left' }
               },
@@ -4219,7 +4219,7 @@ window.SelHub = window.SelHub || {
                   medMediationCompleted > 0 && h('div', { style: { fontSize: 11, color: _cflFg('#8b5cf6'), marginTop: 4 } }, medMediationCompleted + ' completed')
                 )
               ),
-              h('button', { 'data-cfl-scripted-mode': 'true',
+              h('button', { type: 'button', 'data-cfl-scripted-mode': 'true',
                 onClick: function() { upd({ rpModeRP: 'scripted', rpScriptKey: null }); if (soundEnabled) sfxClick(); },
                 style: { display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px', borderRadius: 14, border: '1px solid #334155', background: 'transparent', cursor: 'pointer', textAlign: 'left' }
               },
@@ -4243,13 +4243,13 @@ window.SelHub = window.SelHub || {
           if (!rpSubMode || rpSubMode === 'select') {
             roleplayContent = h('div', { style: { padding: 20, maxWidth: 550, margin: '0 auto' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 } },
-                h('button', { 'aria-label': 'Choose a Scenario', onClick: function() { upd('rpModeRP', null); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
+                h('button', { type: 'button', 'aria-label': 'Choose a Scenario', onClick: function() { upd('rpModeRP', null); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
                 h('h3', { style: { color: _cflFg('#f1f5f9'), fontSize: 18, margin: 0 } }, '\uD83C\uDFAF Choose a Scenario')
               ),
               h('p', { style: { color: _cflFg('#94a3b8'), fontSize: 12, marginBottom: 16 } }, 'Pick a conflict to practice. Talk to the character and try to resolve it peacefully.'),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
                 rpScenarios.map(function(sc, si) {
-                  return h('button', { 
+                  return h('button', { type: 'button', 
                     key: sc.id,
                     onClick: function() {
                       cflClearLiveKeys(['roleplay:rpInputText']);
@@ -4275,7 +4275,7 @@ window.SelHub = window.SelHub || {
             roleplayContent = h('div', { style: { padding: 20, maxWidth: 550, margin: '0 auto', display: 'flex', flexDirection: 'column', height: '100%' } },
               // Header
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 } },
-                h('button', { 'aria-label': 'Back to scenario list', onClick: function() { cflClearLiveKeys(['roleplay:rpInputText']); upd({ rpSubMode: 'select', rpChatHistory: [], rpRapport: 50, rpTurnCount: 0, rpInputText: '' }); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
+                h('button', { type: 'button', 'aria-label': 'Back to scenario list', onClick: function() { cflClearLiveKeys(['roleplay:rpInputText']); upd({ rpSubMode: 'select', rpChatHistory: [], rpRapport: 50, rpTurnCount: 0, rpInputText: '' }); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
                 h('span', { style: { fontSize: 20 } }, curRPScenario.character.emoji),
                 h('span', { style: { fontSize: 14, fontWeight: 700, color: _cflFg('#f1f5f9') } }, curRPScenario.character.name),
                 h('span', { style: { fontSize: 11, color: _cflFg('#94a3b8'), marginLeft: 'auto' } }, 'Turn ' + rpTurnCount + '/20')
@@ -4292,7 +4292,7 @@ window.SelHub = window.SelHub || {
               ),
               // Hint button
               !rpHintUsed && rpTurnCount > 0 && h('div', { style: { textAlign: 'center', marginBottom: 8 } },
-                h('button', { 'aria-label': 'Get a Hint',
+                h('button', { type: 'button', 'aria-label': 'Get a Hint',
                   onClick: function() {
                     upd('rpHintUsed', true);
                     var hints = band === 'elementary'
@@ -4310,7 +4310,7 @@ window.SelHub = window.SelHub || {
               rpTurnCount >= 20 && h('div', { style: { textAlign: 'center', padding: 16, background: '#f59e0b15', borderRadius: 12, border: '1px solid #f59e0b33', marginBottom: 12 } },
                 h('p', { style: { fontSize: 13, color: _cflFg('#f59e0b'), fontWeight: 600 } }, 'Conversation limit reached (20 turns).'),
                 h('p', { style: { fontSize: 12, color: _cflFg('#94a3b8'), marginTop: 4 } }, rpRapport >= curRPScenario.resolveThreshold ? 'Great progress! You built strong rapport.' : 'Keep practicing — conflict resolution is a skill that grows with time.'),
-                h('button', { 'aria-label': 'Try Another Scenario',
+                h('button', { type: 'button', 'aria-label': 'Try Another Scenario',
                   onClick: function() {
                     var newDone = rpPracticeCompleted + 1;
                     cflClearLiveKeys(['roleplay:rpInputText']);
@@ -4496,11 +4496,11 @@ window.SelHub = window.SelHub || {
                 )
               ),
               h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-                h('button', { 'aria-label': 'Try Another',
+                h('button', { type: 'button', 'aria-label': 'Try Another',
                   onClick: function() { cflClearLiveKeys(['roleplay:rpInputText']); upd({ rpSubMode: 'select', rpChatHistory: [], rpRapport: 50, rpTurnCount: 0, rpInputText: '' }); if (soundEnabled) sfxClick(); },
                   style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _cflSolid(ACCENT), color: _cflFg('#fff'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
                 }, 'Try Another \u2192'),
-                h('button', { 'aria-label': __alloT('sel.conflict.back_to_menu_aria', 'Back to Menu'),
+                h('button', { type: 'button', 'aria-label': __alloT('sel.conflict.back_to_menu_aria', 'Back to Menu'),
                   onClick: function() { cflClearLiveKeys(['roleplay:rpInputText']); upd({ rpModeRP: null, rpSubMode: null, rpChatHistory: [], rpRapport: 50, rpTurnCount: 0, rpInputText: '' }); },
                   style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
                 }, 'Back to Menu')
@@ -4519,13 +4519,13 @@ window.SelHub = window.SelHub || {
           if (!rpSubMode || rpSubMode === 'select') {
             roleplayContent = h('div', { style: { padding: 20, maxWidth: 550, margin: '0 auto' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 } },
-                h('button', { 'aria-label': 'Choose a Mediation', onClick: function() { upd('rpModeRP', null); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
+                h('button', { type: 'button', 'aria-label': 'Choose a Mediation', onClick: function() { upd('rpModeRP', null); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
                 h('h3', { style: { color: _cflFg('#f1f5f9'), fontSize: 18, margin: 0 } }, '\u2696\uFE0F Choose a Mediation')
               ),
               h('p', { style: { color: _cflFg('#94a3b8'), fontSize: 12, marginBottom: 16 } }, 'Help two people resolve their conflict. Guide them toward understanding and harmony.'),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
                 medScenarios2.map(function(sc, si) {
-                  return h('button', { 'aria-label': sc.title,
+                  return h('button', { type: 'button', 'aria-label': sc.title,
                     key: sc.id,
                     onClick: function() {
                       cflClearLiveKeys(['roleplay:medInputText']);
@@ -4559,7 +4559,7 @@ window.SelHub = window.SelHub || {
             roleplayContent = h('div', { style: { padding: 20, maxWidth: 550, margin: '0 auto', display: 'flex', flexDirection: 'column', height: '100%' } },
               // Header
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 } },
-                h('button', { 'aria-label': 'Back to mediation scenarios', onClick: function() { cflClearLiveKeys(['roleplay:medInputText']); upd({ rpSubMode: 'select', medChatHistory2: [], medHarmony: 30, medTurnCount: 0, medInputText: '' }); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
+                h('button', { type: 'button', 'aria-label': 'Back to mediation scenarios', onClick: function() { cflClearLiveKeys(['roleplay:medInputText']); upd({ rpSubMode: 'select', medChatHistory2: [], medHarmony: 30, medTurnCount: 0, medInputText: '' }); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '\u2190'),
                 h('span', { style: { fontSize: 16 } }, curMedScenario.charA.emoji),
                 h('span', { style: { fontSize: 12, color: _cflFg('#94a3b8') } }, 'vs'),
                 h('span', { style: { fontSize: 16 } }, curMedScenario.charB.emoji),
@@ -4592,7 +4592,7 @@ window.SelHub = window.SelHub || {
               // Max turns
               medTurnCount >= 20 && h('div', { style: { textAlign: 'center', padding: 16, background: '#f59e0b15', borderRadius: 12, border: '1px solid #f59e0b33', marginBottom: 12 } },
                 h('p', { style: { fontSize: 13, color: _cflFg('#f59e0b'), fontWeight: 600 } }, 'Mediation session ended (20 turns).'),
-                h('button', { 'aria-label': 'Try Another',
+                h('button', { type: 'button', 'aria-label': 'Try Another',
                   onClick: function() {
                     var newDone = medMediationCompleted + 1;
                     cflClearLiveKeys(['roleplay:medInputText']);
@@ -4780,11 +4780,11 @@ window.SelHub = window.SelHub || {
                 )
               ),
               h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-                h('button', { 'aria-label': 'Mediate Another',
+                h('button', { type: 'button', 'aria-label': 'Mediate Another',
                   onClick: function() { cflClearLiveKeys(['roleplay:medInputText']); upd({ rpSubMode: 'select', medChatHistory2: [], medHarmony: 30, medTurnCount: 0, medInputText: '' }); if (soundEnabled) sfxClick(); },
                   style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _cflBg(_cflSolid('#8b5cf6')), color: _cflFg('#fff'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
                 }, 'Mediate Another \u2192'),
-                h('button', { 'aria-label': __alloT('sel.conflict.back_to_menu_aria', 'Back to Menu'),
+                h('button', { type: 'button', 'aria-label': __alloT('sel.conflict.back_to_menu_aria', 'Back to Menu'),
                   onClick: function() { cflClearLiveKeys(['roleplay:medInputText']); upd({ rpModeRP: null, rpSubMode: null, medChatHistory2: [], medHarmony: 30, medTurnCount: 0, medInputText: '' }); },
                   style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _cflBg('#334155'), color: _cflFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
                 }, 'Back to Menu')
@@ -4843,7 +4843,7 @@ window.SelHub = window.SelHub || {
             };
             return h('div', { style: { padding: 20, maxWidth: 550, margin: '0 auto' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
-                _cflAiOn ? h('button', { 'aria-label': __alloT('sel.conflict.back_to_roleplay_aria', 'Back to role-play modes'), onClick: function() { upd('rpModeRP', null); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '←') : null,
+                _cflAiOn ? h('button', { type: 'button', 'aria-label': __alloT('sel.conflict.back_to_roleplay_aria', 'Back to role-play modes'), onClick: function() { upd('rpModeRP', null); }, style: { background: 'none', border: 'none', color: _cflFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '←') : null,
                 h('h3', { style: { color: _cflFg('#f1f5f9'), fontSize: 18, margin: 0 } }, '🎬 Scripted Role-Play')
               ),
               h('p', { style: { color: _cflFg('#94a3b8'), fontSize: 12, marginBottom: 16 } }, 'Choose what to say and see how they react. Each scene has more than one ending; replay to find them all.'),
@@ -5028,7 +5028,7 @@ window.SelHub = window.SelHub || {
         if (_cflIsMuted()) { _cflToast(__alloT('sel.conflict.audio_muted', 'Audio is muted in top bar'), 'info'); return; }
         if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _cflCopy = function() {
         var body = _cflBuildSummary();

@@ -3370,7 +3370,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between" },
                   React.createElement("div", { className: "min-w-0" },
                     React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
-                      !isEmbedded && React.createElement("button", { onClick: () => setStemLabTool(null), className: "shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300", 'aria-label': __alloT('stem.funcgrapher.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
+                      !isEmbedded && React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300", 'aria-label': __alloT('stem.funcgrapher.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
                       React.createElement("span", { className: "rounded-full bg-cyan-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-cyan-100 ring-1 ring-cyan-200/30" }, __alloT('stem.funcgrapher.subject_badge', 'Mathematics · Graph Exploration Console')),
                       !hideFamilyAnswer && React.createElement("span", { className: "rounded-full bg-white/10 px-2.5 py-1 text-xs font-mono font-bold text-cyan-100 ring-1 ring-white/20" }, eqStr)
                     ),
@@ -3426,7 +3426,7 @@ window.StemLab = window.StemLab || {
             React.createElement("div", { className: "mb-3 rounded-xl border p-2.5 shadow-sm " + (isContrast ? "border-yellow-400 bg-black text-white" : isDark ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white") },
               React.createElement("p", { className: "mb-2 px-1 text-[0.625rem] font-black uppercase tracking-[0.16em] " + (isContrast ? "text-yellow-300" : isDark ? "text-slate-300" : "text-slate-600") }, __alloT('stem.funcgrapher.choose_family', "Choose a function family")),
               React.createElement("div", { className: "grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5", role: "group", "aria-label": __alloT('stem.funcgrapher.a11y_function_families', 'Function families') },
-                TYPES.map(function(tp) { return React.createElement("button", { key: tp.id, onClick: function() { setFnType(tp.id); },
+                TYPES.map(function(tp) { return React.createElement("button", { type: 'button', key: tp.id, onClick: function() { setFnType(tp.id); },
                   className: "min-h-[2.5rem] min-w-0 whitespace-normal break-words px-2 py-2 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 " + (d.type === tp.id && !hideFamilyAnswer ? 'bg-indigo-600 text-white shadow-md' : (isContrast ? 'bg-black text-white border border-yellow-400 hover:bg-neutral-900' : isDark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50'))
                 }, tp.emoji + " " + tp.label); })
               ),
@@ -3841,13 +3841,13 @@ window.StemLab = window.StemLab || {
             // ── Zoom / Pan Controls ──
             React.createElement("div", { className: "flex items-center gap-1.5 mt-2 mb-1 flex-wrap" },
               React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mr-1" + onHostInk }, __alloT('stem.funcgrapher.view', "\uD83D\uDD0D View")),
-              React.createElement("button", { onClick: function() { var cx = (xR.xMin + xR.xMax) / 2, cy = (yR.yMin + yR.yMax) / 2, hw = Math.max(0.5, (xR.xMax - xR.xMin) / 4), hh = Math.max(0.5, (yR.yMax - yR.yMin) / 4); upd('range', { xMin: cx - hw, xMax: cx + hw, yMin: cy - hh, yMax: cy + hh }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.zoom_in', 'Zoom in') }, __alloT('stem.funcgrapher.zoom_in_2', "\u2795 Zoom In")),
-              React.createElement("button", { onClick: function() { var cx = (xR.xMin + xR.xMax) / 2, cy = (yR.yMin + yR.yMax) / 2, hw = Math.min(500, (xR.xMax - xR.xMin)), hh = Math.min(500, (yR.yMax - yR.yMin)); upd('range', { xMin: cx - hw, xMax: cx + hw, yMin: cy - hh, yMax: cy + hh }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.zoom_out', 'Zoom out') }, __alloT('stem.funcgrapher.zoom_out_2', "\u2796 Zoom Out")),
-              React.createElement("button", { onClick: function() { var dx = (xR.xMax - xR.xMin) * 0.25; upd('range', { xMin: xR.xMin - dx, xMax: xR.xMax - dx, yMin: yR.yMin, yMax: yR.yMax }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_left', 'Pan left') }, "\u2B05"),
-              React.createElement("button", { onClick: function() { var dx = (xR.xMax - xR.xMin) * 0.25; upd('range', { xMin: xR.xMin + dx, xMax: xR.xMax + dx, yMin: yR.yMin, yMax: yR.yMax }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_right', 'Pan right') }, "\u27A1"),
-              React.createElement("button", { onClick: function() { var dy = (yR.yMax - yR.yMin) * 0.25; upd('range', { xMin: xR.xMin, xMax: xR.xMax, yMin: yR.yMin + dy, yMax: yR.yMax + dy }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_up', 'Pan up') }, "\u2B06"),
-              React.createElement("button", { onClick: function() { var dy = (yR.yMax - yR.yMin) * 0.25; upd('range', { xMin: xR.xMin, xMax: xR.xMax, yMin: yR.yMin - dy, yMax: yR.yMax - dy }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_down', 'Pan down') }, "\u2B07"),
-              React.createElement("button", { onClick: function() { upd('range', { xMin: -10, xMax: 10, yMin: -10, yMax: 10 }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-600 transition-all", 'aria-label': __alloT('stem.funcgrapher.reset_view', 'Reset view') }, __alloT('stem.funcgrapher.reset', "\u21BA Reset")),
+              React.createElement("button", { type: 'button', onClick: function() { var cx = (xR.xMin + xR.xMax) / 2, cy = (yR.yMin + yR.yMax) / 2, hw = Math.max(0.5, (xR.xMax - xR.xMin) / 4), hh = Math.max(0.5, (yR.yMax - yR.yMin) / 4); upd('range', { xMin: cx - hw, xMax: cx + hw, yMin: cy - hh, yMax: cy + hh }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.zoom_in', 'Zoom in') }, __alloT('stem.funcgrapher.zoom_in_2', "\u2795 Zoom In")),
+              React.createElement("button", { type: 'button', onClick: function() { var cx = (xR.xMin + xR.xMax) / 2, cy = (yR.yMin + yR.yMax) / 2, hw = Math.min(500, (xR.xMax - xR.xMin)), hh = Math.min(500, (yR.yMax - yR.yMin)); upd('range', { xMin: cx - hw, xMax: cx + hw, yMin: cy - hh, yMax: cy + hh }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.zoom_out', 'Zoom out') }, __alloT('stem.funcgrapher.zoom_out_2', "\u2796 Zoom Out")),
+              React.createElement("button", { type: 'button', onClick: function() { var dx = (xR.xMax - xR.xMin) * 0.25; upd('range', { xMin: xR.xMin - dx, xMax: xR.xMax - dx, yMin: yR.yMin, yMax: yR.yMax }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_left', 'Pan left') }, "\u2B05"),
+              React.createElement("button", { type: 'button', onClick: function() { var dx = (xR.xMax - xR.xMin) * 0.25; upd('range', { xMin: xR.xMin + dx, xMax: xR.xMax + dx, yMin: yR.yMin, yMax: yR.yMax }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_right', 'Pan right') }, "\u27A1"),
+              React.createElement("button", { type: 'button', onClick: function() { var dy = (yR.yMax - yR.yMin) * 0.25; upd('range', { xMin: xR.xMin, xMax: xR.xMax, yMin: yR.yMin + dy, yMax: yR.yMax + dy }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_up', 'Pan up') }, "\u2B06"),
+              React.createElement("button", { type: 'button', onClick: function() { var dy = (yR.yMax - yR.yMin) * 0.25; upd('range', { xMin: xR.xMin, xMax: xR.xMax, yMin: yR.yMin - dy, yMax: yR.yMax - dy }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 border border-slate-400 transition-all", 'aria-label': __alloT('stem.funcgrapher.pan_down', 'Pan down') }, "\u2B07"),
+              React.createElement("button", { type: 'button', onClick: function() { upd('range', { xMin: -10, xMax: 10, yMin: -10, yMax: 10 }); }, className: "px-2 py-1 rounded-md text-[0.6875rem] font-bold bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-600 transition-all", 'aria-label': __alloT('stem.funcgrapher.reset_view', 'Reset view') }, __alloT('stem.funcgrapher.reset', "\u21BA Reset")),
               React.createElement("span", { className: "text-[0.6875rem] text-slate-600 ml-1" + onHostInk }, "x:[" + xR.xMin.toFixed(0) + "," + xR.xMax.toFixed(0) + "] y:[" + yR.yMin.toFixed(0) + "," + yR.yMax.toFixed(0) + "]")
             ),
 
@@ -3865,15 +3865,15 @@ window.StemLab = window.StemLab || {
 
             React.createElement("div", { role: "group", "aria-label": __alloT("stem.funcgrapher.graph_options", "Graph options"), "data-function-options": true, className: "flex gap-2 mt-3 mb-2 flex-wrap" },
 
-              React.createElement("button", { 'aria-pressed': !!d.showDeriv, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => { if (!d.showDeriv) upd('overlaysUsed', Object.assign({}, d.overlaysUsed, { deriv: true })); upd('showDeriv', !d.showDeriv); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showDeriv ? 'bg-amber-700 text-white' : 'bg-amber-50 text-amber-800 border border-amber-600') }, __alloT("stem.funcgrapher.derivative_overlay", "Derivative f′(x)")),
+              React.createElement("button", { type: 'button', 'aria-pressed': !!d.showDeriv, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => { if (!d.showDeriv) upd('overlaysUsed', Object.assign({}, d.overlaysUsed, { deriv: true })); upd('showDeriv', !d.showDeriv); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showDeriv ? 'bg-amber-700 text-white' : 'bg-amber-50 text-amber-800 border border-amber-600') }, __alloT("stem.funcgrapher.derivative_overlay", "Derivative f′(x)")),
 
-              React.createElement("button", { 'aria-pressed': !!d.showArea, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => { if (!d.showArea) upd('overlaysUsed', Object.assign({}, d.overlaysUsed, { area: true })); upd('showArea', !d.showArea); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showArea ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600 border border-indigo-600') }, __alloT("stem.funcgrapher.signed_area_overlay", "Signed area")),
+              React.createElement("button", { type: 'button', 'aria-pressed': !!d.showArea, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => { if (!d.showArea) upd('overlaysUsed', Object.assign({}, d.overlaysUsed, { area: true })); upd('showArea', !d.showArea); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showArea ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600 border border-indigo-600') }, __alloT("stem.funcgrapher.signed_area_overlay", "Signed area")),
 
               d.showArea && React.createElement("span", { className: "px-2 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-[0.6875rem] font-mono font-bold border border-indigo-300" }, "\u222B\u2080^" + xR.xMax.toFixed(0) + " f(x)dx " + (integralDefined ? "\u2248 " + integral0ToMax.toFixed(2) : integralReason)),
 
-              React.createElement("button", { 'aria-pressed': !!d.showTable, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => upd('showTable', !d.showTable), className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showTable ? 'bg-cyan-700 text-white' : 'bg-cyan-50 text-cyan-700 border border-cyan-600') }, __alloT("stem.funcgrapher.values_table_toggle", "Table of values")),
+              React.createElement("button", { type: 'button', 'aria-pressed': !!d.showTable, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => upd('showTable', !d.showTable), className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showTable ? 'bg-cyan-700 text-white' : 'bg-cyan-50 text-cyan-700 border border-cyan-600') }, __alloT("stem.funcgrapher.values_table_toggle", "Table of values")),
 
-              React.createElement("button", { 'aria-pressed': !!d.showLearn, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => upd('showLearn', !d.showLearn), className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showLearn ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-600') }, __alloT("stem.funcgrapher.function_guide", "Function guide")),
+              React.createElement("button", { type: 'button', 'aria-pressed': !!d.showLearn, style: { minHeight: 44, whiteSpace: 'normal', overflowWrap: 'anywhere' }, onClick: () => upd('showLearn', !d.showLearn), className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.showLearn ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-600') }, __alloT("stem.funcgrapher.function_guide", "Function guide")),
 
               roots.length > 0 && React.createElement("span", { className: "px-2 py-1.5 bg-red-50 text-red-700 rounded-lg text-[0.6875rem] font-bold border border-red-200" }, hideRootAnswer ? "\uD83D\uDCCD " + __alloT('stem.funcgrapher.challenge_roots_hidden', 'Roots hidden until you answer') : "\uD83D\uDCCD " + roots.length + " root" + (roots.length > 1 ? 's' : '') + ": x = " + roots.map(r => r.toFixed(2)).join(', ')),
 
@@ -4010,12 +4010,12 @@ window.StemLab = window.StemLab || {
             fgStage === 'explore' && fgRenderFeatures(),
             // ── Compare Mode Toggle + Sliders ──
             fgStage === 'explore' && React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-2" },
-              React.createElement("button", { 'aria-pressed': !!d.compare, onClick: function() { upd('compare', !d.compare); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.compare ? 'bg-orange-700 text-white shadow-md' : 'bg-orange-50 text-orange-700 border border-orange-600') }, d.compare ? '\u2705 Comparing' : '\uD83D\uDD00 Compare'),
+              React.createElement("button", { type: 'button', 'aria-pressed': !!d.compare, onClick: function() { upd('compare', !d.compare); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (d.compare ? 'bg-orange-700 text-white shadow-md' : 'bg-orange-50 text-orange-700 border border-orange-600') }, d.compare ? '\u2705 Comparing' : '\uD83D\uDD00 Compare'),
               d.compare && React.createElement("div", { className: "flex flex-wrap gap-1.5" },
                 TYPES.map(function(tp) {
                   // Named by family, not by its glyph; an unset compareType graphs as linear.
                   var cmpActive = (d.compareType || 'linear') === tp.id;
-                  return React.createElement("button", { key: 'cmp-' + tp.id, 'aria-label': tp.label, 'aria-pressed': cmpActive, onClick: function() { upd('compareType', tp.id); }, className: "px-2 py-1 rounded text-[0.6875rem] font-bold transition-all " + (cmpActive ? 'bg-orange-700 text-white' : 'bg-slate-100 text-slate-600') }, tp.emoji);
+                  return React.createElement("button", { type: 'button', key: 'cmp-' + tp.id, 'aria-label': tp.label, 'aria-pressed': cmpActive, onClick: function() { upd('compareType', tp.id); }, className: "px-2 py-1 rounded text-[0.6875rem] font-bold transition-all " + (cmpActive ? 'bg-orange-700 text-white' : 'bg-slate-100 text-slate-600') }, tp.emoji);
                 })
               )
             ),
@@ -4196,7 +4196,7 @@ window.StemLab = window.StemLab || {
 
                 ].map(function (p) {
 
-                  return React.createElement("button", { key: p.label, onClick: function () {
+                  return React.createElement("button", { type: 'button', key: p.label, onClick: function () {
 
                       setFnType(p.type); upd('a', p.a); upd('b', p.b); upd('c', p.c);
 
@@ -4764,7 +4764,7 @@ window.StemLab = window.StemLab || {
 
                     var isActive = challengeMode === cm.id;
 
-                    return React.createElement("button", { key: cm.id, "aria-pressed": isActive, onClick: function () { clearFgAutoNext(); upd('fgChallengeMode', cm.id); upd('fgQuiz', null); },
+                    return React.createElement("button", { type: 'button', key: cm.id, "aria-pressed": isActive, onClick: function () { clearFgAutoNext(); upd('fgChallengeMode', cm.id); upd('fgQuiz', null); },
 
                       className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (isActive ? (({ indigo: 'bg-indigo-700', violet: 'bg-violet-700', red: 'bg-red-700', emerald: 'bg-emerald-700', amber: 'bg-amber-700' }[cm.color]) || 'bg-indigo-700') + ' text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
 
@@ -4782,6 +4782,7 @@ window.StemLab = window.StemLab || {
                   GRADE_BANDS.map(function (gb) {
                     var active = gradeBand === gb;
                     return React.createElement("button", {
+                      type: 'button',
                       key: gb,
                       onClick: function () { clearFgAutoNext(); upd('fgGradeOverride', gb); upd('fgQuiz', null); },
                       "aria-pressed": active,
@@ -4792,7 +4793,7 @@ window.StemLab = window.StemLab || {
 
                 // Start / New Challenge button
 
-                React.createElement("button", { "aria-label": __alloT('stem.funcgrapher.start_challenge', "Start Challenge"),
+                React.createElement("button", { type: 'button', "aria-label": __alloT('stem.funcgrapher.start_challenge', "Start Challenge"),
 
                   onClick: startChallenge,
 
@@ -4855,7 +4856,7 @@ window.StemLab = window.StemLab || {
                         : challengeMode === 'name' ? opt
                           : (challengeMode === 'yint' ? 'y = ' + opt : 'x = ' + opt);
 
-                      return React.createElement("button", { "aria-label": fgFill(t('stem.funcgrapher.select_answer_aria', 'Select answer: {val}'), { val: fgQuiz.mode === 'myth' ? (opt ? t('stem.funcgrapher.answer_true', 'True') : t('stem.funcgrapher.answer_false', 'False')) : String(opt) }),
+                      return React.createElement("button", { type: 'button', "aria-label": fgFill(t('stem.funcgrapher.select_answer_aria', 'Select answer: {val}'), { val: fgQuiz.mode === 'myth' ? (opt ? t('stem.funcgrapher.answer_true', 'True') : t('stem.funcgrapher.answer_false', 'False')) : String(opt) }),
 
                         key: String(opt), onClick: function () { answerQuiz(opt); }, className: "px-2 py-1.5 rounded-lg text-xs font-bold border-2 bg-white text-slate-700 border-slate-200 hover:border-violet-400 hover:bg-violet-50 transition-all"
 
@@ -4916,7 +4917,7 @@ window.StemLab = window.StemLab || {
 
             fgStage === 'practice' && fgRenderOfflineCoach('practice'),
 
-            fgStage === 'explore' && React.createElement("button", { "aria-label": __alloT('stem.funcgrapher.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'fg-' + Date.now(), tool: 'funcGrapher', label: d.type + ': a=' + d.a + ' b=' + d.b, data: { ...d }, timestamp: Date.now() }]); if (typeof addToast === 'function') addToast(t('stem.funcgrapher.toast_snapshot_saved', '\uD83D\uDCF8 Snapshot saved!'), 'success'); }, className: "mt-3 ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all" }, __alloT('stem.funcgrapher.snapshot_2', "\uD83D\uDCF8 Snapshot")),
+            fgStage === 'explore' && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.funcgrapher.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'fg-' + Date.now(), tool: 'funcGrapher', label: d.type + ': a=' + d.a + ' b=' + d.b, data: { ...d }, timestamp: Date.now() }]); if (typeof addToast === 'function') addToast(t('stem.funcgrapher.toast_snapshot_saved', '\uD83D\uDCF8 Snapshot saved!'), 'success'); }, className: "mt-3 ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all" }, __alloT('stem.funcgrapher.snapshot_2', "\uD83D\uDCF8 Snapshot")),
 
             // ── AI Function Tutor (reading-level aware, with automatic Offline Function Coach fallback) ──
             fgStage === 'explore' && (function () {

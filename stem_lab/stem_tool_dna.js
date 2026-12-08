@@ -2773,7 +2773,7 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
-          setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+          setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
         }
         addToast('\uD83D\uDCC4 Evidence summary saved.', 'success');
         announceToSR(__alloT('stem.dna.sr_dna_evidence_summary_saved', 'DNA evidence summary saved.'));

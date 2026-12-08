@@ -77,13 +77,14 @@
   // may drive the bridge. Opaque origins (file://) report "null", which postMessage
   // rejects as a target, so those fall back to '*' and rely on the source check.
   var TIMELINE_STUDIO_ORIGIN = (function () {
-    try { var o = new URL(TIMELINE_STUDIO_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : '*'; } catch (_) { return '*'; }
+    try { var o = new URL(TIMELINE_STUDIO_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : 'null'; } catch (_) { return 'null'; }
   })();
+  var TIMELINE_STUDIO_POST_TARGET = TIMELINE_STUDIO_ORIGIN !== 'null' ? TIMELINE_STUDIO_ORIGIN : '*';
   var _timelinePopup = null; // module scope: a still-open pop-up keeps working after a remount
   function _timelineBridgeTrusted(ev, win) {
     var src = ev && ev.source;
     if (!src || (src !== win && src !== _timelinePopup)) return false;
-    return TIMELINE_STUDIO_ORIGIN === '*' || ev.origin === TIMELINE_STUDIO_ORIGIN;
+    return ev.origin === TIMELINE_STUDIO_ORIGIN;
   }
 
   // ── Wave 37: Prototype safety, deep freeze, mute, 5-signal AI gate, 4-layer crisis screening, pure chronology engine ──
@@ -724,7 +725,7 @@
         if (!popup || popup.closed) return;
         _win.current = popup;
         var activeTheme = (ctx.isContrast || ctx.theme === 'contrast') ? 'contrast' : (ctx.theme === 'light' ? 'light' : 'dark');
-        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, TIMELINE_STUDIO_ORIGIN); } catch (_) {}
+        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, TIMELINE_STUDIO_POST_TARGET); } catch (_) {}
       }, [ctx.theme]);
       var _data = React.useRef(null);   // current TimelineJS object held for the popup
       var _srcState = React.useState('');
@@ -822,7 +823,7 @@
         var w = (_win.current && !_win.current.closed) ? _win.current : ((_timelinePopup && !_timelinePopup.closed) ? _timelinePopup : null);
         if (w && !w.closed && _data.current) {
           _win.current = w;
-          try { w.postMessage({ type: 'allotimeline-data', timeline: _data.current }, TIMELINE_STUDIO_ORIGIN); } catch (_) {}
+          try { w.postMessage({ type: 'allotimeline-data', timeline: _data.current }, TIMELINE_STUDIO_POST_TARGET); } catch (_) {}
         }
       }
 
@@ -834,7 +835,7 @@
         if (!_timelineBridgeTrusted(ev, _win.current)) return;
         if (data.type === 'allotimeline-hello') {
           var replyTo = ev.source || (_win.current && !_win.current.closed ? _win.current : ((_timelinePopup && !_timelinePopup.closed) ? _timelinePopup : null));
-          try { if (replyTo && _data.current) replyTo.postMessage({ type: 'allotimeline-data', timeline: _data.current }, TIMELINE_STUDIO_ORIGIN); } catch (_) {}
+          try { if (replyTo && _data.current) replyTo.postMessage({ type: 'allotimeline-data', timeline: _data.current }, TIMELINE_STUDIO_POST_TARGET); } catch (_) {}
           if (mountedRef.current) setStatus('open');
           return;
         }

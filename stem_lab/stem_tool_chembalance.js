@@ -7627,6 +7627,7 @@
             // Top bar
             elements.push(h('div', { key: 'topbar', className: 'flex flex-wrap items-center gap-2 mb-2' },
               h('button', {
+                type: 'button',
                 onClick: function() { setCategory(null); upd('_everPicked', false); },
                 'aria-label': __alloT('stem.chembalance.return_to_chemistry_hub', 'Return to Chemistry Lab hub'),
                 className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (atHub ? 'bg-lime-700 text-white' : 'transition-colors bg-slate-100 text-lime-700 hover:bg-lime-50 border border-lime-300')
@@ -7653,6 +7654,7 @@
                   ? h('span', { className: 'text-xs text-slate-500 italic' }, __alloT('stem.chembalance.no_matches_try_a_different_keyword', 'No matches. Try a different keyword.'))
                   : searchResults.map(function(s) {
                       return h('button', {
+                        type: 'button',
                         key: s.id,
                         onClick: function() { goSection(s.id); upd('_chemSearch', ''); },
                         className: 'min-h-[40px] transition-colors px-3 py-2 rounded text-xs font-bold bg-white border border-slate-400 text-slate-700 hover:bg-lime-50 hover:border-lime-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-700 focus-visible:ring-offset-2'
@@ -7667,6 +7669,7 @@
                 CHEM_CATEGORIES.map(function(c) {
                   var pal = catStyle(c.color);
                   return h('button', {
+                    type: 'button',
                     key: c.id,
                     onClick: function() { setCategory(c.id); goSection(c.sections[0]); },
                     title: c.desc,
@@ -8207,10 +8210,10 @@
               ),
               // Action buttons
               h('div', { className: 'flex justify-center gap-2 mb-3 flex-wrap' },
-                h('button', { onClick: checkBalance, className: 'px-5 py-2 bg-lime-700 text-white font-bold rounded-lg hover:bg-lime-700 transition-colors shadow-sm text-sm' }, __alloT('stem.chembalance.check', '\u2696\uFE0F Check')),
-                h('button', { 'aria-label': __alloT('stem.chembalance.hints', 'Hints'), onClick: function() { upd('showHints', !showHints); }, className: 'px-3 py-2 rounded-lg font-bold text-xs transition-colors ' + (showHints ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600 hover:bg-blue-50') }, __alloT('stem.chembalance.hints_2', '\uD83D\uDCA1 Hints')),
-                h('button', { 'aria-label': __alloT('stem.chembalance.reset', 'Reset'), onClick: function() { var arr = []; for (var ri = 0; ri < numSlots; ri++) arr.push(1); updMulti({ coefficients: arr, feedback: null }); }, className: 'transition-colors px-3 py-2 bg-slate-100 text-slate-600 rounded-lg font-bold text-xs hover:bg-slate-200' }, __alloT('stem.chembalance.reset_2', '\uD83D\uDD04 Reset')),
-                h('button', { 'aria-label': __alloT('stem.chembalance.random', 'Random'), onClick: function() { var pick = filtered[Math.floor(Math.random() * filtered.length)]; switchPreset(pick.name); addToast('\uD83C\uDFB2 ' + pick.name, 'info'); }, className: 'transition-colors px-3 py-2 bg-purple-100 text-purple-700 rounded-lg font-bold text-xs hover:bg-purple-200 border border-purple-600' }, __alloT('stem.chembalance.random_2', '\uD83C\uDFB2 Random'))
+                h('button', { type: 'button', onClick: checkBalance, className: 'px-5 py-2 bg-lime-700 text-white font-bold rounded-lg hover:bg-lime-700 transition-colors shadow-sm text-sm' }, __alloT('stem.chembalance.check', '\u2696\uFE0F Check')),
+                h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.hints', 'Hints'), onClick: function() { upd('showHints', !showHints); }, className: 'px-3 py-2 rounded-lg font-bold text-xs transition-colors ' + (showHints ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600 hover:bg-blue-50') }, __alloT('stem.chembalance.hints_2', '\uD83D\uDCA1 Hints')),
+                h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.reset', 'Reset'), onClick: function() { var arr = []; for (var ri = 0; ri < numSlots; ri++) arr.push(1); updMulti({ coefficients: arr, feedback: null }); }, className: 'transition-colors px-3 py-2 bg-slate-100 text-slate-600 rounded-lg font-bold text-xs hover:bg-slate-200' }, __alloT('stem.chembalance.reset_2', '\uD83D\uDD04 Reset')),
+                h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.random', 'Random'), onClick: function() { var pick = filtered[Math.floor(Math.random() * filtered.length)]; switchPreset(pick.name); addToast('\uD83C\uDFB2 ' + pick.name, 'info'); }, className: 'transition-colors px-3 py-2 bg-purple-100 text-purple-700 rounded-lg font-bold text-xs hover:bg-purple-200 border border-purple-600' }, __alloT('stem.chembalance.random_2', '\uD83C\uDFB2 Random'))
               ),
               showHints && h('div', { className: 'mt-3 bg-blue-50 rounded-lg p-3 border border-blue-200 text-left' },
                 h('p', { className: 'text-xs font-bold text-blue-700 mb-1' }, '\uD83D\uDCA1 ' + preset.hint),
@@ -8651,7 +8654,7 @@
               REACTION_TYPES.map(function(rt) {
                 var isOpen = d._rxnOpen === rt.id;
                 return h('div', { key: rt.id, className: 'bg-white rounded-xl border ' + (isOpen ? 'border-' + rt.color + '-300 shadow-md' : 'border-slate-200') },
-                  h('button', { onClick: function() { upd('_rxnOpen', isOpen ? null : rt.id); chemSound('click'); }, className: 'w-full flex items-center gap-3 p-3 text-left' },
+                  h('button', { type: 'button', onClick: function() { upd('_rxnOpen', isOpen ? null : rt.id); chemSound('click'); }, className: 'w-full flex items-center gap-3 p-3 text-left' },
                     h('span', { className: 'text-2xl' }, rt.icon),
                     h('div', { className: 'flex-1' },
                       h('p', { className: 'text-sm font-bold text-slate-700' }, rt.label),
@@ -8682,7 +8685,7 @@
                 var classifyQ = (d._classifyQ && typeof d._classifyQ === 'object' && typeof d._classifyQ.eq === 'string') ? d._classifyQ : null;
                 var correctReaction = classifyQ && REACTION_TYPES.find(function(item) { return item.id === classifyQ.type; });
                 if (!classifyQ || !correctReaction) {
-                  return h('button', { 'aria-label': __alloT('stem.chembalance.start', 'Start'), onClick: function() {
+                  return h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.start', 'Start'), onClick: function() {
                     var all = [];
                     REACTION_TYPES.forEach(function(rt) { rt.examples.forEach(function(ex) { all.push({ eq: ex.eq, type: rt.id, label: rt.label }); }); });
                     var pick = all[Math.floor(Math.random() * all.length)];
@@ -9536,7 +9539,7 @@
               h('p', { className: 'text-4xl mb-3' }, '\u2694\uFE0F'),
               h('p', { className: 'text-lg font-bold text-red-700 mb-1' }, __alloT('stem.chembalance.element_battle', 'Element Battle')),
               h('p', { className: 'text-xs text-slate-600 mb-4' }, __alloT('stem.chembalance.answer_correctly_to_deal_damage_wrong_', 'Answer correctly to deal damage. Wrong answers destabilize your compound!')),
-              h('button', { 'aria-label': __alloT('stem.chembalance.start_battle', 'Start Battle'), onClick: function() { chemSound('click'); updMulti({ _battleActive: true, _battleRound: 0, _battleHP: 100, _battleEnemyHP: 100, _battleFeedback: null, _battleScore: 0, _battleResult: null }); }, className: 'px-6 py-2 text-sm font-bold text-white bg-gradient-to-r from-red-600 to-orange-700 rounded-lg hover:from-red-600 hover:to-orange-700 shadow-lg' }, __alloT('stem.chembalance.start_battle_2', '\u2694\uFE0F Start Battle'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.start_battle', 'Start Battle'), onClick: function() { chemSound('click'); updMulti({ _battleActive: true, _battleRound: 0, _battleHP: 100, _battleEnemyHP: 100, _battleFeedback: null, _battleScore: 0, _battleResult: null }); }, className: 'px-6 py-2 text-sm font-bold text-white bg-gradient-to-r from-red-600 to-orange-700 rounded-lg hover:from-red-600 hover:to-orange-700 shadow-lg' }, __alloT('stem.chembalance.start_battle_2', '\u2694\uFE0F Start Battle'))
             ),
             battleActive && battleRound < BATTLE_QS.length && h('div', null,
               h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3' },
@@ -9633,7 +9636,7 @@
             ),
             battleActive && battleRound >= BATTLE_QS.length && !battleResult && h('div', { className: 'text-center bg-amber-50 rounded-xl border border-amber-200 p-6' },
               h('p', { className: 'text-lg font-bold text-amber-700' }, 'Battle Over! Score: ' + battleScore + '/' + BATTLE_QS.length),
-              h('button', { 'aria-label': __alloT('stem.chembalance.try_again', 'Try Again'), onClick: function() { chemSound('click'); updMulti({ _battleActive: true, _battleRound: 0, _battleHP: 100, _battleEnemyHP: 100, _battleFeedback: null, _battleScore: 0, _battleResult: null }); }, className: 'mt-2 px-6 py-2 text-sm font-bold text-white bg-amber-700 rounded-lg' }, __alloT('stem.chembalance.try_again_2', '\u2694\uFE0F Try Again'))
+              h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.try_again', 'Try Again'), onClick: function() { chemSound('click'); updMulti({ _battleActive: true, _battleRound: 0, _battleHP: 100, _battleEnemyHP: 100, _battleFeedback: null, _battleScore: 0, _battleResult: null }); }, className: 'mt-2 px-6 py-2 text-sm font-bold text-white bg-amber-700 rounded-lg' }, __alloT('stem.chembalance.try_again_2', '\u2694\uFE0F Try Again'))
             )
           ),
 
@@ -9647,7 +9650,7 @@
                 var isOpen = learnTopic === idx;
                 var content = topic[band] || topic.g35;
                 return h('div', { key: idx, className: 'bg-white rounded-xl border ' + (isOpen ? 'border-lime-300 shadow-md' : 'border-slate-200') },
-                  h('button', { onClick: function() { upd('_learnTopic', isOpen ? -1 : idx); }, className: 'w-full flex items-center gap-2 p-3 text-left' },
+                  h('button', { type: 'button', onClick: function() { upd('_learnTopic', isOpen ? -1 : idx); }, className: 'w-full flex items-center gap-2 p-3 text-left' },
                     h('span', { className: 'text-xl' }, topic.icon),
                     h('span', { className: 'text-sm font-bold text-slate-700 flex-1' }, topic.title),
                     h('span', { className: 'text-xs text-slate-600' }, isOpen ? '\u25B2' : '\u25BC')
@@ -9657,9 +9660,9 @@
                       h('p', { className: 'text-xs font-bold text-lime-900 uppercase tracking-wider mb-1' }, band.toUpperCase() + ' Level'),
                       h('p', { className: 'text-xs text-slate-700 leading-relaxed' }, content)
                     ),
-                    idx === 0 && h('button', { onClick: function() { upd('subtool', 'reactions'); }, className: 'transition-colors mt-2 px-3 py-1 text-[0.6875rem] font-bold text-lime-800 bg-lime-50 border border-lime-800 rounded-lg hover:bg-lime-100' }, __alloT('stem.chembalance.explore_reaction_types', '\u2192 Explore Reaction Types')),
-                    idx === 2 && h('button', { onClick: function() { upd('subtool', 'molecular'); }, className: 'transition-colors mt-2 px-3 py-1 text-[0.6875rem] font-bold text-indigo-600 bg-indigo-50 border border-indigo-600 rounded-lg hover:bg-indigo-100' }, __alloT('stem.chembalance.view_molecular_models', '\u2192 View Molecular Models')),
-                    idx === 3 && h('button', { onClick: function() { upd('subtool', 'stoich'); }, className: 'transition-colors mt-2 px-3 py-1 text-[0.6875rem] font-bold text-teal-800 bg-teal-50 border border-teal-600 rounded-lg hover:bg-teal-100' }, __alloT('stem.chembalance.try_stoichiometry_calculator', '\u2192 Try Stoichiometry Calculator')),
+                    idx === 0 && h('button', { type: 'button', onClick: function() { upd('subtool', 'reactions'); }, className: 'transition-colors mt-2 px-3 py-1 text-[0.6875rem] font-bold text-lime-800 bg-lime-50 border border-lime-800 rounded-lg hover:bg-lime-100' }, __alloT('stem.chembalance.explore_reaction_types', '\u2192 Explore Reaction Types')),
+                    idx === 2 && h('button', { type: 'button', onClick: function() { upd('subtool', 'molecular'); }, className: 'transition-colors mt-2 px-3 py-1 text-[0.6875rem] font-bold text-indigo-600 bg-indigo-50 border border-indigo-600 rounded-lg hover:bg-indigo-100' }, __alloT('stem.chembalance.view_molecular_models', '\u2192 View Molecular Models')),
+                    idx === 3 && h('button', { type: 'button', onClick: function() { upd('subtool', 'stoich'); }, className: 'transition-colors mt-2 px-3 py-1 text-[0.6875rem] font-bold text-teal-800 bg-teal-50 border border-teal-600 rounded-lg hover:bg-teal-100' }, __alloT('stem.chembalance.try_stoichiometry_calculator', '\u2192 Try Stoichiometry Calculator')),
                     callTTS && h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.read_aloud', 'Read Aloud'), onClick: function() { speakChemAloud(content); }, className: 'transition-colors mt-2 ml-2 px-3 py-1 text-[0.6875rem] font-bold text-slate-600 bg-slate-50 border border-slate-400 rounded-lg hover:bg-slate-100' }, __alloT('stem.chembalance.read_aloud_2', '\uD83D\uDD0A Read Aloud'))
                   )
                 );

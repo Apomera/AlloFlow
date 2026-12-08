@@ -22,11 +22,12 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
   const mathInstrumented = attachMathMlAf
     ? Core.instrumentMathMlForChromiumPdf(prepared.html)
     : { html: prepared.html, fragments: [] };
-  const pdfuaPart = (o.pdfuaId === null || o.pdfuaId === 'none' || o.pdfuaId === false)
+  const rawPdfUa = o.pdfuaId !== undefined ? o.pdfuaId : o.pdfuaPart;
+  const pdfuaPart = (rawPdfUa === null || rawPdfUa === 'none' || rawPdfUa === false)
     ? null
-    : (o.pdfuaId === 2 || o.pdfuaId === '2' || o.pdfuaId === 'ua2'
+    : (rawPdfUa === 2 || rawPdfUa === '2' || rawPdfUa === 'ua2'
       ? 2
-      : (o.pdfuaId === 'auto' ? 'auto' : 1));
+      : (rawPdfUa === 'auto' ? 'auto' : 1));
   const timeout = Number.isFinite(Number(o.timeoutMs)) ? Math.max(5000, Number(o.timeoutMs)) : 30000;
 
   let context;

@@ -1,13 +1,6 @@
-// The computer-voice page (packets-voice.html): gives a word a recording made by Kokoro, an AI voice that runs
-// in this tab, for words that have none. It is the one Packets page that uses AI, and only after the teacher asks.
-//
-// It builds nothing of its own:
-//   - the voice is started and its sound is taken by packets_voice_engine.js (shared with Make a read-along),
-//     which runs the app's own loader the way the app starts it. Only the voice itself (about 88 MB) is
-//     downloaded from Hugging Face, by that loader;
-//   - a recording is kept by packets_my_words.js as the word's clip, source 'computer-voice': the makers and the
-//     presenter already read My words, so nothing else changes.
-// Nothing is loaded or downloaded until "Get the voice" is pressed. A teacher's own recording is never replaced.
+// Computer-voice page (packets-voice.html): makes AI voice clips via Kokoro in-tab when asked.
+// Uses packets_voice_engine.js (downloads ~88 MB voice only on "Get the voice") and packets_my_words.js.
+// A teacher's own recording is never replaced.
 (function () {
   'use strict';
   var doc = document, win = window;
@@ -20,22 +13,14 @@
   function rowOf(word) { try { return wordlist ? wordlist.get(word) : null; } catch (_) { return null; } }
   function builtIn(word) { var row = rowOf(word); return !!(row && (row.kokoro || row.shards)); }
   function notUsed(word) { var row = rowOf(word); return !!(row && row.blocked); }
-  var state = { words: [], entries: Object.create(null), ready: false, getting: false, making: false, sampling: false, stop: null, makeRun: 0, refreshRun: 0, storage: true, playing: null };
+  var state = { words: [], entries: Object.create(null), ready: false, getting: false, making: false, sampling: false, stop: null, sampleStop: null, makeRun: 0, refreshRun: 0, storage: true, playing: null };
   function makeController() {
     if (typeof win.AbortController === 'function') return new win.AbortController();
-    var ctrl = { signal: { aborted: false }, abort: function () { ctrl.signal.aborted = true; } };
-    return ctrl;
+    var c = { signal: { aborted: false }, abort: function () { c.signal.aborted = true; } };
+    return c;
   }
-  function abortError() {
-    var err = new Error('Stopped');
-    err.name = 'AbortError';
-    return err;
-  }
-  function cancelMake() {
-    state.makeRun += 1;
-    if (state.stop) { try { state.stop.abort(); } catch (_) {} state.stop = null; }
-    state.making = false;
-  }
+  function abortError() { var e = new Error('Stopped'); e.name = 'AbortError'; return e; }
+  function cancelMake() { state.makeRun += 1; if (state.stop) { try { state.stop.abort(); } catch (_) {} state.stop = null; } state.making = false; syncVoiceBusy(); }
 
   function el(tag, cls, text) { var node = doc.createElement(tag); if (cls) node.className = cls; if (text != null) node.textContent = text; return node; }
   function setText(id, text) { var node = $(id); if (node && node.textContent !== text) node.textContent = text; }
@@ -151,7 +136,7 @@
     try { if (state.playing) state.playing.pause(); } catch (_) {}
     var audio = new win.Audio(clip.dataUri);
     state.playing = audio;
-    audio.play().catch(function () { setText('rows-said', 'This browser could not play the recording of ' + word + '.'); });
+    Promise.resolve().then(function () { return audio.play(); }).catch(function () { setText('rows-said', 'This browser could not play the recording of ' + word + '.'); });
   }
 
   function removeClip(word) {
@@ -163,24 +148,40 @@
       .then(function () { var again = doc.querySelector('[data-make="' + word + '"]'); if (again) again.focus(); });
   }
 
+  function syncVoiceBusy() { if (doc.body) { if (state.making || state.sampling) doc.body.setAttribute('data-voice-busy', '1'); else doc.body.removeAttribute('data-voice-busy'); } }
+  function cancelSample() { if (state.sampleStop) { try { state.sampleStop.abort(); } catch (_) {} state.sampleStop = null; } state.sampling = false; syncVoiceBusy(); }
+
   function hearSample() {
     if (!state.ready || state.making || state.sampling || !engine || doc.body.getAttribute('data-making-meanings') === '1') return;
     var voice = ($('f-voice') && $('f-voice').value) || 'af_heart';
+    var stop = makeController();
     state.sampling = true;
+    state.sampleStop = stop;
+    syncVoiceBusy();
     setText('sample-said', 'Making a short sample...');
     draw();
-    engine.speak('The quick fox jumped over the brown log.', voice, {}).then(function (wav) {
+    Promise.resolve().then(function () {
+      return engine.speak('The quick fox jumped over the brown log.', voice, { signal: stop.signal });
+    }).then(function (wav) {
+      if (state.sampleStop === stop) state.sampleStop = null;
       state.sampling = false;
+      syncVoiceBusy();
       draw();
+      if (stop.signal.aborted) { setText('sample-said', 'Stopped.'); return; }
       var uri = engine.toDataUri(wav, 'audio/wav');
       try { if (state.playing) state.playing.pause(); } catch (_) {}
       var audio = new win.Audio(uri);
       state.playing = audio;
       setText('sample-said', 'Playing sample.');
-      audio.play().catch(function () { setText('sample-said', 'This browser could not play the sample.'); });
-    }, function () {
+      return Promise.resolve().then(function () { return audio.play(); }).catch(function () {
+        setText('sample-said', 'This browser could not play the sample.');
+      });
+    }).catch(function (err) {
+      if (state.sampleStop === stop) state.sampleStop = null;
       state.sampling = false;
+      syncVoiceBusy();
       draw();
+      if (stop.signal.aborted || (err && err.name === 'AbortError')) { setText('sample-said', 'Stopped.'); return; }
       setText('sample-said', 'The voice could not make a sample just now.');
     });
   }
@@ -265,6 +266,7 @@
     var stop = makeController();
     state.making = true;
     state.stop = stop;
+    syncVoiceBusy();
     setText('make-problem', '');
     setText('rows-said', '');
     draw();
@@ -286,6 +288,7 @@
       if (run !== state.makeRun) return;
       state.making = false;
       if (state.stop === stop) state.stop = null;
+      syncVoiceBusy();
       return Promise.resolve().then(redraw).catch(function () {}).then(function () {
         if (run !== state.makeRun) return;
         setText('make-said', (stopped ? 'Stopped. ' : '') + count(done, 'recording') + ' made and kept in My words on this device.' + (done ? ' Press Play to hear each one.' : ''));
@@ -316,10 +319,25 @@
     $('stop').addEventListener('click', function () { if (state.stop) state.stop.abort(); });
     doc.addEventListener('keydown', function (ev) {
       if (ev.isComposing || ev.keyCode === 229) return;
-      if (ev.key === 'Escape' && state.making && state.stop) {
-        ev.preventDefault();
-        state.stop.abort();
+      if (ev.key === 'Escape') {
+        if (state.making && state.stop) {
+          ev.preventDefault();
+          state.stop.abort();
+        } else if (state.sampling && state.sampleStop) {
+          ev.preventDefault();
+          cancelSample();
+          draw();
+          setText('sample-said', 'Stopped.');
+        } else if (state.playing && !state.playing.paused) {
+          try { state.playing.pause(); } catch (_) {}
+        }
       }
+    });
+    win.addEventListener('pagehide', function () {
+      cancelMake();
+      cancelSample();
+      try { if (state.playing) state.playing.pause(); } catch (_) {}
+      state.playing = null;
     });
     var ready = myWords && typeof myWords.available === 'function' ? myWords.available() : Promise.resolve(false);
     ready.then(function (ok) { state.storage = !!ok; }, function () { state.storage = false; }).then(function () {

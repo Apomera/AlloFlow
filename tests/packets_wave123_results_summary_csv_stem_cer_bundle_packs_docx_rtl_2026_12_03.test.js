@@ -191,7 +191,9 @@ describe('Wave 123: Results summary CSV filter parity, STEM CER HTML + bundle pa
     d.getElementById('download-bundle').click();
     expect(await until(() => downloads.length > beforePrac)).toBe(true);
     const pracZip = listZipEntries(new Uint8Array(await downloads[downloads.length - 1].arrayBuffer()));
+    // 2026-12-07: every Classroom Bundle now opens with 00-README.txt (buildBundleReadme, added 2026-12-06).
     expect(Object.keys(pracZip).sort()).toEqual([
+      '00-README.txt',
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',

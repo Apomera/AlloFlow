@@ -26,16 +26,24 @@
       return window._alloGlobalMute === true;
     } catch (_) { return false; }
   }
-  // Usable AI? True for a blocked host fn too if checked by typeof alone (2026-11-03 AI-off sweep).
+  // Usable AI? True for a blocked host fn too if checked by typeof alone (2026-11-03 AI-off sweep; Wave 82B fail-closed standardization).
   var _selAiUsable = function (kind, fn) {
-    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
-    if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) return false;
-    if (typeof window.__alloAiUsable === 'function') {
-      try { return !!window.__alloAiUsable(kind, fn); } catch (_) { return false; }
+    try {
+      if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+      if (typeof window !== 'undefined') {
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+        var qr = window.__alloQrStudentMode;
+        if (qr === true || (qr && typeof qr === 'object' && (qr.active === true || qr.aiDisabled === true || qr.aiPolicy === 'off' || qr.allowAi === false || qr.aiEnabled === false))) return false;
+        var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+        if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false;
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind || 'text')))) return false;
+        if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable(kind || 'text', fn)) return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
     }
-    var qr = window.__alloQrStudentMode;
-    if (qr && (qr === true || qr.aiDisabled === true || qr.aiPolicy === 'off')) return false;
-    return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true;
   };
   // Device-voice fallback whenever cloud TTS returns no playable audio (offline, keyless, QR-blocked, or student AI off).
   var _selStudentDeviceVoice = function (text, rate) {
@@ -775,6 +783,68 @@
         var cfg = __alloSelShimRegistry[id];
         if (cfg && !_selHasOwn.call(window.SelHub._registry, id)) { try { window.SelHub.registerTool(id, cfg); } catch (e) {} }
       });
+    }
+    window.SelHub.isAiUsable = _selAiUsable;
+    function _selStudentStorage() {
+      try {
+        if (typeof window !== 'undefined' && (
+          (typeof window.__alloShouldSuppressLearnerDeviceStorage === 'function' && window.__alloShouldSuppressLearnerDeviceStorage()) ||
+          Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloStudentMode === true ||
+          window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true ||
+          (window.__alloDeviceVault && typeof window.__alloDeviceVault.isSharedDevice === 'function' && window.__alloDeviceVault.isSharedDevice())
+        )) {
+          return window.sessionStorage;
+        }
+        return window.localStorage;
+      } catch (_) { return null; }
+    }
+    window.SelHub.studentStorage = _selStudentStorage;
+    function _selIsCanvasHost() {
+      try {
+        if (typeof window === 'undefined') return false;
+        if (window._isCanvasEnv) return true;
+        var h = String((window.location && window.location.hostname) || '').toLowerCase();
+        return /(^|\.)usercontent\.goog$/.test(h) || /\.googleusercontent\.com$/.test(h);
+      } catch (_) { return false; }
+    }
+    if (typeof window.SelHub.speakFallback !== 'function') {
+      window.SelHub.speakFallback = function (text, opts) {
+        opts = opts || {};
+        try {
+          if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return false;
+          if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return false;
+        } catch (_) {}
+        return _selStudentDeviceVoice(text, opts.rate);
+      };
+    }
+    if (typeof window.SelHub.printCurrentPage !== 'function') {
+      window.SelHub.printCurrentPage = function (fallbackTitle) {
+        if (!_selIsCanvasHost()) {
+          try {
+            if (typeof window.print === 'function') { window.print(); return true; }
+          } catch (_) {}
+        }
+        if (typeof window.SelHub.printDoc === 'function') {
+          try {
+            window.SelHub.printDoc({ title: fallbackTitle || 'SEL Hub Reflection', sections: [{ heading: fallbackTitle || 'Summary', paragraphs: ['(printed from SEL Hub)'] }] });
+            return true;
+          } catch (_) {}
+        }
+        try {
+          var title = String(fallbackTitle || 'SEL Hub Reflection').slice(0, 120);
+          var root = (typeof document !== 'undefined' && (document.querySelector('[data-sel-tool]') || document.body)) || null;
+          var bodyText = root ? String(root.innerText || root.textContent || '').trim() : '';
+          var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+          var blob = new Blob(['<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';"><title>' + esc(title) + '</title></head><body><h1>' + esc(title) + '</h1><pre style="white-space:pre-wrap;font-family:system-ui,sans-serif">' + esc(bodyText) + '</pre></body></html>'], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'sel-hub-reflection.html';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
+          return true;
+        } catch (_) {}
+        return false;
+      };
     }
 
     // ── SelToolDataManager ──
@@ -2375,7 +2445,7 @@
             var aiOff = !aiOn || !canEdit || !!d.tsBusy || !String(draft.idea || '').trim();
             return h('div', Object.assign(da('editor', 'true'), { style: { padding: 16, maxWidth: 820, margin: '0 auto' } }),
               h('div', { style: { textAlign: 'center', marginBottom: 12 } },
-                h('button', { onClick: closeEditor, style: Object.assign({}, btn, { minHeight: 32, padding: '4px 12px', fontSize: 11, color: fg('#94a3b8') }) }, '← ' + tx('sel.conflicttheater.teacher.cancel', 'Cancel')),
+                h('button', { type: 'button', onClick: closeEditor, style: Object.assign({}, btn, { minHeight: 32, padding: '4px 12px', fontSize: 11, color: fg('#94a3b8') }) }, '← ' + tx('sel.conflicttheater.teacher.cancel', 'Cancel')),
                 h('h2', { id: idBase + '-teacher-edit-heading', style: { fontSize: 20, fontWeight: 800, color: fg('#f1f5f9'), margin: '10px 0 4px' } }, '🧑‍🏫 ' + (copy.editor_title || tx('sel.teacherScenes.editor_title', 'Write a practice scene')))
               ),
               h('div', { style: card },
@@ -2873,7 +2943,7 @@
       })());
 
       // ── CHANGE 2: Unsaved-changes indicator state ──
-      // True when any tool/snapshot/xp/usage state has changed since the last
+      // True when any tool/snapshot/artifact/xp state has changed since the last
       // export. Cleared on alloflow-sel-exported event. Suppressed for the
       // first render so a fresh hub-open doesn't immediately flag dirty.
       var _isDirty = React.useState(false);
@@ -3097,14 +3167,17 @@
       var _selToolUsage = React.useState(_selInitial.toolUsage || {});
       var selToolUsage = _selToolUsage[0]; var setSelToolUsage = _selToolUsage[1];
 
-      // Mark dirty when any persisted tool state changes (after first render).
+      // Mark dirty when the learner's work changes (after first render).
+      // selToolUsage is left out on purpose: it only counts tool opens, so it
+      // made "Unsaved changes" appear the moment a tool was opened. It is still
+      // kept: trackToolOpen writes localStorage, the next effect fills the save slot.
       React.useEffect(function() {
         if (_firstRenderRef.current) {
           _firstRenderRef.current = false;
           return;
         }
         setIsDirty(true);
-      }, [selToolData, selSnapshots, studentArtifacts, selXp, selToolUsage]);
+      }, [selToolData, selSnapshots, studentArtifacts, selXp]);
 
       // Mirror state changes to the window slot so the host save flow can
       // serialize it into the project JSON. The _ts stamp lets the host
@@ -5011,6 +5084,7 @@
       },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: isCompact ? 8 : 12, minWidth: 0 } },
           selHubTool && h('button', {
+            type: 'button',
             onClick: function() { var fromTool = selHubTool; setSelHubTool(null); announceToSR(__alloT('sel.hub.ui.returned_to_grid', 'Returned to tool grid')); alloFocusToolCard(fromTool); },
             'data-sel-focus': 'back-header',
             'aria-label': __alloT('sel.hub.ui.back_to_tools', 'Back to tools'),
@@ -5027,6 +5101,7 @@
           // CHANGE 2: Unsaved-changes badge \u2014 dot only when dirty
           isDirty && h('div', { style: { position: 'relative' } },
             h('button', {
+              type: 'button',
               onClick: function() { setShowDirtyTooltip(function(v) { return !v; }); },
               'aria-label': __alloT('sel.hub.ui.unsaved_aria', 'You have unsaved changes'),
               title: __alloT('sel.hub.ui.unsaved_title', 'Unsaved changes'),
@@ -5041,6 +5116,7 @@
             },
               h('div', { style: { marginBottom: 8 } }, __alloT('sel.hub.ui.unsaved_hint', 'You have unsaved changes — tap Export now to save them')),
               h('button', {
+                type: 'button',
                 onClick: function() {
                   setShowDirtyTooltip(false);
                   requestProjectSave();
@@ -5051,6 +5127,7 @@
           ),
           // CHANGE 3: For-Educators link
           h('button', {
+            type: 'button',
             onClick: function() { alloSaveFocus(); setShowForEducators(true); announceToSR(__alloT('sel.hub.ui.educators_opened', 'For Educators guide opened')); },
             'data-sel-focus': 'educators',
             'aria-label': __alloT('sel.hub.ui.educators_aria', 'For Educators: how to use this Hub responsibly'),
@@ -5059,6 +5136,7 @@
           }, '\uD83C\uDF93 ', h('span', { style: { display: isCompact ? 'none' : 'inline' } }, __alloT('sel.hub.ui.for_educators', 'For Educators'))),
           // Theme toggle button
           h('button', {
+            type: 'button',
             onClick: function() { if (typeof window.AlloToggleTheme === 'function') { window.AlloToggleTheme(); setTimeout(function() { setSelToolData(function(p) { return Object.assign({}, p); }); }, 50); } },
             'data-sel-focus': 'theme',
             'aria-label': (isContrast ? __alloT('sel.hub.ui.theme_contrast_short', 'Hi-Con') : isDark ? __alloT('sel.hub.ui.theme_dark_short', 'Dark') : __alloT('sel.hub.ui.theme_light_short', 'Light')) + ' — ' + __alloT('sel.hub.ui.theme_aria', 'Toggle theme (light / dark / high contrast)'),
@@ -5073,6 +5151,7 @@
           }, '\u2728 ' + selXp + ' XP'),
           // Close button
           h('button', {
+            type: 'button',
             onClick: function() { setShowSelHub(false); },
             'data-sel-focus': 'close',
             'aria-label': __alloT('sel.hub.ui.close_hub', 'Close SEL Hub'),
@@ -5099,6 +5178,7 @@
           ),
           h('div', { style: { display: 'flex', justifyContent: 'center' } },
             h('button', {
+              type: 'button',
               'data-primary-action': 'true',
               onClick: function() {
                 setShowEphemeralExplainer(false);
@@ -5218,11 +5298,13 @@
           h('p', { id: 'sel-clear-data-confirm-description', style: { margin: '0 0 18px', color: _t.textMuted, fontSize: 13, lineHeight: 1.6 } }, 'This deletes journal entries, reflections, your safety plan, streak, stations, and progress from this device. This cannot be undone.'),
           h('div', { style: { display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10 } },
             h('button', {
+              type: 'button',
               'data-primary-action': 'true',
               onClick: closeClearSelConfirm,
               style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.bgSoft, color: _t.text, fontSize: 13, fontWeight: 700, cursor: 'pointer' }
             }, 'Cancel'),
             h('button', {
+              type: 'button',
               onClick: clearAllSelData,
               style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid ' + _t.dangerText, background: isContrast ? '#000000' : 'rgba(220,38,38,0.12)', color: _t.dangerText, fontSize: 13, fontWeight: 800, cursor: 'pointer' }
             }, 'Permanently delete all SEL data')
@@ -5271,6 +5353,7 @@
               h('p', { style: { margin: '0 0 10px', fontSize: 12, color: _t.textMuted, lineHeight: 1.5 } },
                 'SEL work (journal entries, reflections, safety plan, streak, stations, and progress) is stored on this device and can be included when a project file is saved. This permanently deletes all of it from this device.'),
               h('button', {
+                type: 'button',
                 id: 'sel-clear-all-data-button',
                 onClick: function() { setShowClearSelConfirm(true); },
                 'aria-label': 'Clear all my SEL data from this device',
@@ -6190,6 +6273,7 @@
               _startHereCards.filter(function (card) { return card.key !== 'continue' || card.tool; }).map(function(card) {
                 var disabled = card.disabled || (!card.browse && !card.tool);
                 return h('button', {
+                  type: 'button',
                   key: card.key,
                   disabled: disabled,
                   onClick: function() {
@@ -6262,6 +6346,7 @@
                 var canOpen = !!item.toolId && _selToolIsOpenable(item.toolId);
                 var when = _selRelativeTime(item.ts);
                 return h('button', {
+                  type: 'button',
                   key: item.key,
                   disabled: !canOpen,
                   onClick: function() {
@@ -6389,6 +6474,7 @@
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
               h('span', { style: { fontSize: 13, fontWeight: 800, color: _t.textMuted } }, __alloT('sel.hub.ui.i_need', 'I need...')),
               _searchLower && h('button', {
+                type: 'button',
                 onClick: function() { setSelToolSearch(''); setSelCategoryFilter(null); announceToSR(__alloT('sel.hub.ui.cleared_search', 'Cleared SEL search')); },
                 'aria-label': __alloT('sel.hub.ui.clear_search_aria', 'Clear SEL search'),
                 style: { border: 'none', background: 'transparent', color: _t.textMuted, fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: '4px 2px' }
@@ -6398,6 +6484,7 @@
               _selNeedChips.map(function(chip) {
                 var activeNeed = _searchLower === chip.query;
                 return h('button', {
+                  type: 'button',
                   key: chip.key,
                   onClick: function() {
                     setActivePathway(null);
@@ -6455,6 +6542,7 @@
             h('summary', { 'data-sel-fold-summary': 'sub', style: _selFoldSummaryStyle(false, true) }, __alloT('sel.hub.ui.browse_by_area', 'Browse by skill area') + (selCategoryFilter ? ': ' + (_selCategories().find(function(cat) { return cat.id === selCategoryFilter; }) || {}).label : '')),
           h('div', { role: 'group', 'aria-label': __alloT('sel.hub.ui.filter_by_category', 'Filter SEL tools by category'), style: { display: 'flex', flexWrap: isCompact ? 'nowrap' : 'wrap', gap: 6, marginBottom: 16, overflowX: isCompact ? 'auto' : 'visible', paddingBottom: isCompact ? 4 : 0, WebkitOverflowScrolling: 'touch' } },
             h('button', {
+              type: 'button',
               onClick: function() { setSelCategoryFilter(null); announceToSR(__alloT('sel.hub.ui.showing_all_categories', 'Showing all categories')); },
               'aria-label': _selFill(__alloT('sel.hub.ui.show_all_categories_aria', 'Show all categories ({count} tools)'), { count: _selTotalCount }),
               'aria-pressed': selCategoryFilter === null ? 'true' : 'false',
@@ -6463,6 +6551,7 @@
             _selCategories().map(function(cat) {
               var isActive = selCategoryFilter === cat.id;
               return h('button', {
+                type: 'button',
                 key: cat.id,
                 onClick: function() { setSelCategoryFilter(isActive ? null : cat.id); announceToSR(isActive ? __alloT('sel.hub.ui.showing_all_categories', 'Showing all categories') : _selFill(__alloT('sel.hub.ui.filtered_to', 'Filtered to {name}'), { name: cat.label })); },
                 'aria-label': _selFill(__alloT('sel.hub.ui.filter_chip_aria', 'Filter: {name} ({count} tools)'), { name: cat.label, count: (_selCategoryCounts[cat.id] || 0) }),
@@ -6488,6 +6577,7 @@
               SEL_PATHWAYS.map(function(pwRaw) {
                 var pw = _selLocFields('sel.hub.pathway.' + pwRaw.id, pwRaw, ['name', 'desc']);
                 return h('button', {
+                  type: 'button',
                   key: pw.id,
                   onClick: function() {
                     setActivePathway(pwRaw);
@@ -6636,6 +6726,7 @@
                     h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 } },
                       h('div', { style: { fontSize: 12, fontWeight: 700, color: _t.text, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, '📌 ' + st.name),
                       selTeacherView && h('button', {
+                        type: 'button',
                         onClick: function () {
                           if (!removedStations.length) stationRemovalOrder.current = savedStations.map(function (item) { return item.id; });
                           setRemovedStations(function (prev) { return prev.concat([{ station: st, index: stationRemovalOrder.current.indexOf(st.id), order: stationRemovalOrder.current.slice() }]); });
@@ -6652,6 +6743,7 @@
                     h('div', { style: { fontSize: 13, color: _t.textMuted } }, _selFill(__alloT('sel.hub.ui.station_tools_count', '{count} tools'), { count: (st.tools || []).length }) + ((st.quests || []).length > 0 ? ' • ' + _selFill(__alloT('sel.hub.ui.station_quests_count', '{count} quests'), { count: st.quests.length }) : '')),
                     selTeacherView && st.teacherNote && h('div', { style: { fontSize: 13, color: _t.textMuted, lineHeight: 1.4, padding: '6px 8px', borderRadius: 8, background: _t.bgSoft, border: '1px solid ' + _t.border } }, st.teacherNote),
                     h('button', {
+                      type: 'button',
                       onClick: function () {
                         setActiveStationId(st.id);
                         setActivePathway(null); setPathwayProgress({});
@@ -6681,6 +6773,7 @@
               ),
               // Open builder button
               selTeacherView && !builderOpen && !recoverableDraft && h('button', {
+                type: 'button',
                 onClick: function () { alloSaveFocus(); setBuilderOpen(true); announceToSR(__alloT('sel.hub.ui.builder_opened', 'Station builder opened')); alloFocusStationNameInput(); },
                 'aria-label': __alloT('sel.hub.ui.build_station_aria', 'Build a new custom SEL Station'),
                 style: { padding: '8px 14px', borderRadius: 10, border: '1px dashed ' + _t.pinkAccent, background: isContrast ? '#000000' : 'rgba(236, 72, 153, 0.05)', color: _t.accentSoftText, fontSize: 12, fontWeight: 700, cursor: 'pointer', alignSelf: 'flex-start' }
@@ -6764,6 +6857,7 @@
                   h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 } },
                     h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 800, color: _t.accentSoftText } }, '🧑‍🏫 Station Builder'),
                     h('button', {
+                      type: 'button',
                       onClick: function () { discardBuilderDraft(); alloRestoreOrFocusSelHubStart(); },
                       'aria-label': 'Cancel station builder',
                       style: Object.assign({}, builderActionStyle, { color: _t.textMuted })
@@ -6876,6 +6970,7 @@
                     builderQuests.length === 0 && h('div', { style: { display: 'grid', gridTemplateColumns: isCompact ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: 6, marginBottom: 6 } },
                       QUEST_PRESETS.map(function (preset) {
                         return h('button', {
+                          type: 'button',
                           key: preset.name,
                           onClick: function () {
                             var picked = Object.keys(builderTools).filter(function (k) { return builderTools[k]; });
@@ -6931,6 +7026,7 @@
                         );
                       }),
                       h('button', {
+                        type: 'button',
                         onClick: function () { removeBuilderSteps(builderQuests.map(function (q) { return q.qid; })); },
                         'aria-label': 'Clear all quests',
                         style: { minHeight: 44, fontSize: 13, color: _t.textMuted, background: 'none', border: 'none', cursor: 'pointer', alignSelf: 'flex-start', textDecoration: 'underline' }
@@ -7007,6 +7103,7 @@
               var _cardShowGuidance = !!guidance.mode && (selTeacherView || !!_SEL_STUDENT_SAFETY_GUIDANCE[tool.id]);
 
               return h('button', {
+                type: 'button',
                 key: tool.id,
                 'data-sel-tool-card-id': tool.id,
                 onClick: function() {
@@ -7347,7 +7444,7 @@
             h('p', { style: { fontSize: 32, marginBottom: 12 } }, '\u26A0\uFE0F'),
             h('p', { style: { fontWeight: 700, marginBottom: 8 } }, _selFill(__alloT('sel.hub.ui.error_loading', 'Error loading {name}'), { name: __alloT('sel.hub.tool.' + selHubTool + '.label', selHubTool) })),
             h('p', { style: { fontSize: 12, color: _t.textMuted, marginBottom: 16 } }, e.message || __alloT('sel.hub.ui.unknown_error', 'Unknown error')),
-            h('button', { 'data-sel-focus': 'back-error', 'aria-label': __alloT('sel.hub.ui.back_to_tools_error', 'Back to Tools'),
+            h('button', { type: 'button', 'data-sel-focus': 'back-error', 'aria-label': __alloT('sel.hub.ui.back_to_tools_error', 'Back to Tools'),
               onClick: function() { var fromTool = selHubTool; setSelHubTool(null); alloFocusToolCard(fromTool); },
               style: { padding: '8px 20px', borderRadius: 8, background: _t.accent, color: _t.accentText, fontWeight: 700, border: 'none', cursor: 'pointer' }
             }, '\u2190 ' + __alloT('sel.hub.ui.back_to_tools_error', 'Back to Tools'))
@@ -7375,6 +7472,7 @@
             style: { marginTop: 16, marginRight: 8, padding: '8px 20px', borderRadius: 8, background: _t.btnBg, color: _t.btnText, fontWeight: 600, border: _t.btnBorder, cursor: 'pointer' }
           }, __alloT('sel.hub.ui.try_again', 'Try again')) : null,
           h('button', {
+            type: 'button',
             onClick: function() { var fromTool = selHubTool; setSelHubTool(null); alloFocusToolCard(fromTool); },
             style: { marginTop: 16, padding: '8px 20px', borderRadius: 8, background: _t.btnBg, color: _t.btnText, fontWeight: 600, border: _t.btnBorder, cursor: 'pointer' }
           }, '\u2190 ' + __alloT('sel.hub.ui.back_to_tools_error', 'Back to Tools'))

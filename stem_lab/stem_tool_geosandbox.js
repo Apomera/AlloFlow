@@ -4413,7 +4413,7 @@ window.StemLab = window.StemLab || {
         function receive(event){var session=companionSession.current,data=event.data;if(!session||event.source!==session.source||event.origin!==session.origin||!data||data.type!=='alloflow:geometry:apply'||data.token!==session.token)return;
           var message='Applied as a new object. The original is unchanged; Undo removes the copy.',ok=true;
           try{if((gd.unitId||'unit')!==session.unit)throw Error('Sandbox units changed. Open Stretch Lab again or download your model to import it.');if(session.applied)throw Error('This model was already applied. Reopen Stretch Lab to transfer another copy.');var object=geoCompanionObject(data.state);appendCompanionObject(object);session.applied=true;setStretchNotice(message);if(announceToSR)announceToSR(message);}catch(error){ok=false;message=error.message;}
-          event.source.postMessage({type:'alloflow:geometry:applied',token:session.token,ok:ok,message:message},event.origin);
+          event.source.postMessage({type:'alloflow:geometry:applied',token:session.token,ok:ok,message:message},(event.origin&&event.origin!=='null')?event.origin:'*');
         }
         window.addEventListener('message',receive);return function(){window.removeEventListener('message',receive);};
       },[gd.unitId,construction,mode,gd.challengeMode]);
@@ -5495,7 +5495,7 @@ window.StemLab = window.StemLab || {
         if (!researchTrace.length || typeof document === 'undefined') return;
         try {
           var payload = { schema: 'geo-sandbox-anonymous-trace-v1', privacy: 'No names, prompts, or explanation text.', events: researchTrace };
-          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
           var url = URL.createObjectURL(blob), link = document.createElement('a');
           link.href = url; link.download = 'geometry-sandbox-research-trace.json'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
           if (announceToSR) announceToSR(__alloT('stem.geosandbox.sr_anonymous_research_trace_exported', 'Anonymous research trace exported.'));
@@ -5617,7 +5617,7 @@ window.StemLab = window.StemLab || {
       }
       function groundSelected(){arrangeSculptParts('ground');}
       function downloadSculptData(payload, name) {
-        var blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+        var blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json;charset=utf-8'});
         var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
       }
       function importSculptFile(event) {

@@ -63,6 +63,7 @@
   var session = null;   // the running file: { frame, keys, count, lastSave, file, warned }
   var pendingProblemFile = null;
   var pushed = false;
+  var pendingBack = 0;
   var chooseRun = 0;
 
   var isObject = function (value) { return !!value && typeof value === 'object' && !Array.isArray(value); };
@@ -134,8 +135,13 @@
       } catch (_) {}
     }
     var hadShelf = shelfCache.length > 0;
-    shelfCache = [];
-    clearShelf().then(function () { return drawShelf(); }, function () { syncForget(); });
+    clearShelf().then(function () {
+      shelfCache = [];
+      return drawShelf();
+    }, function () {
+      setText('forget-said', 'Saved places were cleared, but files kept on this device could not be removed.');
+      return drawShelf().then(syncForget, syncForget);
+    });
     drawProgress();
     return removedAny || hadShelf || !!s;
   }
@@ -257,8 +263,11 @@
         rmBtn.addEventListener('click', function () {
           removeShelf(row.fingerprint).then(function () {
             setText('shelf-said', 'Removed from this device.');
-            drawShelf();
-            syncForget();
+            return drawShelf().then(function () {
+              syncForget();
+              var nextBtn = list.querySelector('button') || $('choose');
+              if (nextBtn && typeof nextBtn.focus === 'function') { try { nextBtn.focus(); } catch (_) {} }
+            });
           }, function () {});
         });
         act.appendChild(openBtn);
@@ -316,14 +325,14 @@
     try {
       var raw = JSON.parse(s.getItem(PROGRESS_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!Array.isArray(raw)) return [];
-      return raw.map(cleanProgressRecord).filter(Boolean).slice(0, MAX_PROGRESS_RECORDS);
+      return raw.map(cleanProgressRecord).filter(Boolean).slice(-MAX_PROGRESS_RECORDS);
     } catch (_) { return []; }
   }
   function writeProgress(records) {
     var s = storage();
     if (!s) return;
     try {
-      var clean = (Array.isArray(records) ? records : []).map(cleanProgressRecord).filter(Boolean).slice(0, MAX_PROGRESS_RECORDS);
+      var clean = (Array.isArray(records) ? records : []).map(cleanProgressRecord).filter(Boolean).slice(-MAX_PROGRESS_RECORDS);
       if (clean.length) s.setItem(PROGRESS_KEY, JSON.stringify(clean));
       else s.removeItem(PROGRESS_KEY);
     } catch (_) {}
@@ -332,7 +341,7 @@
     var cur = readProgress();
     var seen = Object.create(null);
     cur.forEach(function (r) { seen[recordKey(r)] = true; });
-    var added = 0;
+    var addedKeys = Object.create(null);
     incoming.forEach(function (raw) {
       var rec = cleanProgressRecord(raw);
       if (!rec) return;
@@ -340,13 +349,18 @@
       if (seen[k]) return;
       seen[k] = true;
       cur.push(rec);
-      added++;
+      addedKeys[k] = true;
     });
-    writeProgress(cur);
-    return { added: added, total: cur.length };
+    var kept = cur.slice(-MAX_PROGRESS_RECORDS);
+    writeProgress(kept);
+    var added = 0;
+    kept.forEach(function (r) { if (addedKeys[recordKey(r)]) added++; });
+    return { added: added, total: kept.length };
   }
   function forgetCodeName(name) {
     var target = String(name || '').trim().toLowerCase();
+    var encTarget = '';
+    try { encTarget = encodeURIComponent(target).toLowerCase(); } catch (_) { encTarget = ''; }
     var next = readProgress().filter(function (r) { return r.codeName.toLowerCase() !== target; });
     writeProgress(next);
     var s = storage();
@@ -360,7 +374,10 @@
           var val = s.getItem(key);
           var parsed = null;
           try { parsed = JSON.parse(val || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
-          if ((parsed && typeof parsed.name === 'string' && parsed.name.trim().toLowerCase() === target) || key.toLowerCase().slice(-(target.length + 1)) === ':' + target) {
+          var lowKey = key.toLowerCase();
+          if ((parsed && typeof parsed.name === 'string' && parsed.name.trim().toLowerCase() === target)
+            || lowKey.slice(-(target.length + 1)) === ':' + target
+            || (encTarget && lowKey.slice(-(encTarget.length + 1)) === ':' + encTarget)) {
             toDrop.push(key);
           }
         }
@@ -428,6 +445,8 @@
       fBtn.addEventListener('click', function () {
         forgetCodeName(name);
         setText('progress-said', 'Cleared local scores and saved places for ' + name + '.');
+        var nextBtn = host.querySelector('[data-forget-me]') || $('progress-opt-in');
+        if (nextBtn && typeof nextBtn.focus === 'function') { try { nextBtn.focus(); } catch (_) {} }
       });
       head.appendChild(h3);
       head.appendChild(fBtn);
@@ -447,6 +466,7 @@
   }
   function recordProgressFromFrame(data) {
     if (!progressOptIn() || !session || !session.of || !isObject(data.summary)) return;
+    if ((session.progressCount || 0) >= 10) return;
     var sum = data.summary;
     var rec = cleanProgressRecord({
       codeName: sum.codeName,
@@ -459,6 +479,7 @@
       date: sum.date || new Date().toISOString().slice(0, 10),
     });
     if (!rec) return;
+    session.progressCount = (session.progressCount || 0) + 1;
     mergeProgress([rec]);
     drawProgress();
     syncForget();
@@ -1013,7 +1034,11 @@
     show('run', false);
     setBackgroundInert(false);
     doc.body.classList.remove('is-running');
-    if (pushed && !fromHistory) { pushed = false; try { window.history.back(); } catch (_) {} }
+    if (pushed && !fromHistory) {
+      pushed = false;
+      pendingBack++;
+      try { window.history.back(); } catch (_) { pendingBack = Math.max(0, pendingBack - 1); }
+    }
     pushed = false;
     drawPlace();
     $('start').focus();
@@ -1229,7 +1254,10 @@
       handoff.redirect(target.file, target.href, target.hash).catch(function () { window.location.href = target.href; });
     });
     doc.addEventListener('keydown', function (event) { if (session && event.key === 'Escape' && doc.activeElement !== session.frame) requestClose(); });
-    window.addEventListener('popstate', function () { if (session) stop(true); });
+    window.addEventListener('popstate', function () {
+      if (pendingBack > 0) { pendingBack--; return; }
+      if (session) stop(true);
+    });
     $('forget').addEventListener('click', function () {
       if (session) return;
       var n = keptCount();

@@ -302,13 +302,13 @@ describe('the files and the hook in the maker', () => {
     expect(button.closest('#paper')).not.toBeNull();
     expect(button.nextElementSibling.id).toBe('open-present-export');
     const scripts = [...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'));
-    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js between packets-print-cards.js and packets-make.js.
-    expect(scripts.indexOf('packets-print-cards.js')).toBe(scripts.indexOf('packets-make.js') - 2);
+    // 2026-12-07: packets_station_bilingual.js and packets_l1_phonology.js sit between packets-print-cards.js and packets-make.js.
+    expect(scripts.indexOf('packets-print-cards.js')).toBe(scripts.indexOf('packets-make.js') - 3);
     expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href'))).toContain('packets-print-cards.css');
     const make = read('packets-make.js');
     expect(make).toContain("cards.wire($('print-cards'), function () {");
     // The words of the FILE (fileWords): it used to hand over the whole picked list, ten cards for a seven-word file.
-    // 2026-11-26 (Wave K): Wave 49 expanded the state object across multiple lines with readingSymbolsExt + matcher.
-    expect(make).toMatch(/cards\.wire\(\$\('print-cards'\), function \(\) \{\s*return \{\s*words: fileWords\(\),\s*title: titleNow\(\),\s*pictures: !!\$\('f-pictures'\)\.checked,\s*symbols: symbols,[\s\S]*?loadPictures: \(symbols \|\| getReadingSymbolsExt\(\)\) \? loadPictures : null,\s*own: ownFor\s*\};/);
+    // 2026-11-26 (Wave K): Wave 49 expanded the state object across multiple lines with readingSymbolsExt + matcher; later waves added mode + homeLanguages.
+    expect(make).toMatch(/cards\.wire\(\$\('print-cards'\), function \(\) \{\s*return \{\s*words: fileWords\(\),\s*title: titleNow\(\),\s*pictures: !!\$\('f-pictures'\)\.checked,\s*symbols: symbols,[\s\S]*?loadPictures: \(symbols \|\| getReadingSymbolsExt\(\)\) \? loadPictures : null,\s*own: ownFor,/);
   });
 });

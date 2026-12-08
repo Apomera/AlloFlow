@@ -700,11 +700,13 @@ window.SelHub = window.SelHub || {
       ),
       h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
         !running && h('button', {
+          type: 'button',
           onClick: start,
           'aria-label': __alloT('sel.crisiscompanion.ui.start_box_breathing_pacer', 'Start box-breathing pacer'),
           style: { padding: '10px 22px', background: TEAL, color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
         }, __alloT('sel.crisiscompanion.ui.start', '▶ Start')),
         running && h('button', {
+          type: 'button',
           onClick: stop,
           'aria-label': __alloT('sel.crisiscompanion.ui.pause_box_breathing_pacer', 'Pause box-breathing pacer'),
           style: { padding: '10px 22px', background: _ccC('#fff'), color: _ccC(TEAL_DARK), border: '2px solid ' + TEAL, borderRadius: '10px', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
@@ -769,6 +771,7 @@ window.SelHub = window.SelHub || {
           __alloT('sel.crisiscompanion.ui.grounding_doesn_t_make_hard_feelings', 'Grounding doesn\'t make hard feelings disappear. It just gives them a smaller place to live for a moment, so the wave can pass.')
         ),
         h('button', {
+          type: 'button',
           onClick: reset,
           style: { padding: '10px 20px', background: TEAL, color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }
         }, __alloT('sel.crisiscompanion.ui.do_it_again', '↻ Do it again'))
@@ -782,7 +785,7 @@ window.SelHub = window.SelHub || {
         h('textarea', {
           id: 'cc-ground-' + stepIdx,
           value: entries[stepIdx] || '',
-          onChange: function(e) { setEntry(stepIdx, e.target.value); },
+          onChange: function(e) { _ccScreenCrisis(e.target.value, 'crisiscompanion_grounding'); setEntry(stepIdx, e.target.value); },
           rows: 2,
           'aria-label': _selFill(__alloT('sel.crisiscompanion.ui.notes_for_step_stepidx', 'Notes for step {stepIdx}'), { stepIdx: (stepIdx + 1) }),
           placeholder: __alloT('sel.crisiscompanion.ground_steps.' + stepIdx + '.placeholder', ['5 things you can see...', '4 things you can feel...', '3 things you can hear...', '2 things you can smell...', '1 thing you can taste...'][stepIdx] || ''),
@@ -790,11 +793,13 @@ window.SelHub = window.SelHub || {
         }),
         h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'space-between' } },
           h('button', {
+            type: 'button',
             onClick: reset,
             'aria-label': __alloT('sel.crisiscompanion.ui.reset_grounding_to_first_step', 'Reset grounding to first step'),
             style: { padding: '8px 16px', background: _ccC('#fff'), color: SLATE_TEXT, border: '2px solid #cbd5e1', borderRadius: '8px', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }
           }, __alloT('sel.crisiscompanion.ui.reset', '↻ Reset')),
           h('button', {
+            type: 'button',
             onClick: next,
             'aria-label': stepIdx < GROUND_STEPS.length - 1 ? __alloT('sel.crisiscompanion.ui.next_step', 'Next step') : __alloT('sel.crisiscompanion.ui.finish_grounding_exercise', 'Finish grounding exercise'),
             style: { padding: '10px 22px', background: TEAL, color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 800, fontSize: '13px', cursor: 'pointer' }
@@ -835,6 +840,7 @@ window.SelHub = window.SelHub || {
             var s = COPING_STRATEGIES.filter(function(x) { return x.id === id; })[0];
             if (!s) return null;
             return h('button', {
+              type: 'button',
               key: id,
               onClick: function() { toggle(id); },
               'aria-label': _selFill(__alloT('sel.crisiscompanion.ui.remove_label_from_toolkit', 'Remove "{label}" from toolkit'), { label: s.label }),
@@ -851,6 +857,7 @@ window.SelHub = window.SelHub || {
             byCategory[cat].map(function(s) {
               var on = !!savedSet[s.id];
               return h('button', {
+                type: 'button',
                 key: s.id,
                 onClick: function() { toggle(s.id); },
                 'aria-pressed': on ? 'true' : 'false',
@@ -874,6 +881,56 @@ window.SelHub = window.SelHub || {
     );
   }
 
+  var _CC_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _CC_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _CC_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var _ccLastCrisisText = '';
+  function _ccScreenCrisis(raw, source) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+    if (!s) return false;
+    var hit = null;
+    var onFlag = (_ctx && typeof _ctx.onSafetyFlag === 'function') ? _ctx.onSafetyFlag : null;
+    try {
+      if (typeof window !== 'undefined') {
+        if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+          var sr = window.SelHub.safeRehearseCheck(s, { toolId: source || 'crisiscompanion', onSafetyFlag: onFlag });
+          if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+        }
+        if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+          var sc = window.SelHub.scanForCrisis(s);
+          if (sc && (sc.triggered || sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+        }
+        if (!hit) {
+          var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || null;
+          if (checker && typeof checker.check === 'function') {
+            var r = checker.check(s);
+            hit = Array.isArray(r)
+              ? r.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); })
+              : (r && (r.severity === 'critical' || r.action === 'block' || r.blocked === true || r.crisis === true) ? r : null);
+          }
+        }
+      }
+    } catch (_) {}
+    if (!hit) {
+      if (_CC_CRISIS_SELF_RE.test(s)) hit = { category: 'self_harm', severity: 'critical' };
+      else if (_CC_CRISIS_ABUSE_RE.test(s)) hit = { category: 'abuse_disclosure', severity: 'critical' };
+      else if (_CC_CRISIS_OTHERS_RE.test(s)) hit = { category: 'harm_to_others', severity: 'critical' };
+    }
+    if (hit) {
+      if (s !== _ccLastCrisisText) {
+        _ccLastCrisisText = s;
+        if (onFlag) { try { onFlag({ tool: 'crisiscompanion', source: source || 'crisiscompanion', category: hit.category || 'self_harm', severity: 'critical', context: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+        if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+          try { window.SelHub.showCrisisModal({ toolName: 'Crisis Companion', contentSnippet: s.slice(0, 200) }); } catch (_) {}
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
   // ── Stanley-Brown Safety Plan worksheet ──
   // Six steps, evidence-based intervention (Stanley & Brown, 2012). Saved
   // locally only. Includes a print-friendly view. The tool strongly encourages
@@ -890,6 +947,7 @@ window.SelHub = window.SelHub || {
     var planKey = ccKey('crisisCompanion.safetyPlan.v1');
     var entries = lsGet(planKey, null) || d.safetyPlan || {};
     function setStep(id, val) {
+      _ccScreenCrisis(val, 'crisiscompanion_safety_plan_' + id);
       var ne = Object.assign({}, entries); ne[id] = val;
       upd({ safetyPlan: ne, safetyPlanRev: Date.now() });
       if (!lsSet(ccKey('crisisCompanion.safetyPlan.v1'), ne)) announce(__alloT('sel.crisiscompanion.ui.this_device_would_not_save_it', 'This device would not save it. Your work is still on screen — use Export or Print to keep a copy before you close this page.'));
@@ -1003,15 +1061,18 @@ window.SelHub = window.SelHub || {
       // Action buttons
       h('div', { style: { display: 'flex', gap: '8px', marginTop: '14px', flexWrap: 'wrap' } },
         h('button', {
+          type: 'button',
           onClick: printPlan,
           style: { padding: '10px 16px', background: TEAL, color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 800, fontSize: '13px', cursor: 'pointer' }
         }, __alloT('sel.crisiscompanion.ui.print_save_as_pdf', '🖨 Print / save as PDF')),
         h('button', {
+          type: 'button',
           id: 'cc-download-safety-plan',
           onClick: function () { ccDownloadSafetyPlanText(STEPS, entries, announce); },
           style: { padding: '10px 16px', background: _ccC('#eff6ff'), color: _ccC('#1e40af'), border: '2px solid #93c5fd', borderRadius: '8px', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }
         }, __alloT('sel.crisiscompanion.ui.download_text_copy', 'Download text copy')),
         h('button', {
+          type: 'button',
           id: 'cc-clear-safety-plan',
           onClick: clearAll,
           'aria-label': __alloT('sel.crisiscompanion.ui.clear_my_saved_safety_plan', 'Clear my saved safety plan'),
@@ -1230,6 +1291,7 @@ window.SelHub = window.SelHub || {
         return;
       }
       setErr('');
+      _ccScreenCrisis([form.sign, form.context, form.whatHelped].join(' '), 'crisiscompanion_warning_log');
       var e = Object.assign({ id: cc_id(), date: cc_today(), time: Date.now() }, form);
       setData({ logs: [e].concat(data.logs || []) });
       setForm({ sign: '', context: '', intensity: 5, whatHelped: '' });
@@ -1294,6 +1356,7 @@ window.SelHub = window.SelHub || {
     function save() {
       if (!form.text.trim()) { announce(__alloT('sel.crisiscompanion.ui.add_a_few_words_first_then', 'Add a few words first, then press the button again.')); return; }
       var s = Object.assign({ id: cc_id(), addedAt: cc_today(), useCount: 0 }, form);
+      _ccScreenCrisis(form.text, 'crisiscompanion_coping_arsenal');
       setData({ strategies: [s].concat(data.strategies || []) });
       setForm({ text: '', category: 'body', effective: 5 });
     }
@@ -1400,6 +1463,7 @@ window.SelHub = window.SelHub || {
         return;
       }
       setErr('');
+      _ccScreenCrisis([form.what, form.helped, form.didntHelp, form.tellSelf].join(' '), 'crisiscompanion_recovery_notes');
       var n = Object.assign({ id: cc_id(), date: cc_today() }, form);
       setData({ notes: [n].concat(data.notes || []) });
       setForm({ what: '', helped: '', didntHelp: '', tellSelf: '' });
@@ -1446,7 +1510,7 @@ window.SelHub = window.SelHub || {
     var data = props.data || { items: [] };
     var setData = props.setData;
     var ns = R_CC.useState(''); var newItem = ns[0]; var setNewItem = ns[1];
-    function add() { if (!newItem.trim()) { announce(__alloT('sel.crisiscompanion.ui.write_something_first_then_press_add', 'Write something first, then press Add.')); return; } setData({ items: [{ id: cc_id(), text: newItem.trim() }].concat(data.items || []) }); setNewItem(''); }
+    function add() { if (!newItem.trim()) { announce(__alloT('sel.crisiscompanion.ui.write_something_first_then_press_add', 'Write something first, then press Add.')); return; } _ccScreenCrisis(newItem, 'crisiscompanion_hope_list'); setData({ items: [{ id: cc_id(), text: newItem.trim() }].concat(data.items || []) }); setNewItem(''); }
     function remove(id) { setData({ items: (data.items || []).filter(function(i) { return i.id !== id; }) }); }
     var items = data.items || [];
     var pickSt = R_CC.useState(0); var pickIdx = pickSt[0]; var setPickIdx = pickSt[1];
@@ -1611,9 +1675,17 @@ window.SelHub = window.SelHub || {
           _ccLearnerKey = window.__alloActiveLearnerKey.trim();
         }
       } catch (e) {}
+      var _ccIsStudentOrQr = false;
+      try {
+        if (typeof window !== 'undefined') {
+          var _ccQm = window.__alloQrStudentMode;
+          var _ccQrActive = _ccQm === true || (_ccQm && typeof _ccQm === 'object' && _ccQm.active === true);
+          _ccIsStudentOrQr = window.__alloStudentView === true || window.__alloLearnerRoleActive === true || _ccQrActive || window.__alloIndependentMode === true;
+        }
+      } catch (e) {}
       var _ccHasScopedIdentity = !!(ctx.activeSessionCode || _ccLearnerKey || (ctx.studentCodename && ctx.studentCodename !== 'student'));
       _ccNs = [ctx.activeSessionCode, ctx.studentCodename, _ccLearnerKey].filter(Boolean).join('.') || 'student';
-      _ccEphemeralSolo = !_ccHasScopedIdentity;
+      _ccEphemeralSolo = _ccIsStudentOrQr || !_ccHasScopedIdentity;
       if (_ccEphemeralSolo) {
         try {
           _ccStore = (typeof sessionStorage !== 'undefined' && sessionStorage) ? sessionStorage : _ccMemStore;
@@ -1940,6 +2012,7 @@ window.SelHub = window.SelHub || {
         var nextSec = SECTIONS[idx + 1];
         return h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '12px' } },
           h('button', {
+            type: 'button',
             onClick: function() { setSection(nextSec.id); },
             style: { padding: '10px 18px', background: TEAL, color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }
           }, _selFill(__alloT('sel.crisiscompanion.ui.next_label', 'Next: {label} →'), { label: nextSec.label }))
@@ -2035,7 +2108,7 @@ window.SelHub = window.SelHub || {
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' } },
               Object.keys(BREATH_MODES).map(function(k) {
                 var picked = bMode === k;
-                return h('button', { key: k, onClick: function() { upd('breathMode', k); stop(); }, 'aria-pressed': picked,
+                return h('button', { type: 'button', key: k, onClick: function() { upd('breathMode', k); stop(); }, 'aria-pressed': picked,
                   style: { padding: '8px 12px', borderRadius: 8, border: '1.5px solid ' + (picked ? TEAL : _ccC('#d1d5db')),
                     background: picked ? _ccC('#ccfbf1') : _ccC('#fff'), color: picked ? TEAL_DARK : SLATE_TEXT, cursor: 'pointer', fontSize: 12, fontWeight: 700 } },
                   BREATH_MODES[k].name);
@@ -2062,9 +2135,9 @@ window.SelHub = window.SelHub || {
 
               h('div', { style: { display: 'flex', gap: 8, marginTop: 14 } },
                 !bRunning
-                  ? h('button', { onClick: start, style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: TEAL, color: '#fff', fontWeight: 800, fontSize: 13, cursor: 'pointer' } }, __alloT('sel.crisiscompanion.ui.start', '▶ Start'))
-                  : h('button', { onClick: stop, style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _ccC('#dc2626'), color: '#fff', fontWeight: 800, fontSize: 13, cursor: 'pointer' } }, __alloT('sel.crisiscompanion.ui.stop', '■ Stop')),
-                bRunning && h('button', { onClick: function() { upd('breathStart', Date.now()); upd('breathSession', { cycles: 0 }); },
+                  ? h('button', { type: 'button', onClick: start, style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: TEAL, color: '#fff', fontWeight: 800, fontSize: 13, cursor: 'pointer' } }, __alloT('sel.crisiscompanion.ui.start', '▶ Start'))
+                  : h('button', { type: 'button', onClick: stop, style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _ccC('#dc2626'), color: '#fff', fontWeight: 800, fontSize: 13, cursor: 'pointer' } }, __alloT('sel.crisiscompanion.ui.stop', '■ Stop')),
+                bRunning && h('button', { type: 'button', onClick: function() { upd('breathStart', Date.now()); upd('breathSession', { cycles: 0 }); },
                   style: { padding: '10px 20px', borderRadius: 10, border: '1.5px solid #d1d5db', background: _ccC('#fff'), color: SLATE_TEXT, fontWeight: 700, fontSize: 13, cursor: 'pointer' } }, __alloT('sel.crisiscompanion.ui.restart', '↺ Restart'))
               )
             )
@@ -2154,10 +2227,10 @@ window.SelHub = window.SelHub || {
                   return h('div', { key: idx, style: { display: 'flex', alignItems: 'center', gap: 6, padding: 8, background: _ccC('#fff'), borderRadius: 6, marginBottom: 4, border: '1px solid #d1fae5' } },
                     h('span', { style: { fontSize: 16, color: '#22c55e' } }, '✓'),
                     h('span', { style: { flex: 1, fontSize: 13, color: SLATE_TEXT } }, it),
-                    h('button', { onClick: function() { removeItem(idx); }, 'aria-label': __alloT('sel.crisiscompanion.ui.remove', 'Remove'), style: { background: 'transparent', border: 'none', color: _ccC('#94a3b8'), cursor: 'pointer', fontSize: 16 } }, '×'));
+                    h('button', { type: 'button', onClick: function() { removeItem(idx); }, 'aria-label': __alloT('sel.crisiscompanion.ui.remove', 'Remove'), style: { background: 'transparent', border: 'none', color: _ccC('#94a3b8'), cursor: 'pointer', fontSize: 16 } }, '×'));
                 })
               ),
-              complete && h('button', { onClick: nextStep,
+              complete && h('button', { type: 'button', onClick: nextStep,
                 style: { marginTop: 12, padding: '10px 18px', borderRadius: 10, border: 'none', background: TEAL, color: '#fff', fontWeight: 800, fontSize: 13, cursor: 'pointer' } },
                 gStep === STEPS.length - 1 ? __alloT('sel.crisiscompanion.ui.finish_2', '✓ Finish') : __alloT('sel.crisiscompanion.ui.next', 'Next →'))
             ),
@@ -2165,7 +2238,7 @@ window.SelHub = window.SelHub || {
               h('div', { style: { fontSize: 28, marginBottom: 6 } }, '🌿'),
               h('div', { style: { fontSize: 16, fontWeight: 800, color: TEAL_DARK, marginBottom: 6 } }, __alloT('sel.crisiscompanion.ui.grounding_complete', 'Grounding complete')),
               h('p', { style: { fontSize: 13, color: SLATE_TEXT, lineHeight: 1.65, margin: '0 0 14px' } }, __alloT('sel.crisiscompanion.ui.you_named_15_specific_things_in', 'You named 15 specific things in your present moment. Notice how you feel now compared to when you started.')),
-              h('button', { onClick: reset,
+              h('button', { type: 'button', onClick: reset,
                 style: { padding: '8px 14px', borderRadius: 8, border: '1.5px solid ' + TEAL, background: _ccC('#fff'), color: TEAL_DARK, fontWeight: 700, fontSize: 12, cursor: 'pointer' } }, __alloT('sel.crisiscompanion.ui.start_again', '↺ Start again'))
             )
           )
@@ -2178,6 +2251,7 @@ window.SelHub = window.SelHub || {
         var nowMood = d.distressNow != null ? d.distressNow : 0;
         var nowNote = d.distressNote || '';
         function logReading() {
+          if (nowNote && nowNote.trim()) _ccScreenCrisis(nowNote, 'crisiscompanion_distress_note');
           var entry = { id: 'dr_' + Date.now(), value: nowMood, note: nowNote, time: new Date().toISOString() };
           upd('distressReadings', readings.concat([entry]));
           upd('distressNote', '');
@@ -2229,7 +2303,7 @@ window.SelHub = window.SelHub || {
                 placeholder: __alloT('sel.crisiscompanion.ui.e_g_math_test_in_3rd', 'e.g., math test in 3rd period; barely slept'),
                 style: { width: '100%', padding: 8, borderRadius: 6, border: '1px solid #d1d5db', fontSize: 12.5, boxSizing: 'border-box' }
               }),
-              h('button', { onClick: logReading,
+              h('button', { type: 'button', onClick: logReading,
                 style: { marginTop: 12, padding: '10px 18px', borderRadius: 8, border: 'none', background: TEAL, color: '#fff', fontWeight: 800, fontSize: 13, cursor: 'pointer' } }, __alloT('sel.crisiscompanion.ui.log_this_reading', '💾 Log this reading')),
 
               // Adaptive guidance based on level
@@ -2285,11 +2359,11 @@ window.SelHub = window.SelHub || {
                     h('span', { style: { fontSize: 14, fontWeight: 700, color: levelColors[r.value], minWidth: 28 } }, r.value),
                     h('span', { style: { fontSize: 11, color: SLATE_MID, fontFamily: 'ui-monospace, Menlo, monospace', minWidth: 100 } }, when.toLocaleString()),
                     h('span', { style: { flex: 1, fontSize: 12, color: SLATE_TEXT, lineHeight: 1.5 } }, r.note || ''),
-                    h('button', { onClick: function() { removeReading(r.id); }, 'aria-label': __alloT('sel.crisiscompanion.ui.remove', 'Remove'), style: { background: 'transparent', border: 'none', color: _ccC('#94a3b8'), cursor: 'pointer', fontSize: 14 } }, '×')
+                    h('button', { type: 'button', onClick: function() { removeReading(r.id); }, 'aria-label': __alloT('sel.crisiscompanion.ui.remove', 'Remove'), style: { background: 'transparent', border: 'none', color: _ccC('#94a3b8'), cursor: 'pointer', fontSize: 14 } }, '×')
                   );
                 })
               ),
-              h('button', { id: 'cc-clear-distress-readings', onClick: clearAll, style: { marginTop: 8, padding: '6px 12px', borderRadius: 6, border: '1px solid #ef4444', background: _ccC('#fff'), color: '#ef4444', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, __alloT('sel.crisiscompanion.ui.clear_all_readings', 'Clear all readings'))
+              h('button', { type: 'button', id: 'cc-clear-distress-readings', onClick: clearAll, style: { marginTop: 8, padding: '6px 12px', borderRadius: 6, border: '1px solid #ef4444', background: _ccC('#fff'), color: '#ef4444', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, __alloT('sel.crisiscompanion.ui.clear_all_readings', 'Clear all readings'))
             )
           )
         );
@@ -2644,11 +2718,13 @@ window.SelHub = window.SelHub || {
               ),
               !revealed && h('div', { 'role': 'radiogroup', 'aria-label': m.claim, style: { display: 'flex', gap: '8px', marginBottom: '10px' } },
                 h('button', {
+                  type: 'button',
                   onClick: function() { pickMyth(i, 0); },
                   role: 'radio', 'aria-checked': 'false',
                   style: { flex: 1, padding: '10px', borderRadius: '8px', border: '2px solid #e5e7eb', background: _ccC('#fff'), color: SLATE_TEXT, fontSize: '13px', fontWeight: 700, cursor: 'pointer' }
                 }, __alloT('sel.crisiscompanion.ui.this_is_a_myth', 'This is a MYTH')),
                 h('button', {
+                  type: 'button',
                   onClick: function() { pickMyth(i, 1); },
                   role: 'radio', 'aria-checked': 'false',
                   style: { flex: 1, padding: '10px', borderRadius: '8px', border: '2px solid #e5e7eb', background: _ccC('#fff'), color: SLATE_TEXT, fontSize: '13px', fontWeight: 700, cursor: 'pointer' }
@@ -2956,7 +3032,7 @@ window.SelHub = window.SelHub || {
         try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloMuted || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _ccToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
         if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _ccCopy = function() {
         var body = _ccBuildSummary();

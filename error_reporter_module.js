@@ -255,10 +255,34 @@ function _alloS2T(key, fallback, params) {
   function rosterNames() {
     if (Date.now() - rosterCache.at < 5000) return rosterCache.names;
     var names = [];
+    var seen = Object.create(null);
+    var addName = function (raw) {
+      var trimmed = String(raw || '').trim();
+      if (trimmed.length >= 2 && trimmed.length <= 80 && !seen[trimmed]) {
+        seen[trimmed] = true;
+        names.push(trimmed);
+      }
+    };
+    var rev = function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
     try {
-      var roster = JSON.parse(window.localStorage.getItem('alloflow_roster_key') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var roster = JSON.parse(window.localStorage.getItem('alloflow_roster_key') || 'null', rev);
       var students = roster && roster.students && typeof roster.students === 'object' && !Array.isArray(roster.students) ? roster.students : {};
-      names = Object.keys(students).map(function (n) { return String(n).trim(); }).filter(function (n) { return n.length >= 2 && n.length <= 80; });
+      Object.keys(students).forEach(addName);
+    } catch (_) {}
+    try {
+      var priv = JSON.parse(window.localStorage.getItem('alloflow_teacher_private_labels') || 'null', rev);
+      if (priv && typeof priv === 'object' && !Array.isArray(priv)) {
+        var collectMap = function (m) {
+          if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+          Object.keys(m).forEach(function (k) {
+            var val = m[k];
+            if (typeof val === 'string') addName(val);
+            else if (val && typeof val === 'object' && !Array.isArray(val)) collectMap(val);
+          });
+        };
+        if (priv.byClass && typeof priv.byClass === 'object') collectMap(priv.byClass);
+        else collectMap(priv);
+      }
     } catch (_) {}
     rosterCache = { at: Date.now(), names: names };
     return names;

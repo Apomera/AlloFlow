@@ -259,13 +259,13 @@ describe('Wave 120: Milestone Parity & Platform-Wide Integrity Invariants', () =
 
   it('enforces platform-wide invariants: 64 packs (44/50 RTL), 18/18 summary parity, zero-leak Check packs, and 100% SHA-256 mirror coherence', () => {
     // 1. 64 Starter Packs catalog invariants
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
     const ids = new Set(SP.PACKS.map((p) => p.id));
-    expect(ids.size).toBe(64);
+    expect(ids.size).toBe(65);
     const biKits = SP.PACKS.filter((p) => Array.isArray(p.features) && p.features.includes('Bilingual Family Kit'));
-    expect(biKits).toHaveLength(50);
-    expect(SP.filterPacks({ query: 'rtl' })).toHaveLength(44);
-    expect(SP.filterPacks({ query: 'arabic' })).toHaveLength(44);
+    expect(biKits).toHaveLength(51);
+    expect(SP.filterPacks({ query: 'rtl' })).toHaveLength(45);
+    expect(SP.filterPacks({ query: 'arabic' })).toHaveLength(45);
 
     // 2. Every direct-download Check starter pack builds closed with zero glossary/worked-example leaks
     const directCheckPacks = SP.PACKS.filter((p) => p.directDownload && p.buildConfig && (p.buildConfig.mode === 'probe' || p.buildConfig.mode === 'check'));

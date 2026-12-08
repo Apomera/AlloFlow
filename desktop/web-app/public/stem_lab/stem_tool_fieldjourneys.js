@@ -1426,7 +1426,7 @@
     function downloadJournal() {
       const model = materialize(adapter, run);
       const payload = { ...clone2(run), journal: adapter.view(model).receipts };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob), a = el("a");
       a.href = url;
       a.download = "field-journey-" + run.campaignId + "-" + run.runId + ".json";

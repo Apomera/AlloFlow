@@ -1059,7 +1059,7 @@ async function updateCoachOverlay(rawPayload) {
     : (displaySurface === 'window'
       ? 'Guidance HUD — the shared window could not be matched uniquely'
       : 'Guidance HUD — exact overlay requires a shared monitor or matched native window');
-  const html = '<!doctype html><html><head><meta charset="utf-8"><style>' +
+  const html = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><style>' +
     'html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:system-ui,-apple-system,Segoe UI,sans-serif}' +
     '.target{position:absolute;box-sizing:border-box;border:5px solid #f59e0b;outline:3px solid #fff;box-shadow:0 0 0 8px #000,0 0 28px 12px rgba(245,158,11,.55);border-radius:10px}' +
     '.hud{position:absolute;right:24px;top:24px;width:min(430px,calc(100% - 48px));box-sizing:border-box;padding:14px 16px;border:2px solid #93c5fd;border-radius:14px;background:rgba(10,18,34,.94);color:#f8fafc;box-shadow:0 10px 34px rgba(0,0,0,.45)}' +
@@ -1516,7 +1516,7 @@ handleTrustedIpc('remediation:save-files', async (_event, payload) => {
       }
       saved++;
     }
-    revealableExportDirs.add(fs.realpathSync(baseDir));
+    revealableExportDirs.add(realBaseDir);
 
     logLine(`Saved ${saved} file(s) to ${realBaseDir}` + (skipped ? `; skipped ${skipped} of a type AlloFlow does not export` : ''));
     return { canceled: false, folder: realBaseDir, saved, skipped };
@@ -1721,6 +1721,9 @@ app.whenReady().then(async () => {
     const candidate = (details && details.requestingUrl) || '';
     callback(isAllowedPermissionOrigin(candidate));
   });
+  if (typeof session.defaultSession.setDevicePermissionHandler === 'function') {
+    session.defaultSession.setDevicePermissionHandler(() => false);
+  }
   prepareDesktopRuntimeHome();
   ensureFreshInstallSetupReset();
   logLine('Launching AlloFlow Desktop' + (DESKTOP_EDITION ? ` (${DESKTOP_EDITION} edition)` : ''));

@@ -20169,7 +20169,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           url = window.URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
           anchor = document.createElement('a'); anchor.href = url; anchor.download = 'fisherlab-learning-notebook.txt';
           document.body.appendChild(anchor); anchor.click(); anchor.remove();
-          var completedUrl = url; setTimeout(function() { window.URL.revokeObjectURL(completedUrl); }, 0);
+          var completedUrl = url; setTimeout(function() { window.URL.revokeObjectURL(completedUrl); }, 1500);
           setNotebookDownloadStatus('Download prepared from current notes. Unsaved edits still need Save note to stay in this browser.');
         } catch (_) {
           if (anchor && anchor.parentNode) anchor.remove();
@@ -20284,7 +20284,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           anchor = document.createElement('a'); anchor.href = url; anchor.download = 'fisher-lab-' + topic + '-note.txt';
           document.body.appendChild(anchor); anchor.click(); anchor.remove();
           var completedUrl = url;
-          setTimeout(function() { window.URL.revokeObjectURL(completedUrl); }, 0);
+          setTimeout(function() { window.URL.revokeObjectURL(completedUrl); }, 1500);
           setNoteStatus('downloaded');
         } catch (_) {
           if (anchor && anchor.parentNode) anchor.remove();
@@ -21155,7 +21155,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            setTimeout(function() { window.URL.revokeObjectURL(url); }, 0);
+            setTimeout(function() { window.URL.revokeObjectURL(url); }, 1500);
           }
           flAnnounce(visibleRows.length + ' field journal observations exported as CSV.');
         } catch (error) {
@@ -23826,7 +23826,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           url = window.URL.createObjectURL(new Blob([buildCoreLessonSheetText(topic)], { type: 'text/plain;charset=utf-8' }));
           anchor = document.createElement('a'); anchor.href = url; anchor.download = 'fisherlab-' + topic + '-student-sheet.txt';
           document.body.appendChild(anchor); anchor.click(); anchor.remove();
-          var completedUrl = url; setTimeout(function() { window.URL.revokeObjectURL(completedUrl); }, 0);
+          var completedUrl = url; setTimeout(function() { window.URL.revokeObjectURL(completedUrl); }, 1500);
           setLessonDownloadStatus(function(previous) { var next = Object.assign({}, previous); next[topic] = 'Student sheet download prepared.'; return next; });
         } catch (_) {
           if (anchor && anchor.parentNode) anchor.remove();

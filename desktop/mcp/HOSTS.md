@@ -222,7 +222,14 @@ and send the `log` lines with the report.
 - Progress notifications and `notifications/cancelled` are honoured on both transports.
 - Hosts without MCP skill or prompt support lose only the bundled guidance text; the tool
   descriptions carry the same safety rules.
-- `remediation_capabilities.transports` reports which transports this process serves.
+- `remediation_capabilities.transports` reports which transports this process serves;
+  `pdfUaProfiles` (`["ua1", "ua2"]`) and `exportModes` (`["original_layout", "clean_rebuild"]`)
+  report supported PDF/UA targets (`pdfua_part: 1 | 2`) and tagged-PDF layout strategies.
+- Set `ALLOFLOW_MCP_TOOLSETS` (for example `core,agent_bridge` or `core,narration`) to expose a
+  smaller subset of tools on hosts with tighter context budgets.
+- Hosts that support MCP `sampling/createMessage`, `resources/subscribe`, `completion/complete`,
+  `logging/setLevel`, `elicitation/create`, or `roots/list` use those protocol capabilities
+  automatically (with graceful polling fallback if sampling is unavailable or rejected mid-run).
 - Without a Gemini key, `audit_html` runs axe-core and IBM Equal Access and reports the AI rubric
   as `not-run`; the Gemini-only tools (`pdf_audit`, `pdf_remediate`, batch Gemini jobs) still
   refuse, and the keyless agent bridge covers full remediation instead.

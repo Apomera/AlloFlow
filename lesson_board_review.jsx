@@ -36,7 +36,15 @@ export function ClassProposals({ board, run, roster, onSelect, t }) {
 
 export function TeacherLearningReview({ board, run, roster, reportContext, t }) {
   const summary = learningSummary(board, run, roster);
-  const responses = reportContext ? readResponses((() => { try { return window.localStorage; } catch (_) { return null; } })(), reportContext) : {};
+  const responses = reportContext ? readResponses((() => {
+    try {
+      if (typeof window === 'undefined') return null;
+      const qm = window.__alloQrStudentMode;
+      const qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+      if (window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true) return window.sessionStorage || null;
+      return window.localStorage || null;
+    } catch (_) { return null; }
+  })(), reportContext) : {};
   const report = learningReport(board, run, roster, { ...(reportContext || {}), mode: 'teacher', responses });
   const byUid = Object.fromEntries(report.learners.map(item => [item.uid, item]));
   return <details data-board-learning><summary>{tr(t, 'class_learning', 'Class learning review')}</summary>

@@ -170,21 +170,30 @@
       </div>
       <fieldset class="block help-mode-box" id="help-mode-box">
         <legend>Practice or check, and how much help</legend>
-        <p class="hint" id="help-mode-hint">Runs without AI. No account. Choose how much help the file gives on sound skills (Blend Sounds, Break it Down, Find Sounds, Sound Counting, Sound Swap).</p>
+        <p class="hint" id="help-mode-hint">Runs without AI. No account. Choose how much help the file gives on sound skills (Blend Sounds, Break it Down, Find Sounds, Sound Counting).</p>
         <div class="radios radios-stack" id="help-mode-radios">
           <label class="radio"><input type="radio" name="help-mode" value="standard" checked> <span>Standard practice (2 tries) <span class="radio-sub">Two tries per item, usual feedback.</span></span></label>
-          <label class="radio"><input type="radio" name="help-mode" value="practice"> <span>Guided practice (model + help ladder) <span class="radio-sub">Quick model before each word, fixed help ladder on a miss, answer shown at the end.</span></span></label>
-          <label class="radio"><input type="radio" name="help-mode" value="dynamic"> <span>Dynamic check <span class="radio-sub">No help at first; on a miss, step through the help ladder and record which step worked.</span></span></label>
+          <label class="radio"><input type="radio" name="help-mode" value="practice"> <span>Guided practice <span class="radio-sub">The file shows how before each word. On a miss it gives help one step at a time, teaches the missed sound, then checks it with a few new words, as Dynamic practice does.</span></span></label>
+          <label class="radio"><input type="radio" name="help-mode" value="dynamic"> <span>Dynamic practice <span class="radio-sub">No help at first. On a miss the file gives help one step at a time, teaches the missed sound, then checks it with new words. Not a standardized test.</span></span></label>
           <label class="radio"><input type="radio" name="help-mode" value="check"> <span>Check <span class="radio-sub">No help, one try, no right or wrong shown, no letter hints. Comparable week to week.</span></span></label>
           <label class="radio"><input type="radio" name="help-mode" value="custom"> <span>Choose myself <span class="radio-sub">Pick when help shows.</span></span></label>
         </div>
+        <!-- 2026-12-07: says how many of the chosen activities the teaching on a miss works with (packets-make.js syncHelpApplies). -->
+        <p class="hint help-applies" id="help-applies" aria-live="polite" hidden></p>
         <div class="block" id="help-custom-box" hidden>
           <label class="radio"><input type="checkbox" id="f-help-before"> <span>Before each word: Show how first, then the student tries.</span></label>
-          <label class="radio"><input type="checkbox" id="f-help-after-miss" checked> <span>After a miss: Give help one step at a time, then try again.</span></label>
+          <label class="radio"><input type="checkbox" id="f-help-after-miss" checked> <span>After a miss: Give help one step at a time, then try again. The file also teaches the missed sound and checks it with a few new words.</span></label>
           <label class="radio"><input type="checkbox" id="f-help-after-item" checked> <span>After each item: Show the right answer when the item ends.</span></label>
         </div>
+        <div class="block" id="dynamic-format-box" hidden>
+          <p class="hint" id="dynamic-format-hint">Dynamic practice format</p>
+          <div class="radios radios-stack" id="dynamic-format-radios" role="radiogroup" aria-labelledby="dynamic-format-hint">
+            <label class="radio"><input type="radio" name="dynamic-format" value="graduated" checked> <span>Help as they go <span class="radio-sub">On any miss: help one step at a time and a short teaching moment, then a few follow-up items with new words.</span></span></label>
+            <label class="radio"><input type="radio" name="dynamic-format" value="sandwich"> <span>Test, teach, retest <span class="radio-sub">A short test with no help, then a short teaching moment on the 1 or 2 sounds missed most, then a second test with new words.</span></span></label>
+          </div>
+        </div>
         <div class="block" id="help-ladder-length-box" hidden>
-          <label class="radio"><input type="checkbox" id="f-help-short" aria-describedby="help-short-hint"> <span>Short ladder (Again, then Show me)</span></label>
+          <label class="radio"><input type="checkbox" id="f-help-short" aria-describedby="help-short-hint"> <span>Shorter step-by-step help (Again, then Show me)</span></label>
           <span class="hint" id="help-short-hint">Two steps instead of four, useful for older students. Levels stay comparable in the report.</span>
         </div>
       </fieldset>
@@ -379,7 +388,7 @@
       <details class="more" id="l1-sound-lens">
         <summary><span class="more-name">Home language sound focus (optional)</span></summary>
         <div class="more-body">
-          <p class="hint" id="l1-sound-hint">Teacher planning helper only (never shown to students). Pick a home language to view documented English sound contrasts that are less common in that language and jump straight to matching words.</p>
+          <p class="hint" id="l1-sound-hint">Teacher planning helper (not shown to students unless you check the optional home-language sound bridge below). Pick a home language to view documented English sound contrasts that are less common in that language and jump straight to matching words.</p>
           <div class="field">
             <label for="f-l1-lang">Home language</label>
             <select id="f-l1-lang"><option value="">None selected</option></select>
@@ -389,6 +398,8 @@
             <div class="row" id="l1-sound-chips" role="group" aria-label="English sound contrasts to practice"></div>
             <p class="hint" id="l1-sound-status" role="status"></p>
             <p class="hint" id="l1-sound-guardrail"></p>
+            <label class="radio" id="l1-bridge-wrap"><input type="checkbox" id="f-l1-bridge" aria-describedby="l1-bridge-hint"> <span>Include supportive home-language sound bridge in teaching moments</span></label>
+            <span class="hint" id="l1-bridge-hint">Optional. Adds calm, affirming sound-comparison tips for this language during Guided or Dynamic practice (never in Check mode).</span>
           </div>
         </div>
       </details>
@@ -602,10 +613,12 @@
           <a class="btn btn-small" id="open-present-export" href="packets-present-export.html#from-word-sounds" target="_blank" rel="noopener">Present &amp; print word cards <span class="sr-only">(opens in a new tab)</span></a>
           <a class="btn btn-small" id="open-symbol-runner" href="packets-symbol-runner.html" target="_blank" rel="noopener" hidden>Practice in Symbol Runner <span class="sr-only">(opens in a new tab)</span></a>
           <button type="button" class="btn btn-small" id="print-worksheet" hidden>Print activity worksheet</button>
+          <button type="button" class="btn btn-small" id="print-di-script" aria-describedby="di-script-hint" hidden>Teacher script</button>
           <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
           <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         </p>
-        <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
+        <p class="hint" id="di-script-hint" hidden>Teacher script: a page for you. What to say and do to teach these words before students open the file. A Direct Instruction script: I do, we do, you do.</p>
+        <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, the Teacher script (not with Check), scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
       </div>
 
       <details class="batch" id="station-bilingual-fold">

@@ -580,7 +580,8 @@
   function renderItem() {
     if (!engine) return;
     disarmStop();
-    if (player) player.stop();
+    quiet();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
     if ($('sc-run-note')) { $('sc-run-note').hidden = true; $('sc-run-note').textContent = ''; }
     var cur = engine.currentItem();
     if (!cur) { renderSummary(); return; }
@@ -697,7 +698,8 @@
       nextBox.appendChild(el('h3', '', 'Suggested next step: Level ' + info.level + ' — ' + info.name));
       nextBox.appendChild(el('p', '', info.description + ' Recommended Word Sounds activities: ' + info.activityNames.join(', ') + '.'));
       var link = $('sc-make-practice');
-      if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(','));
+      // 2026-12-07: a level that names a help mode (level 7: Dynamic practice) opens the maker with it chosen.
+      if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + (info.helpMode === 'dynamic' ? '&help=dynamic' : '');
     } else {
       nextBox.appendChild(el('h3', '', 'All checked levels were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower sound skill was missed in this check. Continue with decoding, spelling, or reading practice.'));

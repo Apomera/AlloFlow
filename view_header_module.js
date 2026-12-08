@@ -491,8 +491,24 @@ function HeaderBar(props) {
       _collapseTimerRef.current = null;
     }
   }, []);
+  const _toggleFocusHandoffRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!_toggleFocusHandoffRef.current) return;
+    _toggleFocusHandoffRef.current = false;
+    if (typeof document === "undefined") return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) return;
+    const twin = Array.from(document.querySelectorAll('[data-help-key="header_settings_toggle"]')).find((el) => el.isConnected && !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (twin) {
+      try {
+        twin.focus();
+      } catch (_) {
+      }
+    }
+  }, [headerCollapsed]);
   const toggleHeaderCollapsed = React.useCallback((event) => {
     const button = event && event.currentTarget;
+    _toggleFocusHandoffRef.current = !!button && typeof document !== "undefined" && document.activeElement === button;
     if (button) {
       button.disabled = true;
       button.setAttribute("aria-busy", "true");
@@ -518,6 +534,24 @@ function HeaderBar(props) {
       else toggle();
     }, 40);
   }, []);
+  const collapseHeaderOnEscape = React.useCallback((event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (headerCollapsed || tourRevealHeader || isHelpMode) return;
+    const header = event.currentTarget;
+    const target = event.target;
+    if (!header || !target || typeof target.closest !== "function" || !header.contains(target)) return;
+    if (target.closest('textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]), [role=menu], [role=listbox], [role=dialog]')) return;
+    if (header.querySelector('[aria-expanded="true"]:not([data-help-key="header_settings_toggle"])')) return;
+    if (typeof document !== "undefined" && document.querySelector("[data-tour-close], [data-tour-loading-pill]")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    _toggleFocusHandoffRef.current = true;
+    setHeaderCollapsed(true);
+    try {
+      localStorage.setItem("allo_header_collapsed", "true");
+    } catch (_) {
+    }
+  }, [headerCollapsed, tourRevealHeader, isHelpMode]);
   const [singleKeyShortcuts, setSingleKeyShortcuts] = React.useState(() => {
     try {
       return localStorage.getItem("allo_single_key_shortcuts") !== "off";
@@ -863,6 +897,9 @@ function HeaderBar(props) {
   };
   const canUseTeacherGuidedMode = isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode;
   const _guidedHasProgress = typeof guidedStep === "number" && guidedStep > 0 || Array.isArray(guidedSelectedIds) || Array.isArray(guidedCompletedIds) && guidedCompletedIds.length > 0;
+  const leaveLessonMapForGuided = () => {
+    if (lessonMapMode && typeof onToggleLessonMap === "function") onToggleLessonMap();
+  };
   const restartGuidedModeFromHeader = () => {
     if (!canUseTeacherGuidedMode) return;
     if (typeof resetGuidedProgress === "function") resetGuidedProgress();
@@ -871,6 +908,7 @@ function HeaderBar(props) {
       if (typeof setGuidedStep === "function") setGuidedStep(0);
     }
     if (typeof setGuidedMode === "function") setGuidedMode(true);
+    leaveLessonMapForGuided();
     setShowSetupPathMenu(false);
     setShowWizard(false);
     if (typeof addToast === "function") addToast(t("guided.started_from_header") || "Guided Mode started.", "success");
@@ -882,6 +920,7 @@ function HeaderBar(props) {
       return;
     }
     if (typeof setGuidedMode === "function") setGuidedMode(true);
+    leaveLessonMapForGuided();
     setShowSetupPathMenu(false);
     setShowWizard(false);
     if (typeof addToast === "function") addToast(t("guided.resumed") || "Resumed your guided tutorial.", "success");
@@ -1819,7 +1858,7 @@ function HeaderBar(props) {
     _joinOpenAfterExpandRef.current = true;
     setHeaderCollapsed(false);
   };
-  return /* @__PURE__ */ React.createElement("header", { "aria-label": t("common.main_application_header"), "data-header-theme": theme, "data-header-expanded": !headerCollapsed ? "true" : "false", className: `allo-premium-header ${headerCollapsed ? "px-3 sm:px-5 md:px-6 py-px" : "p-4 md:py-4 md:px-8"} no-print relative z-50 transition-all motion-reduce:transition-none duration-500 w-full min-w-0 overflow-x-clip ${theme === "contrast" ? "bg-black border-b-4 border-yellow-400" : "bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-900 via-indigo-950 to-slate-900 text-white"}` }, /* @__PURE__ */ React.createElement("style", null, `
+  return /* @__PURE__ */ React.createElement("header", { "aria-label": t("common.main_application_header"), onKeyDown: collapseHeaderOnEscape, "data-header-theme": theme, "data-header-expanded": !headerCollapsed ? "true" : "false", className: `allo-premium-header ${headerCollapsed ? "px-3 sm:px-5 md:px-6 py-px" : "p-4 md:py-4 md:px-8"} no-print relative z-50 transition-all motion-reduce:transition-none duration-500 w-full min-w-0 overflow-x-clip ${theme === "contrast" ? "bg-black border-b-4 border-yellow-400" : "bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-900 via-indigo-950 to-slate-900 text-white"}` }, /* @__PURE__ */ React.createElement("style", null, `
           .allo-premium-header { border-bottom: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 32px rgba(2,6,23,.18); }
           .allo-premium-header[data-header-expanded="true"]:not([data-header-theme="contrast"])::before { content: ''; position: absolute; inset: 0; background: radial-gradient(460px 150px at 8% 0%, rgba(251,191,36,.09), transparent 72%), radial-gradient(520px 180px at 92% 0%, rgba(129,140,248,.12), transparent 74%); pointer-events: none; }
           .allo-premium-header::after { content: ''; position: absolute; left: 3%; right: 3%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(165,180,252,.55), transparent); pointer-events: none; }
@@ -1961,7 +2000,6 @@ function HeaderBar(props) {
           @media (max-width: 639px) {
             .allo-premium-appbar { flex-wrap: wrap; align-content: center; column-gap: .5rem; row-gap: .375rem; padding-block: .25rem; }
             .allo-premium-appbar-brand { display: contents; }
-            .allo-premium-appbar .allo-compact-brand-mark,
             .allo-premium-appbar [data-header-engine-status],
             .allo-premium-compact-nav > :not([data-help-key="header_dashboard"]),
             .allo-premium-compact-cluster [data-compact-view-toggle],
@@ -1976,6 +2014,8 @@ function HeaderBar(props) {
             .allo-premium-compact-cluster button span { overflow-wrap: anywhere; }
             .allo-premium-compact-cluster .allo-compact-phone-label { display: inline; }
             .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+            /* Hidden from sight, not from screen readers: display none here removed the page h1 on phones. */
+            .allo-premium-appbar .allo-compact-brand-mark { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
             .allo-premium-context-block { order: 99; flex: 0 0 100%; width: 100%; max-width: none; }
             /* Phones: the open resource already names the view, so the role/view line stays for screen readers only; the privacy reminder stays visible. */
             .allo-premium-context-line { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -2045,6 +2085,7 @@ function HeaderBar(props) {
       onClick: toggleHeaderCollapsed,
       "data-help-key": "header_settings_toggle",
       "aria-expanded": !headerCollapsed,
+      "aria-keyshortcuts": headerCollapsed ? void 0 : "Escape",
       className: `inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "contrast" ? "border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black" : "border-white/25 bg-white/10 text-white hover:bg-white/20"}`
     },
     /* @__PURE__ */ React.createElement(ChevronUp, { size: 14, "aria-hidden": "true" }),
@@ -2287,7 +2328,6 @@ function HeaderBar(props) {
     {
       type: "button",
       onClick: onToggleLessonMap,
-      "aria-pressed": !!lessonMapMode,
       "data-header-lesson-map-toggle": "",
       className: `inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-black transition-colors motion-reduce:transition-none ${lessonMapMode ? "border-amber-300 bg-amber-300 text-slate-950 hover:bg-amber-200" : "border-white/25 bg-white/10 text-white hover:bg-white/20"}`,
       title: lessonMapMode ? t("lesson_map.switch_full") || "Switch to Full Workspace" : t("lesson_map.open_map") || "Open Lesson Map",
@@ -2442,7 +2482,6 @@ function HeaderBar(props) {
     {
       type: "button",
       onClick: onToggleLessonMap,
-      "aria-pressed": !!lessonMapMode,
       "data-header-lesson-map-toggle": "",
       className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? "bg-amber-300 text-slate-950 shadow-sm font-bold hover:bg-amber-200" : "allo-expanded-soft-btn"}`,
       title: lessonMapMode ? t("lesson_map.switch_full") || "Switch to Full Workspace" : t("lesson_map.open_map") || "Open Lesson Map",
@@ -2677,7 +2716,12 @@ function HeaderBar(props) {
       "data-help-key": "header_ai_backend",
       className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs ${(() => {
         try {
-          return JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}").backend && JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}").backend !== "gemini";
+          return (() => {
+            const _cfg = JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}", function(k, v) {
+              return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+            });
+            return _cfg && _cfg.backend && _cfg.backend !== "gemini";
+          })();
         } catch {
           return false;
         }

@@ -823,5 +823,40 @@
     "path": "allopacks/current/us_regions_geography_grade4_5.allopack.json",
     "slug": "us_regions_geography_grade4_5",
     "submitted_at": "2026-12-06T19:00:00.000Z"
+  },
+  {
+    "path": "allopacks/current/maps_globes_places_grade_k.allopack.json",
+    "slug": "maps_globes_places_grade_k",
+    "submitted_at": "2026-12-07T03:48:00.000Z"
+  },
+  {
+    "path": "allopacks/current/shapes_sorting_size_grade_k.allopack.json",
+    "slug": "shapes_sorting_size_grade_k",
+    "submitted_at": "2026-12-07T03:45:00.000Z"
+  },
+  {
+    "path": "allopacks/current/story_characters_setting_grade_k.allopack.json",
+    "slug": "story_characters_setting_grade_k",
+    "submitted_at": "2026-12-07T03:47:00.000Z"
+  },
+  {
+    "path": "allopacks/current/weather_seasons_sunlight_grade_k.allopack.json",
+    "slug": "weather_seasons_sunlight_grade_k",
+    "submitted_at": "2026-12-07T03:46:00.000Z"
+  },
+  {
+    "path": "allopacks/current/acids_bases_buffers_titration_grade10_12.allopack.json",
+    "slug": "acids_bases_buffers_titration_grade10_12",
+    "submitted_at": "2026-12-07T04:05:00.000Z"
+  },
+  {
+    "path": "allopacks/current/gas_laws_kinetics_equilibrium_grade10_12.allopack.json",
+    "slug": "gas_laws_kinetics_equilibrium_grade10_12",
+    "submitted_at": "2026-12-07T04:10:00.000Z"
+  },
+  {
+    "path": "allopacks/current/right_triangle_trigonometry_grade9_11.allopack.json",
+    "slug": "right_triangle_trigonometry_grade9_11",
+    "submitted_at": "2026-12-07T04:25:00.000Z"
   }
 ]

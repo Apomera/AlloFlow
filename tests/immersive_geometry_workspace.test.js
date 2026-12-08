@@ -485,15 +485,15 @@ describe('Immersive deliberate exact edits and quick control navigation',()=>{
 describe('Stretch Lab apply-back preview',()=>{
   it('previews the live model, sends only on Apply, and waits for a trusted acknowledgment',()=>{
     const sent=[],opener={closed:false,postMessage:(data,origin)=>sent.push({data,origin})};
-    const lab=boot({query:'?bridge=test-token&parentOrigin=https%3A%2F%2Fsandbox.test&bridgeUnit=cm',opener});
+    const lab=boot({query:'?bridge=test-token&parentOrigin=https%3A%2F%2Falloflow.org&bridgeUnit=cm',opener});
     try{
       lab.click('uiStarterCube');lab.component.L=2.75;lab.component.emitState();
       const button=lab.document.getElementById('uiApplySandbox');
       expect(lab.document.getElementById('sandboxTransferPreview').textContent).toContain('2.75');expect(button.disabled).toBe(false);expect(sent).toHaveLength(0);
-      lab.click('uiApplySandbox');expect(sent).toHaveLength(1);expect(sent[0].origin).toBe('https://sandbox.test');expect(sent[0].data).toMatchObject({type:'alloflow:geometry:apply',token:'test-token',state:{d:3,L:2.75}});expect(button.disabled).toBe(true);
+      lab.click('uiApplySandbox');expect(sent).toHaveLength(1);expect(sent[0].origin).toBe('https://alloflow.org');expect(sent[0].data).toMatchObject({type:'alloflow:geometry:apply',token:'test-token',state:{d:3,L:2.75}});expect(button.disabled).toBe(true);
       const reply={source:opener,origin:'https://wrong.test',data:{type:'alloflow:geometry:applied',token:'test-token',ok:true,message:'Applied'}};
       lab.callbacks.message.forEach(fn=>fn(reply));expect(lab.document.getElementById('sandboxTransferStatus').textContent).toContain('Applying');
-      reply.origin='https://sandbox.test';lab.callbacks.message.forEach(fn=>fn(reply));expect(lab.document.getElementById('sandboxTransferStatus').textContent).toBe('Applied');expect(button.disabled).toBe(true);expect(lab.errors).toEqual([]);
+      reply.origin='https://alloflow.org';lab.callbacks.message.forEach(fn=>fn(reply));expect(lab.document.getElementById('sandboxTransferStatus').textContent).toBe('Applied');expect(button.disabled).toBe(true);expect(lab.errors).toEqual([]);
     }finally{lab.close();}
   });
   it('offers a model download without an opener and disables transfer during replay',()=>{

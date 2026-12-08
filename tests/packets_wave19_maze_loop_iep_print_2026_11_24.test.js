@@ -283,7 +283,8 @@ describe('Wave 19 Closed-Loop Maze Vocab, Enriched IEP UDL Summary, and SEL/Choi
     expect(sheet.querySelector('h4.paper-sel-title')).toBeTruthy();
     expect(sheet.textContent).toContain('Cut along dashed border for a desk First-Then strip');
     expect(sheet.textContent).toContain('Focus Session Plan');
-    expect(sheet.textContent).toContain('1. Breathe in (4)');
+    // 2026-12-07: the breathing steps say seconds since 2026-11-29: (4s), not (4). Wave 63 pins the same label.
+    expect(sheet.textContent).toContain('1. Breathe in (4s)');
     expect(sheet.textContent).toContain('My Learning & Supports Check-In');
 
     d.getElementById('print-paper-sel').click();

@@ -146,7 +146,9 @@ describe('Wave 74 Task 3: Live Export Readiness Bar on Sound Skills Check & Word
     expect(catBar).toBeTruthy();
     expect(catBar.hidden).toBe(false);
     expect(catBar.textContent).toContain('Offline .html');
-    expect(catBar.textContent).toContain('Tier 3');
+    // 2026-12-07: the chip says "Step 3" since the 2026-12-04 wording pass ("Tier" kept for MTSS only).
+    expect(catBar.textContent).toContain('Step 3');
+    expect(catBar.textContent).not.toContain('Tier');
 
     const catStart = cat.d.getElementById('cat-start');
     catStart.value = '5';
@@ -157,7 +159,7 @@ describe('Wave 74 Task 3: Live Export Readiness Bar on Sound Skills Check & Word
     const catStation = cat.d.getElementById('cat-station-mode');
     catStation.checked = true;
     catStation.dispatchEvent(new cat.w.Event('change', { bubbles: true }));
-    expect(catBar.textContent).toContain('Tier 5');
+    expect(catBar.textContent).toContain('Step 5');
     expect(catBar.textContent).toContain('English + FA');
     expect(catBar.textContent).toContain('Station Mode on');
   });

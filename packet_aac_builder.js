@@ -618,7 +618,7 @@
     if (!s) return '';
     if (kind === 'image') {
       if (s.length > 600000) return '';
-      if (/^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
+      if (/^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[a-z0-9._+-]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
       // 2026-11-27 (Item 2.7) & Wave 159: accept strictly verified offline SymbolBank SVG data URIs
       // (zero scripts, namespace-prefixed active tags, quote-adjacent handlers, DOCTYPE/ENTITY, PIs, or external refs).
       if (/^data:image\/svg\+xml;charset=utf-8,/i.test(s)) {
@@ -654,7 +654,7 @@
       return '';
     }
     if (kind === 'audio') {
-      if (!/^data:audio\/(?:mpeg|mp3|wav|x-wav|ogg|webm|mp4|aac|m4a)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return '';
+      if (!/^data:audio\/(?:mpeg|mp3|wav|x-wav|ogg|webm|mp4|aac|m4a)(?:;[a-z0-9._+-]+(?:=[a-z0-9._+-]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return '';
       if (s.length > 1500000) return '';
       return s;
     }
@@ -698,7 +698,7 @@
       if (rDir === 'ltr') return false;
       var dDir = doc && doc.documentElement && doc.documentElement.getAttribute ? String(doc.documentElement.getAttribute('dir') || '').toLowerCase() : '';
       if (dDir === 'rtl') return true;
-      return /^(ar|fa|he|ur)(?:-|$)/i.test(boardLang);
+      return /^(ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug|ku)(?:[-_]|$)/i.test(boardLang);
     };
     var effectiveCols = function () {
       var isNarrow = false;
@@ -722,17 +722,26 @@
     var pickLocalVoice = function (langCode) {
       var locals = getLocalVoices();
       if (!locals.length) return null;
-      var want = String(langCode || boardLang || 'en').toLowerCase().split('-')[0];
-      for (var i = 0; i < locals.length; i++) {
-        var vl = String(locals[i].lang || '').toLowerCase().replace('_', '-');
-        if (vl === want || vl.indexOf(want + '-') === 0) return locals[i];
-      }
-      var baseWant = boardLang.split('-')[0] || 'en';
-      for (var j = 0; j < locals.length; j++) {
-        var bl = String(locals[j].lang || '').toLowerCase().replace('_', '-');
-        if (bl === baseWant || bl.indexOf(baseWant + '-') === 0) return locals[j];
-      }
-      return locals[0] || null;
+      var norm = function (c) { return String(c || '').trim().toLowerCase().replace(/_/g, '-'); };
+      var wantFull = norm(langCode || boardLang || 'en');
+      var want = wantFull.split('-')[0] || 'en';
+      var findMatch = function (full, base) {
+        if (full && full.indexOf('-') > 0) {
+          for (var e = 0; e < locals.length; e++) {
+            if (norm(locals[e].lang) === full) return locals[e];
+          }
+        }
+        for (var i = 0; i < locals.length; i++) {
+          var vl = norm(locals[i].lang);
+          if (vl === base || vl.indexOf(base + '-') === 0) return locals[i];
+        }
+        return null;
+      };
+      var hit = findMatch(wantFull, want);
+      if (hit) return hit;
+      var boardFull = norm(boardLang || 'en');
+      var baseWant = boardFull.split('-')[0] || 'en';
+      return findMatch(boardFull, baseWant) || locals[0] || null;
     };
     var stopSpeech = function () {
       speakGen++;
@@ -1092,7 +1101,7 @@
       } else {
         strip.forEach(function (tok, ti) {
           var tokLang = String(tok.lang || boardLang || '').trim().toLowerCase();
-          var tokRtl = /^(ar|fa|he|ur)(?:-|$)/i.test(tokLang);
+          var tokRtl = /^(ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug|ku)(?:-|$)/i.test(tokLang);
           var chipAttrs = {
             type: 'button',
             class: 'aac-chip aac-cat-' + (tok.category || 'noun'),
@@ -1448,7 +1457,7 @@
     var scanStatusLine = el('p', { class: 'aac-scan-status', hidden: true, 'data-aac-scan-status': '' });
 
     var onScanKey = function (ev) {
-      if (!scan.active) return;
+      if (!scan.active || disposed || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === 'Escape' || ev.key === 'Esc') {
         ev.preventDefault();
         ev.stopPropagation();
@@ -1457,8 +1466,8 @@
       }
       var tgt = ev.target;
       var isGridTile = !!(tgt && tgt.closest && tgt.closest('[data-aac-tile]'));
-      var isScanCtrl = !!(tgt && (tgt === scanSelectBtn || tgt === scanNextBtn
-        || (tgt.closest && tgt.closest('[data-aac-scan-select],[data-aac-scan-next]'))));
+      var isScanNext = !!(tgt && (tgt === scanNextBtn || (tgt.closest && tgt.closest('[data-aac-scan-next]'))));
+      var isScanCtrl = !!(isScanNext || (tgt && (tgt === scanSelectBtn || (tgt.closest && tgt.closest('[data-aac-scan-select]')))));
       var isOtherCtrl = !!(tgt && !isGridTile && !isScanCtrl
         && ((tgt.closest && tgt.closest('button,a,summary,select,input,textarea,[role="tab"]'))
           || /^(?:BUTTON|A|SUMMARY|SELECT|INPUT|TEXTAREA)$/.test(tgt.tagName || '')));
@@ -1466,7 +1475,8 @@
       if (ev.key === ' ' || ev.key === 'Spacebar' || ev.key === 'Enter') {
         ev.preventDefault();
         ev.stopPropagation();
-        scanSelect();
+        if (isScanNext && scan.mode === 'two_switch') scanAdvance();
+        else scanSelect();
       } else if (scan.mode === 'two_switch' && (ev.key === 'ArrowRight' || ev.key === 'ArrowDown')) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -1742,7 +1752,7 @@
         var c = idx % cols;
         var cat = tile.category || 'noun';
         var tileLang = String(tile.lang || boardLang || '').trim().toLowerCase();
-        var tileRtl = /^(ar|fa|he|ur)(?:-|$)/i.test(tileLang);
+        var tileRtl = /^(ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug|ku)(?:-|$)/i.test(tileLang);
         var btnAttrs = {
           type: 'button',
           class: 'aac-tile aac-cat-' + cat,
@@ -1999,8 +2009,12 @@
     }
   }
 
+  function cleanLearnerCode(raw) {
+    return str(raw).replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/[ ]{2,}/g, ' ').trim().slice(0, 60);
+  }
+
   function withCodeName(html, learner) {
-    var clean = str(learner).trim().slice(0, 60);
+    var clean = cleanLearnerCode(learner);
     return withManifest(html, { learner: clean || undefined });
   }
 
@@ -2118,7 +2132,7 @@
 
     var labels = {
       lang: lang,
-      dir: /^(ar|fa|he|ur)(?:-|$)/i.test(lang) ? 'rtl' : undefined,
+      dir: /^(ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug|ku)(?:-|$)/i.test(lang) ? 'rtl' : undefined,
       title: title,
       intro: 'Tap any word button to build a message and hear it spoken on this device. Works completely offline with no score and no timer.',
       learner_label: 'Name or initials (optional)',
@@ -2191,13 +2205,14 @@
         items: 1,
       },
     };
-    if (str(o.learner).trim()) manifestExtra.learner = str(o.learner).trim().slice(0, 60);
+    var cleanLearner = cleanLearnerCode(o.learner);
+    if (cleanLearner) manifestExtra.learner = cleanLearner;
 
     html = withManifest(html, manifestExtra);
 
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
     var manifest = null;
-    try { manifest = block ? JSON.parse(block[1]) : null; } catch (_) { manifest = null; }
+    try { manifest = block ? JSON.parse(block[1], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (_) { manifest = null; }
     var sha = typeof loader.sha256 === 'function' ? loader.sha256(html).hex : '';
 
     return {

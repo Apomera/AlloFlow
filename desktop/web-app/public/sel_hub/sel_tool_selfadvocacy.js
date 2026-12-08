@@ -827,7 +827,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
   }
   function _saCrisisKey(profileId) { return 'allo_sa_crisis_v1:' + String(profileId || 'default'); }
   function _saReadCrisisRecords(profileId) {
-    var parsed = _saSafeJsonParse(_saStoreGet('localStorage', _saCrisisKey(profileId)));
+    var parsed = _saSafeJsonParse(_saStoreGet('sessionStorage', _saCrisisKey(profileId)));
     return Array.isArray(parsed) ? parsed.filter(function(r) { return r && typeof r === 'object' && typeof r.h === 'string'; }).slice(-50) : [];
   }
   function _saPersistCrisis(profileId, rawText, screen) {
@@ -837,7 +837,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
     var recs = _saReadCrisisRecords(profileId);
     for (var i = 0; i < recs.length; i++) { if (recs[i].h === hVal) return; }
     recs.push({ ts: Date.now(), h: hVal, layer: String((screen && screen.layer) || 'L4'), category: String((screen && screen.category) || 'crisis_selfadvocacy') });
-    _saStoreSet('localStorage', _saCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
+    _saStoreSet('sessionStorage', _saCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
   }
   function _saHasPersistedCrisis(profileId, rawText) {
     var norm = _SA_ENGINE.normalizeCrisisText(rawText);
@@ -3921,11 +3921,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           h('p', { id: 'selfadv-confirm-description', className: 'text-sm leading-relaxed text-slate-200 mb-5' }, copy[1]),
           h('div', { className: 'flex flex-wrap justify-end gap-3' },
             h('button', {
+              type: 'button',
               id: 'selfadv-confirm-cancel',
               onClick: closeDestructiveConfirm,
               className: 'min-h-11 rounded-lg border border-slate-400 bg-slate-700 px-4 py-2 font-bold text-white hover:bg-slate-600'
             }, 'Cancel'),
             h('button', {
+              type: 'button',
               onClick: commitDestructiveAction,
               className: 'min-h-11 rounded-lg border border-rose-400 bg-rose-700 px-4 py-2 font-black text-white hover:bg-rose-600'
             }, copy[2])
@@ -3994,6 +3996,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           tabs.map(function(t, tabIndex) {
             var sel = activeTab === t.id;
             return h('button', {
+              type: 'button',
               key: t.id,
               id: 'selfadv-tab-' + t.id,
               role: 'tab',
@@ -4031,6 +4034,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ['middle', 'high'].map(function(b) {
             var sel = viewBand === b;
             return h('button', {
+              type: 'button',
               key: b,
               onClick: function() { upd('viewBand', b); },
               className: 'px-2 py-1 rounded font-bold ' + (sel ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-200 hover:bg-slate-600')
@@ -4124,6 +4128,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 h('div', { className: 'text-xs text-slate-300' }, suggestion.why)
               ),
               h('button', {
+                type: 'button',
                 onClick: function() { switchTab(suggestion.tab, suggestion.cta); },
                 className: 'px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-600 shrink-0 no-print'
               }, 'Go \u2192')
@@ -4164,6 +4169,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
               return h('div', { className: 'text-xs text-slate-200 italic line-clamp-2' }, val ? '\u201C' + val + '\u201D' : '(no content)');
             })(),
             h('button', {
+              type: 'button',
               onClick: function() { switchTab('journey', 'My Journey'); },
               className: 'text-xs text-fuchsia-400 hover:text-fuchsia-300 mt-1'
             }, 'See all entries \u2192')
@@ -4190,6 +4196,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
               h('div', { className: 'mt-3 grid grid-cols-1 md:grid-cols-2 gap-1' },
                 quickActions.map(function(a, i) {
                   return h('button', {
+                    type: 'button',
                     key: i,
                     onClick: function() { switchTab(a.tab, a.label); },
                     className: 'text-left px-2 py-1.5 rounded text-xs text-slate-200 hover:bg-indigo-900/40 focus:ring-2 focus:ring-indigo-400 focus:outline-none transition'
@@ -4233,6 +4240,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 mt-4' },
             cards.map(function(c) {
               return h('button', {
+                type: 'button',
                 key: c.id,
                 onClick: function() { switchTab(c.id, c.title); },
                 className: 'text-left p-4 rounded-xl bg-gradient-to-br ' + c.color + ' hover:brightness-110 focus:ring-2 focus:ring-white focus:outline-none transition shadow-lg'
@@ -4276,6 +4284,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
               items.map(function(item, i) {
                 var picked = sel.indexOf(item) >= 0;
                 return h('button', {
+                  type: 'button',
                   key: i,
                   onClick: function() { toggleChecklist(field, item); },
                   role: 'checkbox',
@@ -4407,10 +4416,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
 
           h('div', { className: 'flex flex-wrap gap-2 pt-2 no-print' },
             h('button', {
-              onClick: function() { window.print && window.print(); },
+              type: 'button',
+              onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); },
               className: 'flex-1 py-2 rounded-lg bg-violet-600 text-white text-sm font-bold hover:bg-violet-600'
             }, '\uD83D\uDDA8 Print one-pager / Save as PDF'),
             h('button', {
+              type: 'button',
               id: 'selfadv-clear-profile',
               onClick: clearProfile,
               className: 'py-2 px-4 rounded-lg bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600'
@@ -4453,7 +4464,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('strong', null, 'Want more depth? '), 'The Assessment Literacy Lab (STEM Lab) has a Parent Procedural Safeguards sub-view with the adult-side version of everything here. It covers the legal procedures your parents or guardians have, which become yours at 18.'
           ),
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-indigo-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print rights primer')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-indigo-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print rights primer')
           )
         );
       }
@@ -4512,7 +4523,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-purple-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print IEP / 504 guide')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-purple-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print IEP / 504 guide')
           )
         );
       }
@@ -4566,7 +4577,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-indigo-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print accommodation scripts')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-indigo-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print accommodation scripts')
           )
         );
       }
@@ -4681,6 +4692,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('div', { className: 'flex items-center justify-between mb-3 flex-wrap gap-2' },
               h('h3', { className: 'text-sm font-black text-indigo-200' }, '\uD83E\uDDED Disclosure Wizard \u2014 get a personalized recommendation'),
               (allAnswered || dwStep > 0) && h('button', {
+                type: 'button',
                 onClick: resetWizard,
                 className: 'text-xs px-2 py-1 rounded bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700',
                 'aria-label': 'Restart wizard'
@@ -4707,6 +4719,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                   h('div', { role: 'radiogroup', 'aria-label': step.label, className: 'space-y-2' },
                     step.opts.map(function(opt) {
                       return h('button', {
+                        type: 'button',
                         key: opt.id,
                         role: 'radio',
                         'aria-checked': 'false',
@@ -4720,6 +4733,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                     })
                   ),
                   nextUnanswered > 0 && h('button', {
+                    type: 'button',
                     onClick: function() {
                       var prev = DW_STEPS[nextUnanswered - 1];
                       var patch = {}; patch[prev.key] = undefined;
@@ -4818,7 +4832,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-indigo-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print disclosure guide')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-indigo-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print disclosure guide')
           )
         );
       }
@@ -4858,7 +4872,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-rose-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print escalation guide')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-rose-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print escalation guide')
           )
         );
       }
@@ -4932,7 +4946,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print transition guide')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-sky-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print transition guide')
           )
         );
       }
@@ -5317,6 +5331,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             scenarios.map(function(s) {
               var sel = pScenarioId === s.id;
               return h('button', {
+                type: 'button',
                 key: s.id,
                 onClick: function() { selectScenario(s.id); },
                 role: 'radio',
@@ -5349,6 +5364,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('div', { className: 'flex justify-between items-center mt-2 text-xs text-slate-400' },
               h('span', { 'aria-live': 'polite', 'aria-atomic': 'true' }, (pResponse || '').length + ' characters'),
               _saAiOn && h('button', {
+                type: 'button',
                 onClick: critique,
                 disabled: pLoading || !pResponse || pResponse.length < 20,
                 'aria-busy': pLoading ? 'true' : 'false',
@@ -5373,6 +5389,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                   h('div', { className: 'text-xs text-slate-300' }, 'AI plays ' + (selected.peer ? selected.peer.split('.')[0].toLowerCase().replace(/^a /,'').replace(/^the /,'') : 'the other person') + '. You practice what you would actually say back and forth.')
                 ),
                 h('button', {
+                  type: 'button',
                   onClick: startRolePlay,
                   disabled: !_saAiOn || pRpStarting,
                   'aria-label': 'Start a role-play of this conversation',
@@ -5389,6 +5406,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
                   h('div', { className: 'text-xs font-black text-fuchsia-300' }, '🎭 Rehearsal: ' + selected.title),
                   h('button', {
+                    type: 'button',
                     onClick: resetRp,
                     className: 'px-2 py-1 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600'
                   }, '× End rehearsal')
@@ -5433,17 +5451,20 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                   }),
                   h('div', { className: 'flex flex-wrap gap-2' },
                     h('button', {
+                      type: 'button',
                       onClick: sendRpTurn,
                       disabled: pRpLoading || !pRpInput.trim() || !_saAiOn,
                       'aria-busy': pRpLoading ? 'true' : 'false',
                       className: 'px-3 py-2 rounded-lg text-xs font-bold ' + ((pRpLoading || !pRpInput.trim() || !_saAiOn) ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-violet-600 text-white hover:bg-violet-600')
                     }, pRpLoading ? 'Thinking…' : 'Send →'),
                     h('button', {
+                      type: 'button',
                       onClick: coachRp,
                       disabled: pRpLoading || !_saAiOn || pRpHistory.length === 0,
                       className: 'px-3 py-2 rounded-lg text-xs font-bold border ' + ((pRpLoading || !_saAiOn || pRpHistory.length === 0) ? 'bg-slate-700 text-slate-400 border-slate-600 cursor-not-allowed' : 'bg-amber-900/40 text-amber-200 border-amber-500/40 hover:bg-amber-900/60')
                     }, '🪶 Break character — coach me'),
                     pRpHistory.filter(function(t) { return t.speaker === 'student'; }).length >= 2 && h('button', {
+                      type: 'button',
                       onClick: endRp,
                       disabled: pRpLoading || !_saAiOn,
                       className: 'px-3 py-2 rounded-lg text-xs font-bold border bg-slate-700 text-slate-200 border-slate-600 hover:bg-slate-600'
@@ -5456,10 +5477,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                   h('div', { className: 'text-xs text-slate-100 leading-relaxed whitespace-pre-wrap mb-3' }, pRpReflection),
                   h('div', { className: 'flex flex-wrap gap-2' },
                     h('button', {
+                      type: 'button',
                       onClick: function() { startRolePlay(); },
                       className: 'px-3 py-2 rounded-lg text-xs font-bold bg-violet-600 text-white hover:bg-violet-600'
                     }, 'Rehearse again'),
                     h('button', {
+                      type: 'button',
                       onClick: resetRp,
                       className: 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600'
                     }, 'Done')
@@ -5643,10 +5666,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
 
           h('div', { className: 'flex flex-wrap gap-2 pt-2 no-print' },
             h('button', {
-              onClick: function() { window.print && window.print(); },
+              type: 'button',
+              onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); },
               className: 'flex-1 py-2 rounded-lg bg-teal-700 text-white text-sm font-bold hover:bg-teal-700'
             }, '\uD83D\uDDA8 Print worksheet / Save as PDF'),
             h('button', {
+              type: 'button',
               id: 'selfadv-clear-meeting',
               onClick: clearMeeting,
               className: 'py-2 px-4 rounded-lg bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600'
@@ -5700,6 +5725,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
               LETTER_TEMPLATES.map(function(t) {
                 var sel = tid === t.id;
                 return h('button', {
+                  type: 'button',
                   key: t.id,
                   onClick: function() { upd('letterTemplate', t.id); announceSR('Selected template: ' + t.name); },
                   role: 'radio',
@@ -5749,11 +5775,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('pre', { className: 'text-xs whitespace-pre-wrap font-sans leading-relaxed p-3 rounded bg-white text-black print:border-0 border border-slate-700' }, output),
             h('div', { className: 'flex flex-wrap gap-2 mt-3 no-print' },
               h('button', {
+                type: 'button',
                 onClick: copyOutput,
                 className: 'flex-1 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-700'
               }, '\uD83D\uDCCB Copy to clipboard'),
               h('button', {
-                onClick: function() { window.print && window.print(); },
+                type: 'button',
+                onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); },
                 className: 'flex-1 py-2 rounded-lg bg-amber-700 text-white text-xs font-bold hover:bg-amber-700'
               }, '\uD83D\uDDA8 Print / Save as PDF')
             )
@@ -5793,7 +5821,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             'This list is curated but not exhaustive. Organizations change, websites move, and programs come and go. Verify before relying on something important. If you find a broken link or know of a great resource that should be added, tell your school counselor or an advocate so others can benefit.'
           ),
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-slate-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print resource list')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-slate-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print resource list')
           )
         );
       }
@@ -5855,8 +5883,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
               )
             ),
             h('div', { className: 'flex gap-2 no-print' },
-              h('button', { onClick: reset, className: 'flex-1 py-2 rounded-lg bg-cyan-700 text-white text-sm font-bold hover:bg-cyan-700' }, '\uD83D\uDD04 Retake quiz'),
-              h('button', { onClick: function() { switchTab('rights', 'Know Your Rights'); }, className: 'flex-1 py-2 rounded-lg bg-slate-700 text-white text-sm font-bold hover:bg-slate-600' }, 'Review Rights module')
+              h('button', { type: 'button', onClick: reset, className: 'flex-1 py-2 rounded-lg bg-cyan-700 text-white text-sm font-bold hover:bg-cyan-700' }, '\uD83D\uDD04 Retake quiz'),
+              h('button', { type: 'button', onClick: function() { switchTab('rights', 'Know Your Rights'); }, className: 'flex-1 py-2 rounded-lg bg-slate-700 text-white text-sm font-bold hover:bg-slate-600' }, 'Review Rights module')
             )
           );
         }
@@ -5881,6 +5909,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 var showCorrect = revealed && i === correctIdx;
                 var showWrong = revealed && picked && i !== correctIdx;
                 return h('button', {
+                  type: 'button',
                   key: i,
                   disabled: revealed,
                   onClick: function() { pick(i); },
@@ -5906,6 +5935,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
 
           revealed && h('div', { className: 'flex justify-end no-print' },
             h('button', {
+              type: 'button',
               onClick: next,
               className: 'px-5 py-2 rounded-xl font-bold text-sm bg-cyan-700 text-white hover:bg-cyan-700'
             }, qIdx + 1 >= total ? 'See results \u2192' : 'Next question \u2192')
@@ -5964,6 +5994,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
               FRIEND_SCENARIOS.map(function(s) {
                 var sel = scid === s.id;
                 return h('button', {
+                  type: 'button',
                   key: s.id,
                   onClick: function() { pickScenario(s.id); announceSR('Selected scenario: ' + s.title); },
                   role: 'radio',
@@ -5984,6 +6015,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 var picked = fAnswers[selected.id] === i;
                 var style = ratingStyles[opt.rating] || { badge: opt.rating, color: 'slate', icon: '\u2192' };
                 return h('button', {
+                  type: 'button',
                   key: i,
                   onClick: function() { pickOption(selected.id, i); announceSR('You chose option ' + String.fromCharCode(65 + i) + ', rated as ' + style.badge + '. ' + opt.coaching); },
                   'aria-expanded': picked,
@@ -6098,6 +6130,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                       var checked = !!milestones[m.id];
                       var dateLabel = (checked && typeof milestones[m.id] === 'string') ? ' (checked off on ' + milestones[m.id] + ')' : '';
                       return h('button', {
+                        type: 'button',
                         key: m.id,
                         onClick: function() { toggleMilestone(m.id); },
                         role: 'checkbox',
@@ -6123,6 +6156,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             !draftType && h('div', { className: 'flex flex-wrap gap-2 mb-3 no-print' },
               JOURNAL_PROMPT_TEMPLATES.map(function(t) {
                 return h('button', {
+                  type: 'button',
                   key: t.id,
                   onClick: function() { startDraft(t.id); },
                   className: 'flex-1 py-2 px-3 rounded-lg bg-fuchsia-700/50 border border-fuchsia-500/40 text-white text-xs font-bold hover:bg-fuchsia-600/60'
@@ -6152,10 +6186,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 }),
                 h('div', { className: 'flex gap-2' },
                   h('button', {
+                    type: 'button',
                     onClick: saveEntry,
                     className: 'flex-1 py-2 rounded-lg bg-fuchsia-600 text-white text-xs font-bold hover:bg-fuchsia-600'
                   }, 'Save entry'),
                   h('button', {
+                    type: 'button',
                     onClick: cancelDraft,
                     className: 'py-2 px-4 rounded-lg bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600'
                   }, 'Cancel')
@@ -6182,6 +6218,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                       );
                     }),
                     h('button', {
+                      type: 'button',
                       id: 'selfadv-delete-journal-' + entry.id,
                       onClick: function() { deleteEntry(entry.id); },
                       className: 'mt-2 text-xs text-rose-400 hover:text-rose-300 no-print'
@@ -6346,10 +6383,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
 
           h('div', { className: 'flex flex-wrap gap-2 pt-2 no-print' },
             h('button', {
-              onClick: function() { window.print && window.print(); },
+              type: 'button',
+              onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); },
               className: 'flex-1 py-2 rounded-lg bg-amber-700 text-white text-sm font-bold hover:bg-amber-700'
             }, '\uD83D\uDDA8 Print card'),
             h('button', {
+              type: 'button',
               id: 'selfadv-clear-card',
               onClick: clearCard,
               className: 'py-2 px-4 rounded-lg bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600'
@@ -6443,7 +6482,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-purple-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print this section')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-purple-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print this section')
           )
         );
       }
@@ -6495,7 +6534,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             );
           }),
           h('div', { className: 'pt-4 no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-stone-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print glossary')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-stone-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print glossary')
           )
         );
       }
@@ -6606,10 +6645,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
 
           h('div', { className: 'flex flex-wrap gap-2 pt-2 no-print' },
             h('button', {
-              onClick: function() { window.print && window.print(); },
+              type: 'button',
+              onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); },
               className: 'flex-1 py-2 rounded-lg bg-lime-700 text-white text-sm font-bold hover:bg-lime-700'
             }, '\uD83D\uDDA8 Print plan'),
             h('button', {
+              type: 'button',
               id: 'selfadv-clear-action-plan',
               onClick: clearAP,
               className: 'py-2 px-4 rounded-lg bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600'
@@ -6696,7 +6737,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-teal-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print this section')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-teal-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print this section')
           )
         );
       }
@@ -6778,7 +6819,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           ),
 
           h('div', { className: 'no-print' },
-            h('button', { onClick: function() { window.print && window.print(); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-blue-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print teacher guide')
+            h('button', { type: 'button', onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); }, className: 'w-full py-2 rounded-lg bg-slate-800 border border-blue-500/40 text-white text-xs font-bold hover:bg-slate-700' }, '\uD83D\uDDA8 Print teacher guide')
           )
         );
       }
@@ -6906,7 +6947,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           !anyContent && h('section', { className: 'p-4 rounded-xl bg-amber-900/30 border border-amber-500/40 text-xs text-amber-100 no-print' },
             h('strong', null, 'You haven\'t filled in any personal content yet. '),
             'Start with the ',
-            h('button', { onClick: function() { switchTab('profile', 'My Learning Profile'); }, className: 'underline font-bold text-amber-300 hover:text-amber-200' }, 'Learning Profile'),
+            h('button', { type: 'button', onClick: function() { switchTab('profile', 'My Learning Profile'); }, className: 'underline font-bold text-amber-300 hover:text-amber-200' }, 'Learning Profile'),
             ', and come back here once you have some content to print.'
           ),
 
@@ -6924,12 +6965,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           anyContent && h('div', { className: 'flex flex-wrap gap-2 pt-2 no-print' },
             h('button', {
               type: 'button',
-              onClick: function() { window.print && window.print(); },
+              onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); },
               className: 'flex-1 py-2 rounded-lg bg-zinc-600 text-white text-sm font-bold hover:bg-zinc-500'
             }, '\uD83D\uDDA8 Print packet'),
             h('button', {
               type: 'button',
-              onClick: function() { window.print && window.print(); },
+              onClick: function() { window.print && (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); },
               className: 'py-2 px-4 rounded-lg bg-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-600 inline-flex items-center'
             }, 'Save as PDF (browser print dialog → Save as PDF)')
           ),
@@ -7046,6 +7087,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('h3', { className: 'text-sm font-black text-sky-300 mb-2' }, 'Export your data'),
             h('p', { className: 'text-xs text-slate-300 mb-3' }, 'Download everything as a JSON file. Save it somewhere safe (your school folder, a USB drive, your email). You can use it to restore later, or just keep it as a backup.'),
             h('button', {
+              type: 'button',
               onClick: doExport,
               disabled: !hasAnyData,
               'aria-label': hasAnyData ? 'Export all your data as a JSON file download' : 'No data to export yet',
@@ -7082,6 +7124,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('p', { className: 'text-xs text-slate-200 leading-relaxed mb-3' }, 'Clear all your personal content from this tool. Useful if: you\'re finishing a school year and want a fresh start, you\'re using a shared device and want to remove your data before the next person uses it, or you want to retake an inventory without your old answers showing.'),
             h('p', { className: 'text-xs text-amber-200 mb-3' }, h('strong', null, 'Heads up: '), 'This cannot be undone unless you exported first. An accessible confirmation dialog will protect you from accidents.'),
             h('button', {
+              type: 'button',
               id: 'selfadv-reset-all',
               onClick: doReset,
               disabled: !hasAnyData,
@@ -7153,7 +7196,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
         if (_saIsMuted()) { addToast(__alloT('sel.selfadvocacy.audio_muted', 'Audio is muted in top bar'), 'info'); return; }
         if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _saCopy = function() {
         var body = _saBuildSummary();

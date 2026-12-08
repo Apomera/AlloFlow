@@ -4089,7 +4089,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
       var a11yClick = ctx.a11yClick;
       var celebrate = ctx.celebrate;
       var callGemini = ctx.callGemini;
-      var _dwAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn); } catch (_) {} return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true; })(callGemini);
+      var _dwAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false; if (typeof window !== 'undefined') { if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return !!window.SelHub.isAiUsable('text', fn); if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false; var qm = window.__alloQrStudentMode; if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false; var mp = window.ALLOFLOW_MANAGED_AI_POLICY; if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false; var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy); if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false; if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false; } return true; } catch (_) { return false; } })(callGemini);
       var band = ctx.gradeBand || 'middle';
       if (band === 'elementary') band = 'middle'; // 6-12 tool: map elementary to middle (light touch only)
 
@@ -4230,6 +4230,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             tabs.map(function(t, idx) {
               var active = activeTab === t.id;
               return h('button', {
+                type: 'button',
                 key: t.id,
                 role: 'tab',
                 tabIndex: active ? 0 : -1,
@@ -4424,14 +4425,17 @@ var EDUCATOR_GUIDES_DIGITAL = [
               'This is a self-check, not a diagnosis. It is meant to surface patterns worth noticing, not to label you. Talk to a school counselor or other trusted adult if anything here landed hard.'),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' } },
               h('button', {
+                type: 'button',
                 onClick: function() { upd('activeTab', 'toolkit'); },
                 style: { padding: '10px 16px', background: ACCENT_BUTTON, color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }
               }, 'Go to full Toolkit →'),
               h('button', {
+                type: 'button',
                 onClick: function() { openCounselorPacket(result, rows, picks); },
                 style: { padding: '10px 16px', background: _dwCHC ? '#000000' : '#0e7490', color: _dwCHC ? '#ffff00' : '#fff', border: _dwCHC ? '2px solid #ffff00' : 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }
               }, '🖨️ Print / share packet'),
               h('button', {
+                type: 'button',
                 onClick: function() {
                   upd({ scAnswers: {}, scQuestionIdx: 0, scShowResults: false });
                   if (announceToSR) announceToSR('Self-check reset');
@@ -4542,7 +4546,20 @@ var EDUCATOR_GUIDES_DIGITAL = [
               }
             }
             var w = window.open('', '_blank', 'width=800,height=900');
-            if (!w) { if (addToast) addToast('Pop-up was blocked. Allow pop-ups for this site and try again.', 'warning'); return; }
+            if (!w) {
+              try {
+                var bUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+                var a = document.createElement('a'); a.href = bUrl; a.download = 'CONFIDENTIAL-digital-wellbeing-packet.html';
+                document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
+                setTimeout(function() { try { URL.revokeObjectURL(bUrl); } catch (_) {} }, 1500);
+                if (addToast) addToast('Pop-up blocked — downloaded printable HTML packet instead.', 'info');
+                if (announceToSR) announceToSR('Printable packet downloaded');
+                tryAwardBadge('packet_made', 'Bridge Builder');
+                return;
+              } catch (_) {}
+              if (addToast) addToast('Pop-up was blocked. Allow pop-ups for this site and try again.', 'warning');
+              return;
+            }
             try { w.opener = null; } catch (_) {}
             w.document.open(); w.document.write(html); w.document.close();
             try {
@@ -4576,6 +4593,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               likertLabels.map(function(lbl, idx) {
                 var selected = scAnswers[q.id] === idx;
                 return h('button', {
+                  type: 'button',
                   key: idx,
                   role: 'radio',
                   'aria-checked': selected ? 'true' : 'false',
@@ -4619,6 +4637,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           ),
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' } },
             h('button', {
+              type: 'button',
               onClick: function() { if (scQuestionIdx > 0) upd('scQuestionIdx', scQuestionIdx - 1); },
               disabled: scQuestionIdx === 0,
               style: { padding: '10px 14px', background: _dwC('#fff'), color: scQuestionIdx === 0 ? _dwC('#94a3b8') : _dwC('#0f172a'),
@@ -4626,10 +4645,12 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }, '← Previous'),
             scQuestionIdx < SELF_CHECK_QUESTIONS.length - 1
               ? h('button', {
+                  type: 'button',
                   onClick: function() { upd('scQuestionIdx', scQuestionIdx + 1); },
                   style: { padding: '10px 14px', background: ACCENT_BUTTON, color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }
                 }, 'Next →')
               : h('button', {
+                  type: 'button',
                   onClick: function() {
                     upd('scShowResults', true);
                     tryAwardBadge('selfcheck_done', 'Self-Aware');
@@ -4697,6 +4718,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           border: '1px solid #f9a8d4', borderRadius: 12
         } },
           h('button', {
+            type: 'button',
             onClick: function() { upd('rfShown', !rfShown); },
             'aria-expanded': rfShown ? 'true' : 'false',
             style: {
@@ -4726,6 +4748,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
               h('button', {
+                type: 'button',
                 onClick: runReframe,
                 disabled: rfLoading || !rfInput.trim() || !_dwAiOn,
                 'aria-busy': rfLoading ? 'true' : 'false',
@@ -4740,6 +4763,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 }
               }, rfLoading ? 'Thinking...' : (_dwAiOn ? 'Reframe this' : 'AI not available')),
               rfReply && h('button', {
+                type: 'button',
                 onClick: function() { upd({ rfInput: '', rfReply: '' }); },
                 style: { padding: '8px 14px', background: _dwC('#fff'), color: _dwC('#0f172a'), border: '1px solid #cbd5e1', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: 13 }
               }, 'Try another')
@@ -4796,6 +4820,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             ' be a hit. This is the same mechanism slot machines use. Try it below:'),
           h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 10 } },
             h('button', {
+              type: 'button',
               onClick: tap,
               style: {
                 width: 90, height: 90, borderRadius: 18,
@@ -4829,6 +4854,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             h('strong', { style: { color: _dwC('#6b21a8') } }, 'Notice the pull. '),
             'Even though most taps give nothing, you probably wanted to tap again after a "jackpot." That is the design. Real feeds are calibrated by data scientists to maximize this exact pull. Knowing the mechanism is the first step in not being run by it.'),
           algoTaps > 0 && h('button', {
+            type: 'button',
             onClick: function() { upd({ algoTaps: 0, algoHits: 0, algoLast: null }); },
             style: { marginTop: 10, padding: '6px 12px', background: 'transparent', border: '1px solid #d8b4fe', color: _dwC('#6b21a8'), borderRadius: 6, fontSize: 12, cursor: 'pointer' }
           }, 'Reset')
@@ -4954,6 +4980,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 h('div', { style: { fontWeight: 700, color: _dwC('#991b1b'), fontSize: 14 } }, 'Already deep in a scroll?'),
                 h('div', { style: { fontSize: 12, color: _dwC('#475569'), marginTop: 2 } }, 'It is 1 AM and you just looked up — start the 4-minute reset.')),
               h('button', {
+                type: 'button',
                 onClick: function() { upd({ dsActive: true, dsStep: 0, dsDone: {} }); if (announceToSR) announceToSR('Reset routine started'); },
                 style: { padding: '8px 14px', background: _dwCHC ? '#000000' : (_dwCDark ? '#b91c1c' : '#dc2626'), color: _dwCHC ? '#ffff00' : '#fff', border: _dwCHC ? '2px solid #ffff00' : 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
               }, 'Start reset')
@@ -4975,6 +5002,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             h('p', { style: { margin: '8px 0 0', fontSize: 13, color: _dwC('#0f172a'), lineHeight: 1.55 } },
               'That was about four minutes of choice instead of three hours of autopilot. Tomorrow you will not have undone the scrolling, but you broke the loop, which is the whole point. Sleep well.'),
             h('button', {
+              type: 'button',
               onClick: function() { upd({ dsActive: false, dsStep: 0, dsDone: {} }); tryAwardBadge('doom_reset', 'Loop Breaker'); },
               style: { marginTop: 12, padding: '8px 14px', background: '#047857', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }
             }, 'Close')
@@ -4989,6 +5017,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, '🌀'),
               'Doomscroll Reset — step ' + (dsStep + 1) + ' of ' + DOOMSCROLL_RESET.length),
             h('button', {
+              type: 'button',
               'aria-label': 'Exit reset routine',
               onClick: function() { upd({ dsActive: false, dsStep: 0, dsDone: {} }); },
               style: { background: 'transparent', border: 'none', color: _dwC('#991b1b'), cursor: 'pointer', fontSize: 18, fontWeight: 700 }
@@ -5013,6 +5042,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           ),
           h('div', { style: { display: 'flex', gap: 8, marginTop: 12, justifyContent: 'space-between', flexWrap: 'wrap' } },
             h('button', {
+              type: 'button',
               onClick: function() { if (dsStep > 0) upd('dsStep', dsStep - 1); },
               disabled: dsStep === 0,
               style: { padding: '8px 14px', background: _dwC('#fff'), color: dsStep === 0 ? _dwC('#94a3b8') : _dwC('#0f172a'),
@@ -5020,6 +5050,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }, '← Back'),
             !done
               ? h('button', {
+                  type: 'button',
                   onClick: function() {
                     var nd = Object.assign({}, dsDone); nd[dsStep] = true;
                     var u = { dsDone: nd };
@@ -5029,6 +5060,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                   style: { padding: '8px 14px', background: _dwCHC ? '#000000' : (_dwCDark ? '#b91c1c' : '#dc2626'), color: _dwCHC ? '#ffff00' : '#fff', border: _dwCHC ? '2px solid #ffff00' : 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
                 }, dsStep < DOOMSCROLL_RESET.length - 1 ? 'Done — next →' : 'Done — finish')
               : h('button', {
+                  type: 'button',
                   onClick: function() {
                     if (dsStep < DOOMSCROLL_RESET.length - 1) upd('dsStep', dsStep + 1);
                   },
@@ -5116,6 +5148,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 overflow: 'hidden'
               } },
                 h('button', {
+                  type: 'button',
                   onClick: function() { upd('tkExpanded', expanded ? null : s.id); },
                   'aria-expanded': expanded ? 'true' : 'false',
                   style: {
@@ -5153,6 +5186,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                   h('p', { style: { fontSize: 12, color: _dwC('#64748b'), marginTop: 10, marginBottom: 0 } }, 'Source: ' + s.source),
                   h('div', { style: { marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' } },
                     h('button', {
+                      type: 'button',
                       onClick: function() {
                         var nc = Object.assign({}, tkCommitted);
                         if (committed) delete nc[s.id]; else nc[s.id] = true;
@@ -5240,6 +5274,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                   borderRadius: 8, background: _dwC('#fff'), overflow: 'hidden'
                 } },
                   h('button', {
+                    type: 'button',
                     onClick: function() { upd('cbPlatformOpen', open ? null : p.id); },
                     'aria-expanded': open ? 'true' : 'false',
                     style: {
@@ -5284,6 +5319,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               scen.choices.map(function(c, idx) {
                 var picked = cbChoice === idx;
                 return h('button', {
+                  type: 'button',
                   key: c.id,
                   role: 'radio',
                   'aria-checked': picked ? 'true' : 'false',
@@ -5317,6 +5353,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             ),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', justifyContent: 'space-between' } },
               h('button', {
+                type: 'button',
                 onClick: function() {
                   if (cbScenIdx > 0) upd({ cbScenIdx: cbScenIdx - 1, cbChoice: null });
                 },
@@ -5325,6 +5362,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                          border: '1px solid #cbd5e1', borderRadius: 8, fontWeight: 600, cursor: cbScenIdx === 0 ? 'not-allowed' : 'pointer' }
               }, '← Previous'),
               h('button', {
+                type: 'button',
                 disabled: cbChoice == null,
                 onClick: function() {
                   if (cbChoice == null) return;
@@ -5360,7 +5398,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           h('div', { style: { display: 'grid', gap: 10 } },
             CB_RECOVERY.map(function(r, idx) {
               var viewed = !!cbRecoveryViewed[idx];
-              return h('button', { key: idx,
+              return h('button', { type: 'button', key: idx,
                 'aria-pressed': viewed ? 'true' : 'false',
                 onClick: function() {
                   var nv = Object.assign({}, cbRecoveryViewed); nv[idx] = !viewed;
@@ -5403,6 +5441,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 overflow: 'hidden'
               } },
                 h('button', {
+                  type: 'button',
                   onClick: function() {
                     upd('cbFriendOpen', open ? null : idx);
                     if (!open) {
@@ -5472,6 +5511,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 overflow: 'hidden'
               } },
                 h('button', {
+                  type: 'button',
                   onClick: function() {
                     upd('mlExpanded', expanded ? null : item.id);
                     if (!expanded) {
@@ -5571,6 +5611,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 bg = _dwC('#fef3c7'); border = '#f59e0b';
               }
               return h('button', {
+                type: 'button',
                 key: idx,
                 disabled: submitted,
                 'aria-pressed': sel ? 'true' : 'false',
@@ -5616,6 +5657,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
 
           h('div', { style: { display: 'flex', gap: 8, marginTop: 12, justifyContent: 'space-between', flexWrap: 'wrap' } },
             h('button', {
+              type: 'button',
               onClick: function() { if (stIdx > 0) upd('stIdx', stIdx - 1); },
               disabled: stIdx === 0,
               style: { padding: '8px 14px', background: _dwC('#fff'), color: stIdx === 0 ? _dwC('#94a3b8') : _dwC('#0f172a'),
@@ -5623,6 +5665,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }, '← Previous'),
             !submitted
               ? h('button', {
+                  type: 'button',
                   disabled: !anyPicked,
                   onClick: function() {
                     if (!anyPicked) return;
@@ -5658,10 +5701,12 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 }, 'Check my answer')
               : stIdx < SPOT_TELLS_ITEMS.length - 1
                 ? h('button', {
+                    type: 'button',
                     onClick: function() { upd('stIdx', stIdx + 1); },
                     style: { padding: '8px 14px', background: '#b45309', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
                   }, 'Next scenario →')
                 : h('button', {
+                    type: 'button',
                     onClick: function() {
                       upd({ stIdx: 0, stPicked: {}, stSubmitted: {}, stScore: 0 });
                     },
@@ -5752,6 +5797,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 border: '1px solid #cbd5e1', borderRadius: 10, background: _dwC('#fff'), overflow: 'hidden'
               } },
                 h('button', {
+                  type: 'button',
                   onClick: function() { upd('roOpen', open ? null : rs.id); },
                   'aria-expanded': open ? 'true' : 'false',
                   style: {
@@ -5799,6 +5845,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                   h('span', { style: { fontWeight: 700, color: _dwC('#166534') } }, a.name),
                   h('span', { style: { color: _dwC('#475569'), fontSize: 13 } }, ' · ' + a.role)),
                 h('button', {
+                  type: 'button',
                   'aria-label': 'Remove ' + a.name,
                   onClick: function() {
                     var na = trustedAdults.slice(0); na.splice(idx, 1);
@@ -5830,6 +5877,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               })
             ),
             h('button', {
+              type: 'button',
               onClick: addAdult,
               style: { padding: '8px 14px', background: ACCENT_BUTTON, color: '#fff', border: 'none', borderRadius: 6, fontWeight: 700, cursor: 'pointer', fontSize: 14 }
             }, 'Add to circle')
@@ -5839,6 +5887,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             h('p', { style: { margin: '0 0 8px', fontSize: 13, color: _dwC('#475569') } },
               'It helps to acknowledge this section out loud (even just to yourself). It is not a contract — it is a small marker that says "I know this exists, I know where to find it."'),
             h('button', {
+              type: 'button',
               onClick: function() {
                 upd('crisisAcknowledged', true);
                 tryAwardBadge('crisis_aware', 'Knows the Numbers');
@@ -5897,6 +5946,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             sections.map(function(s, idx) {
               var active = aicSection === s.id;
               return h('button', {
+                type: 'button',
                 key: s.id, id: 'dw-aic-tab-' + s.id, role: 'tab', tabIndex: active ? 0 : -1, 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { upd('aicSection', s.id); if (announceToSR) announceToSR(s.label + ' opened'); },
                 onKeyDown: function(e) {
@@ -5951,6 +6001,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               'A small but real fraction becomes harmful. The check-in on the next tab is for you to know which side you are on, honestly.')
           ),
           h('button', {
+            type: 'button',
             onClick: function() { upd('aicSection', 'checkin'); },
             style: { padding: '10px 18px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 14 }
           }, 'Take the Chatbot Check-in →')
@@ -5999,10 +6050,12 @@ var EDUCATOR_GUIDES_DIGITAL = [
             ),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
               h('button', {
+                type: 'button',
                 onClick: function() { upd('aicSection', 'what'); },
                 style: { padding: '10px 16px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }
               }, 'Continue: what the bot actually is →'),
               h('button', {
+                type: 'button',
                 onClick: function() { upd({ aicAnswers: {}, aicQIdx: 0, aicShowResults: false }); },
                 style: { padding: '10px 16px', background: _dwC('#fff'), color: _dwC('#0f172a'), border: '1px solid #cbd5e1', borderRadius: 8, fontWeight: 600, cursor: 'pointer' }
               }, 'Retake')
@@ -6025,6 +6078,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               likertLabels.map(function(lbl, idx) {
                 var selected = aicAnswers[q.id] === idx;
                 return h('button', {
+                  type: 'button',
                   key: idx, role: 'radio', 'aria-checked': selected ? 'true' : 'false',
                   onClick: function() {
                     var na = Object.assign({}, aicAnswers); na[q.id] = idx;
@@ -6059,6 +6113,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           ),
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' } },
             h('button', {
+              type: 'button',
               onClick: function() { if (aicQIdx > 0) upd('aicQIdx', aicQIdx - 1); },
               disabled: aicQIdx === 0,
               style: { padding: '10px 14px', background: _dwC('#fff'), color: aicQIdx === 0 ? _dwC('#94a3b8') : _dwC('#0f172a'),
@@ -6066,10 +6121,12 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }, '← Previous'),
             aicQIdx < AI_CHECKIN_QUESTIONS.length - 1
               ? h('button', {
+                  type: 'button',
                   onClick: function() { upd('aicQIdx', aicQIdx + 1); },
                   style: { padding: '10px 14px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }
                 }, 'Next →')
               : h('button', {
+                  type: 'button',
                   onClick: function() {
                     upd('aicShowResults', true);
                     tryAwardBadge('aic_done', 'Honest Check');
@@ -6106,6 +6163,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           ),
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' } },
             h('button', {
+              type: 'button',
               onClick: function() { if (aicMythIdx > 0) upd('aicMythIdx', aicMythIdx - 1); },
               disabled: aicMythIdx === 0,
               style: { padding: '8px 14px', background: _dwC('#fff'), color: aicMythIdx === 0 ? _dwC('#94a3b8') : _dwC('#0f172a'),
@@ -6113,10 +6171,12 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }, '← Previous'),
             aicMythIdx < AI_MYTHS.length - 1
               ? h('button', {
+                  type: 'button',
                   onClick: function() { upd('aicMythIdx', aicMythIdx + 1); },
                   style: { padding: '8px 14px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
                 }, 'Next myth →')
               : h('button', {
+                  type: 'button',
                   onClick: function() { upd('aicSection', 'syc'); tryAwardBadge('aic_myths', 'Sees Through It'); },
                   style: { padding: '8px 14px', background: '#047857', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
                 }, 'Continue: the Sycophancy Problem →')
@@ -6205,6 +6265,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           ),
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' } },
             h('button', {
+              type: 'button',
               onClick: function() { if (aicSycIdx > 0) upd({ aicSycIdx: aicSycIdx - 1, aicSycRevealed: false }); },
               disabled: aicSycIdx === 0,
               style: { padding: '8px 14px', background: _dwC('#fff'), color: aicSycIdx === 0 ? _dwC('#94a3b8') : _dwC('#0f172a'),
@@ -6212,15 +6273,18 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }, '← Previous'),
             !aicSycRevealed
               ? h('button', {
+                  type: 'button',
                   onClick: function() { upd('aicSycRevealed', true); if (announceToSR) announceToSR('Friend response revealed'); },
                   style: { padding: '8px 14px', background: '#047857', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
                 }, 'Reveal what a real friend would say')
               : aicSycIdx < AI_SYCOPHANCY_EXAMPLES.length - 1
                 ? h('button', {
+                    type: 'button',
                     onClick: function() { upd({ aicSycIdx: aicSycIdx + 1, aicSycRevealed: false }); },
                     style: { padding: '8px 14px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
                   }, 'Next example →')
                 : h('button', {
+                    type: 'button',
                     onClick: function() { upd('aicSection', 'asymmetry'); },
                     style: { padding: '8px 14px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontSize: 13 }
                   }, 'Continue: the Asymmetry →')
@@ -6440,6 +6504,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             sections.map(function(s, idx) {
               var active = refSection === s.id;
               return h('button', {
+                type: 'button',
                 key: s.id, id: 'dw-ref-tab-' + s.id, role: 'tab', tabIndex: active ? 0 : -1, 'aria-selected': active ? 'true' : 'false',
                 onClick: function() { upd({ refSection: s.id, refExpanded: null }); if (announceToSR) announceToSR(s.label + ' opened'); },
                 onKeyDown: function(e) {
@@ -6483,6 +6548,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 borderRadius: 8, background: open ? ACCENT_DIM : _dwC('#fff'), overflow: 'hidden'
               } },
                 h('button', {
+                  type: 'button',
                   onClick: function() { upd('refExpanded', open ? null : g.term); },
                   'aria-expanded': open ? 'true' : 'false',
                   style: {
@@ -6609,6 +6675,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             h('div', { style: { fontSize: 12, color: _dwC('#64748b'), textTransform: 'uppercase', letterSpacing: 1.2, fontWeight: 700, marginBottom: 6 } }, 'Badge earned'),
             h('div', { style: { fontSize: 22, fontWeight: 800, color: ACCENT, marginBottom: 16, lineHeight: 1.2 } }, showBadgePopup.label),
             h('button', {
+              type: 'button',
               onClick: function() { upd('showBadgePopup', null); },
               autoFocus: true,
               style: { padding: '10px 22px', background: ACCENT_BUTTON, color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, cursor: 'pointer', fontSize: 14 }
@@ -6715,7 +6782,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
           blurb ? h('p', { style: { margin: '0 0 6px', fontSize: 11, color: _dwW_fg('#94a3b8') } }, blurb) : null,
           h('p', { style: { margin: '0 0 8px', fontSize: 15, fontStyle: 'italic', color: _dwW_fg('#f1f5f9'), lineHeight: 1.5 } }, '\u201C' + main + '\u201D'),
           typeof it === 'object' ? (subKeys || []).map(function(k) { return it[k] ? h('div', { key: k, style: { fontSize: 12, color: _dwW_fg('#cbd5e1'), marginBottom: 2 } }, h('strong', null, _dwW_label(k) + ': '), _dwW_txt(it[k])) : null; }) : null,
-          h('button', { onClick: function() { var patch = {}; patch[seedKey] = (d[seedKey] || 0) + 1; upd(patch); if (typeof announceToSR === 'function') announceToSR('Showing another one'); },
+          h('button', { type: 'button', onClick: function() { var patch = {}; patch[seedKey] = (d[seedKey] || 0) + 1; upd(patch); if (typeof announceToSR === 'function') announceToSR('Showing another one'); },
             style: { marginTop: 6, minHeight: 40, padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _dwW_bd('#475569'), background: _dwW_bg('#1e293b'), color: _dwW_fg('#e2e8f0'), cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, 'Another one')
         );
       }
@@ -6723,7 +6790,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
         return h('div', { role: 'group', 'aria-label': label, style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
           options.map(function(o) {
             var on = current === o;
-            return h('button', { key: o, onClick: function() { onPick(o); }, 'aria-pressed': on ? 'true' : 'false',
+            return h('button', { type: 'button', key: o, onClick: function() { onPick(o); }, 'aria-pressed': on ? 'true' : 'false',
               style: { minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid ' + (on ? _dwW_fg('#5eead4') : _dwW_bd('#475569')), background: on ? 'rgba(20,184,166,0.18)' : _dwW_bg('#0f172a'), color: on ? _dwW_fg('#5eead4') : _dwW_fg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, _dwW_label(o));
           })
         );
@@ -6800,7 +6867,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
         try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloMuted || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _dwToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
         if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _dwCopy = function() {
         var body = _dwBuildSummary();

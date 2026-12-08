@@ -130,12 +130,12 @@ describe('Other resources polish wave 114 (Recipe Kitchen, Kitchen Skills Studio
     await runAxe(doc.body);
   });
 
-  it('polishes Lesson Library (library.html + allopack-library.css + allopack-library.js) across 4-way mirrors with touch-action, forced-colors, modifier/defaultPrevented-safe Escape clear & copy fallback, 95 typed buttons, and 0 axe violations', async () => {
+  it('polishes Lesson Library (library.html + allopack-library.css + allopack-library.js) across 4-way mirrors with touch-action, forced-colors, modifier/defaultPrevented-safe Escape clear & copy fallback, 102 typed buttons, and 0 axe violations', async () => {
     const html = assertMirrorsMatch('library.html');
     const css = assertMirrorsMatch('allopack-library.css');
     const js = assertMirrorsMatch('allopack-library.js');
 
-    expect(assertZeroUntypedStaticButtons(html, 'library.html')).toBe(95);
+    expect(assertZeroUntypedStaticButtons(html, 'library.html')).toBe(102);
     expect(html).toContain('touch-action: manipulation;');
     expect(html).toContain('@media (forced-colors: active)');
     expect(css).toContain(':where(button, a, summary, input, select, textarea, label) { touch-action:manipulation; }');

@@ -440,7 +440,9 @@ describe('Wave 8 Track B: Hub, Results Reader, Handoff, Preview & My Words (F1â€
     expect(lines[1].startsWith('"\'=1+1",')).toBe(true);
     expect(lines[2].startsWith('"\'+SUM(A1:A2)",')).toBe(true);
     // csvCell parity pin preserved: csvCell itself does not trim spaces
-    expect(reader.csvCell(' =1+1')).toBe('" =1+1"');
+    // 2026-12-07: since the 2026-12-06 hardening it guards a formula behind leading spaces too (the space is kept).
+    expect(reader.csvCell(' =1+1')).toBe('"\' =1+1"');
+    expect(reader.csvCell(' plain')).toBe('" plain"');
 
     // 4. READ_ALONG_STRANDS & READ_ALONG_ACTIVITIES exported while symbol_naming stays out of MEASURES/MEASURE_UNITS
     expect(reader.READ_ALONG_STRANDS).toEqual([['read_along', 'Read along']]);

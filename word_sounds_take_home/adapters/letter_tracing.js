@@ -797,7 +797,13 @@ module.exports = {
     }
     showPart();
     return {
-      stop: stopDemo,
+      stop: function (unmount) {
+        stopDemo();
+        if (unmount !== false || !ctx.root.isConnected) {
+          if (themeObs) { try { themeObs.disconnect(); } catch (_) {} themeObs = null; }
+          if (schemeMq && schemeMq.removeEventListener) { try { schemeMq.removeEventListener('change', onTheme); } catch (_) {} schemeMq = null; }
+        }
+      },
       reveal: function () { stopDemo(); [done, stepBtn, undo, clear, skipLower, skip, demoBtn].forEach(function (b) { b.setAttribute('aria-disabled', 'true'); }); if (undo) undo.disabled = true; },
     };
   },

@@ -97,7 +97,12 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
       expect(html, file).toContain('Runs without AI. No account.');
       // Strip script/meta tags and inspect visible text
       const visible = html.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<[^>]+>/g, ' ');
-      expect(visible, file).not.toMatch(banned);
+      // 2026-12-07: the guide now says how much help to choose. Two phrases there hold the word and are allowed, word for word:
+      // the name of a Dynamic practice format ("Test, teach, retest") and the limit "It is not a standardized test."
+      const checked = file === 'packets-sound-skills-guide.html'
+        ? visible.replace(/\s+/g, ' ').replace('Test, teach, retest asks the questions', ' ').replace('It is not a standardized test.', ' ')
+        : visible;
+      expect(checked, file).not.toMatch(banned);
     }
   });
 

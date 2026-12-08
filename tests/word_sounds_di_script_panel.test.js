@@ -107,6 +107,46 @@ describe('the lesson script button', () => {
   });
 });
 
+// 2026-12-07: the script writes oo_short as "/oo/ (as in book)". The whole label is one button and it is the short
+// sound, never the long /oo/ that the first five characters spell.
+describe('a sound written with a key word', () => {
+  const OO_PACK = [
+    { word: 'book', targetWord: 'book', phonemes: ['b', 'oo_short', 'k'], graphemes: ['b', 'oo', 'k'], syllables: ['book'] },
+    { word: 'look', targetWord: 'look', phonemes: ['l', 'oo_short', 'k'], graphemes: ['l', 'oo', 'k'], syllables: ['look'] },
+    { word: 'foot', targetWord: 'foot', phonemes: ['f', 'oo_short', 't'], graphemes: ['f', 'oo', 't'], syllables: ['foot'] },
+    { word: 'moon', targetWord: 'moon', phonemes: ['m', 'oo', 'n'], graphemes: ['m', 'oo', 'n'], syllables: ['moon'] },
+  ];
+  function openOo() {
+    mount(props({ wsPreloadedWords: OO_PACK }));
+    act(() => { scriptButton().dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+    return [...container.querySelectorAll('button[data-ws-di-sound]')];
+  }
+
+  it('is one button for the short sound, and the long sound keeps its own button', () => {
+    const buttons = openOo();
+    const short = buttons.filter((b) => b.getAttribute('data-ws-di-sound') === 'oo_short');
+    const long = buttons.filter((b) => b.getAttribute('data-ws-di-sound') === 'oo');
+    expect(short.length).toBeGreaterThan(0);
+    short.forEach((b) => expect(b.textContent).toBe('/oo/ (as in book)'));
+    expect(long.length).toBeGreaterThan(0);
+    long.forEach((b) => expect(b.textContent).toBe('/oo/'));
+    // No key word is left outside its button, and the raw label is nowhere on the page.
+    expect(container.textContent).not.toContain('oo_short');
+    buttons.forEach((b) => { if (b.textContent === '/oo/') expect(String(b.nextSibling && b.nextSibling.textContent || '')).not.toMatch(/^ \(as in book\)/); });
+  });
+
+  it('opens a pop-up headed with the written label, for the short sound', () => {
+    const short = openOo().find((b) => b.getAttribute('data-ws-di-sound') === 'oo_short');
+    act(() => { short.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+    const pop = container.querySelector('[data-ws-di-sound-popup]');
+    expect(pop).toBeTruthy();
+    expect(pop.getAttribute('data-ws-di-sound-popup')).toBe('oo_short');
+    expect(pop.getAttribute('aria-label')).toContain('/oo/ (as in book)');
+    expect(pop.querySelector('p').textContent).toBe('/oo/ (as in book)');
+    expect(pop.querySelector('[data-ws-di-sound-play]')).toBeTruthy();
+  });
+});
+
 describe('clicking it produces the script', () => {
   function open() {
     mount(props());

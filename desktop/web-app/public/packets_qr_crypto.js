@@ -376,6 +376,7 @@
       if (Array.isArray(sc.flags) && sc.flags.length) o.fl = sc.flags.slice(0, 8).map(function (x) { return qrText(x, 24); });
       if (Array.isArray(sc.tools) && sc.tools.length) o.tl2 = sc.tools.slice(0, 8).map(function (x) { return qrText(x, 24); });
       if (sc.untimed) { o.un = 1; if (sc.usualTimeLimitS != null) o.ut = sc.usualTimeLimitS; }
+      if (sc.floorReached) o.fr = 1;
       return o;
     }
     function compactResult(file) {
@@ -397,35 +398,149 @@
         x[key] = n;
         return '-';
       };
+      var blockedKey = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
+      var baseHm = qrText(pkt.helpMode, 20);
+      if (!baseHm && items.length) {
+        var firstHm = qrText(items[0].helpMode, 20);
+        if (firstHm && items.every(function (row) { return qrText(row.helpMode, 20) === firstHm; })) baseHm = firstHm;
+      }
+      var basePh = qrText(pkt.phase || f.phase, 32);
+      if (!basePh && items.length) {
+        var firstPh = qrText(items[0].phase, 32);
+        if (firstPh && items.every(function (row) { return qrText(row.phase, 32) === firstPh; })) basePh = firstPh;
+      }
+      var SUP_SHORT = { contrast_pair: 'cp', throat_buzz: 'tb', mouth_contrast: 'mc', stretch_sound: 'ss', short_vowel: 'sv', box_highlight: 'bh', l1_bridge: 'l1', mouth_tip: 'mt', key_word: 'kw', say_with_me: 'sw', your_turn: 'yt', word_model: 'wm', reminder: 'rm' };
+      var STEP_SHORT = { again: 'a', slower: 's', cue: 'c', model: 'm', letter: 'l', reveal: 'r', hint: 'h', show: 'w' };
+      var hasExplicitTeach = items.some(function (row) { return row && row.part === 'teaching'; });
+      // 2026-12-07: said once for the whole result when most items share it: dp (an item with no part is a pretest
+      // item), so (the sound source), tk (a teaching item with no kind was a full one), h5 (a finished, missed item
+      // with no help level had level 5). An item that differs says so itself ("-" for none). Older payloads have none.
+      var PART_OK = { pretest: 1, teaching: 1, posttest: 1, transfer: 1 };
+      var TF_SHORT = { isolation: 'i', blending: 'b', segmentation: 's', manipulation: 'm' };
+      var TT_SHORT = { near: 'n', farther: 'f', 'made-up': 'm', nonword: 'm' };
+      var okKey = function (map, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(map, k); };
+      var pretestN = 0, noPartN = 0, srcN = { t: 0, d: 0 }, noSrcN = 0, fullN = 0, noKindN = 0, miss5N = 0, missNoLevelN = 0;
+      items.forEach(function (row) {
+        var rp = qrText(row.part, 16);
+        if (rp === 'pretest') pretestN++; else if (!okKey(PART_OK, rp)) noPartN++;
+        if (row.soundSource === 'teacher') srcN.t++; else if (row.soundSource === 'dictionary') srcN.d++; else noSrcN++;
+        if (rp === 'teaching') {
+          var rk = qrText(row.teachKind, 8);
+          if (rk === 'full') fullN++; else if (rk !== 'short' && rk !== 'adult') noKindN++;
+        } else if (!row.practice && row.done && !row.correct) {
+          if (row.helpLevel === '' || row.helpLevel == null || !isFinite(Number(row.helpLevel))) missNoLevelN++;
+          else if (Math.round(Number(row.helpLevel)) >= 5) miss5N++;
+        }
+      });
+      var basePart = pretestN > 0 && pretestN >= noPartN;
+      var baseSo = srcN.t >= srcN.d ? 't' : 'd';
+      if (srcN[baseSo] === 0 || srcN[baseSo] < items.length - srcN[baseSo]) baseSo = '';
+      var baseTk = fullN > 0 && fullN >= noKindN;
+      var baseH5 = !!baseHm && baseHm !== 'check' && miss5N > 0 && missNoLevelN === 0;
+      var teachAtOf = function (teach) { return teach && teach.at != null && isFinite(Number(teach.at)) ? Math.max(0, Math.round(Number(teach.at))) : null; };
+      // Codes of one length are written as one string ("ascm", "cptbbh"); any other value keeps the list.
+      var joinCodes = function (list, len) {
+        for (var ci = 0; ci < list.length; ci++) if (typeof list[ci] !== 'string' || list[ci].length !== len || !/^[a-z0-9]+$/.test(list[ci])) return list;
+        return list.join('');
+      };
+      // 2026-12-07 (round 3): kept for the tight form below.
+      var fullIds = [], ssOf = [], spOf = [], missOf = [], pracOf = [];
       items.forEach(function (it, i) {
         var act = qrText(it.activity, 40), key = 'a:' + act;
         if (actAt[key] == null) {
           if (acts.length >= 36) { var many = new Error('Too many activities for one QR code.'); many.code = 'too_long'; throw many; }
           actAt[key] = acts.length; acts.push(act); seq[key] = [0, 0];
-          if (titles[act] != null && titles[act] !== '') at[act] = qrText(titles[act], 60);
+          if (!blockedKey(act) && Object.prototype.hasOwnProperty.call(titles, act) && titles[act] != null && titles[act] !== '') at[act] = qrText(titles[act], 60);
         }
-        var practice = !!it.practice;
+        var practice = !!it.practice || it.part === 'teaching';
         var tries = Math.max(0, Math.round(Number(it.attempts) || 0));
         var x = {};
         K += B64U.charAt((it.firstTry ? 1 : 0) | (it.correct ? 2 : 0) | (it.done ? 4 : 0) | (practice ? 8 : 0) | (Math.min(tries, 3) << 4));
         G += B36.charAt(actAt[key]);
         if (tries > 3) x.at = tries;
         if (it.n != null && Number(it.n) > 0 && Number(it.n) !== i + 1) x.n = Number(it.n);
-        if (practice && typeof it.practice === 'string' && it.practice !== 'practice') x.p = qrText(it.practice, 24);
+        if (practice && typeof it.practice === 'string' && it.practice !== 'practice' && it.part !== 'teaching') x.p = qrText(it.practice, 24);
         if (it.flag) x.f = qrText(it.flag, 24);
-        if (it.helpMode) x.hm = qrText(it.helpMode, 20);
+        var itemHm = qrText(it.helpMode, 20);
+        if (itemHm && itemHm !== baseHm) x.hm = itemHm;
         if (it.helpLevel !== '' && it.helpLevel != null && isFinite(Number(it.helpLevel))) {
-          x.hl = Math.max(0, Math.min(5, Math.round(Number(it.helpLevel))));
+          var hlNum = Math.max(0, Math.min(5, Math.round(Number(it.helpLevel))));
+          var implicitZero = hlNum === 0 && baseHm && baseHm !== 'check' && !practice && !!it.firstTry && !!it.correct && !!it.done;
+          var implicitFive = baseH5 && hlNum === 5 && !practice && !!it.done && !it.correct;
+          if (!implicitZero && !implicitFive) x.hl = hlNum;
         }
         var ssList = Array.isArray(it.stepsSeen)
-          ? it.stepsSeen.slice(0, 8).map(function (s) { return qrText(s, 20); }).filter(Boolean)
+          ? it.stepsSeen.slice(0, 8).map(function (s) {
+              var cs = qrText(s, 20);
+              return (cs && Object.prototype.hasOwnProperty.call(STEP_SHORT, cs)) ? STEP_SHORT[cs] : cs;
+            }).filter(Boolean)
           : (typeof it.stepsSeen === 'string' && it.stepsSeen.trim()
-            ? it.stepsSeen.split('>').map(function (s) { return qrText(s.trim(), 20); }).filter(Boolean).slice(0, 8)
+            ? it.stepsSeen.split('>').map(function (s) {
+                var cs = qrText(s.trim(), 20);
+                return (cs && Object.prototype.hasOwnProperty.call(STEP_SHORT, cs)) ? STEP_SHORT[cs] : cs;
+              }).filter(Boolean).slice(0, 8)
             : []);
-        if (ssList.length) x.ss = ssList;
+        if (ssList.length) x.ss = joinCodes(ssList, 1);
         if (it.modeledFirst === true) x.mf = 1;
-        if (it.soundSource === 'teacher' || it.soundSource === 'dictionary') x.so = it.soundSource.charAt(0);
-        if (it.phase) x.ph = qrText(it.phase, 60);
+        var itemSo = it.soundSource === 'teacher' || it.soundSource === 'dictionary' ? it.soundSource.charAt(0) : '';
+        if (it.part === 'teaching' ? !!itemSo : itemSo !== baseSo) x.so = itemSo || '-';
+        var itemPh = qrText(it.phase, 60);
+        if (itemPh && itemPh !== basePh) x.ph = itemPh;
+        var partStr = qrText(it.part, 16);
+        var isFollow = partStr === 'transfer' || partStr === 'posttest';
+        if (partStr === 'pretest' || partStr === 'teaching') {
+          if (!(basePart && partStr === 'pretest')) x.pt = partStr === 'pretest' ? 'pr' : 'te';
+        } else if (basePart && !isFollow) x.pt = '-';
+        // 2026-12-07: tk on a teaching row: f full, s short reminder, a adult flag, - none. ms on a missed row: the
+        // sound the miss points to. fu on a follow-up row, five fields in one string: part (p posttest, t transfer),
+        // kind of word (n f m, - none), where the miss happened (i b s m, = this activity, - not said), items since
+        // teaching, ":" and the taught sound. "pn=1:sh": posttest, close word, same activity, first item after /sh/.
+        var tkStr = qrText(it.teachKind, 8);
+        if (partStr === 'teaching') {
+          if (tkStr === 'full' || tkStr === 'short' || tkStr === 'adult') { if (!(baseTk && tkStr === 'full')) x.tk = tkStr.charAt(0); }
+          else if (baseTk) x.tk = '-';
+        }
+        var msStr = qrText(it.missedSound, 16);
+        if (!it.correct && partStr !== 'teaching' && /^[a-z][a-z0-9_]{0,11}$/.test(msStr)) x.ms = msStr;
+        var teachObj = it.teach && typeof it.teach === 'object' ? it.teach : null;
+        var taughtSnd = qrText(it.taughtSound || (teachObj && teachObj.sound), 16);
+        // A teaching row with its sound needs no t: its teach record is rebuilt from the row.
+        if (teachObj && teachObj.sound && !(partStr === 'teaching' && taughtSnd)) x.t = 1;
+        var pickedSnd = qrText(it.pickedSound || (teachObj && teachObj.picked), 16);
+        var taughtAt = teachAtOf(teachObj);
+        // t 2: the item that led to teaching, when its teaching row is next with the same sound, picked sound and
+        // place: the three are written once, on the teaching row.
+        var nextRow = items[i + 1];
+        if (x.t === 1 && nextRow && nextRow.part === 'teaching') {
+          var nextTeach = nextRow.teach && typeof nextRow.teach === 'object' ? nextRow.teach : null;
+          if (taughtSnd && qrText(nextRow.taughtSound || (nextTeach && nextTeach.sound), 16) === taughtSnd &&
+              qrText(nextRow.pickedSound || (nextTeach && nextTeach.picked), 16) === pickedSnd && teachAtOf(nextTeach) === taughtAt) x.t = 2;
+        }
+        if (x.t !== 2) {
+          if (taughtSnd && !isFollow) x.ts = taughtSnd;
+          if (pickedSnd) x.ps = pickedSnd;
+          if (taughtAt != null) x.ta = taughtAt;
+        }
+        var rawSu = Array.isArray(it.supportsUsed) ? it.supportsUsed : (teachObj && Array.isArray(teachObj.supports) ? teachObj.supports : []);
+        var skipDupSu = hasExplicitTeach && partStr !== 'teaching' && (x.t === 1 || x.t === 2);
+        var cleanSu = skipDupSu ? [] : rawSu.slice(0, 8).map(function (s) {
+          var cs = qrText(s, 24);
+          return (cs && Object.prototype.hasOwnProperty.call(SUP_SHORT, cs)) ? SUP_SHORT[cs] : cs;
+        }).filter(Boolean);
+        if (cleanSu.length) x.su = joinCodes(cleanSu, 2);
+        var ttStr = qrText(it.transferType, 16);
+        var ttLong = okKey(TT_SHORT, ttStr) ? (ttStr === 'nonword' ? 'made-up' : ttStr) : '';
+        var iaNum = (it.itemsAfterTeaching != null && isFinite(Number(it.itemsAfterTeaching)) && Number(it.itemsAfterTeaching) >= 1)
+          ? Math.min(200, Math.round(Number(it.itemsAfterTeaching)))
+          : 0;
+        if (isFollow) {
+          var tfStr = qrText(it.taughtFrom, 16);
+          x.fu = (partStr === 'posttest' ? 'p' : 't') + (ttLong ? TT_SHORT[ttLong] : '-') +
+            (!okKey(TF_SHORT, tfStr) ? '-' : tfStr === act ? '=' : TF_SHORT[tfStr]) + (iaNum || '') + ':' + taughtSnd;
+        } else {
+          if (ttLong) x.tt = ttLong;
+          if (iaNum) x.ia = iaNum;
+        }
         if (Array.isArray(it.questionMeta) && it.questionMeta.length) {
           var qmPacked = [];
           it.questionMeta.slice(0, 12).forEach(function (qm) {
@@ -457,6 +572,17 @@
         var dflt = (practice ? 'p' : '') + seq[key][practice ? 1 : 0]++;
         var full = qrText(it.itemId, 80);
         var suffix = act && full.indexOf(act + '-') === 0 ? full.slice(act.length + 1) : '=' + full;
+        // A follow-up item's id is made of its fields ("tr-sh-near-shed-post"): written "~" and its ending ("~p", "~i3").
+        if (suffix.charAt(0) === '~') suffix = '=' + full;
+        if (isFollow && taughtSnd && ttLong) {
+          var idStem = 'tr-' + taughtSnd + '-' + ttLong + '-' + qrText(it.word, 240);
+          var idTail = full.indexOf(idStem) === 0 ? full.slice(idStem.length) : null;
+          if (idTail === '') suffix = '~';
+          else if (idTail === '-post') suffix = '~p';
+          // 2026-12-07 (round 3): any plain ending ("-i3", and "-blend-i14" of a Blend Sounds follow-up item), not "-p",
+          // which is how "-post" is written. The reader adds "-" and the ending back, as it always did.
+          else if (idTail != null && /^-(?!p$)[a-z0-9]+(?:-[a-z0-9]+){0,3}$/.test(idTail)) suffix = '~' + idTail.slice(1);
+        }
         ids.push(suffix === dflt ? 0 : suffix);
         var low = full.toLowerCase();
         var agree = /-(match|conflict)(?:-new|-known)?$/.exec(low);
@@ -464,23 +590,28 @@
         if (role) anyRole = true;
         O += String(role);
         var sp = it.supports && typeof it.supports === 'object' ? it.supports : null;
-        var pairs = [];
+        var pairs = [], spNorm = {};
         if (sp) Object.keys(sp).slice(0, 12).forEach(function (k) {
           var name = qrText(k, 24), v = sp[k];
+          if (!name || blockedKey(name)) return;
+          spNorm[name] = typeof v === 'number' ? v : qrText(v, 24);
           if (supAt['s:' + name] == null) { supAt['s:' + name] = supKeys.length; supKeys.push(name); }
           pairs.push(supAt['s:' + name], typeof v === 'number' ? v : qrText(v, 24));
           var n = Number(v) || 0;
-          if (n > 0) supTotals[name] = (supTotals[name] || 0) + n;
+          if (n > 0) supTotals[name] = (Object.prototype.hasOwnProperty.call(supTotals, name) ? supTotals[name] : 0) + n;
         });
         if (pairs.length) anySup = true;
         P.push(pairs.length ? pairs : 0);
         var target = qrText(it.target, 240);
         var resp = Array.isArray(it.responses) ? it.responses.slice(0, 12).map(function (r) { return qrText(r, 260); }) : [];
         rows.push([qrText(it.word, 240), target, !resp.length ? 0 : (resp.length === 1 && target !== '' && resp[0] === target) ? 1 : resp, Math.max(0, Math.round(Number(it.ms) || 0))]);
-        var isPlain = !practice && !!it.done && !!it.correct && !!it.firstTry && !it.flag;
+        var hasReadAlongAns = act === 'read_along' && (resp.length > 0 || (Array.isArray(x.qm) && x.qm.length > 0));
+        var isDynFocus = partStr === 'transfer' || partStr === 'posttest';
+        var isPlain = !practice && !hasReadAlongAns && !isDynFocus && !!it.done && !!it.correct && !!it.firstTry && !it.flag;
         plain.push(isPlain);
-        focus.push(!practice && !isPlain && (tries > 0 || !!it.done));
+        focus.push(hasReadAlongAns || isDynFocus || (!practice && !isPlain && (tries > 0 || !!it.done)));
         if (!practice && act !== 'letter_tracing' && it.firstTry && it.recallMs != null && isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0) recall.push(Math.round(Number(it.recallMs)));
+        fullIds.push(full); ssOf.push(ssList); spOf.push(spNorm); pracOf.push(practice); missOf.push(!practice && !!it.done && !it.correct && tries >= 3);
         if (Object.keys(x).length) { X[i] = x; anyX = true; }
       });
       var started = qrText(f.startedLocal || f.startedAt, 32), finished = qrText(f.finishedLocal || f.finishedAt, 32);
@@ -501,6 +632,12 @@
       };
       if (mode === 'check') base.m = 1;
       if (pkt.form) base.f = qrText(pkt.form, 16);
+      if (baseHm) base.hm = baseHm;
+      if (basePh) base.ph = basePh;
+      if (basePart) base.dp = 1;
+      if (baseSo) base.so = baseSo;
+      if (baseTk) base.tk = 1;
+      if (baseH5) base.h5 = 1;
       if (f.activeMs != null && f.activeMs !== '' && isFinite(Number(f.activeMs))) base.a = Math.max(0, Math.round(Number(f.activeMs) / 1000));
       if (Object.keys(at).length) base.at = at;
       if (mode === 'check' && f.score && typeof f.score === 'object') base.sc = compactScore(f.score);
@@ -512,15 +649,233 @@
         var mid = recall.length >> 1;
         base.rs = [recall.length, Math.round(recall.length % 2 ? recall[mid] : (recall[mid - 1] + recall[mid]) / 2)];
       }
-      var fits = function () { return utf8Encode(JSON.stringify(base)).length <= MAX_QR_PLAINTEXT; };
-      var fitsScan = function () { return utf8Encode(JSON.stringify(base)).length <= SCAN_QR_PLAINTEXT; };
+      // 2026-12-07 (round 3), z 8: the rows as one string, or null when a cell holds "," or "|" or is "=" itself.
+      var rowsText = function (list) {
+        var out = [];
+        for (var ri = 0; ri < list.length; ri++) {
+          var row = list[ri], cells = [];
+          if (Array.isArray(row)) {
+            for (var ci = 0; ci < row.length; ci++) {
+              var cv = row[ci];
+              if (cv === 0 || cv == null) cells.push('');
+              else if (cv === 1 && ci > 0) cells.push('=');
+              else if (typeof cv === 'number') cells.push(String(cv));
+              else if (typeof cv === 'string' && cv !== '=' && cv !== '' && !/[,|]/.test(cv)) cells.push(cv);
+              else if (cv === '') cells.push('');
+              else return null;
+            }
+          }
+          out.push(cells.join(',').replace(/,+$/, ''));
+        }
+        return out.join('|');
+      };
+      var packed = function () {
+        if (!stringRows || !Array.isArray(base.R)) return JSON.stringify(base);
+        var keep = base.R, text = rowsText(keep);
+        if (text == null) return JSON.stringify(base);
+        base.R = text;
+        if (base.z != null) base.z |= 8;
+        var json = JSON.stringify(base);
+        base.R = keep;
+        if (base.z != null) base.z &= ~8;
+        return json;
+      };
+      var done = function (level) { return { payload: JSON.parse(packed()), truncated: level > 0, level: level }; };
+      var fits = function () { return utf8Encode(packed()).length <= MAX_QR_PLAINTEXT; };
+      var fitsScan = function () { return utf8Encode(packed()).length <= SCAN_QR_PLAINTEXT; };
       var wording = function (i, timed) { return [ids[i], rows[i][0], rows[i][1], rows[i][2]].concat(timed ? [rows[i][3]] : []); };
       if (anySup) { base.S = supKeys; base.P = P; }
       base.R = items.map(function (_, i) { return qrTrimRow(wording(i, true), 0); });
       if (fits()) return { payload: base, truncated: false, level: 0 };
+      // 2026-12-07 (round 3): the tight form. A result that fits one code in full is written above exactly as before.
+      // A longer result with teaching in it (teaching rows or follow-up items) is first written shorter, with nothing
+      // left out, and only then goes down the levels. Each rule is used only when the reader gets back exactly what
+      // the file holds (plainFormOf and expandItemsV2 undo them):
+      //   xd [tries, steps]  said once: a finished, missed item with three or more tries and no tries or steps of
+      //                      its own had these. An item that differs says its own (steps "-" for none).
+      //   T                  every teaching row in order, one piece each: kind (f s a, - none), place in the word,
+      //                      ":" taught sound, ">" picked sound, "/" supports. "f1:i>f/svbhmtkwswyt". Then no X entry
+      //                      and no tk for them.
+      //   z 1                the helps on each item are the help steps it shows, so S and P are not written.
+      //   z 2                a teaching row has the word and id of the row before it (an adult row's id ends
+      //                      "-adult-" and the sound) and its target is the taught sound: its wording is not written.
+      //   z 4                in R, a target that is the word itself is 1, and a list of plain answers is one string.
+      //   z 8                R is one string: rows apart by "|", cells by ",". An empty cell is 0 and "=" is 1.
+      //   F                  the follow-up fields (fu) of every follow-up item in one string: item number, then the
+      //                      fields. "3tn=2:i,7tf=4:i". Then no fu in X.
+      //   M                  the missed sound (ms) and picked sound (ps) of the items that have one, in one string:
+      //                      item number, missed sound, ">" picked sound. "0i>sh,15sh>l". Then no ms or ps in X.
+      //   z 16               the item right before a full or short teaching row led to it (t 2) unless it says t 0.
+      //   z 32               a session id that is a UUID is "~" and its 16 bytes in base64url.
+      var rebuilt = {}, shortRows = false, stringRows = false, fuAt = {};
+      var teachingIn = hasExplicitTeach || items.some(function (row) { return row.part === 'transfer' || row.part === 'posttest'; });
+      if (teachingIn) {
+        var z = 0;
+        var STEP_BACK = {};
+        Object.keys(STEP_SHORT).forEach(function (k) { STEP_BACK[STEP_SHORT[k]] = k; });
+        var helpsOf = function (list) {
+          var o = {};
+          list.slice(0, 8).forEach(function (c) {
+            var name = 'help_' + (Object.prototype.hasOwnProperty.call(STEP_BACK, c) ? STEP_BACK[c] : c);
+            o[name] = (Object.prototype.hasOwnProperty.call(o, name) ? o[name] : 0) + 1;
+          });
+          return o;
+        };
+        if (anySup && items.every(function (_, i) { return JSON.stringify(spOf[i]) === JSON.stringify(helpsOf(ssOf[i])); })) {
+          delete base.S; delete base.P; anySup = false; z |= 1;
+        }
+        var atSeen = {}, ssSeen = {}, dAt = 0, dSs = '', missN = 0;
+        items.forEach(function (_, i) {
+          if (!missOf[i]) return;
+          missN++;
+          var mx = X[i] || {};
+          if (mx.at > 3) { atSeen[mx.at] = (atSeen[mx.at] || 0) + 1; if (!dAt || atSeen[mx.at] > atSeen[dAt]) dAt = mx.at; }
+          if (typeof mx.ss === 'string') { ssSeen[mx.ss] = (ssSeen[mx.ss] || 0) + 1; if (!dSs || ssSeen[mx.ss] > ssSeen[dSs]) dSs = mx.ss; }
+        });
+        // Each default is used only when it saves room: an item it does not fit has to say so.
+        var atGain = 0, ssGain = 0;
+        items.forEach(function (_, i) {
+          if (!missOf[i]) return;
+          var mx = X[i] || {};
+          if (dAt) atGain += mx.at === dAt ? 8 : mx.at == null ? -12 : 0;
+          if (dSs) ssGain += mx.ss === dSs ? 13 : mx.ss == null ? -14 : 0;
+        });
+        if (atGain <= 0) dAt = 0;
+        if (ssGain <= 0) dSs = '';
+        if ((dAt ? atGain : 0) + (dSs ? ssGain : 0) > 20) {
+          base.xd = [dAt, dSs];
+          items.forEach(function (it, i) {
+            if (!missOf[i]) return;
+            var mx = X[i] || (X[i] = {});
+            if (dAt) { if (mx.at === dAt) delete mx.at; else if (mx.at == null) mx.at = Math.min(3, Math.max(0, Math.round(Number(it.attempts) || 0))); }
+            if (dSs) { if (mx.ss === dSs) delete mx.ss; else if (mx.ss == null) mx.ss = '-'; }
+            if (!Object.keys(mx).length) delete X[i];
+          });
+        }
+        var pieces = [], kinds = {}, allTeach = true;
+        items.forEach(function (it, i) {
+          if (!pracOf[i] || !allTeach) return;
+          var tx = X[i] || {}, okKeys = { pt: 1, tk: 1, ts: 1, ps: 1, ta: 1, su: 1 };
+          var kind = it.part !== 'teaching' ? '' : tx.tk != null ? tx.tk : (baseTk ? 'f' : '-');
+          if (!kind || tx.pt !== 'te' || !/^[fsa-]$/.test(kind) || !Object.keys(tx).every(function (k) { return okKeys[k] === 1; }) ||
+              !/^[a-z0-9_]{1,16}$/.test(tx.ts || '') || (tx.ps != null && !/^[a-z0-9_]{1,16}$/.test(tx.ps)) ||
+              (tx.su != null && !(typeof tx.su === 'string' && /^[a-z0-9]{2,16}$/.test(tx.su))) ||
+              (tx.ta != null && !(tx.ta === Math.floor(tx.ta) && tx.ta >= 0 && tx.ta <= 999))) { allTeach = false; return; }
+          kinds[i] = kind;
+          pieces.push(kind + (tx.ta != null ? tx.ta : '') + ':' + tx.ts + (tx.ps != null ? '>' + tx.ps : '') + (tx.su != null ? '/' + tx.su : ''));
+        });
+        if (allTeach && pieces.length) {
+          base.T = pieces.join(',');
+          delete base.tk;
+          var wordsBack = true;
+          items.forEach(function (_, i) {
+            if (!pracOf[i]) return;
+            var ts = X[i].ts;
+            if (!(i > 0 && rows[i][0] !== '' && rows[i][0] === rows[i - 1][0] && rows[i][1] === ts && rows[i][2] === 0 && rows[i][3] === 0 &&
+                fullIds[i] === fullIds[i - 1] + (kinds[i] === 'a' ? '-adult-' + ts : ''))) wordsBack = false;
+          });
+          // z 16, counted before it is used: an item it does not fit has to say t 0.
+          var ledGain = 0, ledAt = [];
+          items.forEach(function (_, i) {
+            if (pracOf[i] || !pracOf[i + 1] || (kinds[i + 1] !== 'f' && kinds[i + 1] !== 's')) return;
+            ledAt.push(i);
+            ledGain += X[i] && X[i].t === 2 ? 12 : -13;
+          });
+          if (ledGain > 0) {
+            ledAt.forEach(function (i) {
+              var lx = X[i] || (X[i] = {});
+              if (lx.t === 2) delete lx.t; else if (lx.t == null) lx.t = 0;
+              if (!Object.keys(lx).length) delete X[i];
+            });
+            z |= 16;
+          }
+          items.forEach(function (_, i) { if (pracOf[i]) { delete X[i]; if (wordsBack) rebuilt[i] = 1; } });
+          if (wordsBack) z |= 2;
+        }
+        var fuList = [], fuPlain = true;
+        items.forEach(function (_, i) {
+          var fx = X[i];
+          if (!fx || fx.fu == null) return;
+          if (/^[pt][nfm-][ibsm=-][0-9]{0,3}:[a-z0-9_]{0,16}$/.test(fx.fu)) fuList.push(i + fx.fu); else fuPlain = false;
+        });
+        if (fuPlain && fuList.length) {
+          base.F = fuList.join(',');
+          items.forEach(function (_, i) {
+            var fx = X[i];
+            if (!fx || fx.fu == null) return;
+            fuAt[i] = 1;
+            delete fx.fu;
+            if (!Object.keys(fx).length) delete X[i];
+          });
+        }
+        var mList = [], mPlain = true;
+        items.forEach(function (_, i) {
+          var mx = X[i];
+          if (!mx || pracOf[i] || (mx.ms == null && mx.ps == null)) return;
+          if ((mx.ms == null || /^[a-z][a-z0-9_]{0,11}$/.test(mx.ms)) && (mx.ps == null || /^[a-z0-9_]{1,16}$/.test(mx.ps))) {
+            mList.push(i + (mx.ms != null ? mx.ms : '') + (mx.ps != null ? '>' + mx.ps : ''));
+          } else mPlain = false;
+        });
+        if (mPlain && mList.length >= 2) {
+          base.M = mList.join(',');
+          items.forEach(function (_, i) {
+            var mx = X[i];
+            if (!mx || pracOf[i]) return;
+            delete mx.ms; delete mx.ps;
+            if (!Object.keys(mx).length) delete X[i];
+          });
+        }
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(base.sid)) {
+          var sidHex = base.sid.replace(/-/g, ''), sidBytes = new Uint8Array(16);
+          for (var sb = 0; sb < 16; sb++) sidBytes[sb] = parseInt(sidHex.slice(sb * 2, sb * 2 + 2), 16);
+          base.sid = '~' + toBase64Url(sidBytes);
+          z |= 32;
+        }
+        shortRows = true; stringRows = true; z |= 4;
+        base.z = z;
+        anyX = Object.keys(X).length > 0;
+        if (anyX) base.X = X; else delete base.X;
+        delete base.R;
+      }
+      var cell = function (i, timed) {
+        var w = wording(i, timed);
+        if (shortRows) {
+          if (w[2] !== '' && w[2] === w[1]) w[2] = 1;
+          if (Array.isArray(w[3]) && w[3].every(function (r) { return /^[A-Za-z0-9'_-]+$/.test(r); })) w[3] = w[3].join(' ');
+        }
+        return w;
+      };
+      // How many items come back with no wording: a rebuilt teaching row has its wording when the row before it has.
+      // In the tight form a teaching row is not counted: the teacher page calls the count "questions".
+      var blankCount = function () {
+        var has = {}, blank = 0;
+        base.R.forEach(function (row) { has[row[0]] = 1; });
+        items.forEach(function (it, i) {
+          if (!has[i] && rebuilt[i] && i > 0 && has[i - 1]) has[i] = 1;
+          if (!has[i] && !(teachingIn && it.part === 'teaching')) blank++;
+        });
+        return blank;
+      };
+      if (teachingIn) {
+        base.R = items.map(function (_, i) { return rebuilt[i] ? 0 : qrTrimRow(cell(i, true), 0); });
+        if (fits()) return done(0);
+      }
       base.c = 1;
-      base.R = items.map(function (_, i) { return qrTrimRow(wording(i, false), 0); });
-      if (fitsScan()) return { payload: base, truncated: true, level: 1 };
+      base.R = items.map(function (_, i) { return rebuilt[i] ? 0 : qrTrimRow(cell(i, false), 0); });
+      if (fitsScan()) return done(1);
+      // The small size is for a weak camera. A result with teaching that cannot reach it by leaving out the words of
+      // first-try items uses the room of one full code: every word stays when only the times have to go.
+      var roomy = false;
+      if (teachingIn) {
+        var everyRow = base.R;
+        base.c = 2;
+        base.R = [];
+        items.forEach(function (_, i) { if (!plain[i] && !rebuilt[i]) base.R.push(qrTrimRow([i].concat(cell(i, false)), 1)); });
+        base.cn = [blankCount(), 0];
+        roomy = !fitsScan();
+        base.c = 1; base.R = everyRow; delete base.cn;
+        if (roomy && fits()) return done(1);
+      }
       base.c = 2;
       if (anyRole) base.O = O;
       if (anyX) {
@@ -531,20 +886,20 @@
         });
       }
       var listed = [];
-      items.forEach(function (_, i) { if (!plain[i]) listed.push(i); });
-      base.R = listed.map(function (i) { return qrTrimRow([i].concat(wording(i, false)), 1); });
-      base.cn = [items.length - listed.length, 0];
+      items.forEach(function (_, i) { if (!plain[i] && !rebuilt[i]) listed.push(i); });
+      base.R = listed.map(function (i) { return qrTrimRow([i].concat(cell(i, false)), 1); });
+      base.cn = [blankCount(), 0];
       if (fits()) {
         // The wording of as many first-try items as still fit within the webcam-friendly scan cap, in order.
         var misses = 0;
         for (var pi = 0; pi < items.length && misses < 3; pi++) {
           if (!plain[pi]) continue;
-          base.R.push(qrTrimRow([pi].concat(wording(pi, false)), 1));
-          base.cn = [items.length - base.R.length, 0];
-          if (fitsScan()) misses = 0;
-          else { base.R.pop(); base.cn = [items.length - base.R.length, 0]; misses++; }
+          base.R.push(qrTrimRow([pi].concat(cell(pi, false)), 1));
+          base.cn = [blankCount(), 0];
+          if (roomy ? fits() : fitsScan()) misses = 0;
+          else { base.R.pop(); base.cn = [blankCount(), 0]; misses++; }
         }
-        return { payload: base, truncated: true, level: 2 };
+        return done(2);
       }
       base.c = 3;
       delete base.S; delete base.P;
@@ -552,10 +907,46 @@
       listed = [];
       items.forEach(function (_, i) { if (focus[i]) listed.push(i); });
       var focusCount = listed.length;
-      base.R = listed.map(function (i) { return qrTrimRow([i].concat(wording(i, false)), 1); });
-      base.cn = [items.length - base.R.length, 0];
-      while (base.R.length && !fits()) { base.R.pop(); base.cn = [items.length - base.R.length, focusCount - base.R.length]; }
-      if (fits()) return { payload: base, truncated: true, level: 3 };
+      base.R = listed.map(function (i) { return qrTrimRow([i].concat(cell(i, false)), 1); });
+      base.cn = [blankCount(), 0];
+      var mixedSo = !!base.X && Object.keys(base.X).some(function (xi) { return !!(base.X[xi] && base.X[xi].so); });
+      if (!fits() && mixedSo) {
+        // Where items differ in their sound source, it goes for every item together. One shared source stays.
+        delete base.so;
+        if (base.X) {
+          Object.keys(base.X).forEach(function (xi) {
+            var rowX = base.X[xi];
+            if (!rowX) return;
+            delete rowX.so;
+            if (!Object.keys(rowX).length) delete base.X[xi];
+          });
+          if (!Object.keys(base.X).length) delete base.X;
+        }
+      }
+      if (!fits() && base.X) {
+        Object.keys(base.X).forEach(function (xi) {
+          var rowX = base.X[xi];
+          if (!rowX) return;
+          if (rowX.pt !== 'te') delete rowX.su;
+          // In the tight form the helps on an item are read from its steps (z 1), so the steps stay.
+          if (rowX.hl === 0 && !(base.z & 1)) delete rowX.ss;
+          // 2026-12-07: part "pretest" stays: without it a Test, teach, retest miss read as a miss after every help step.
+          if (!Object.keys(rowX).length) delete base.X[xi];
+        });
+        if (!Object.keys(base.X).length) delete base.X;
+      }
+      while (base.R.length && !fits()) {
+        var dropIdx = -1;
+        for (var ri = base.R.length - 1; ri >= 0; ri--) {
+          var rowIdx = base.R[ri][0];
+          var rx = base.X && base.X[rowIdx];
+          if (!fuAt[rowIdx] && (!rx || !rx.fu)) { dropIdx = ri; break; }
+        }
+        if (dropIdx >= 0) base.R.splice(dropIdx, 1);
+        else base.R.pop();
+        base.cn = [blankCount(), focusCount - base.R.length];
+      }
+      if (fits()) return done(3);
       var err = new Error('This result is too long for one QR code.');
       err.code = 'too_long';
       throw err;
@@ -943,8 +1334,146 @@
     var cn = Array.isArray(p.cn) ? p.cn : [0, 0];
     return { level: c, times: c >= 1, noWording: c >= 2 ? Math.max(0, Number(cn[0]) || 0) : 0, missedNoWording: c >= 3 ? Math.max(0, Number(cn[1]) || 0) : 0, helpsAsTotals: c >= 3 && !!p.pt };
   }
+  // 2026-12-07 (round 3): a long result with teaching may come in the tight form (compactResult: xd, T, z). It is
+  // turned back into the plain version 2 form here, so everything below reads one form. A payload with none of the
+  // three is returned as it is: a code sealed before this build reads exactly as it did.
+  function plainFormOf(p) {
+    if (p.z == null && p.xd == null && p.T == null && p.F == null && p.M == null) return p;
+    var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var K = typeof p.K === 'string' ? p.K : '', n = K.length;
+    if (n > 2000) return null;
+    var q = {}, X = {}, i, k, x;
+    Object.keys(p).forEach(function (key) { q[key] = p[key]; });
+    if (p.X && typeof p.X === 'object') Object.keys(p.X).forEach(function (xi) {
+      var from = p.X[xi];
+      if (!from || typeof from !== 'object' || Array.isArray(from) || xi === '__proto__' || xi === 'constructor' || xi === 'prototype') return;
+      var to = {};
+      Object.keys(from).forEach(function (key) { if (key !== '__proto__' && key !== 'constructor' && key !== 'prototype') to[key] = from[key]; });
+      X[xi] = to;
+    });
+    var z = isFinite(Number(p.z)) ? Math.max(0, Math.round(Number(p.z))) : 0;
+    var own = function (o, key) { return Object.prototype.hasOwnProperty.call(o, key); };
+    if (Array.isArray(p.xd)) {
+      var dAt = Number(p.xd[0]), dSs = typeof p.xd[1] === 'string' ? p.xd[1].slice(0, 8) : '';
+      for (i = 0; i < n; i++) {
+        k = B64.indexOf(K.charAt(i));
+        if (k < 0) return null;
+        if ((k & 8) || !(k & 4) || (k & 2) || ((k >> 4) & 3) !== 3) continue;
+        x = own(X, i) ? X[i] : (X[i] = {});
+        if (x.at == null && isFinite(dAt) && dAt > 3) x.at = Math.round(dAt);
+        if (x.ss == null) { if (dSs) x.ss = dSs; } else if (x.ss === '-') delete x.ss;
+      }
+    }
+    if (typeof p.T === 'string') {
+      var pieces = p.T ? p.T.split(',') : [], used = 0;
+      for (i = 0; i < n; i++) {
+        k = B64.indexOf(K.charAt(i));
+        if (k < 0) return null;
+        if (!(k & 8)) continue;
+        var m = /^([fsa-])([0-9]{0,3}):([a-z0-9_]{1,16})(?:>([a-z0-9_]{1,16}))?(?:\/([a-z0-9]{2,16}))?$/.exec(pieces[used++] || '');
+        if (!m) return null;
+        x = { pt: 'te', tk: m[1], ts: m[3] };
+        if (m[2] !== '') x.ta = Number(m[2]);
+        if (m[4]) x.ps = m[4];
+        if (m[5]) x.su = m[5];
+        X[i] = x;
+      }
+      if (used !== pieces.length) return null;
+      delete q.T; delete q.tk;
+    }
+    if (z & 16) {
+      for (i = 0; i + 1 < n; i++) {
+        var here = B64.indexOf(K.charAt(i)), next = B64.indexOf(K.charAt(i + 1)), nx = own(X, i + 1) ? X[i + 1] : null;
+        if (here < 0 || next < 0) return null;
+        if ((here & 8) || !(next & 8) || !nx || nx.pt !== 'te' || (nx.tk !== 'f' && nx.tk !== 's')) continue;
+        x = own(X, i) ? X[i] : (X[i] = {});
+        if (x.t == null) x.t = 2; else if (x.t === 0) delete x.t;
+      }
+    }
+    if (typeof p.F === 'string') {
+      var fuPieces = p.F ? p.F.split(',') : [];
+      for (i = 0; i < fuPieces.length; i++) {
+        var fm = /^([0-9]{1,4})([pt][nfm-][ibsm=-][0-9]{0,3}:[a-z0-9_]{0,16})$/.exec(fuPieces[i]);
+        if (!fm || Number(fm[1]) >= n) return null;
+        x = own(X, Number(fm[1])) ? X[Number(fm[1])] : (X[Number(fm[1])] = {});
+        x.fu = fm[2];
+      }
+      delete q.F;
+    }
+    if (typeof p.M === 'string') {
+      var mPieces = p.M ? p.M.split(',') : [];
+      for (i = 0; i < mPieces.length; i++) {
+        var mm = /^([0-9]{1,4})([a-z][a-z0-9_]{0,11})?(?:>([a-z0-9_]{1,16}))?$/.exec(mPieces[i]);
+        if (!mm || Number(mm[1]) >= n) return null;
+        x = own(X, Number(mm[1])) ? X[Number(mm[1])] : (X[Number(mm[1])] = {});
+        if (mm[2]) x.ms = mm[2];
+        if (mm[3]) x.ps = mm[3];
+      }
+      delete q.M;
+    }
+    if ((z & 32) && typeof p.sid === 'string' && p.sid.charAt(0) === '~') {
+      var sidBytes = st.fromBase64Url(p.sid.slice(1));
+      if (!sidBytes || sidBytes.length !== 16) return null;
+      var hex = '';
+      for (i = 0; i < 16; i++) hex += (sidBytes[i] < 16 ? '0' : '') + sidBytes[i].toString(16);
+      q.sid = hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+    }
+    if (z & 1) {
+      var STEP_LONG = { a: 'again', s: 'slower', c: 'cue', m: 'model', l: 'letter', r: 'reveal', h: 'hint', w: 'show' };
+      var S = [], sAt = {}, P = [], any = false;
+      for (i = 0; i < n; i++) {
+        x = own(X, i) ? X[i] : null;
+        var codes = !x ? [] : Array.isArray(x.ss) ? x.ss : (typeof x.ss === 'string' ? x.ss.slice(0, 8).split('') : []);
+        var names = [], counts = {};
+        codes.slice(0, 8).forEach(function (code) {
+          var cs = String(code || '').slice(0, 20);
+          if (!cs) return;
+          var name = 'help_' + (own(STEP_LONG, cs) ? STEP_LONG[cs] : cs);
+          if (!own(counts, name)) { counts[name] = 0; names.push(name); }
+          counts[name]++;
+        });
+        var pairs = [];
+        names.forEach(function (name) {
+          if (!own(sAt, name)) { sAt[name] = S.length; S.push(name); }
+          pairs.push(sAt[name], counts[name]);
+        });
+        if (pairs.length) any = true;
+        P.push(pairs.length ? pairs : 0);
+      }
+      if (any) { q.S = S; q.P = P; }
+    }
+    var at = (Math.round(Number(p.c)) || 0) >= 2 ? 3 : 2;
+    var rowsIn = p.R;
+    if ((z & 8) && typeof p.R === 'string') {
+      // One string: an empty cell is 0 and "=" is 1. The item number (from level 2) and the time are numbers.
+      rowsIn = (p.R === '' && (at === 3 || n === 0) ? [] : p.R.split('|')).map(function (text) {
+        if (text === '') return 0;
+        return text.split(',').map(function (cv, ci) {
+          if (cv === '') return ci === at - 1 ? '' : 0;
+          if (cv === '=') return 1;
+          if ((at === 3 && ci === 0) || (at === 2 && ci === 4)) return Number(cv);
+          return cv;
+        });
+      });
+      if (rowsIn.length > 2000) return null;
+      q.R = rowsIn;
+    }
+    if ((z & 4) && Array.isArray(rowsIn)) {
+      q.R = rowsIn.map(function (row) {
+        if (!Array.isArray(row)) return row;
+        var r = row.slice();
+        if (r[at] === 1) r[at] = r[at - 1];
+        if (typeof r[at + 1] === 'string') r[at + 1] = r[at + 1] ? r[at + 1].split(' ') : 0;
+        return r;
+      });
+    }
+    if (Object.keys(X).length) q.X = X; else delete q.X;
+    delete q.xd; delete q.z;
+    return q;
+  }
   // Version 2 (2026-11-23): every item comes back with what is counted from it; see compactResult.
-  function expandItemsV2(p) {
+  // wordsBack (z 2 of the tight form): a teaching row's wording is built again from the row before it, below.
+  function expandItemsV2(p, wordsBack) {
     var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
     var K = typeof p.K === 'string' ? p.K : '', n = K.length;
     if (n > 2000) return null;
@@ -1010,20 +1539,91 @@
         done: !!(k & 4),
         ms: c === 0 && d ? Math.max(0, Number(d[4]) || 0) : 0,
         supports: supports,
-        practice: practice ? (typeof x.p === 'string' && x.p ? x.p : 'practice') : null,
+        practice: practice ? (typeof x.p === 'string' && x.p ? x.p : (x.pt === 'te' ? 'teaching' : 'practice')) : null,
         flag: typeof x.f === 'string' ? x.f : '',
       };
       if (typeof x.hm === 'string' && x.hm) item.helpMode = x.hm.slice(0, 20);
+      else if (typeof p.hm === 'string' && p.hm && (x.hl != null || x.pt || x.fu || x.ts || x.t === 1 || x.t === 2 || p.hm === 'dynamic' || p.hm === 'practice' || p.hm === 'check' || p.hm === 'custom')) item.helpMode = p.hm.slice(0, 20);
       if (x.hl !== '' && x.hl != null && isFinite(Number(x.hl))) {
         item.helpLevel = Math.max(0, Math.min(5, Math.round(Number(x.hl))));
+      } else if (typeof p.hm === 'string' && p.hm && p.hm !== 'check' && !practice && item.firstTry && item.correct && item.done) {
+        item.helpLevel = 0;
+      } else if (p.h5 === 1 && typeof p.hm === 'string' && p.hm && p.hm !== 'check' && !practice && item.done && !item.correct) {
+        // 2026-12-07: p.h5 says a finished, missed item with no level of its own had help level 5.
+        item.helpLevel = 5;
       }
-      if (Array.isArray(x.ss) && x.ss.length) {
-        item.stepsSeen = x.ss.slice(0, 8).map(function (s) { return String(s || '').slice(0, 20); }).filter(Boolean);
+      // 2026-12-07: step and support codes may come as one string ("ascm", "cptbbh") in place of a list.
+      var ssCodes = Array.isArray(x.ss) ? x.ss : (typeof x.ss === 'string' ? x.ss.slice(0, 8).split('') : []);
+      if (ssCodes.length) {
+        var STEP_LONG = { a: 'again', s: 'slower', c: 'cue', m: 'model', l: 'letter', r: 'reveal', h: 'hint', w: 'show' };
+        item.stepsSeen = ssCodes.slice(0, 8).map(function (s) {
+          var cs = String(s || '').slice(0, 20);
+          return (cs && Object.prototype.hasOwnProperty.call(STEP_LONG, cs)) ? STEP_LONG[cs] : cs;
+        }).filter(Boolean);
       }
       if (x.mf === 1 || x.mf === true) item.modeledFirst = true;
-      if (x.so === 't' || x.so === 'teacher') item.soundSource = 'teacher';
-      else if (x.so === 'd' || x.so === 'dictionary') item.soundSource = 'dictionary';
+      // 2026-12-07: p.so is the sound source of the whole result; an item's own x.so wins ("-" is none). A teaching
+      // item has a source only when it names one.
+      var soCode = typeof x.so === 'string' && x.so ? x.so : ((p.so === 't' || p.so === 'd') && x.pt !== 'te' ? p.so : '');
+      if (soCode === 't' || soCode === 'teacher') item.soundSource = 'teacher';
+      else if (soCode === 'd' || soCode === 'dictionary') item.soundSource = 'dictionary';
       if (typeof x.ph === 'string' && x.ph) item.phase = x.ph.slice(0, 60);
+      else if (typeof p.ph === 'string' && p.ph) item.phase = p.ph.slice(0, 32);
+      // 2026-12-07 (see compactResult): p.dp === 1 makes an item with no part a pretest item; x.fu holds a follow-up
+      // item's part, kind of word, where the miss happened, items since teaching and taught sound; x.tk is teachKind
+      // (p.tk === 1: "full" when not said); x.ms is missedSound. Anything that is not a known code is left out.
+      var TK_LONG = { f: 'full', s: 'short', a: 'adult' }, TF_LONG = { i: 'isolation', b: 'blending', s: 'segmentation', m: 'manipulation' };
+      var fu = typeof x.fu === 'string' ? /^([pt])([nfm-])([ibsm=-])([0-9]{0,3}):([\s\S]{0,16})$/.exec(x.fu) : null;
+      if (fu) {
+        item.part = fu[1] === 'p' ? 'posttest' : 'transfer';
+      } else if (typeof x.pt === 'string' && x.pt) {
+        var ptMap = { pr: 'pretest', te: 'teaching', po: 'posttest', tr: 'transfer', pretest: 'pretest', teaching: 'teaching', posttest: 'posttest', transfer: 'transfer' };
+        if (Object.prototype.hasOwnProperty.call(ptMap, x.pt)) item.part = ptMap[x.pt];
+      } else if (p.dp === 1) item.part = 'pretest';
+      if (fu && fu[5]) item.taughtSound = fu[5];
+      else if (typeof x.ts === 'string' && x.ts) item.taughtSound = x.ts.slice(0, 16);
+      if (typeof x.ps === 'string' && x.ps) item.pickedSound = x.ps.slice(0, 16);
+      if (item.part === 'teaching') {
+        if (typeof x.tk === 'string' && Object.prototype.hasOwnProperty.call(TK_LONG, x.tk)) item.teachKind = TK_LONG[x.tk];
+        else if (x.tk == null && p.tk === 1) item.teachKind = 'full';
+      }
+      if (fu) {
+        if (fu[3] === '=') { if (Object.prototype.hasOwnProperty.call({ isolation: 1, blending: 1, segmentation: 1, manipulation: 1 }, act)) item.taughtFrom = act; }
+        else if (fu[3] !== '-') item.taughtFrom = TF_LONG[fu[3]];
+      }
+      if (typeof x.ms === 'string' && /^[a-z][a-z0-9_]{0,11}$/.test(x.ms) && !item.correct) item.missedSound = x.ms;
+      var suCodes = Array.isArray(x.su) ? x.su : (typeof x.su === 'string' ? (x.su.slice(0, 16).match(/[a-z0-9]{2}/g) || []) : []);
+      if (suCodes.length) {
+        var SUP_LONG = { cp: 'contrast_pair', tb: 'throat_buzz', mc: 'mouth_contrast', ss: 'stretch_sound', sv: 'short_vowel', bh: 'box_highlight', l1: 'l1_bridge', mt: 'mouth_tip', kw: 'key_word', sw: 'say_with_me', yt: 'your_turn', wm: 'word_model', rm: 'reminder' };
+        item.supportsUsed = suCodes.slice(0, 8).map(function (s) {
+          var cs = String(s || '').slice(0, 24);
+          return (cs && Object.prototype.hasOwnProperty.call(SUP_LONG, cs)) ? SUP_LONG[cs] : cs;
+        }).filter(Boolean);
+      }
+      if (x.t === 1 || (item.part === 'teaching' && item.taughtSound)) {
+        item.teach = {
+          sound: item.taughtSound || '',
+          picked: item.pickedSound || null,
+          at: x.ta != null && isFinite(Number(x.ta)) ? Math.max(0, Math.round(Number(x.ta))) : null,
+          supports: Array.isArray(item.supportsUsed) ? item.supportsUsed.slice() : [],
+        };
+      }
+      if (fu) {
+        if (fu[2] !== '-') item.transferType = fu[2] === 'n' ? 'near' : fu[2] === 'f' ? 'farther' : 'made-up';
+        if (fu[4] && Number(fu[4]) >= 1) item.itemsAfterTeaching = Math.min(200, Number(fu[4]));
+        // The id of a follow-up item written as "~" and its ending is built again from the sound, kind and word.
+        if (d && typeof d[0] === 'string' && d[0].charAt(0) === '~' && item.taughtSound && item.transferType) {
+          var tail = d[0].slice(1);
+          item.itemId = 'tr-' + item.taughtSound + '-' + item.transferType + '-' + item.word + (tail === 'p' ? '-post' : tail ? '-' + tail : '');
+        }
+      } else {
+        if (typeof x.tt === 'string' && /^(near|farther|made-up|nonword)$/.test(x.tt)) {
+          item.transferType = x.tt === 'nonword' ? 'made-up' : x.tt;
+        }
+        if (x.ia != null && isFinite(Number(x.ia)) && Number(x.ia) >= 1) {
+          item.itemsAfterTeaching = Math.min(200, Math.round(Number(x.ia)));
+        }
+      }
       if (Array.isArray(x.qm) && x.qm.length) {
         var qmOut = [];
         x.qm.slice(0, 12).forEach(function (row) {
@@ -1058,6 +1658,36 @@
       }
       items.push(item);
     }
+    // 2026-12-07: x.t === 2: the sound, picked sound and place are read from the teaching row that comes next.
+    for (var li = 0; li + 1 < items.length; li++) {
+      var ledX = X[li] && typeof X[li] === 'object' ? X[li] : null, taughtRow = items[li + 1];
+      if (!ledX || ledX.t !== 2 || items[li].part === 'teaching' || taughtRow.part !== 'teaching' || !taughtRow.taughtSound) continue;
+      items[li].taughtSound = taughtRow.taughtSound;
+      if (taughtRow.pickedSound) items[li].pickedSound = taughtRow.pickedSound;
+      items[li].teach = { sound: taughtRow.taughtSound, picked: taughtRow.pickedSound || null, at: taughtRow.teach ? taughtRow.teach.at : null, supports: [] };
+    }
+    // Re-hydrate deduplicated item.teach.supports from the matching explicit teaching row.
+    for (var ti = 0; ti < items.length; ti++) {
+      var curT = items[ti];
+      if (!curT || curT.part === 'teaching' || !curT.teach || !curT.teach.sound || (Array.isArray(curT.teach.supports) && curT.teach.supports.length)) continue;
+      for (var tj = ti + 1; tj < items.length; tj++) {
+        var nextT = items[tj];
+        if (nextT && nextT.part === 'teaching' && nextT.taughtSound === curT.teach.sound && Array.isArray(nextT.supportsUsed) && nextT.supportsUsed.length) {
+          curT.teach.supports = nextT.supportsUsed.slice();
+          break;
+        }
+      }
+    }
+    if (wordsBack) {
+      for (var wi = 1; wi < items.length; wi++) {
+        var tw = items[wi], pw = items[wi - 1];
+        if (tw.part !== 'teaching' || tw.word !== '' || !tw.taughtSound || pw.qrNoWording || pw.word === '') continue;
+        tw.word = pw.word;
+        tw.target = tw.taughtSound;
+        tw.itemId = pw.itemId + (tw.teachKind === 'adult' ? '-adult-' + tw.taughtSound : '');
+        delete tw.qrNoWording;
+      }
+    }
     // The recall time is carried as the two numbers the results file states (how many facts, their middle time), and
     // given back to that many first-try facts, so the rebuilt summary states the same two numbers.
     if (Array.isArray(p.rs) && Number(p.rs[0]) > 0 && Number(p.rs[1]) >= 0) {
@@ -1069,11 +1699,17 @@
   function expandResult(p) {
     if (!p || typeof p !== 'object' || (p.v !== 1 && p.v !== 2)) return null;
     var v2 = p.v === 2;
+    var wordsBack = false;
+    if (v2) {
+      wordsBack = !!((isFinite(Number(p.z)) ? Math.round(Number(p.z)) : 0) & 2);
+      p = plainFormOf(p);
+      if (!p) return null;
+    }
     var mode = (v2 ? p.m === 1 : p.m === 'check') ? 'check' : 'practice';
     var sum = Array.isArray(p.sum) ? p.sum : [0, 0, 0, 0, 0, 0];
     var items;
     if (v2) {
-      items = expandItemsV2(p);
+      items = expandItemsV2(p, wordsBack);
       if (!items) return null;
     } else {
       // Version 1 (files sealed before 2026-11-23). A condensed version 1 code (p.tr) holds only some of the missed
@@ -1111,7 +1747,7 @@
         Object.keys(it.supports).forEach(function (k) {
           if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
           var n = Number(it.supports[k]) || 0;
-          if (n > 0) totals[k] = (totals[k] || 0) + n;
+          if (n > 0) totals[k] = (Object.prototype.hasOwnProperty.call(totals, k) ? totals[k] : 0) + n;
         });
       });
     } else if (p.sup && typeof p.sup === 'object') {
@@ -1125,16 +1761,26 @@
     var finished = String(p.e || '');
     if (v2 && finished.length === 8 && started.length === 25) finished = started.slice(0, 11) + finished + started.slice(19);
     var activeMs = Math.max(0, Number(p.a) || 0) * 1000;
+    var pktOut = { id: String(p.pid || ''), version: String(p.rev || ''), engine: 'alloflow-packet/1', form: String(p.f || ''), mode: mode };
+    if (typeof p.hm === 'string' && p.hm) pktOut.helpMode = p.hm.slice(0, 20);
+    if (typeof p.ph === 'string' && p.ph) pktOut.phase = p.ph.slice(0, 32);
+    var safeAt = {};
+    if (p.at && typeof p.at === 'object' && !Array.isArray(p.at)) {
+      Object.keys(p.at).slice(0, 40).forEach(function (k) {
+        if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        if (typeof p.at[k] === 'string') safeAt[k] = p.at[k].slice(0, 60);
+      });
+    }
     var out = {
       kind: 'alloflow-take-home-result',
       schemaVersion: 3,
       player: 'alloflow-word-sounds-take-home/2',
       sessionId: String(p.sid || ''),
-      packet: { id: String(p.pid || ''), version: String(p.rev || ''), engine: 'alloflow-packet/1', form: String(p.f || ''), mode: mode },
+      packet: pktOut,
       lessonId: String(p.pid || ''),
       revision: String(p.rev || ''),
       lessonTitle: String(p.t || ''),
-      activityTitles: (p.at && typeof p.at === 'object') ? p.at : {},
+      activityTitles: safeAt,
       learner: String(p.l || ''),
       learnerName: String(p.l || ''),
       startedAt: started,
@@ -1184,6 +1830,7 @@
       if (sc.wr) out.score.warmupResult = String(sc.wr);
       if (sc.hl) out.score.homeLanguageOn = true;
       if (sc.ev) out.score.engineVersion = String(sc.ev);
+      if (sc.fr) out.score.floorReached = true;
     }
     return out;
   }

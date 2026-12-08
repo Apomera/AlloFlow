@@ -10,8 +10,39 @@ import {tr,cleanQuote} from './lesson_board_strings.js';
 const React=window.React;
 // AI text uses the Assess view's light markdown when it is loaded; plain text otherwise.
 const lbMd = () => window.AlloModules?.QuizView?.markdown || { inline: v => v == null ? '' : String(v), block: v => v == null || v === '' ? null : React.createElement('p', null, String(v)), plain: v => v == null ? '' : String(v) };
-function TransferPractice({board,replay,onChange,disabled,t}){
- return <section data-replay-transfer><h4>{tr(t,'transfer_practice_title','Use the idea in a new situation')}</h4><p>{tr(t,'transfer_practice_help','Create your own example for one of these concepts. Explain what stays the same and what changes. This is an unscored transfer response; the game results stay unchanged.')}</p>{replayTransfer(board,replay).map(({concept,example,reviewed})=><fieldset key={concept.id} disabled={disabled}><legend>{concept.name}</legend><label>{tr(t,'transfer_practice_example','New example and explanation')}<textarea maxLength={2000} value={example} onChange={event=>onChange({...replay,transfer:{...replay.transfer,[concept.id]:{example:event.target.value,reviewed:false}}})}/></label><details><summary>{tr(t,'transfer_practice_evidence','Compare with the lesson evidence')}</summary>{board.locations.filter(node=>node.conceptId===concept.id&&replay.targetIds.includes(node.id)).map(node=><div key={node.id}><div>{lbMd().block(node.explanation)}</div><blockquote>{lbMd().inline(node.sourceQuote)}</blockquote></div>)}</details><label><input type="checkbox" checked={reviewed} disabled={!example.trim()||disabled} onChange={event=>onChange({...replay,transfer:{...replay.transfer,[concept.id]:{example,reviewed:event.target.checked}}})}/>{tr(t,'transfer_practice_review','I explained the connection and checked it against the lesson evidence.')}</label>{reviewed&&<p role="status">{tr(t,'transfer_practice_reviewed','Self-review recorded. A teacher can discuss the reasoning with you; no correctness score was assigned.')}</p>}</fieldset>)}</section>;
+const _LB_REPLAY_CRISIS_SELF_RE=/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+const _LB_REPLAY_CRISIS_ABUSE_RE=/\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+const _LB_REPLAY_CRISIS_OTHERS_RE=/\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+const _LB_REPLAY_CRISIS_MSG='It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+function _lbReplayScreenCrisis(raw,onSafetyFlag){
+ let s=String(raw==null?'':raw);
+ try{s=s.normalize('NFKC');}catch(_){}
+ s=s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'').trim();
+ if(!s)return null;
+ let hit=null;
+ const flagFn=typeof onSafetyFlag==='function'?onSafetyFlag:null;
+ try{
+  if(typeof window!=='undefined'){
+   if(window.SelHub&&typeof window.SelHub.safeRehearseCheck==='function'){const sr=window.SelHub.safeRehearseCheck(s,{toolId:'lesson_board_replay',onSafetyFlag:flagFn});if(sr&&(sr.action==='block'||sr.action==='crisis'||sr.safe===false||sr.tier>=3||sr.blocked===true))hit=sr;}
+   if(!hit&&window.SelHub&&typeof window.SelHub.scanForCrisis==='function'){const sc=window.SelHub.scanForCrisis(s);if(sc&&(sc.tier>=3||sc.crisis===true||sc.flagged===true))hit=sc;}
+   if(!hit){const checker=(window.__alloShared&&window.__alloShared.SafetyContentChecker)||window.SafetyContentChecker||(window.AlloModules&&window.AlloModules.SafetyChecker)||null;if(checker&&typeof checker.check==='function'){const res=checker.check(s);hit=Array.isArray(res)?res.find(f=>f&&(f.severity==='critical'||f.category==='self_harm'||f.category==='abuse_disclosure'||f.category==='harm_to_others')):(res&&(res.severity==='critical'||res.action==='block'||res.blocked===true||res.crisis===true)?res:null);}}
+  }
+ }catch(_){}
+ if(!hit){
+  if(_LB_REPLAY_CRISIS_SELF_RE.test(s))hit={category:'self_harm',severity:'critical'};
+  else if(_LB_REPLAY_CRISIS_ABUSE_RE.test(s))hit={category:'abuse_disclosure',severity:'critical'};
+  else if(_LB_REPLAY_CRISIS_OTHERS_RE.test(s))hit={category:'harm_to_others',severity:'critical'};
+ }
+ if(hit){
+  if(flagFn){try{flagFn({tool:'lesson_board_replay',source:'lesson_board_replay',category:hit.category||'self_harm',severity:'critical',context:s.slice(0,120),timestamp:Date.now()});}catch(_){}}
+  try{if(typeof window!=='undefined'&&window.SelHub&&typeof window.SelHub.showCrisisModal==='function')window.SelHub.showCrisisModal({toolName:'Lesson Board Transfer Practice',contentSnippet:s.slice(0,200)});}catch(_){}
+  return{blocked:true,category:hit.category||'self_harm',message:_LB_REPLAY_CRISIS_MSG};
+ }
+ return null;
+}
+function TransferPractice({board,replay,onChange,disabled,onSafetyFlag=null,t}){
+ const [crisisNotice,setCrisisNotice]=React.useState(''),lastCrisisRef=React.useRef('');
+ return <section data-replay-transfer><h4>{tr(t,'transfer_practice_title','Use the idea in a new situation')}</h4><p>{tr(t,'transfer_practice_help','Create your own example for one of these concepts. Explain what stays the same and what changes. This is an unscored transfer response; the game results stay unchanged.')}</p>{crisisNotice&&<div role="alert" data-lb-replay-crisis="true" className="lb-notice">{crisisNotice}</div>}{replayTransfer(board,replay).map(({concept,example,reviewed})=><fieldset key={concept.id} disabled={disabled}><legend>{concept.name}</legend><label>{tr(t,'transfer_practice_example','New example and explanation')}<textarea maxLength={2000} value={example} onChange={event=>{const val=event.target.value;const c=_lbReplayScreenCrisis(val,val!==lastCrisisRef.current?onSafetyFlag:null);if(c){lastCrisisRef.current=val;setCrisisNotice(c.message);}else if(crisisNotice)setCrisisNotice('');onChange({...replay,transfer:{...replay.transfer,[concept.id]:{example:val,reviewed:false}}});}}/></label><details><summary>{tr(t,'transfer_practice_evidence','Compare with the lesson evidence')}</summary>{board.locations.filter(node=>node.conceptId===concept.id&&replay.targetIds.includes(node.id)).map(node=><div key={node.id}><div>{lbMd().block(node.explanation)}</div><blockquote>{lbMd().inline(node.sourceQuote)}</blockquote></div>)}</details><label><input type="checkbox" checked={reviewed} disabled={!example.trim()||disabled} onChange={event=>onChange({...replay,transfer:{...replay.transfer,[concept.id]:{example,reviewed:event.target.checked}}})}/>{tr(t,'transfer_practice_review','I explained the connection and checked it against the lesson evidence.')}</label>{reviewed&&<p role="status">{tr(t,'transfer_practice_reviewed','Self-review recorded. A teacher can discuss the reasoning with you; no correctness score was assigned.')}</p>}</fieldset>)}</section>;
 }
 export function AdaptiveReplay({board,run,uid,role='solo',support,showImages=true,value,onChange,disabled=false,Activity,onShare,t}){
  const [local,setLocal]=React.useState(null),[length,setLength]=React.useState(3),[focus,setFocus]=React.useState(0),heading=React.useRef(null),feedback=React.useRef(null),replay=prepareReplay(board,run,onChange?value:local),state=replay?replayState(board,replay):null;

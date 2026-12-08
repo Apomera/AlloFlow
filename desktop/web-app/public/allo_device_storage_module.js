@@ -1837,7 +1837,7 @@ function _alloS2T(key, fallback, params) {
             if (isProbeBlockedForLearner()) { probeNotice('Export is disabled in student mode.'); return; }
             runAfterEducatorVerify(exp, function () {
               api.getAll(info.ns).then(function (rows) {
-                var blob = new Blob([JSON.stringify({ ns: info.ns, exportedAt: new Date().toISOString(), records: rows }, null, 2)], { type: 'application/json' });
+                var blob = new Blob([JSON.stringify({ ns: info.ns, exportedAt: new Date().toISOString(), records: rows }, null, 2)], { type: 'application/json;charset=utf-8' });
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
                 a.download = 'alloflow_' + info.ns + '_export.json';

@@ -144,7 +144,7 @@ describe('Wave 91 Tasks 2 & 3: AAC & EL Glossaries + Starter Pack Library Glossa
       stationBilingual: ctx.AlloPacketStationBilingual,
     };
 
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
     for (const id of ['oer_aac_core_16', 'oer_aac_classroom_board', 'oer_aac_feelings_sensory', 'oer_aac_home_daily']) {
       const pack = SP.packById(id);
       expect(Object.keys(pack.buildConfig.bilingualGlossary || {})).toHaveLength(6);

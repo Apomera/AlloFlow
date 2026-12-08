@@ -331,7 +331,7 @@ describe('Wave 104 Task 3: Unit Playlist Passport Worked Examples & 26/64 Biling
       ],
     });
     const SP = packsPage.w.AlloPacketStarterPacks;
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
     const kits = SP.PACKS.filter((p) => Array.isArray(p.features) && p.features.includes('Bilingual Family Kit'));
     expect(kits.length).toBeGreaterThanOrEqual(26);
     for (const id of ['oer_math_facts_mul3_g35', 'oer_manip_balance_g68', 'oer_stem_data_g68', 'oer_sel_ef_toolkit']) {

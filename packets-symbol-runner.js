@@ -822,6 +822,9 @@
         customInput.value = next.join(', ').slice(0, 200);
         customInput.dispatchEvent(new window.Event('input', { bubbles: true }));
         customInput.dispatchEvent(new window.Event('change', { bubbles: true }));
+        var rem = list.querySelectorAll('[data-remove-sr-sym]');
+        var targetFocus = rem[Math.min(idx, rem.length - 1)] || $('sr-quick-sym') || customInput;
+        if (targetFocus && typeof targetFocus.focus === 'function') { try { targetFocus.focus(); } catch (_) {} }
       });
       li.appendChild(span);
       li.appendChild(rm);
@@ -1146,6 +1149,8 @@
           renderPictureList();
           startLive();
           choicesChanged();
+          var fallbackBtn = picListEl.querySelector('button') || $('sr-pic-auto');
+          if (fallbackBtn && typeof fallbackBtn.focus === 'function') { try { fallbackBtn.focus(); } catch (_) {} }
         });
         bar.appendChild(rmBtn);
       }
@@ -1225,10 +1230,14 @@
     }).catch(function () { return 0; });
   }
 
+  var picGen = 0;
   function autoFillPictures(quiet) {
+    var myPicGen = ++picGen;
     return loadMyWordsPictures().then(function () {
+      if (myPicGen !== picGen) return null;
       return ensureSymbolsReady();
     }).then(function (bank) {
+      if (myPicGen !== picGen) return 0;
       var hasMatcherDiagrams = !!(matcher && typeof matcher.matchWord === 'function');
       if (!bank && !hasMatcherDiagrams) {
         if (!quiet) say('Built-in pictures could not load on this page.');
@@ -1250,7 +1259,7 @@
         }
         if (!hit || !hit.svg) return null;
         return svgToPngDataUri(hit.svg).then(function (png) {
-          if (!png) return;
+          if (!png || myPicGen !== picGen) return;
           pictures[sym.answer] = {
             src: png,
             alt: sym.display + ' cue: ' + (hit.label || lookupWord),
@@ -1260,6 +1269,7 @@
           added++;
         }).catch(function () { return null; });
       })).then(function () {
+        if (myPicGen !== picGen) return 0;
         renderPictureList();
         startLive();
         if (!quiet) say(added ? ('Added built-in cue pictures to ' + added + ' symbols.') : 'Every matched symbol already has a cue picture.');
@@ -1507,6 +1517,10 @@
     ]).then(finish).catch(function () { finish(); });
   }
 
+  var customItemsSealed = false;
+  var exportBusy = false;
+  var exportGen = 0;
+  var pptxBusy = false;
   function buildCurrentPacket(pBank, lBank, wBank, portableClips) {
     var pMode = packetModeValue();
     var untimed = !!(untimedCheck && untimedCheck.checked);
@@ -1515,6 +1529,9 @@
     var aMode = audioModeValue();
     var modeId = modeSelect ? modeSelect.value : 'confusable_letters';
     var customVal = customInput ? customInput.value.trim() : '';
+    if (customItemsSealed && modeId === 'custom' && !customVal) {
+      throw new Error('This Check file scrambled its custom prompt|answer items. Re-enter your custom list in Step 1 before making a new file.');
+    }
     var resolvedMode = customVal ? 'custom' : modeId;
     var knownList = pMode === 'check' ? undefined : (knownInput && knownInput.value.trim() ? knownInput.value.trim() : undefined);
     var picMap = Object.create(null);
@@ -1713,6 +1730,7 @@
   }
 
   function exportPracticePacket() {
+    if (exportBusy) return;
     if (!builder || !loader) {
       say('Practice file builder is unavailable here.');
       return;
@@ -1732,7 +1750,18 @@
       finishDownload(preparedBaseHtml);
       return;
     }
+    var myExport = ++exportGen;
+    var saveBtn = $('sr-export-html');
+    exportBusy = true;
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.setAttribute('aria-busy', 'true'); }
+    var doneExport = function () {
+      if (myExport === exportGen) {
+        exportBusy = false;
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.setAttribute('aria-busy', 'false'); }
+      }
+    };
     withAudioBanks(wantAudio, function (pBank, lBank, wBank, portableClips) {
+      if (myExport !== exportGen) return;
       try {
         var built = buildCurrentPacket(pBank, lBank, wBank, portableClips);
         preparedBaseHtml = built.html;
@@ -1745,6 +1774,8 @@
           goTo(2, true);
           teacherCodeInput.focus();
         }
+      } finally {
+        doneExport();
       }
     });
   }
@@ -2003,6 +2034,7 @@
   }
 
   function exportPptxSlides() {
+    if (pptxBusy) return;
     if (!runnerCore || !wpMedia || typeof wpMedia.buildPictureSlidesPptx !== 'function') {
       say('PowerPoint slide export is unavailable on this page.');
       return;
@@ -2012,6 +2044,13 @@
       say('Choose at least one symbol before exporting slides.');
       return;
     }
+    var pptxBtn = $('sr-export-pptx');
+    pptxBusy = true;
+    if (pptxBtn) { pptxBtn.disabled = true; pptxBtn.setAttribute('aria-busy', 'true'); }
+    var donePptx = function () {
+      pptxBusy = false;
+      if (pptxBtn) { pptxBtn.disabled = false; pptxBtn.setAttribute('aria-busy', 'false'); }
+    };
     say('Building individual symbol slides...');
     var pack = runnerCore.buildSymbolSlidesPack(pool, titleInput ? titleInput.value.trim() : 'Symbol Runner Cards');
     wpMedia.buildPictureSlidesPptx(pack, pack.options, { labels: {} }).then(function (pptx) {
@@ -2019,8 +2058,10 @@
     }).then(function (blob) {
       downloadBlob(blob, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', slug(titleInput ? titleInput.value : '', 'symbol-runner') + '-slides.pptx');
       say('Downloaded individual symbol slides (.pptx).');
+      donePptx();
     }).catch(function (err) {
       say((err && err.message) || 'Could not export PowerPoint slides.');
+      donePptx();
     });
   }
 
@@ -2594,6 +2635,8 @@
       tryOtherMaker(notSr);
       return false;
     }
+    picGen++;
+    customItemsSealed = !!(back.itemsSealed === true);
     if (modeSelect && back.mode) {
       modeSelect.value = back.mode;
     }
@@ -2632,8 +2675,8 @@
     if (rehearsalCheck) {
       rehearsalCheck.checked = !!back.rehearsal && nextPacketMode !== 'check';
     }
-    if (includeAudioCheck) {
-      includeAudioCheck.checked = nextPacketMode === 'check' ? false : (typeof back.includeAudio === 'boolean' ? back.includeAudio : true);
+    if (includeAudioCheck && nextPacketMode !== 'check') {
+      includeAudioCheck.checked = typeof back.includeAudio === 'boolean' ? back.includeAudio : true;
     }
     if (audioModeSelect) {
       audioModeSelect.value = back.audioMode === 'name' || back.audioMode === 'sound' ? back.audioMode : 'auto';
@@ -2690,7 +2733,11 @@
     goTo(1, true);
     if (modeSelect && modeSelect.value === 'sight_words') loadWordAudio();
     var label = fileName ? ('Loaded settings from "' + String(fileName).slice(0, 80) + '".') : 'Loaded settings from the saved HTML file.';
-    setReopenStatus(label + ' Change what you want, then make the new file in step 3.' + (nextPacketMode === 'check' ? ' This page cannot read a teacher code back from a file: type it again in step 2 if you want one.' : ''));
+    var sealedNote = customItemsSealed ? ' Check mode scrambled the custom prompt|answer items: re-enter them in the custom list before making a new file.' : '';
+    setReopenStatus(label + sealedNote + ' Change what you want, then make the new file in step 3.' + (nextPacketMode === 'check' ? ' This page cannot read a teacher code back from a file: type it again in step 2 if you want one.' : ''));
+    if (customItemsSealed && customInput && typeof customInput.focus === 'function') {
+      try { customInput.focus(); } catch (_) {}
+    }
     say(label);
     return true;
   }
@@ -2724,8 +2771,23 @@
 
     var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
     if (pmPractice) pmPractice.checked = true;
+    customItemsSealed = false;
     if (modeSelect) modeSelect.value = targetPreset;
-    if (customInput) customInput.value = cleanMissed.length ? cleanMissed.join(', ').slice(0, 200) : '';
+    if (customInput) {
+      if (cleanMissed.length >= 2) {
+        customInput.value = cleanMissed.join(', ').slice(0, 200);
+      } else if (cleanMissed.length === 1) {
+        var presetPool = runnerCore && typeof runnerCore.buildPool === 'function' ? runnerCore.buildPool(targetPreset) : [];
+        var padded = cleanMissed.slice();
+        for (var pi = 0; pi < presetPool.length && padded.length < 4; pi++) {
+          var cand = String((presetPool[pi] && (presetPool[pi].display || presetPool[pi].answer)) || '').trim();
+          if (cand && padded.indexOf(cand) < 0) padded.push(cand);
+        }
+        customInput.value = padded.length >= 2 ? padded.join(', ').slice(0, 200) : '';
+      } else {
+        customInput.value = '';
+      }
+    }
 
     var cleanTitle = typeof draft.title === 'string' ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
     if (!cleanTitle) {
@@ -2882,6 +2944,7 @@
   function bindEvents() {
     if (modeSelect) {
       modeSelect.addEventListener('change', function () {
+        if (modeSelect.value !== 'custom') customItemsSealed = false;
         if (modeSelect.value !== 'custom' && customInput && customInput.value) customInput.value = '';
         drawModeLine();
         syncAutoTitle(false);
@@ -2894,6 +2957,7 @@
     if (customInput) {
       mountQuickSymbolBar();
       customInput.addEventListener('input', function () {
+        if (customInput.value.trim()) customItemsSealed = false;
         if (customInput.value.trim() && modeSelect && modeSelect.value !== 'custom') {
           modeSelect.value = 'custom';
           drawModeLine();

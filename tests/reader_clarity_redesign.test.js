@@ -229,7 +229,7 @@ describe('Adapted Text & Immersive Reader clarity redesign', () => {
 
   it('suppresses the duplicate host floating Exit full-page button on Adapted Text', () => {
     const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-    expect(anti).toContain("{isZenMode && activeView !== 'simplified' && (");
+    expect(anti).toMatch(/\{isZenMode && (?:!walkthroughActive && )?activeView !== 'simplified' && \(/);
   });
 
   it('defaults Review & adjust text open inside Teacher tools to reduce click depth', () => {
@@ -349,7 +349,7 @@ describe('Adapted Text & Immersive Reader clarity redesign', () => {
 
     // Output bar clarifies Hide sidebar / Show sidebar and omits redundant sidebar toggle for students on Adapted Text
     const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-    expect(anti).toContain("{!isZenMode && (isTeacherMode || activeView !== 'simplified' || isFullscreen) && (");
+    expect(anti).toMatch(/\{!isZenMode && (?:!\(isTeacherMode && lessonMapMode\) && )?\(isTeacherMode \|\| activeView !== 'simplified' \|\| isFullscreen\) && \(/);
     const uiStrings = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
     expect(uiStrings.common.maximize_view).toBe('Hide sidebar');
     expect(uiStrings.common.restore_view).toBe('Show sidebar');

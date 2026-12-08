@@ -239,16 +239,20 @@ const MEETDOCS_BUILTIN_TEMPLATES = [
 function meetdocsVaultBackend() {
   try {
     const sw = typeof window !== "undefined" && window.AlloModules && window.AlloModules.SensitiveWorkspace;
-    if (!sw || typeof sw.getStatus !== "function") return { mode: "local", storage: localStorage };
+    if (!sw || typeof sw.getStatus !== "function") {
+      if (typeof window !== "undefined" && typeof window.__alloLazySensitiveWorkspace === "function") {
+        return { mode: "locked", storage: null, phase: "loading", setupRequired: false, sw: null };
+      }
+      return { mode: "local", storage: localStorage, phase: "local", setupRequired: false, sw: null };
+    }
     const phase = sw.getStatus()?.phase;
-    if (phase === "new") return { mode: "local", storage: localStorage };
     if (phase === "ready") {
       const sess = typeof sw.getSession === "function" ? sw.getSession("meeting-docs") : null;
-      if (sess && sess.storage) return { mode: "vault", storage: sess.storage, session: sess };
+      if (sess && sess.storage) return { mode: "vault", storage: sess.storage, session: sess, phase: "ready", sw };
     }
-    return { mode: "locked", storage: null };
+    return { mode: "locked", storage: null, phase: phase || "locked", setupRequired: phase === "new", sw };
   } catch (_) {
-    return { mode: "locked", storage: null };
+    return { mode: "locked", storage: null, phase: "locked", setupRequired: false, sw: null };
   }
 }
 function meetdocsLoad(key, fallback) {
@@ -256,10 +260,26 @@ function meetdocsLoad(key, fallback) {
     const b = meetdocsVaultBackend();
     if (b.mode === "locked") return fallback;
     let raw = b.mode === "vault" ? b.storage.getItem(key) : localStorage.getItem(key);
-    if (!raw && b.mode === "vault") {
-      try {
-        raw = localStorage.getItem(key);
-      } catch (_) {
+    if (b.mode === "vault") {
+      if (!raw) {
+        let legacyRaw = null;
+        try {
+          legacyRaw = localStorage.getItem(key);
+        } catch (_) {
+        }
+        if (legacyRaw) {
+          raw = legacyRaw;
+          try {
+            b.storage.setItem(key, legacyRaw);
+            localStorage.removeItem(key);
+          } catch (_) {
+          }
+        }
+      } else {
+        try {
+          localStorage.removeItem(key);
+        } catch (_) {
+        }
       }
     }
     if (!raw) return fallback;
@@ -476,13 +496,32 @@ function meetdocsBuildFromAi(aiObj, template, maskedSource, pairs) {
 }
 function _meetdocsAiUsable(kind, fn) {
   try {
-    if (typeof window !== "undefined" && typeof window.__alloAiUsable === "function") return Boolean(window.__alloAiUsable(kind, fn));
+    if (typeof fn !== "function" || fn._alloQrBlocked === true) return false;
+    if (typeof window !== "undefined") {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      const qr = window.__alloQrStudentMode;
+      if (qr === true || qr && typeof qr === "object" && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === "student-byok")) return false;
+      const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+      if (sp && typeof sp === "object") {
+        if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return false;
+        if (typeof sp.isAiDisabled === "function" && sp.isAiDisabled()) return false;
+        if (typeof sp.isAiBlocked === "function" && sp.isAiBlocked()) return false;
+        if (typeof sp.isAiAllowed === "function" && sp.isAiAllowed(kind || "text") === false) return false;
+      }
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp != null) {
+        if (typeof mp !== "object" || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === "disabled" || mp.mode === "off" || mp.aiPolicy === "off" || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+        if ((kind || "text") !== "text") return false;
+      }
+      if (typeof window.__alloAiUsable === "function") return Boolean(window.__alloAiUsable(kind || "text", fn));
+    }
+    return true;
   } catch (_) {
+    return false;
   }
-  return typeof fn === "function" && !fn._alloQrBlocked && (typeof window === "undefined" || window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true);
 }
 function _meetdocsSanitizeUntrusted(value) {
-  return String(value == null ? "" : value).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, "");
+  return String(value == null ? "" : value).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, "");
 }
 function _meetdocsFenceUntrusted(tag, value) {
   return "<UNTRUSTED_" + tag + ">\n" + _meetdocsSanitizeUntrusted(value) + "\n</UNTRUSTED_" + tag + ">";
@@ -615,10 +654,39 @@ function MeetingDocsPanel(props) {
   const [armUnmaskedAi, setArmUnmaskedAi] = React.useState(false);
   const [unmaskedNameHints, setUnmaskedNameHints] = React.useState([]);
   const [tplDraft, setTplDraft] = React.useState(null);
+  const [vaultTick, setVaultTick] = React.useState(0);
   const dialogRef = React.useRef(null);
   const templatesDirtyRef = React.useRef(false);
   const meetingsDirtyRef = React.useRef(false);
   const draftDirtyRef = React.useRef(false);
+  React.useEffect(() => {
+    if (typeof window === "undefined") return void 0;
+    try {
+      if (typeof window.__alloLazySensitiveWorkspace === "function") window.__alloLazySensitiveWorkspace();
+    } catch (_) {
+    }
+    const onVaultStatus = () => {
+      setVaultTick((n) => n + 1);
+      const b = meetdocsVaultBackend();
+      if (b.mode === "vault") {
+        const nextTemplates = meetdocsLoad(MEETDOCS_TEMPLATES_KEY, []);
+        const nextMeetings = meetdocsLoad(MEETDOCS_MEETINGS_KEY, []);
+        const nextDraft = meetdocsLoad(MEETDOCS_DRAFT_KEY, null);
+        templatesDirtyRef.current = false;
+        meetingsDirtyRef.current = false;
+        draftDirtyRef.current = false;
+        setCustomTemplates(Array.isArray(nextTemplates) ? nextTemplates : []);
+        setMeetings(Array.isArray(nextMeetings) ? nextMeetings : []);
+        _setDraft(nextDraft && typeof nextDraft === "object" && nextDraft.stage ? nextDraft : null);
+      }
+    };
+    window.addEventListener("alloflow:sensitive-workspace-status", onVaultStatus);
+    window.addEventListener("alloflow:module-registry-changed", onVaultStatus);
+    return () => {
+      window.removeEventListener("alloflow:sensitive-workspace-status", onVaultStatus);
+      window.removeEventListener("alloflow:module-registry-changed", onVaultStatus);
+    };
+  }, []);
   React.useEffect(() => {
     if (!templatesDirtyRef.current) return;
     meetdocsStore(MEETDOCS_TEMPLATES_KEY, customTemplates);
@@ -636,7 +704,35 @@ function MeetingDocsPanel(props) {
     setArmUnmaskedAi(false);
     setUnmaskedNameHints([]);
   }, [draft && draft.rawText, draft && draft.templateId, draft && Array.isArray(draft.maskNames) ? draft.maskNames.length : 0]);
-  const vaultLocked = meetdocsVaultBackend().mode === "locked";
+  const vaultBackend = React.useMemo(() => meetdocsVaultBackend(), [vaultTick]);
+  const vaultLocked = vaultBackend.mode === "locked";
+  const runProtectedExport = React.useCallback((format, doExport) => {
+    const b = meetdocsVaultBackend();
+    if (b.mode === "locked") {
+      addToast(tt("meetdocs.vault_locked_export", "Unlock or set up Protected Workspace before exporting or copying meeting records."), "warning");
+      return;
+    }
+    if (b.mode === "vault" && b.session) {
+      if (typeof b.session.confirmAndAssertCanExport === "function") {
+        Promise.resolve().then(() => b.session.confirmAndAssertCanExport({ format, feature: "meeting-docs" })).then((res) => {
+          if (res === false || res && res.allowed === false) return;
+          doExport();
+        }).catch(() => {
+          addToast(tt("meetdocs.export_blocked", "Export cancelled or blocked by Protected Workspace policy."), "warning");
+        });
+        return;
+      }
+      if (typeof b.session.assertCanExport === "function") {
+        try {
+          b.session.assertCanExport(format);
+        } catch (_) {
+          addToast(tt("meetdocs.export_blocked", "Export cancelled or blocked by Protected Workspace policy."), "warning");
+          return;
+        }
+      }
+    }
+    doExport();
+  }, [addToast, tt]);
   const onCloseRef = React.useRef(onClose);
   onCloseRef.current = onClose;
   React.useEffect(() => {
@@ -950,15 +1046,17 @@ function MeetingDocsPanel(props) {
     }));
   };
   const exportHtmlFor = (meeting) => {
-    const template = templateById(meeting.templateId) || { sections: Object.keys(meeting.sections || {}).map((id) => ({ id, title: id })) };
-    meetdocsDownload(
-      "meeting-" + (meeting.date || meetdocsDateStamp()) + ".html",
-      "text/html",
-      meetdocsMeetingHtml(meeting, template),
-      addToast,
-      tt("meetdocs.export_toast", "Export started — check your downloads."),
-      tt("meetdocs.export_failed", "Export failed: ")
-    );
+    runProtectedExport("html", () => {
+      const template = templateById(meeting.templateId) || { sections: Object.keys(meeting.sections || {}).map((id) => ({ id, title: id })) };
+      meetdocsDownload(
+        "meeting-" + (meeting.date || meetdocsDateStamp()) + ".html",
+        "text/html",
+        meetdocsMeetingHtml(meeting, template),
+        addToast,
+        tt("meetdocs.export_toast", "Export started — check your downloads."),
+        tt("meetdocs.export_failed", "Export failed: ")
+      );
+    });
   };
   const viewMeeting = viewId ? meetings.find((m) => m.id === viewId) : null;
   const today = meetdocsDateStamp();
@@ -979,76 +1077,78 @@ function MeetingDocsPanel(props) {
   }, []);
   const copyMeetingSummary = React.useCallback((meeting) => {
     if (!meeting) return;
-    const tpl = templateById(meeting.templateId) || { sections: Object.keys(meeting.sections || {}).map((id) => ({ id, title: id })) };
-    const lines = [];
-    lines.push((meeting.title || tt("meetdocs.untitled", "Meeting record")) + (meeting.date ? " (" + meeting.date + ")" : ""));
-    lines.push((meeting.templateName || "") + (meeting.aiUsed ? " · " + tt("meetdocs.ai_badge", "AI-drafted, human-certified") : ""));
-    lines.push("");
-    (tpl.sections || []).forEach((sec) => {
-      const body = String(meeting.sections && meeting.sections[sec.id] || "").trim();
-      if (!body) return;
-      lines.push(sec.title + ":");
-      lines.push(body);
+    runProtectedExport("clipboard", () => {
+      const tpl = templateById(meeting.templateId) || { sections: Object.keys(meeting.sections || {}).map((id) => ({ id, title: id })) };
+      const lines = [];
+      lines.push((meeting.title || tt("meetdocs.untitled", "Meeting record")) + (meeting.date ? " (" + meeting.date + ")" : ""));
+      lines.push((meeting.templateName || "") + (meeting.aiUsed ? " · " + tt("meetdocs.ai_badge", "AI-drafted, human-certified") : ""));
       lines.push("");
-    });
-    if ((meeting.decisions || []).length > 0) {
-      lines.push(tt("meetdocs.decisions", "Decisions") + ":");
-      meeting.decisions.forEach((d) => lines.push("- " + d.text + (d.verified === false ? " [unverified against notes]" : "")));
-      lines.push("");
-    }
-    if ((meeting.actionItems || []).length > 0) {
-      lines.push(tt("meetdocs.action_items", "Action items") + ":");
-      meeting.actionItems.forEach((a) => lines.push((a.done ? "[x] " : "[ ] ") + a.text + (a.owner ? " — " + a.owner : "") + (a.due ? " (due " + a.due + ")" : "")));
-    }
-    const payload = lines.join("\n").trim();
-    const markCopied = () => {
-      if (!mountedRef.current) return;
-      setCopiedMeetingId(meeting.id);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => {
-        if (mountedRef.current) setCopiedMeetingId(null);
-      }, 2200);
-      meetdocsAnnounce(tt("meetdocs.copied_announce", "Meeting summary copied."));
-    };
-    const fallbackCopy = () => {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = payload;
-        ta.setAttribute("readonly", "");
-        ta.setAttribute("aria-hidden", "true");
-        ta.setAttribute("aria-label", "Clipboard copy helper");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand && document.execCommand("copy");
-        document.body.removeChild(ta);
-        if (ok) {
-          markCopied();
-          return;
-        }
-      } catch (_) {
+      (tpl.sections || []).forEach((sec) => {
+        const body = String(meeting.sections && meeting.sections[sec.id] || "").trim();
+        if (!body) return;
+        lines.push(sec.title + ":");
+        lines.push(body);
+        lines.push("");
+      });
+      if ((meeting.decisions || []).length > 0) {
+        lines.push(tt("meetdocs.decisions", "Decisions") + ":");
+        meeting.decisions.forEach((d) => lines.push("- " + d.text + (d.verified === false ? " [unverified against notes]" : "")));
+        lines.push("");
       }
-      addToast(tt("meetdocs.copy_failed", "Could not copy automatically — use Download instead."), "warning");
-    };
-    if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
-      Promise.resolve(window.alloCopyText(payload)).then((ok) => {
-        if (ok) {
-          markCopied();
-          return;
+      if ((meeting.actionItems || []).length > 0) {
+        lines.push(tt("meetdocs.action_items", "Action items") + ":");
+        meeting.actionItems.forEach((a) => lines.push((a.done ? "[x] " : "[ ] ") + a.text + (a.owner ? " — " + a.owner : "") + (a.due ? " (due " + a.due + ")" : "")));
+      }
+      const payload = lines.join("\n").trim();
+      const markCopied = () => {
+        if (!mountedRef.current) return;
+        setCopiedMeetingId(meeting.id);
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => {
+          if (mountedRef.current) setCopiedMeetingId(null);
+        }, 2200);
+        meetdocsAnnounce(tt("meetdocs.copied_announce", "Meeting summary copied."));
+      };
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = payload;
+          ta.setAttribute("readonly", "");
+          ta.setAttribute("aria-hidden", "true");
+          ta.setAttribute("aria-label", "Clipboard copy helper");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand && document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            markCopied();
+            return;
+          }
+        } catch (_) {
         }
-        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
-        } else {
-          fallbackCopy();
-        }
-      }, fallbackCopy);
-    } else if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
-    } else {
-      fallbackCopy();
-    }
-  }, [addToast, templateById, tt]);
+        addToast(tt("meetdocs.copy_failed", "Could not copy automatically — use Download instead."), "warning");
+      };
+      if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+        Promise.resolve(window.alloCopyText(payload)).then((ok) => {
+          if (ok) {
+            markCopied();
+            return;
+          }
+          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        }, fallbackCopy);
+      } else if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  }, [addToast, runProtectedExport, templateById, tt]);
   const normalizedMeetingsQuery = meetingsQuery.trim().toLowerCase();
   const filteredMeetings = normalizedMeetingsQuery ? meetings.filter((m) => (String(m.title || "") + " " + String(m.templateName || "") + " " + String(m.date || "")).toLowerCase().indexOf(normalizedMeetingsQuery) !== -1) : meetings;
   const normalizedActionQuery = actionQuery.trim().toLowerCase();
@@ -1215,10 +1315,21 @@ function MeetingDocsPanel(props) {
         }
         return;
       }
-      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+      const _mdTtsOff = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window.__alloGlobalMute === true || window.__alloGlobalMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled() || (() => {
+        try {
+          const c = JSON.parse(window.localStorage && window.localStorage.getItem("alloflow_ai_config") || "{}", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
+          return !!(c && c.ttsProvider === "off");
+        } catch (_) {
+          return false;
+        }
+      })());
+      if (!_mdTtsOff && typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
-        u.lang = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+        const rawLang = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en").trim();
+        u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : "en";
+        if (typeof window.__alloVoiceVolume === "number" && Number.isFinite(window.__alloVoiceVolume)) u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+        if (typeof window.__alloPlaybackRate === "number" && Number.isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
         u.onend = () => {
           speakingRef.current = false;
           if (mdMountedRef.current) setIsSpeaking(false);
@@ -1297,7 +1408,22 @@ function MeetingDocsPanel(props) {
         className: "min-h-11 px-3 py-2 rounded-lg border border-violet-300 bg-violet-50 text-violet-800 text-xs font-bold hover:bg-violet-100"
       },
       tt("meetdocs.eligibility_link", "Open the meeting-preparation guide")
-    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, bt(tt("meetdocs.eligibility_link_note", "Opens generic prompts only; no meeting record is transferred.")))), /* @__PURE__ */ React.createElement("div", { className: "p-4", role: "tabpanel", id: "meetdocs-tabpanel", "aria-labelledby": "meetdocs-tab-" + tab, tabIndex: -1 }, vaultLocked && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-2 mb-3" }, tt("meetdocs.vault_locked_banner", "Sensitive Workspace is locked. Unlock it before saving, deleting, or running AI on protected meeting records.")), tab === "new" && !draft && !tplDraft && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-700 mb-2" }, tt("meetdocs.pick_template", "Pick a format")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, allTemplates.map((tpl) => /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, bt(tt("meetdocs.eligibility_link_note", "Opens generic prompts only; no meeting record is transferred.")))), /* @__PURE__ */ React.createElement("div", { className: "p-4", role: "tabpanel", id: "meetdocs-tabpanel", "aria-labelledby": "meetdocs-tab-" + tab, tabIndex: -1 }, vaultLocked && /* @__PURE__ */ React.createElement("div", { role: "status", className: "text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3 mb-3 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", null, vaultBackend.setupRequired ? tt("meetdocs.vault_setup_banner", "Set up Protected Workspace before saving, exporting, or running AI on protected meeting records.") : tt("meetdocs.vault_locked_banner", "Sensitive Workspace is locked. Unlock it before saving, exporting, deleting, or running AI on protected meeting records.")), vaultBackend.sw && (typeof vaultBackend.sw.openUnlock === "function" || typeof vaultBackend.sw.ensure === "function") && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          try {
+            if (typeof vaultBackend.sw.openUnlock === "function") vaultBackend.sw.openUnlock("meeting-docs");
+            else if (typeof vaultBackend.sw.ensure === "function") Promise.resolve(vaultBackend.sw.ensure()).then(() => setVaultTick((n) => n + 1)).catch(() => {
+            });
+          } catch (_) {
+          }
+        },
+        className: "min-h-11 px-3 py-1.5 rounded-lg bg-amber-700 text-white font-bold hover:bg-amber-800"
+      },
+      vaultBackend.setupRequired ? tt("meetdocs.vault_setup_btn", "Set up Protected Workspace") : tt("meetdocs.vault_unlock_btn", "Unlock Protected Workspace")
+    )), tab === "new" && !draft && !tplDraft && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-700 mb-2" }, tt("meetdocs.pick_template", "Pick a format")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, allTemplates.map((tpl) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tpl.id,
@@ -1343,7 +1469,22 @@ function MeetingDocsPanel(props) {
         const colon = trimmed.indexOf(":");
         const title = colon > 0 ? trimmed.slice(0, colon).trim() : trimmed;
         const hint = colon > 0 ? trimmed.slice(colon + 1).trim() : "";
-        return { id: "c" + i + "_" + title.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24), title, hint };
+        const _mdFnv = (v) => {
+          let h = 2166136261 >>> 0;
+          for (let j = 0; j < v.length; j++) {
+            h ^= v.charCodeAt(j);
+            h = Math.imul(h, 16777619) >>> 0;
+          }
+          return ("00000000" + h.toString(16)).slice(-8);
+        };
+        let tSlug = "";
+        try {
+          tSlug = title.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 24);
+        } catch (_) {
+          tSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 24);
+        }
+        if (!tSlug && title) tSlug = _mdFnv(title);
+        return { id: "c" + i + "_" + (tSlug || "sec"), title, hint };
       }).filter(Boolean);
       if (!name || sections.length === 0) {
         addToast(tt("meetdocs.tpl_invalid", "A format needs a name and at least one section."), "warning");

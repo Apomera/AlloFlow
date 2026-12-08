@@ -116,6 +116,7 @@
   var redraws = [];
   var unsavedEdits = false;
   var lastRemoved = null;
+  var modFoldOpenKey = '';
   // 2026-11-17: "To pick up here next week, save all of this as one file." Shown once in a visit, after a goal, a goal date or a
   // paper score is typed or more files are added, and never again in that visit: 'none', then 'shown', then 'done'.
   var nudge = 'none';
@@ -158,7 +159,7 @@
     return { screen: 'empty', sessions: [], byId: Object.create(null), notResults: [], duplicates: [], leftOut: 0, merges: Object.create(null), apart: Object.create(null),
       asked: Object.create(null), goals: Object.create(null), sample: false, view: 'group', learner: '',
       // 2026-11-17: a goal's date (the same keys as goals) and the paper scores typed on this page.
-      goalDates: Object.create(null), paper: [], openMarks: Object.create(null),
+      goalDates: Object.create(null), paper: [], openMarks: Object.create(null), adultRatings: Object.create(null),
       // Each table of the group sorts on its own (2026-11-13: checks and practice are two tables).
       sort: { checks: { by: 'learner', down: false }, practice: { by: 'learner', down: false } }, keep: false,
       groupQuery: '', sessionNewest: false, sessionKind: 'all', sessionQuery: '' };
@@ -266,7 +267,17 @@
     if (c && c.conflictItems) lines.push(half('Conflicting items', c.conflictItems, c.conflictFirstTry, c.conflictMedianMs));
     var r = s.recall;
     if (r && r.items && r.medianMs !== null && r.medianMs !== undefined) lines.push('Typical time to answer from memory: ' + tenths(r.medianMs) + ' (' + count(r.items, 'fact') + ' right on the first try).');
+    var fuLine = followUpScoreLine(s);
+    if (fuLine) lines.push(fuLine);
     return lines;
+  }
+  // 2026-12-07: the score of a Dynamic practice file is the packet's own questions, the number the student saw on the
+  // finish screen. The follow-up items the file added after a teaching moment are said in their own line.
+  function followUpScoreLine(s) {
+    var fu = s && s.mode !== 'probe' && s.summary ? s.summary.followUp : null;
+    if (!fu || !fu.items) return '';
+    return 'Follow-up items added after teaching: ' + (fu.attempted ? fu.firstTry + ' of ' + fu.attempted + ' right on the first try' : 'none answered') +
+      '. They are counted apart: the score is the packet\'s own questions.';
   }
   // 2026-11-23: a read-along result (readAlong from the reader; nothing in it is scored, so nothing is added up to a percent).
   // One line: the pages the student read, the pages the file only played, the time on the pages.
@@ -469,6 +480,11 @@
         if (!(k in state.openMarks)) state.openMarks[k] = bundle.openMarks[k];
       });
     }
+    if (bundle.adultRatings && typeof bundle.adultRatings === 'object') {
+      Object.keys(bundle.adultRatings).forEach(function (k) {
+        if (!(k in state.adultRatings)) state.adultRatings[k] = bundle.adultRatings[k];
+      });
+    }
   }
   var paperCount = 0;
   function addPaper(row) {
@@ -601,7 +617,8 @@
         if (p.form) row.form = p.form;
         return row;
       }),
-      openMarks: state.openMarks });
+      openMarks: state.openMarks,
+      adultRatings: state.adultRatings });
   }
   function forgetStored() { try { storage().removeItem(STORE_KEY); } catch (_) { /* nothing was kept */ } }
   function persist() {
@@ -1191,6 +1208,14 @@
     add(link, el('span', 'sr-only', NEW_TAB));
     return link;
   }
+  // 2026-12-07 (round 3): when handing a draft to a maker fails, the button becomes the plain link it already is (its
+  // own address, in a new tab) and is followed once. This page opens no window by script; if the browser does not
+  // follow it, the button is still there and the next press is an ordinary link.
+  function openAsPlainLink(link) {
+    if (!link || link.getAttribute('data-plain-link') === '1') return;
+    link.setAttribute('data-plain-link', '1');
+    try { link.click(); } catch (_) {}
+  }
   function newTabHint() { return el('p', 'hint new-tab-hint no-print', 'These buttons open the maker in a new tab. This page stays open as it is.'); }
   function nextPracticeCard(links) {
     if (!links || !links.length) return null;
@@ -1370,6 +1395,7 @@
             if (!cpDisp) return;
             recordMiss(learnerSeen, 'compiled:' + act + ':' + cpDisp.toLowerCase(), cpDisp, 'compiled', it);
           } else if (act === 'audio_companion' || (reader && reader.ACTIVITIES && own(reader.ACTIVITIES, act))) {
+            if (it.transferType === 'made-up') return;
             var ww = String(it.word || it.target || '').trim().replace(/^[^a-z]+|[^a-z]+$/gi, '');
             if ((!ww || !/^[a-z]{2,16}$/i.test(ww)) && act === 'audio_companion') {
               ww = String(it.target || '').trim().replace(/^[^a-z]+|[^a-z]+$/gi, '');
@@ -1652,12 +1678,16 @@
   };
   var SC_LEVEL_GROUPS = {
     1: { name: 'Level 1: Words and syllables', acts: ['syllable_counting', 'syllable_blending'] },
-    2: { name: 'Level 2: Rhyme and word families', acts: ['rhyming', 'isolation'] },
+    // 2026-12-07 (round 3): every level names the activities the Sound Check itself recommends for it (LEVELS in
+    // packet_sound_check_builder.js). Levels 2, 4, 5 and 6 named other activities here, so a teacher saw one list on the
+    // student's Sound Check and another on this page. This page does not load that file, so
+    // tests/packets_round3_results_2026_12_07.test.js compares the two tables and fails when they differ.
+    2: { name: 'Level 2: Rhyme and word families', acts: ['rhyming', 'word_families'] },
     3: { name: 'Level 3: Beginning sounds', acts: ['isolation', 'sound_sort'] },
-    4: { name: 'Level 4: Ending and middle sounds', acts: ['isolation', 'segmentation'] },
-    5: { name: 'Level 5: Blending and breaking 3 sounds', acts: ['blending', 'segmentation', 'mapping'] },
-    6: { name: 'Level 6: Consonant blends', acts: ['blending', 'mapping', 'decoding'] },
-    7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['orthography', 'word_scramble', 'spelling_bee'] },
+    4: { name: 'Level 4: Ending and middle sounds', acts: ['isolation', 'mapping'] },
+    5: { name: 'Level 5: Blending and breaking three sounds', acts: ['blending', 'segmentation', 'counting'] },
+    6: { name: 'Level 6: Consonant blends', acts: ['mapping', 'missing_letter', 'segmentation'] },
+    7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['isolation', 'segmentation', 'blending'] },
   };
 
   function drawGroupAdaptiveSkillGroups() {
@@ -1769,6 +1799,7 @@
       link.setAttribute('aria-label', 'Make Word Sounds packet for ' + groupLabel);
       link.addEventListener('click', function (ev) {
         var handoff = window.AlloPacketHandoff;
+        if (link.getAttribute('data-plain-link') === '1') return;
         if (!handoff || typeof handoff.redirectDraft !== 'function' || !(words && words.length)) return;
         ev.preventDefault();
         var draft = {
@@ -1780,9 +1811,7 @@
         if (Array.isArray(studentCodes) && studentCodes.length) {
           draft.studentCodes = studentCodes.slice(0, 40);
         }
-        handoff.redirectDraft(draft, 'packets-make.html', true).catch(function () {
-          window.open(fallbackHref, '_blank', 'noopener');
-        });
+        handoff.redirectDraft(draft, 'packets-make.html', true).catch(function () { openAsPlainLink(link); });
       });
       return link;
     }
@@ -3565,6 +3594,10 @@
     if (!s) return '';
     if (own(TOOL_NAMES, s)) return TOOL_NAMES[s];
     var k = s.toLowerCase().replace(/[\s-]+/g, '_');
+    // 2026-12-07 (round 3): the teach card a file shows after misses (Vocabulary: the word; Math Practice: the fact).
+    if (k === 'taughtword') return 'Teach card shown (the word and its meaning)';
+    if (k === 'taughtfact') return 'Teach card shown (the fact, worked)';
+    if (k === 'afterteaching') return 'Answered after a teach card';
     if (/^(?:workedexample|worked_example)$/.test(k)) return 'Worked examples';
     if (/^(?:bilingual|bilingual_glossary|lang_|home_lang)/.test(k)) return 'Bilingual home-language support';
     if (/^(?:planningtip|plantip|choiceplan)$/.test(k)) return 'Planning tips';
@@ -3866,6 +3899,50 @@
     });
     add(body, bar);
   }
+  // 2026-12-07: the saved adult observation for one student ({ responsiveness, effort, carryover }, any of them), for
+  // the card and for the exports. It was saved with the results but written into no export.
+  function adultRatingFor(lKey) {
+    if (!state.adultRatings || !lKey) return {};
+    if (own(state.adultRatings, lKey)) return state.adultRatings[lKey] || {};
+    var rKeys = Object.keys(state.adultRatings);
+    for (var ri = 0; ri < rKeys.length; ri++) {
+      if (canonKey(rKeys[ri]) === lKey) return state.adultRatings[rKeys[ri]] || {};
+    }
+    return {};
+  }
+  // A student's name as part of a file name: letters, digits, _ and -, at most 40.
+  function fileSafeName(value, fallback) {
+    var s = String(value || '').trim(), out = '';
+    try { out = s.normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-'); } catch (_) { out = s.replace(/[^a-zA-Z0-9_-]+/g, '-'); }
+    out = out.replace(/^-+|-+$/g, '').slice(0, 40);
+    return out && !/^[_-]+$/.test(out) ? out : fallback;
+  }
+  // The "Response to teaching" lines for one student, as plain text for the Word export and the copies: the headline,
+  // the counts, one line per taught sound (per session when there is more than one), the sounds missed but not taught,
+  // and the saved adult observation. [] when the student has no file that gives help.
+  function teachingLinesFor(learner) {
+    var out = [];
+    if (!learner || typeof reader.dynamicResponsivenessReport !== 'function') return out;
+    var rep = reader.dynamicResponsivenessReport(learner.sessions);
+    if (!rep) return out;
+    var hasTeaching = !!(rep.taughtRows && rep.taughtRows.length);
+    var ratingLines = typeof reader.adultRatingLines === 'function' ? reader.adultRatingLines(adultRatingFor(learner.key)) : [];
+    if (!hasTeaching && !rep.alsoMissedLine && !ratingLines.length) return out;
+    if (rep.modeLine) out.push(rep.modeLine);
+    if (rep.description) out.push(rep.description);
+    if (rep.summaryLine) out.push(rep.summaryLine);
+    (rep.taughtRows || []).forEach(function (tr) {
+      var entries = Array.isArray(tr.sessions) ? tr.sessions : [];
+      if (entries.length <= 1) { out.push(tr.lineText || ('/' + tr.sound + '/')); return; }
+      entries.forEach(function (entry) { out.push('/' + tr.sound + '/, ' + (entry.date ? showDate(entry.date, true) : (entry.whenText || 'date not saved')) + ': ' + (entry.lineText || '')); });
+    });
+    if (rep.historyNote) out.push(rep.historyNote);
+    if (rep.wordsNote) out.push(rep.wordsNote);
+    if (rep.alsoMissedLine) out.push(rep.alsoMissedLine);
+    ratingLines.forEach(function (r) { out.push('Adult observation. ' + r.question + ' ' + r.answer + '.'); });
+    if (out.length && rep.disclaimer) out.push(rep.disclaimer);
+    return out;
+  }
   function drawLearner() {
     clearOnePagePrint();
     var body = $('learner-body');
@@ -3889,6 +3966,249 @@
     });
     seriesList.forEach(function (series, i) { measures.appendChild(drawMeasure(learner, series, i + 1)); });
     drawLearnerCopyBar(body, learner, seriesList);
+    // Section 3 + Dynamic Practice Responsiveness Summary (Ranks 2 & 6):
+    // Placed right at the top of dynamic results so the non-overselling disclaimer and plain
+    // qualitative response summary appear before any charts or tables.
+    var dynRep = typeof reader.dynamicResponsivenessReport === 'function' ? reader.dynamicResponsivenessReport(learner.sessions) : null;
+    if (dynRep) {
+      var dynSec = el('section', 'dynamic-summary-card');
+      dynSec.setAttribute('data-dynamic-summary', '1');
+      dynSec.setAttribute('aria-labelledby', 'dynamic-summary-title');
+      var dynTitle = el('h4', 'learner-sub dynamic-summary-title', 'Response to teaching');
+      dynTitle.id = 'dynamic-summary-title';
+      add(dynSec, dynTitle);
+      var disc = el('p', 'dynamic-disclaimer', dynRep.disclaimer);
+      disc.setAttribute('data-dynamic-disclaimer', '1');
+      add(dynSec, disc);
+      // 2026-12-07: which help the file gave (Guided practice and Choose myself files teach too, and get this card).
+      if (dynRep.modeLine) {
+        var modeEl = el('p', 'hint dynamic-mode-line', dynRep.modeLine);
+        modeEl.setAttribute('data-dynamic-mode', '1');
+        add(dynSec, modeEl);
+      }
+      // The headline names each taught sound by what its follow-up items showed (Held, Partly, Not yet).
+      var descEl = el('p', 'dynamic-desc', dynRep.description);
+      descEl.setAttribute('data-dynamic-desc', '1');
+      add(dynSec, descEl);
+      if (dynRep.summaryLine) {
+        var sumLineEl = el('p', 'dynamic-line', dynRep.summaryLine);
+        sumLineEl.setAttribute('data-dynamic-line', '1');
+        add(dynSec, sumLineEl);
+      }
+      if (dynRep.taughtRows && dynRep.taughtRows.length && dynRep.outcomeLegend) {
+        var legendEl = el('p', 'hint dynamic-legend', dynRep.outcomeLegend + (dynRep.latestNote ? ' ' + dynRep.latestNote : ''));
+        legendEl.setAttribute('data-dynamic-legend', '1');
+        add(dynSec, legendEl);
+      }
+      var partBits = [];
+      var followCount = (dynRep.parts.posttest || 0) + (dynRep.parts.transfer || 0);
+      if (dynRep.parts.pretest) partBits.push('Packet items: ' + dynRep.parts.pretest);
+      if (dynRep.parts.teaching) partBits.push('Teaching moments: ' + dynRep.parts.teaching);
+      if (followCount) partBits.push('Follow-up items: ' + followCount);
+      if (partBits.length) {
+        var partsStrip = el('ul', 'dynamic-parts-strip');
+        partsStrip.setAttribute('data-dynamic-parts', '1');
+        partBits.forEach(function (label) { add(partsStrip, el('li', 'dynamic-part-pill', label)); });
+        add(dynSec, partsStrip);
+      }
+      if (dynRep.taughtRows && dynRep.taughtRows.length) {
+        var trBox = el('div', 'dynamic-transfer-box');
+        trBox.setAttribute('data-transfer-rows', '1');
+        add(trBox, el('h5', 'dynamic-sub', 'Taught sounds and follow-up items'));
+        var trUl = el('ul', 'dynamic-transfer-list');
+        var historyYears = Object.create(null), multiYear = false;
+        dynRep.taughtRows.forEach(function (tr) { (tr.sessions || []).forEach(function (e) { if (e.date) historyYears[e.date.slice(0, 4)] = true; }); });
+        multiYear = Object.keys(historyYears).length > 1;
+        dynRep.taughtRows.forEach(function (tr) {
+          var li = el('li', 'dynamic-transfer-row');
+          li.setAttribute('data-taught-sound', tr.sound);
+          // 2026-12-07: one line per taught sound: how often it was taught, its follow-up items right alone, the
+          // follow-up words by kind (a made-up word is called one), where the miss happened when the follow-up items
+          // checked another activity, and a mark when the file stopped and asked for an adult.
+          var entries = Array.isArray(tr.sessions) ? tr.sessions : [];
+          if (tr.outcome) li.setAttribute('data-outcome', tr.outcome);
+          var mainLine = el('p', 'dynamic-transfer-main');
+          add(mainLine, el('strong', 'dynamic-sound', '/' + tr.sound + '/'));
+          if (tr.outcomeLabel) add(mainLine, doc.createTextNode(' '), el('span', 'dynamic-outcome dynamic-outcome-' + tr.outcome, tr.outcomeLabel));
+          if (tr.needsAdult) {
+            var adultMark = el('span', 'dynamic-adult-flag', 'Teach this one with an adult');
+            adultMark.setAttribute('data-needs-adult', '1');
+            add(mainLine, doc.createTextNode(' '), adultMark);
+          }
+          add(li, mainLine);
+          if (entries.length === 1) {
+            add(li, el('p', 'dynamic-transfer-line', entries[0].detailText || entries[0].lineText || ''));
+          } else if (entries.length > 1) {
+            // Over time (round 3): one table row for each session, dated sessions in date order and then the ones
+            // with no saved date. The date is the one the result saved; a missing one is said, never filled in.
+            var historyRows = entries.map(function (entry) {
+              var whenCell = entry.date ? showDate(entry.date, !multiYear) : (entry.whenText || 'date not saved');
+              var detail = [entry.wordsText ? entry.wordsText + '.' : '', entry.fromText || ''].filter(Boolean).join(' ');
+              return [whenCell, entry.taughtHow || entry.taughtText || '', entry.rightText || (entry.total ? entry.right + ' of ' + entry.total : ''),
+                detail ? [entry.resultLabel || '', detail] : (entry.resultLabel || '')];
+            });
+            var historyTable = plainTable('/' + tr.sound + '/ over time, one row for each session', ['Date', 'How it was taught', 'Right alone', 'Result'], historyRows, 'measure');
+            historyTable.className += ' dynamic-history';
+            historyTable.setAttribute('data-sound-history', tr.sound);
+            add(li, historyTable);
+          } else {
+            add(li, el('p', 'dynamic-transfer-line', tr.rowText || ''));
+          }
+          if (tr.sinceText) add(li, el('p', 'hint dynamic-since', tr.sinceText));
+          var metaBits = [];
+          if (entries.length <= 1 && tr.transferSpeed != null) {
+            metaBits.push('First right alone: ' + tr.transferSpeed + (tr.transferSpeed === 1 ? ' item after teaching' : ' items after teaching'));
+          }
+          if (tr.supportsUsed && tr.supportsUsed.length) {
+            metaBits.push('Supports used: ' + tr.supportsUsed.join(' \u2192 '));
+          }
+          if (metaBits.length) add(li, el('p', 'hint dynamic-transfer-meta', metaBits.join(' \u00b7 ') + '.'));
+          add(trUl, li);
+        });
+        add(trBox, trUl);
+        if (dynRep.historyNote) {
+          var historyNoteEl = el('p', 'hint dynamic-history-note', dynRep.historyNote);
+          historyNoteEl.setAttribute('data-history-note', '1');
+          add(trBox, historyNoteEl);
+        }
+        if (dynRep.wordsNote) {
+          var wordsNoteEl = el('p', 'hint dynamic-history-note', dynRep.wordsNote);
+          wordsNoteEl.setAttribute('data-words-note', '1');
+          add(trBox, wordsNoteEl);
+        }
+        add(dynSec, trBox);
+      }
+      // 2026-12-07: a sound that was missed but not taught is named (Test, teach, retest teaches the two most missed).
+      if (dynRep.alsoMissedLine) {
+        var alsoEl = el('p', 'dynamic-also-missed', dynRep.alsoMissedLine);
+        alsoEl.setAttribute('data-also-missed', '1');
+        add(dynSec, alsoEl);
+      }
+      if (dynRep.soundsToWorkOn && dynRep.soundsToWorkOn.length) {
+        var workBox = el('div', 'dynamic-workon-box');
+        workBox.setAttribute('data-sounds-to-work-on', '1');
+        add(workBox, el('h5', 'dynamic-sub', 'Sounds to work on'));
+        add(workBox, el('p', 'hint dynamic-workon-hint', 'Sounds whose follow-up items were not all right alone. The Teacher script is a Direct Instruction script: I do, we do, you do.'));
+        var workUl = el('ul', 'dynamic-workon-list');
+        dynRep.soundsToWorkOn.forEach(function (sw) {
+          var pickedStr = sw.picked && sw.picked.length
+            ? ' Picked instead: ' + sw.picked.map(function (p) { return '/' + p.sound + '/ ' + (p.times === 1 ? 'once' : p.times + ' times'); }).join(', ') + '.'
+            : '';
+          var li = el('li', 'dynamic-workon-item');
+          li.setAttribute('data-work-sound', sw.sound);
+          add(li, el('span', 'dynamic-workon-text', (sw.text || ('/' + sw.sound + '/.')) + pickedStr));
+          if (sw.sinceText) add(li, el('span', 'hint dynamic-workon-since', sw.sinceText));
+          // The next step for this sound, carried into the maker: the sound, Dynamic practice, the session's format when
+          // known, the sound picked instead, the activity where it was missed, and for the second link the Teacher script.
+          // The reader builds and encodes the link; an older reader gives the sound and the help mode only.
+          var canLink = typeof reader.dynamicMakerLink === 'function';
+          var makeHref = canLink ? reader.dynamicMakerLink(sw) : 'packets-make.html#sound=' + encodeURIComponent(sw.sound) + '&help=dynamic';
+          var scriptHref = canLink ? reader.dynamicMakerLink(sw, { script: true }) : '';
+          var linkRow = el('span', 'dynamic-workon-links no-print');
+          if (makeHref) {
+            var goLink = navButton('Practice /' + sw.sound + '/ (Dynamic practice)', makeHref);
+            goLink.className += ' dynamic-practice-link';
+            goLink.setAttribute('data-practice-sound', sw.sound);
+            add(linkRow, goLink);
+          }
+          if (scriptHref) {
+            var scriptLink = navButton('Teacher script for /' + sw.sound + '/', scriptHref);
+            scriptLink.className += ' dynamic-script-link';
+            scriptLink.setAttribute('data-script-sound', sw.sound);
+            add(linkRow, scriptLink);
+          }
+          if (linkRow.firstChild) add(li, linkRow);
+          add(workUl, li);
+        });
+        add(workBox, workUl);
+        add(dynSec, workBox);
+      }
+      // Information only, apart from the headline: where in the list the help steps fell.
+      if (dynRep.helpsLine) {
+        var helpsEl = el('p', 'hint dynamic-helps-line', dynRep.helpsLine);
+        helpsEl.setAttribute('data-dynamic-helps', '1');
+        add(dynSec, helpsEl);
+      }
+      // The teaching data as a file (one row per taught sound per session), with the saved adult observation.
+      if (typeof reader.dynamicTeachingCsv === 'function' && ((dynRep.taughtRows && dynRep.taughtRows.length) || (dynRep.missedNotTaught && dynRep.missedNotTaught.length))) {
+        var teachCsvBtn = button('btn btn-small no-print', 'Download teaching CSV');
+        teachCsvBtn.setAttribute('data-teaching-csv', '');
+        teachCsvBtn.addEventListener('click', function () {
+          var ratingNow = adultRatingFor(learner.key);
+          var teachCsvText = reader.dynamicTeachingCsv(learner.sessions, learner.label, ratingNow);
+          saveFile('response-to-teaching__' + fileSafeName(learner.label, 'student') + '.csv', teachCsvText, 'text/csv;charset=utf-8');
+        });
+        add(dynSec, add(el('p', 'row no-print'), teachCsvBtn));
+      }
+      // Optional, skippable 3-question adult observation rating (zero setup required).
+      var readAdultRating = function (lKey) {
+        if (!state.adultRatings) return {};
+        if (own(state.adultRatings, lKey)) return state.adultRatings[lKey] || {};
+        var rKeys = Object.keys(state.adultRatings);
+        for (var ri = 0; ri < rKeys.length; ri++) {
+          if (canonKey(rKeys[ri]) === lKey) return state.adultRatings[rKeys[ri]] || {};
+        }
+        return {};
+      };
+      var savedRating = readAdultRating(learner.key);
+      var hasAnyRating = !!(savedRating.responsiveness || savedRating.effort || savedRating.carryover);
+      var modFold = el('details', 'modifiability-fold');
+      modFold.setAttribute('data-modifiability-rating', '1');
+      if (hasAnyRating || modFoldOpenKey === learner.key) modFold.open = true;
+      modFold.addEventListener('toggle', function () {
+        modFoldOpenKey = modFold.open ? learner.key : '';
+      });
+      add(modFold, el('summary', '', 'Optional adult observation (3 quick questions, skippable)' + (hasAnyRating ? ' \u2014 saved' : '')));
+      var modBody = el('div', 'modifiability-body');
+      add(modBody, el('p', 'hint', 'Only for an adult who watched the session. Leave blank to skip. Kept on this device only.'));
+      var ratingQuestions = [
+        { field: 'responsiveness', label: 'How responsive was the student during teaching?', opts: [['quick', 'Quick to respond'], ['coached', 'Responded with coaching'], ['hard', 'Needed full modeling']] },
+        { field: 'effort', label: 'How much teaching effort did it take?', opts: [['low', 'Low effort'], ['moderate', 'Moderate effort'], ['high', 'High effort']] },
+        { field: 'carryover', label: 'Did the student use what was taught on later items?', opts: [['right_away', 'Used right away'], ['with_reminder', 'Used with a reminder'], ['not_yet', 'Not yet']] },
+      ];
+      ratingQuestions.forEach(function (q) {
+        var row = el('div', 'modifiability-row');
+        row.setAttribute('data-mod-field', q.field);
+        add(row, el('p', 'modifiability-q', q.label));
+        var grp = el('div', 'modifiability-opts');
+        grp.setAttribute('role', 'group');
+        grp.setAttribute('aria-label', q.label);
+        q.opts.forEach(function (pair) {
+          var on = savedRating[q.field] === pair[0];
+          var b = button('btn btn-small' + (on ? ' is-on' : ''), pair[1]);
+          b.setAttribute('data-mod-val', pair[0]);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.addEventListener('click', function () {
+            if (!state.adultRatings) state.adultRatings = Object.create(null);
+            var cur = Object.assign({}, readAdultRating(learner.key));
+            Object.keys(state.adultRatings).forEach(function (rk) {
+              if (rk !== learner.key && canonKey(rk) === learner.key) delete state.adultRatings[rk];
+            });
+            var cleared = cur[q.field] === pair[0];
+            if (cleared) delete cur[q.field];
+            else cur[q.field] = pair[0];
+            if (Object.keys(cur).length) state.adultRatings[learner.key] = cur;
+            else delete state.adultRatings[learner.key];
+            modFoldOpenKey = learner.key;
+            markEdited();
+            persist();
+            offerSave();
+            drawLearner();
+            var nextBtn = body.querySelector('[data-mod-field="' + q.field + '"] [data-mod-val="' + pair[0] + '"]');
+            if (nextBtn && typeof nextBtn.focus === 'function') {
+              try { nextBtn.focus({ preventScroll: true }); } catch (_) { try { nextBtn.focus(); } catch (_) {} }
+            }
+            say(cleared ? ('Cleared observation: ' + pair[1] + '.') : ('Saved observation: ' + pair[1] + '.'));
+          });
+          grp.appendChild(b);
+        });
+        add(row, grp);
+        add(modBody, row);
+      });
+      add(modFold, modBody);
+      add(dynSec, modFold);
+      add(body, dynSec);
+    }
     add(body, measures);
     // Section 3: "Help needed" view for sound skills help-ladder items (counts/averages from this student's own answers only).
     if (typeof reader.helpNeededReport === 'function') {
@@ -3897,6 +4217,11 @@
         var helpSec = el('section', 'help-needed-section');
         helpSec.setAttribute('data-help-needed', '');
         add(helpSec, el('h4', 'learner-sub', 'Help needed'));
+        if (!dynRep && reader.DYNAMIC_DISCLAIMER) {
+          var helpDisc = el('p', 'dynamic-disclaimer', reader.DYNAMIC_DISCLAIMER);
+          helpDisc.setAttribute('data-dynamic-disclaimer', '1');
+          add(helpSec, helpDisc);
+        }
         add(helpSec, el('p', 'hint', 'Counts and averages from this student\'s own answers only. Not compared with any published score.'));
         var skillRows = helpReport.skills.map(function (sk) {
           return [sk.name, String(sk.items), sk.rightNoHelp + ' of ' + sk.items + ' (' + sk.pctNoHelp + '%)', String(sk.avgHelpLevel), sk.summaryLine];
@@ -3933,7 +4258,9 @@
           add(fold, el('summary', '', sk.name + ': word-by-word help (' + sk.words.length + ')'));
           var wordRows = sk.words.map(function (w) {
             var srcLabel = w.soundSource === 'teacher' ? 'Teacher checked' : (w.soundSource === 'dictionary' ? 'Dictionary (not checked)' : '');
-            return [w.word, w.phonemes.length ? '/' + w.phonemes.join('/ /') + '/' : '', srcLabel, w.phase || '', w.helpLabel + ' (' + w.helpLevel + ')'];
+            // 2026-12-07: a follow-up item says what kind of word it used, so a made-up word ("shib") is not read as a real one.
+            var wordCell = w.followupKind ? [w.word, 'Follow-up item: ' + w.followupKind + (w.taughtSound ? ', for /' + w.taughtSound + '/' : '')] : w.word;
+            return [wordCell, w.phonemes.length ? '/' + w.phonemes.join('/ /') + '/' : '', srcLabel, w.phase || '', w.helpLabel + ' (' + w.helpLevel + ')'];
           });
           add(fold, plainTable(sk.name + ' words', ['Word', 'Sounds', 'Sound source', 'Phase', 'Help level'], wordRows, 'narrow'));
           add(helpSec, fold);
@@ -3943,7 +4270,7 @@
           csvBtn.setAttribute('data-help-needed-csv', '');
           csvBtn.addEventListener('click', function () {
             var csvText = reader.helpNeededCsv(learner.sessions, learner.label);
-            var safe = String(learner.label || 'student').replace(/[^a-z0-9_-]+/gi, '-').slice(0, 40) || 'student';
+            var safe = (function(_v,_fb){var _s=String(_v||"").trim();if(!_s)return _fb;var _o="";try{_o=_s.normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,40);}catch(_){_o=_s.replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);}if(_o&&!/^[_-]+$/.test(_o))return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return (_fb||"id")+"-"+_h.toString(36);})(learner.label,'student');
             saveFile('help-needed__' + safe + '.csv', csvText, 'text/csv;charset=utf-8');
           });
           add(helpSec, add(el('p', 'row'), csvBtn));
@@ -4018,7 +4345,7 @@
           compCsvBtn.setAttribute('data-read-along-comp-csv', '');
           compCsvBtn.addEventListener('click', function () {
             var csvText = reader.readAlongComprehensionCsv(learner.sessions, learner.label, state.openMarks);
-            var safe = String(learner.label || 'student').replace(/[^a-z0-9_-]+/gi, '-').slice(0, 40) || 'student';
+            var safe = (function(_v,_fb){var _s=String(_v||"").trim();if(!_s)return _fb;var _o="";try{_o=_s.normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,40);}catch(_){_o=_s.replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);}if(_o&&!/^[_-]+$/.test(_o))return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return (_fb||"id")+"-"+_h.toString(36);})(learner.label,'student');
             saveFile('read-along-comprehension__' + safe + '.csv', csvText, 'text/csv;charset=utf-8');
           });
           add(compSec, add(el('p', 'row'), compCsvBtn));
@@ -4032,7 +4359,7 @@
     var wrong = reader.wrongAnswers(learner.sessions, 8);
     if (wrong.length) {
       add(body, el('h4', 'learner-sub', 'Most frequent wrong answers in practice'),
-        plainTable('Most frequent wrong answers in practice', ['Word', 'Answered', 'Times'], wrong.map(function (row) { return [row.word, row.answer, String(row.times)]; }), 'narrow'));
+        plainTable('Most frequent wrong answers in practice', ['Word', 'Answered', 'Times'], wrong.map(function (row) { return [row.madeUp ? [row.word, 'made-up word'] : row.word, row.answer, String(row.times)]; }), 'narrow'));
     }
     var srSeen = Object.create(null), srMissed = [], srModes = [];
     var vocabSeen = Object.create(null), vocabMissed = [];
@@ -4102,6 +4429,7 @@
         } else if (act === 'concept_sort' || act === 'sequence_order') {
           choiceMissedCount += 1;
         } else if (act === 'audio_companion' || (reader && reader.ACTIVITIES && own(reader.ACTIVITIES, act))) {
+          if (it.transferType === 'made-up') return;
           var ww = String(it.word || it.target || '').trim().replace(/^[^a-z]+|[^a-z]+$/gi, '');
           if ((!ww || !/^[a-z]{2,16}$/i.test(ww)) && act === 'audio_companion') {
             ww = String(it.target || '').trim().replace(/^[^a-z]+|[^a-z]+$/gi, '');
@@ -4200,10 +4528,9 @@
         var link = navButton(label, (spec && spec.href) || fallbackHref);
         if (spec && spec.draft && followupKit && typeof followupKit.launchFollowupDraft === 'function') {
           link.addEventListener('click', function (ev) {
+            if (link.getAttribute('data-plain-link') === '1') return;
             ev.preventDefault();
-            launchFollowupSpec(spec).catch(function () {
-              window.open((spec && spec.href) || fallbackHref, '_blank', 'noopener');
-            });
+            launchFollowupSpec(spec).catch(function () { openAsPlainLink(link); });
           });
         }
         return link;
@@ -5183,6 +5510,9 @@
         var rowNotes = notesOf(s).filter(function (line) {
           return String(line || '').indexOf('reading tools used:') !== 0;
         });
+        // 2026-12-07: the score above is the packet's own questions; the follow-up items are said beside it.
+        var fuNote = followUpScoreLine(s);
+        if (fuNote) rowNotes.push(fuNote);
         var hasMazeCeiling = (Array.isArray(s.flags) && s.flags.indexOf('three_consecutive_errors') >= 0)
           || !!(s.mazeCeiling && (s.mazeCeiling.reached || s.mazeCeiling.ceilingItem != null));
         if (hasMazeCeiling) {
@@ -5354,10 +5684,14 @@
           }
         : null;
 
-      if (singleMode || missedItems.length || goals.length || learnerPaper.length || learnerSupports.length || learnerStrengths.length || focusNotes.length || tierLabel || learnerAimlineRules.length || hasLearnerMath || learnerMazeCeilings.length || windowMovement) {
+      // 2026-12-07: the "Response to teaching" lines (one per taught sound, as on the card) and the saved adult
+      // observation go into the Word report. At most 16 lines for one student.
+      var teachingLines = teachingLinesFor(learner).slice(0, 16);
+      if (singleMode || missedItems.length || goals.length || learnerPaper.length || learnerSupports.length || learnerStrengths.length || focusNotes.length || tierLabel || learnerAimlineRules.length || hasLearnerMath || learnerMazeCeilings.length || windowMovement || teachingLines.length) {
         studentFocus.push({
           learner: learner.label,
           tier: tierLabel,
+          teaching: teachingLines,
           strengths: learnerStrengths,
           missedItems: missedItems.slice(0, 12),
           goals: goals,
@@ -6076,12 +6410,84 @@
       doc.body.classList.remove('print-mtss-huddle');
     }
   }
+  function isCanvasHost() {
+    try {
+      if (window._isCanvasEnv) return true;
+      var h = String((window.location && window.location.hostname) || '').toLowerCase();
+      return /(^|\.)usercontent\.goog$/.test(h) || /\.googleusercontent\.com$/.test(h);
+    } catch (_) { return false; }
+  }
+  function downloadPrintableSnapshot(filenameBase, titleText) {
+    try {
+      var scopeEl = null;
+      if (doc.body && doc.body.classList.contains('print-one-page-summary')) scopeEl = $('student-progress-summary');
+      else if (doc.body && doc.body.classList.contains('print-mtss-huddle')) scopeEl = $('group-mtss-host');
+      if (!scopeEl) scopeEl = doc.querySelector('#view-learner:not([hidden]), #view-group:not([hidden]), #view-check:not([hidden])') || doc.querySelector('main') || doc.body;
+      var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      var bodyText = '';
+      if (scopeEl) {
+        var clone = scopeEl.cloneNode(true);
+        Array.prototype.forEach.call(clone.querySelectorAll('[hidden], .no-print, .modifiability-fold, button'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+        bodyText = String(clone.innerText || clone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+      var html = '<!doctype html><html lang="' + esc((doc.documentElement && doc.documentElement.lang) || 'en') + '"><head><meta charset="utf-8">'
+        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';">'
+        + '<title>' + esc(titleText || 'Results Report') + '</title>'
+        + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5}pre{white-space:pre-wrap;font:inherit}</style>'
+        + '</head><body><h1>' + esc(titleText || 'Results Report') + '</h1><pre>' + esc(bodyText) + '</pre></body></html>';
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = (filenameBase || 'packets-report') + '.html';
+      doc.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
+      return true;
+    } catch (_) { return false; }
+  }
+  function triggerSafePrint(filenameBase, titleText, onDone) {
+    var finished = false;
+    var timer = null;
+    var mq = null;
+    var onMq = null;
+    var finish = function () {
+      if (finished) return;
+      finished = true;
+      if (timer) { window.clearTimeout(timer); timer = null; }
+      try { window.removeEventListener('afterprint', finish); } catch (_) {}
+      try { if (mq && onMq) { if (mq.removeEventListener) mq.removeEventListener('change', onMq); else if (mq.removeListener) mq.removeListener(onMq); } } catch (_) {}
+      if (typeof onDone === 'function') { try { onDone(); } catch (_) {} }
+    };
+    if (isCanvasHost() || typeof window.print !== 'function') {
+      downloadPrintableSnapshot(filenameBase, titleText);
+      finish();
+      return finish;
+    }
+    window.addEventListener('afterprint', finish);
+    try {
+      if (typeof window.matchMedia === 'function') {
+        mq = window.matchMedia('print');
+        onMq = function (ev) { if (!ev.matches) finish(); };
+        if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+      }
+    } catch (_) {}
+    timer = window.setTimeout(finish, 60000);
+    try {
+      window.print();
+    } catch (_) {
+      downloadPrintableSnapshot(filenameBase, titleText);
+      finish();
+    }
+    return finish;
+  }
   function printView(view) {
     if (!model || !model.learners.length) return;
     clearOnePagePrint();
     state.view = view;
     drawView();
-    if (typeof window.print === 'function') window.print();
+    triggerSafePrint('packets-' + String(view || 'report'), 'Results Report');
   }
   function printProgressSummary() {
     if (!model || !model.learners.length) return;
@@ -6102,11 +6508,9 @@
       if (restoreOnePagePrint === restore) restoreOnePagePrint = null;
       doc.body.classList.remove('print-one-page-summary');
       if (fold && !wasOpen) fold.open = false;
-      window.removeEventListener('afterprint', restore);
     };
     restoreOnePagePrint = restore;
-    window.addEventListener('afterprint', restore);
-    if (typeof window.print === 'function') window.print();
+    triggerSafePrint('packets-progress-summary', 'Learner Progress Summary', restore);
   }
   function printMtssHuddle() {
     if (!model || !model.learners.length) return;
@@ -6127,17 +6531,16 @@
       if (restoreOnePagePrint === restore) restoreOnePagePrint = null;
       doc.body.classList.remove('print-mtss-huddle');
       if (fold && !wasOpen) fold.open = false;
-      window.removeEventListener('afterprint', restore);
     };
     restoreOnePagePrint = restore;
-    window.addEventListener('afterprint', restore);
-    if (typeof window.print === 'function') window.print();
+    triggerSafePrint('packets-mtss-huddle', 'MTSS Huddle Summary', restore);
   }
   function startOver() {
     clearOnePagePrint();
     forgetStored();
     state = fresh();
     model = null;
+    modFoldOpenKey = '';
     unsavedEdits = false;
     lastRemoved = null;
     endNudge();

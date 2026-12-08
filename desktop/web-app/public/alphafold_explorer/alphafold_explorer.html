@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob:; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' blob: data: https://alphafold.ebi.ac.uk https://rest.uniprot.org https://www.uniprot.org https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>AlloFlow AlphaFold Explorer</title>
+<script>(function(){try{var q=new URLSearchParams(window.location.search).get('lang');var lang=(q&&/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(q.trim()))?q.trim():(document.documentElement.lang||'en');document.documentElement.lang=lang;document.documentElement.dir=/^(?:ar|he|iw|fa|prs|ur|ps|ku|ckb|sd|ug|yi|dv|arc|syr|ks)(?:-|$)/i.test(lang)?'rtl':'ltr';}catch(_){}})();</script>
 <!--
   AlloFlow AlphaFold Explorer - companion window.
 
@@ -46,7 +47,11 @@
       var u = new URL(origin), h = u.hostname.toLowerCase();
       if (u.protocol === 'http:' && (h === 'localhost' || h === '127.0.0.1' || h === '[::1]')) return true;
       if (u.protocol !== 'https:') return false;
-      return h === 'localhost' || h === '127.0.0.1' || h === 'alloflow-cdn.pages.dev' || h.endsWith('.alloflow-cdn.pages.dev') || h === 'alloflow.org' || h.endsWith('.alloflow.org') || h === 'alloflow.app' || h.endsWith('.alloflow.app') || h === 'alloflow.com' || h.endsWith('.alloflow.com') || h.endsWith('.usercontent.goog') || h.endsWith('.googleusercontent.com') || h.endsWith('.idx.google.com') || h.endsWith('.idx.google');
+      if (h.endsWith('.usercontent.goog') || h.endsWith('.googleusercontent.com') || h.endsWith('.idx.google.com') || h.endsWith('.idx.google')) {
+        var declared = window.location && window.location.search && typeof URLSearchParams === 'function' ? new URLSearchParams(window.location.search).get('host') : '';
+        return !!declared && origin === declared;
+      }
+      return h === 'localhost' || h === '127.0.0.1' || h === 'alloflow-cdn.pages.dev' || h.endsWith('.alloflow-cdn.pages.dev') || h === 'alloflow.org' || h.endsWith('.alloflow.org') || h === 'alloflow.app' || h.endsWith('.alloflow.app') || h === 'alloflow.com' || h.endsWith('.alloflow.com');
     } catch (_) { return false; }
   }
   window.addEventListener('message', function (event) {
@@ -4053,7 +4058,11 @@
       var u = new URL(origin), h = u.hostname.toLowerCase();
       if (u.protocol === 'http:' && (h === 'localhost' || h === '127.0.0.1' || h === '[::1]')) return true;
       if (u.protocol !== 'https:') return false;
-      return h === 'localhost' || h === '127.0.0.1' || h === 'alloflow-cdn.pages.dev' || h.endsWith('.alloflow-cdn.pages.dev') || h === 'alloflow.org' || h.endsWith('.alloflow.org') || h === 'alloflow.app' || h.endsWith('.alloflow.app') || h === 'alloflow.com' || h.endsWith('.alloflow.com') || h.endsWith('.usercontent.goog') || h.endsWith('.googleusercontent.com') || h.endsWith('.idx.google.com') || h.endsWith('.idx.google');
+      if (h.endsWith('.usercontent.goog') || h.endsWith('.googleusercontent.com') || h.endsWith('.idx.google.com') || h.endsWith('.idx.google')) {
+        var declared = window.location && window.location.search && typeof URLSearchParams === 'function' ? new URLSearchParams(window.location.search).get('host') : '';
+        return !!declared && origin === declared;
+      }
+      return h === 'localhost' || h === '127.0.0.1' || h === 'alloflow-cdn.pages.dev' || h.endsWith('.alloflow-cdn.pages.dev') || h === 'alloflow.org' || h.endsWith('.alloflow.org') || h === 'alloflow.app' || h.endsWith('.alloflow.app') || h === 'alloflow.com' || h.endsWith('.alloflow.com');
     } catch (_) { return false; }
   }
   function toOpener(payload) {
@@ -4219,6 +4228,10 @@
   }
 
   function askAi(meta, note, type, extra) {
+    var extraText = extra && extra.guide ? [extra.guide.claim, extra.guide.evidence, extra.guide.caution].join(' ') : '';
+    if (typeof window.__alloCompanionCheckCrisis === 'function' && window.__alloCompanionCheckCrisis(String(note || '') + ' ' + extraText)) {
+      return Promise.resolve({ ok: false, error: 'crisis-paused', text: 'Help is available right now: talk to a trusted adult, call or text 988, text HOME to 741741, or call 911.' });
+    }
     var id = 'af' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     return new Promise(function (resolve) {
       pending[id] = {
@@ -5661,9 +5674,21 @@
     };
   }
 
+  function _afNotebookStorage() {
+    try {
+      var q = window.location && window.location.search ? new URLSearchParams(window.location.search) : null;
+      var isSharedStudent = window.__alloStudentView === true || window.__alloLearnerRoleActive === true || Boolean(window.__alloQrStudentMode)
+        || (q && (q.get('role') === 'student' || q.get('mode') === 'student' || q.get('qr') === '1'));
+      if (isSharedStudent) return window.sessionStorage || null;
+      return window.localStorage || null;
+    } catch (_) { return null; }
+  }
+
   function saveNotebook() {
     try {
-      localStorage.setItem(NOTEBOOK_STORAGE_KEY, JSON.stringify(notebookSnapshot()));
+      var st = _afNotebookStorage();
+      if (!st) throw new Error('unavailable');
+      st.setItem(NOTEBOOK_STORAGE_KEY, JSON.stringify(notebookSnapshot()));
       setStatus(notebookStatus, 'Notebook saved locally without raw sequences or structure files.', 'ok');
     } catch (error) {
       setStatus(notebookStatus, 'Local save is unavailable in this browser. Download the notebook instead.', 'warn');
@@ -5672,7 +5697,8 @@
 
   function restoreNotebook() {
     try {
-      var raw = localStorage.getItem(NOTEBOOK_STORAGE_KEY);
+      var st = _afNotebookStorage();
+      var raw = st ? st.getItem(NOTEBOOK_STORAGE_KEY) : null;
       if (!raw) { setStatus(notebookStatus, 'No locally saved notebook was found.', 'warn'); return; }
       var data = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!data || data.version !== 1 || !Array.isArray(data.entries)) throw new Error('Unsupported notebook format');
@@ -5720,7 +5746,12 @@
     try {
       var markdown = notebookMarkdown();
       var url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
-      var safeName = String(notebookNameInput.value || 'alphafold_variant_report').trim().replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'alphafold_variant_report';
+      var rawNb = String(notebookNameInput.value || '').trim();
+      var safeName = '';
+      try { safeName = rawNb.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 80); }
+      catch (_) { safeName = rawNb.replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 80); }
+      if (!safeName && rawNb) { var _ah = 2166136261 >>> 0; for (var _ai = 0; _ai < rawNb.length; _ai++) { _ah ^= rawNb.charCodeAt(_ai); _ah = Math.imul(_ah, 16777619) >>> 0; } safeName = 'alphafold_variant_report_' + ('00000000' + _ah.toString(16)).slice(-8); }
+      safeName = safeName || 'alphafold_variant_report';
       var a = el('a', { href: url, download: safeName + '.md' });
       document.body.appendChild(a);
       try { a.click(); } finally { a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
@@ -5733,7 +5764,12 @@
   function clearNotebook() {
     notebookEntryState = [];
     renderNotebookEntries();
-    setStatus(notebookStatus, 'Notebook entries cleared. The locally saved copy remains until you save again.', 'ok');
+    try {
+      var st = _afNotebookStorage();
+      if (st) st.removeItem(NOTEBOOK_STORAGE_KEY);
+      if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(NOTEBOOK_STORAGE_KEY);
+    } catch (_) {}
+    setStatus(notebookStatus, 'Notebook entries and saved copy cleared.', 'ok');
   }
 
   function svgNode(tag, attrs, text) {
@@ -6648,6 +6684,58 @@
     releaseLocalObjectUrls('');
     toOpener({ type: 'allocaf-closed' });
   });
+})();
+</script>
+<script>
+(function () {
+  var SELF_HARM_RE = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i;
+  var ABUSE_RE = /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var HARM_OTHERS_RE = /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  function scan(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (SELF_HARM_RE.test(s)) return { flagged: true, category: 'self_harm' };
+    if (ABUSE_RE.test(s)) return { flagged: true, category: 'abuse_disclosure' };
+    if (HARM_OTHERS_RE.test(s)) return { flagged: true, category: 'harm_to_others' };
+    return null;
+  }
+  function showBanner(hit) {
+    var el = document.getElementById('allo-companion-crisis-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'allo-companion-crisis-banner';
+      el.setAttribute('role', 'alert');
+      el.setAttribute('aria-live', 'assertive');
+      el.setAttribute('data-allo-crisis-alert', 'true');
+      el.style.cssText = 'position:fixed;bottom:14px;inset-inline:14px;z-index:99999;max-width:720px;margin:0 auto;padding:12px 16px;border-radius:12px;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;font:700 13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:space-between;gap:12px;';
+      var msg = document.createElement('span');
+      msg.textContent = 'You matter and help is available right now. Talk to a trusted adult or school counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.';
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.textContent = 'Dismiss';
+      closeBtn.style.cssText = 'min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #991b1b;background:#ffffff;color:#7f1d1d;font-weight:700;cursor:pointer;flex:0 0 auto;';
+      closeBtn.addEventListener('click', function () { el.hidden = true; });
+      el.appendChild(msg);
+      el.appendChild(closeBtn);
+      (document.body || document.documentElement).appendChild(el);
+    }
+    el.setAttribute('data-crisis-category', hit.category || 'self_harm');
+    el.hidden = false;
+  }
+  window.__alloCompanionScanCrisis = scan;
+  window.__alloCompanionCheckCrisis = function (raw) {
+    var hit = scan(raw);
+    if (hit) showBanner(hit);
+    return hit;
+  };
+  document.addEventListener('input', function (ev) {
+    var t = ev && ev.target;
+    if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && (!t.type || /^(text|search)$/i.test(t.type))))) {
+      window.__alloCompanionCheckCrisis(t.value);
+    }
+  }, true);
 })();
 </script>
 </body>

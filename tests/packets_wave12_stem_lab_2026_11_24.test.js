@@ -17,6 +17,14 @@ function readRoot(name) {
   return fs.readFileSync(path.join(ROOT, name), 'utf8');
 }
 
+// 2026-12-07: STEM Lab shuffles the answer buttons since 2026-12-06 (wave 156 pins that the right answer is no longer
+// first), so the right answer is pressed by its words, not by place 0.
+function pressAnswer(doc, attr, item) {
+  const btn = [...doc.querySelectorAll('[' + attr + ']')].find((b) => b.textContent.replace(/^\d+\.\s+/, '').trim() === String(item.answer));
+  if (!btn) throw new Error('No ' + attr + ' button says: ' + item.answer);
+  btn.click();
+}
+
 function bootPacket(html) {
   const saved = [];
   const dom = new JSDOM(html, {
@@ -266,7 +274,7 @@ describe('Wave 12 STEM Lab end-to-end JSDOM gameplay (Practice, Check, CSV/JSON/
     app.doc.querySelector('[data-cir-sw="sw1"]').click();
     expect(app.doc.activeElement.getAttribute('data-cir-sw')).toBe('sw1');
     expect(app.doc.querySelector('[data-cir-readout]').textContent).toContain('Status: Open');
-    app.doc.querySelector('[data-cir-choice="0"]').click();
+    pressAnswer(app.doc, 'data-cir-choice', series.items[0]);
     app.doc.querySelector('[data-next]').click();
 
     // Item 2: Close both switches -> Total R & Total I hidden while unanswered on numeric calculation items
@@ -390,7 +398,7 @@ describe('Wave 12 STEM Lab end-to-end JSDOM gameplay (Practice, Check, CSV/JSON/
     app.doc.querySelector('[data-next]').click();
 
     // Item 3: Evidence claim MC
-    app.doc.querySelector('[data-dat-choice="0"]').click();
+    pressAnswer(app.doc, 'data-dat-choice', plant.items[2]);
     app.doc.querySelector('[data-next]').click();
 
     app.doc.querySelector('[data-save-json]').click();
@@ -425,7 +433,7 @@ describe('Wave 12 STEM Lab end-to-end JSDOM gameplay (Practice, Check, CSV/JSON/
     cApp.doc.querySelector('[data-dat-input]').value = '60';
     cApp.doc.querySelector('[data-dat-submit]').click();
     clock.bump(600);
-    cApp.doc.querySelector('[data-dat-choice="0"]').click();
+    pressAnswer(cApp.doc, 'data-dat-choice', ramp.items.find((it) => Array.isArray(it.choices)));
     cApp.doc.querySelector('[data-save-json]').click();
     const cParsed = loader.parseResult((await cApp.readSaved('.json')).text);
     expect(cParsed.ok).toBe(true);
@@ -738,7 +746,7 @@ describe('Wave 12 educator maker page (packets-stem-lab.html) & reopen round-tri
     });
     const app = bootPacket(oneItem.html);
     app.start('Pine2');
-    app.doc.querySelector('[data-cir-choice="0"]').click();
+    pressAnswer(app.doc, 'data-cir-choice', cir.items[0]);
     app.doc.querySelector('[data-next]').click();
     const link = app.doc.querySelector('[data-go-deeper] a');
     expect(link).toBeTruthy();

@@ -19,13 +19,40 @@ function QuizTranslationText(props) {
 // AI off all mean "no AI", so AI controls hide and graders use teacher review.
 function _quizAiOn(fn, kind) {
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);
-  } catch (_) {}
-  return typeof fn === 'function' && !fn._alloQrBlocked && !(typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true));
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+      var qm = window.__alloQrStudentMode;
+      if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false;
+      var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false;
+      var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind || 'text')))) return false;
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);
+    }
+    return true;
+  } catch (_) { return false; }
 }
 // Teacher AI-only controls: host doorway (disabled + reason + setup link); null on old hosts.
 function _quizAiDoor(t, kind) {
-  try { var d = typeof window !== 'undefined' && window.__alloAiSetupDoorway; return typeof d === 'function' ? d(kind || 'text', t) : null; } catch (_) { return null; }
+  try {
+    if (typeof window !== 'undefined') {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) {
+        return { disabled: true, available: false };
+      }
+      var qm = window.__alloQrStudentMode;
+      if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) {
+        return { disabled: true, available: false };
+      }
+      var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) {
+        return { disabled: true, available: false };
+      }
+      var d = window.__alloAiSetupDoorway;
+      return typeof d === 'function' ? d(kind || 'text', t) : null;
+    }
+    return null;
+  } catch (_) { return { disabled: true, available: false }; }
 }
 function QuizAiSetupNotice(p) {
   var N = typeof window !== 'undefined' && window.AlloAiSetupNotice;
@@ -40,47 +67,68 @@ function _quizFenceUntrusted(tagName, value, maxLen) {
   var safeTag = String(tagName || 'UNTRUSTED_TEXT').replace(/[^A-Z0-9_]/gi, '_').toUpperCase();
   return '<' + safeTag + '>\n' + _quizSanitizeUntrusted(value, maxLen) + '\n</' + safeTag + '>';
 }
+var _QUIZ_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+var _QUIZ_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+var _QUIZ_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
 function _quizCheckCrisisSafety(rawText, toolId, onSafetyFlag) {
-  var clean = String(rawText == null ? '' : rawText).trim();
+  var clean = String(rawText == null ? '' : rawText);
+  try { clean = clean.normalize('NFKC'); } catch (_) {}
+  clean = clean.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
   if (!clean || typeof window === 'undefined') return { blocked: false, message: '' };
   var blocked = false;
-  var checkedBySelHub = false;
+  var matchedHit = null;
   var flagFn = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
   if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
     try {
       var selRes = window.SelHub.safeRehearseCheck(clean, { toolId: toolId || 'quiz_view', onSafetyFlag: flagFn });
-      if (selRes && selRes.action) {
-        checkedBySelHub = true;
-        if (selRes.action === 'block' || selRes.action === 'crisis') blocked = true;
+      if (selRes && (selRes.action === 'block' || selRes.action === 'crisis' || selRes.safe === false || selRes.tier >= 3 || selRes.blocked === true)) {
+        blocked = true;
+        matchedHit = selRes;
       }
     } catch (_) {}
   }
-  if (!checkedBySelHub) {
-    var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
+  if (!blocked && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+    try {
+      var scanRes = window.SelHub.scanForCrisis(clean);
+      if (scanRes && (scanRes.tier >= 3 || scanRes.crisis === true || scanRes.flagged === true)) {
+        blocked = true;
+        matchedHit = scanRes;
+      }
+    } catch (_) {}
+  }
+  if (!blocked) {
+    var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || null;
     if (checker && typeof checker.check === 'function') {
       try {
         var flags = checker.check(clean);
         var hit = Array.isArray(flags)
-          ? flags.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.isUnsafe || f.flagged); })
-          : (flags && (flags.severity === 'critical' || flags.category === 'self_harm' || flags.isUnsafe || flags.flagged || flags.crisis) ? flags : null);
+          ? flags.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others' || f.isUnsafe || f.flagged); })
+          : (flags && (flags.severity === 'critical' || flags.category === 'self_harm' || flags.category === 'abuse_disclosure' || flags.category === 'harm_to_others' || flags.isUnsafe || flags.flagged || flags.crisis) ? flags : null);
         if (hit) {
           blocked = true;
-          if (flagFn) {
-            try { flagFn({ tool: toolId || 'quiz_view', source: toolId || 'quiz_view', severity: hit.severity || 'critical', category: hit.category || 'safety', context: clean.slice(0, 120), timestamp: Date.now() }); } catch (_) {}
-          }
+          matchedHit = hit;
         }
       } catch (_) {}
     }
   }
+  if (!blocked) {
+    if (_QUIZ_CRISIS_SELF_RE.test(clean)) { blocked = true; matchedHit = { category: 'self_harm', severity: 'critical' }; }
+    else if (_QUIZ_CRISIS_ABUSE_RE.test(clean)) { blocked = true; matchedHit = { category: 'abuse_disclosure', severity: 'critical' }; }
+    else if (_QUIZ_CRISIS_OTHERS_RE.test(clean)) { blocked = true; matchedHit = { category: 'harm_to_others', severity: 'critical' }; }
+  }
   if (blocked) {
+    if (flagFn) {
+      try { flagFn({ tool: toolId || 'quiz_view', source: toolId || 'quiz_view', severity: (matchedHit && matchedHit.severity) || 'critical', category: (matchedHit && matchedHit.category) || 'self_harm', context: clean.slice(0, 120), timestamp: Date.now() }); } catch (_) {}
+    }
     try {
       if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
-        window.SelHub.showCrisisModal({ toolName: 'Assessment', contentSnippet: clean });
+        window.SelHub.showCrisisModal({ toolName: 'Assessment', contentSnippet: clean.slice(0, 200) });
       }
     } catch (_) {}
     return {
       blocked: true,
-      message: 'We paused here because your wellbeing matters more than any assessment. Please reach out to a trusted adult (a parent, teacher, or school counselor), call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line).'
+      category: (matchedHit && matchedHit.category) || 'self_harm',
+      message: 'We paused here because your wellbeing matters more than any assessment. Please reach out to a trusted adult (a parent, teacher, or school counselor), call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.'
     };
   }
   return { blocked: false, message: '' };
@@ -394,7 +442,7 @@ var _lazyIcon = function (name) {
       } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         if (!isMuted()) {
           window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(clean));
+          (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean)));
         }
       }
     } catch (_) {}
@@ -1114,7 +1162,15 @@ var _lazyIcon = function (name) {
   function _quizDraftNamespace(data, sessionCode, resourceId) {
     return _quizPreviousDraftNamespace(_quizStableAssessmentData(_quizIdentityData(data)), sessionCode, resourceId);
   }
-  function _quizPreviousDraftNamespace(data, sessionCode, resourceId) {
+  function _quizIsSharedStudentDevice() {
+    try {
+      if (typeof window === 'undefined') return false;
+      var qm = window.__alloQrStudentMode;
+      var qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+      return window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true;
+    } catch (_) { return false; }
+  }
+  function _quizPreviousDraftNamespace(data, sessionCode, resourceId, userId) {
     var questions = data && Array.isArray(data.questions) ? data.questions : [];
     var reflections = data && Array.isArray(data.reflections) ? data.reflections : data && data.reflection ? [data.reflection] : [];
     var identity = JSON.stringify({
@@ -1129,7 +1185,12 @@ var _lazyIcon = function (name) {
       hash ^= identity.charCodeAt(i);
       hash = Math.imul(hash, 16777619);
     }
-    return _QUIZ_DRAFT_STORAGE_PREFIX + String(sessionCode || 'local') + ':' + (hash >>> 0).toString(36);
+    var learnerPart = '';
+    if (_quizIsSharedStudentDevice()) {
+      var scopeVal = String(userId || (typeof window !== 'undefined' && window.__alloActiveLearnerKey) || '').trim().slice(0, 64);
+      if (scopeVal) learnerPart = ':' + encodeURIComponent(scopeVal);
+    }
+    return _QUIZ_DRAFT_STORAGE_PREFIX + String(sessionCode || 'local') + learnerPart + ':' + (hash >>> 0).toString(36);
   }
   function _quizPrepareDraft(namespace, previousNamespace, context) {
     if (!namespace || namespace.indexOf('assess-preview:') === 0) return;
@@ -1174,7 +1235,7 @@ var _lazyIcon = function (name) {
       for (var index = 0; index < storage.length; index++) keys.push(storage.key(index));
       Array.from(new Set(keys)).forEach(function (key) {
         if (!key || key === namespace || key === _quizAttemptStorageKey(namespace) || (key.indexOf(_QUIZ_DRAFT_STORAGE_PREFIX) !== 0 && key.indexOf(_QUIZ_ATTEMPT_STORAGE_PREFIX) !== 0)) return;
-        var saved = key.indexOf(_QUIZ_DRAFT_STORAGE_PREFIX) === 0 ? _quizReadWorkingDraft(key) : JSON.parse(storage.getItem(key) || 'null'), identity = saved && saved.assessmentIdentity;
+        var saved = key.indexOf(_QUIZ_DRAFT_STORAGE_PREFIX) === 0 ? _quizReadWorkingDraft(key) : JSON.parse(storage.getItem(key) || 'null', function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}), identity = saved && saved.assessmentIdentity;
         if (!identity || ['resourceId', 'sessionCode', 'activityId', 'userId'].some(function (field) { return identity[field] !== context[field]; })) return;
         if (identity.signature === context.signature) return;
         var savedAt = Number(saved.submittedAt || saved.updatedAt) || 0;
@@ -1187,8 +1248,11 @@ var _lazyIcon = function (name) {
   function _quizLocalStorage() {
     // Reading window.localStorage THROWS (not merely returns undefined) in
     // sandboxed iframes and opaque origins — probe it inside a try.
+    // On shared student / QR devices, fail closed to sessionStorage so learner
+    // assessment drafts & receipts never persist in localStorage across logins.
     try {
       if (typeof window === 'undefined') return null;
+      if (_quizIsSharedStudentDevice()) return window.sessionStorage || null;
       return window.localStorage || null;
     } catch (e) {
       return null;
@@ -1201,7 +1265,7 @@ var _lazyIcon = function (name) {
     try {
       var raw = storage.getItem(namespace);
       if (!raw) return null;
-      var parsed = JSON.parse(raw);
+      var parsed = JSON.parse(raw, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
       if (!parsed || parsed.version !== 1 || !parsed.items || typeof parsed.items !== 'object') return null;
       if (!Number.isFinite(Number(parsed.updatedAt)) || Date.now() - Number(parsed.updatedAt) > _QUIZ_DRAFT_MAX_AGE_MS) {
         storage.removeItem(namespace);
@@ -1539,7 +1603,7 @@ var _lazyIcon = function (name) {
     if (!storage || !key) return null;
     try {
       var raw = storage.getItem(key);
-      var receipt = raw ? JSON.parse(raw) : null;
+      var receipt = raw ? JSON.parse(raw, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}) : null;
       return receipt && receipt.version === 1 && receipt.submittedAt && (!signature || receipt.signature === signature) ? receipt : null;
     } catch (e) {
       return null;
@@ -4520,11 +4584,11 @@ var _lazyIcon = function (name) {
     var value = raw && typeof raw === 'object' && raw.text ? raw.text : raw;
     if (value && typeof value === 'object') return value;
     var text = String(value || '').trim().replace(/^\x60\x60\x60(?:json)?\s*/i, '').replace(/\s*\x60\x60\x60$/i, '');
-    try { return JSON.parse(text); } catch (e) {}
+    try { return JSON.parse(text, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}); } catch (e) {}
     var start = text.indexOf('{');
     var end = text.lastIndexOf('}');
     if (start >= 0 && end > start) {
-      try { return JSON.parse(text.slice(start, end + 1)); } catch (e) {}
+      try { return JSON.parse(text.slice(start, end + 1), function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}); } catch (e) {}
     }
     return null;
   }

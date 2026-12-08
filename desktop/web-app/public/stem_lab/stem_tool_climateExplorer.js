@@ -4736,7 +4736,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
             { id: 'solutions', icon: '\uD83D\uDCA1', label: __alloT('stem.climateExplorer.solutions', 'Solutions') }
           ]).map(function(tabItem) {
             var active = tab === tabItem.id;
-            return el('button', { key: tabItem.id, id: 'ce-tab-' + tabItem.id, onClick: function() { visitTab(tabItem.id); }, onKeyDown: onCeTabKey,
+            return el('button', { type: 'button', key: tabItem.id, id: 'ce-tab-' + tabItem.id, onClick: function() { visitTab(tabItem.id); }, onKeyDown: onCeTabKey,
               role: 'tab', 'aria-selected': active, 'aria-controls': 'ce-panel', tabIndex: active ? 0 : -1,
               style: { minWidth:0,minHeight:44,padding:'12px 16px',border:'1px solid '+quizColors.border,borderBottom:'3px solid '+(active?quizColors.correct:quizColors.border),borderRadius:6,background:active?quizColors.raised:quizColors.panel,color:quizColors.text,fontSize:14,fontWeight:700,cursor:'pointer',display:'flex',alignItems:'center',gap:4 } },
               el('span', null, tabItem.icon), tabItem.label);
@@ -5748,7 +5748,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                 el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,110px),1fr))', gap: 6, marginBottom: 14 } },
                   IPCC_SCENARIOS.map(function(s) {
                     var isActive = pickedId === s.id;
-                    return el('button', { key: s.id, onClick: function() { upd('scenarioPicked', s.id); playSound('scenario'); },
+                    return el('button', { type: 'button', key: s.id, onClick: function() { upd('scenarioPicked', s.id); playSound('scenario'); },
                       'aria-pressed': isActive,
                       style: { padding: '10px 6px', borderRadius: 8, border: '2px solid ' + (isActive ? s.color : 'rgba(255,255,255,0.1)'), background: isActive ? s.color + '20' : 'rgba(255,255,255,0.03)', cursor: 'pointer', transition: 'all 0.15s' } },
                       el('div', { style: { color: ceLift(s.color), fontSize: 12, fontWeight: 900, marginBottom: 2 } }, s.label),
@@ -6077,7 +6077,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
             // View toggle
             el('div', { style: { display:'flex',flexWrap:'wrap',gap:6,marginBottom:16 } },
               [{ id: 'risk', label: __alloT('stem.climateExplorer.risks', '\u26A0\uFE0F Risks') }, { id: 'emissions', label: __alloT('stem.climateExplorer.emissions', '\uD83C\uDFED Emissions') }, { id: 'resilience', label: __alloT('stem.climateExplorer.resilience', '\uD83D\uDCAA Resilience') }].map(function(v) {
-                return el('button', { key: v.id, onClick: function() { upd('cjView', v.id); },
+                return el('button', { type: 'button', key: v.id, onClick: function() { upd('cjView', v.id); },
                   style: { flex: 1, padding: '8px 12px', borderRadius: 8, border: cjView === v.id ? '2px solid #f59e0b' : '1px solid rgba(255,255,255,0.1)', background: cjView === v.id ? 'rgba(245,158,11,0.12)' : 'rgba(255,255,255,0.03)', color: cjView === v.id ? '#fbbf24' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' } },
                   v.label);
               })

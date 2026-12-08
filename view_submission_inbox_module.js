@@ -5032,7 +5032,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
       presets: rubricPresets
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     const dateStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);

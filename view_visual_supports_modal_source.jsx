@@ -207,26 +207,41 @@ function safeVisualSupportImageUrl(raw) {
   return '';
 }
 
+function _vsStorage() {
+  try {
+    const isSharedStudent = typeof window !== 'undefined' && (
+      window.__alloStudentView === true
+      || window.__alloLearnerRoleActive === true
+      || Boolean(window.__alloQrStudentMode)
+      || window.__alloIndependentMode === true
+    );
+    if (isSharedStudent) return (typeof window !== 'undefined' && window.sessionStorage) ? window.sessionStorage : null;
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch (_) { return null; }
+}
+
 function readVisualSupportSnapshot() {
   try {
+    const store = _vsStorage();
+    if (!store) return { profileId: 'default', boards: [], schedules: [] };
     const explicitProfileId = arguments.length > 0 && typeof arguments[0] === 'string' && arguments[0].trim()
       ? arguments[0].trim()
       : null;
     let profiles = [];
     try {
-      const parsedProfiles = JSON.parse(localStorage.getItem('alloStudentProfiles') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      const parsedProfiles = JSON.parse(store.getItem('alloStudentProfiles') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       profiles = Array.isArray(parsedProfiles) ? parsedProfiles : [];
     } catch (e) {}
     let savedProfileId = null;
-    try { savedProfileId = JSON.parse(localStorage.getItem('alloActiveProfileId') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
+    try { savedProfileId = JSON.parse(store.getItem('alloActiveProfileId') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
     const profileId = explicitProfileId
       || ((savedProfileId && profiles.some((profile) => profile && profile.id === savedProfileId))
         ? savedProfileId
         : (profiles[0] && profiles[0].id ? profiles[0].id : 'default'));
     const readCollection = function (base) {
       try {
-        const scoped = localStorage.getItem(base + '__' + profileId);
-        const parsed = JSON.parse((scoped != null ? scoped : localStorage.getItem(base)) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+        const scoped = store.getItem(base + '__' + profileId);
+        const parsed = JSON.parse((scoped != null ? scoped : store.getItem(base)) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) { return []; }
     };
@@ -275,7 +290,7 @@ function readVisualSupportSnapshot() {
 
 function persistVisualScheduleProgress(profileId, scheduleId, nextNowId, nextCompletedMap) {
   try {
-    const storage = typeof window !== 'undefined' ? window.localStorage : null;
+    const storage = _vsStorage();
     if (!storage || !scheduleId) return false;
     const scopedKey = 'alloSchedules__' + (profileId || 'default');
     const scopedRaw = storage.getItem(scopedKey);
@@ -1025,7 +1040,7 @@ function VisualSupportsModal(props) {
           setStatusMessage(say('read_failed', 'Could not read that support aloud.'));
         }
       };
-      window.speechSynthesis.speak(utterance);
+      (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utterance);
     } catch (e) {
       speakingKeyRef.current = '';
       if (vsMountedRef.current) { setSpeakingKey(''); setStatusMessage(say('read_failed', 'Could not read that support aloud.')); }

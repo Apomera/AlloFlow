@@ -226,6 +226,25 @@ var AlloNarrationText = (() => {
         const idx = cleanSp(walkMath(ch[1], nextDepth));
         return b && idx ? "root(" + idx + ", " + b + ")" : b;
       }
+      if (t === "mphantom") return "";
+      if (t === "menclose") {
+        const notation = String(node.getAttribute && node.getAttribute("notation") || "").toLowerCase();
+        const inner = cleanSp(Array.from(node.childNodes || []).map((child) => walkMath(child, nextDepth)).join(""));
+        return notation.includes("radical") && inner ? "sqrt(" + inner + ")" : inner;
+      }
+      if (t === "mmultiscripts" && ch.length >= 1) {
+        const base = cleanSp(walkMath(ch[0], nextDepth));
+        const preIdx = ch.findIndex((c, idx) => idx > 0 && String(c.tagName || "").toLowerCase() === "mprescripts");
+        const readPair = (a, b) => {
+          const sub = a && String(a.tagName || "").toLowerCase() !== "none" ? cleanSp(walkMath(a, nextDepth)) : "";
+          const sup = b && String(b.tagName || "").toLowerCase() !== "none" ? cleanSp(walkMath(b, nextDepth)) : "";
+          return (sub ? "_" + mathScript(sub) : "") + (sup ? "^" + mathScript(sup) : "");
+        };
+        const preStr = preIdx !== -1 ? readPair(ch[preIdx + 1], ch[preIdx + 2]) : "";
+        const postSlice = preIdx === -1 ? ch.slice(1) : ch.slice(1, preIdx);
+        const postStr = postSlice.length ? readPair(postSlice[0], postSlice[1]) : "";
+        return preStr + mathAtom(base) + postStr;
+      }
       return Array.from(node.childNodes || []).map((child) => walkMath(child, nextDepth)).join("");
     };
     return cleanSp(walkMath(mathEl, 0)) || cleanSp(mathEl.getAttribute && mathEl.getAttribute("data-allo-latex") || "");
@@ -370,8 +389,20 @@ var AlloNarrationText = (() => {
       const alt = isPres ? "" : (img.getAttribute("alt") || "").trim();
       img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? "Image: " + alt + ". " : ""));
     });
-    root.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip").forEach((el) => {
+    root.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip").forEach((el) => {
       el.appendChild(doc.createTextNode(". "));
+    });
+    root.querySelectorAll("tr").forEach((tr) => {
+      const cells = Array.from(tr.children || []).filter((c) => {
+        const t = String(c.tagName || "").toLowerCase();
+        return t === "td" || t === "th";
+      });
+      cells.forEach((cell, idx) => {
+        if (idx < cells.length - 1) {
+          const trimmed = (cell.textContent || "").trim();
+          if (trimmed) cell.appendChild(doc.createTextNode(/[.,;:!?]$/.test(trimmed) ? " " : ", "));
+        }
+      });
     });
     if (options.languageRuns) return _narrationMergeRuns([...preambleRuns, ..._narrationTextRuns(root, options.language)], true);
     return _preamble + (root.textContent || "").replace(/\s+/g, " ").replace(/\s+([.,;:!?])/g, "$1").replace(/([.!?])\s*\.+/g, "$1").replace(/\.{2,}/g, ".").trim();
@@ -525,6 +556,10 @@ var AlloNarrationText = (() => {
         const tag = node.tagName.toLowerCase(), txt = readable(node);
         if (/^h[1-6]$/.test(tag)) {
           if (txt) add(node, say(node, "heading", "Heading level " + tag[1], tag[1]) + ". ", node, ".");
+          continue;
+        }
+        if (tag === "pre") {
+          if (txt && !node.closest("table")) add(node, say(node, "codeBlock", "Code block") + ". ", node, ".");
           continue;
         }
         if (tag === "p" || tag === "blockquote" || tag === "figcaption") {

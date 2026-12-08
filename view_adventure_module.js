@@ -3105,6 +3105,7 @@ function AdventureView(props) {
   }, [adventureInputMode]);
   // ── P2P Adventure Democracy Mode 2.0 state (timer, written proposals, Single vs Top-3 Ranked Choice IRV) ──
   var [p2pProposalDraft, setP2pProposalDraft] = React.useState('');
+  var [p2pCrisisAlert, setP2pCrisisAlert] = React.useState(false);
   var [p2pProposalSent, setP2pProposalSent] = React.useState(false);
   var [selectedProposalIds, setSelectedProposalIds] = React.useState([]);
   var [p2pBallotMode, setP2pBallotMode] = React.useState('ranked3');
@@ -4150,6 +4151,74 @@ function AdventureView(props) {
         }, "✓ Vote sent to your teacher!"));
       }
       if ((adventureFreeResponseEnabled || democracyActive) && onSubmitP2pProposal) {
+        var checkAdventureProposalCrisis = function (raw) {
+          var norm = String(raw == null ? '' : raw);
+          try {
+            norm = norm.normalize('NFKC');
+          } catch (_) {}
+          norm = norm.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+          if (!norm) return null;
+          try {
+            var checker = typeof window !== 'undefined' && (window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker));
+            if (checker && typeof checker.check === 'function') {
+              var res = checker.check(norm);
+              if (Array.isArray(res)) {
+                var hit = res.find(function (f) {
+                  return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others');
+                });
+                if (hit) return {
+                  flagged: true,
+                  category: hit.category || 'self_harm'
+                };
+              } else if (res && (res.blocked || res.flagged || res.isCrisis || res.severity === 'critical')) {
+                return {
+                  flagged: true,
+                  category: res.category || 'self_harm'
+                };
+              }
+            }
+          } catch (_) {}
+          if (/\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(norm)) return {
+            flagged: true,
+            category: 'self_harm'
+          };
+          if (/\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(norm)) return {
+            flagged: true,
+            category: 'abuse_disclosure'
+          };
+          if (/\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(norm)) return {
+            flagged: true,
+            category: 'harm_to_others'
+          };
+          return null;
+        };
+        var submitSafeP2pProposal = function () {
+          var trimmed = p2pProposalDraft.trim();
+          if (!trimmed) return;
+          var crisisHit = checkAdventureProposalCrisis(trimmed);
+          if (crisisHit) {
+            setP2pCrisisAlert(true);
+            try {
+              if (typeof props.onSafetyFlag === 'function') props.onSafetyFlag({
+                tool: 'adventure_p2p_proposal',
+                category: crisisHit.category,
+                severity: 'critical',
+                timestamp: Date.now()
+              });
+            } catch (_) {}
+            try {
+              if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({
+                toolName: 'Adventure Mode',
+                contentSnippet: trimmed.slice(0, 200)
+              });
+            } catch (_) {}
+            return;
+          }
+          setP2pCrisisAlert(false);
+          onSubmitP2pProposal(trimmed);
+          setP2pProposalDraft('');
+          setP2pProposalSent(true);
+        };
         return /*#__PURE__*/React.createElement("div", {
           "data-adventure-p2p-proposal": true,
           className: cardCls,
@@ -4164,13 +4233,13 @@ function AdventureView(props) {
           value: p2pProposalDraft,
           onChange: function (e) {
             setP2pProposalDraft(e.target.value);
+            if (p2pCrisisAlert) setP2pCrisisAlert(false);
           },
           onKeyDown: function (e) {
+            if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (e.key === 'Enter' && p2pProposalDraft.trim()) {
               e.preventDefault();
-              onSubmitP2pProposal(p2pProposalDraft.trim());
-              setP2pProposalDraft('');
-              setP2pProposalSent(true);
+              submitSafeP2pProposal();
             }
           },
           maxLength: 280,
@@ -4181,14 +4250,13 @@ function AdventureView(props) {
           type: "button",
           "data-adventure-send-proposal": true,
           disabled: !p2pProposalDraft.trim(),
-          onClick: function () {
-            if (!p2pProposalDraft.trim()) return;
-            onSubmitP2pProposal(p2pProposalDraft.trim());
-            setP2pProposalDraft('');
-            setP2pProposalSent(true);
-          },
+          onClick: submitSafeP2pProposal,
           className: "min-h-11 rounded-lg bg-teal-700 px-3.5 py-2 font-black text-white hover:bg-teal-800 disabled:opacity-50"
-        }, "Send to teacher")), p2pProposalSent && /*#__PURE__*/React.createElement("p", {
+        }, "Send to teacher")), p2pCrisisAlert && /*#__PURE__*/React.createElement("div", {
+          role: "alert",
+          "data-adventure-crisis-alert": "true",
+          className: "rounded-lg border-2 border-red-600 bg-red-50 p-2.5 text-xs font-bold text-red-900"
+        }, "If you or someone you know is in crisis, please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger."), p2pProposalSent && /*#__PURE__*/React.createElement("p", {
           role: "status",
           className: "m-0 font-bold text-emerald-600"
         }, "✓ Idea sent privately to your teacher’s device."));
@@ -6984,7 +7052,7 @@ function buildOfflineStoryHtml(story, opts) {
     var reflHtml = reflText ? '<aside class="reflection"><h3>Reader Reflection</h3><p>' + _offlineEscapeHtml(reflText) + '</p></aside>' : '';
     return '<article id="' + _offlineEscapeHtml(safeDomId(sc.id)) + '" class="scene' + (sc.ending ? ' scene-ending' : '') + '">' + '<header class="scene-head"><h2>Scene ' + num + '</h2><div class="badges">' + badges.join('') + '</div></header>' + imgHtml + '<div class="scene-text">' + _offlineEscapeHtml(sc.text || '') + '</div>' + choicesHtml + reflHtml + '</article>';
   }).join('\n');
-  return '<!DOCTYPE html>\n' + '<html lang="' + _offlineEscapeHtml(langInfo.lang) + '" dir="' + langInfo.dir + '">\n<head>\n' + '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';">\n' + '<meta name="referrer" content="no-referrer">\n' + '<title>' + _offlineEscapeHtml(title) + ' — Offline Adventure</title>\n<style>\n' + '@page{margin:14mm;}\n' + 'body{font-family:Georgia,"Times New Roman",serif;line-height:1.65;color:#1e293b;background:#f8fafc;max-width:780px;margin:0 auto;padding:28px 20px;}\n' + 'header.doc-head{border-bottom:2px solid #cbd5e1;padding-bottom:14px;margin-bottom:22px;font-family:system-ui,-apple-system,sans-serif;}\n' + 'h1{margin:0 0 6px;font-size:1.75em;color:#0f172a;}\n' + '.meta{margin:4px 0 0;color:#475569;font-size:0.9em;}\n' + '.scene{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px 20px;margin-bottom:16px;break-inside:avoid;page-break-inside:avoid;}\n' + '.scene-ending{border-color:#818cf8;background:#f8faff;}\n' + '.scene-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-family:system-ui,-apple-system,sans-serif;}\n' + '.scene-head h2{margin:0;font-size:1.05em;color:#1e293b;}\n' + '.badges{display:flex;gap:6px;}\n' + '.badge{font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 9px;border-radius:999px;}\n' + '.badge-start{background:#dcfce7;color:#166534;border:1px solid #86efac;}\n' + '.badge-end{background:#e0e7ff;color:#312e81;border:1px solid #a5b4fc;}\n' + '.scene-fig{margin:0 0 12px;}\n' + '.scene-fig img{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:0 auto;}\n' + '.scene-text{white-space:pre-wrap;font-size:1.02em;}\n' + '.choices{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;font-family:system-ui,-apple-system,sans-serif;}\n' + '.choices-label{margin:0 0 6px;font-size:0.78em;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#475569;}\n' + '.choices ol{margin:0;padding-inline-start:20px;}\n' + '.choices li{margin:4px 0;}\n' + '.choices a{color:#1d4ed8;text-decoration:none;font-weight:600;}\n' + '.choices a:hover{text-decoration:underline;}\n' + '.jump{color:#475569;font-weight:700;font-size:0.88em;}\n' + '.reflection{margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-family:system-ui,-apple-system,sans-serif;}\n' + '.reflection h3{margin:0 0 4px;font-size:0.8em;text-transform:uppercase;letter-spacing:.05em;color:#92400e;}\n' + '.reflection p{margin:0;white-space:pre-wrap;font-size:0.95em;color:#1e293b;}\n' + '@media print{body{background:#fff;padding:0;}.scene{border-color:#94a3b8;box-shadow:none;}.choices a{color:#0f172a;}}\n' + '</style>\n</head>\n<body>\n' + '<header class="doc-head"><h1>' + _offlineEscapeHtml(title) + '</h1>' + '<p class="meta">' + scenes.length + ' scenes · ' + endingCount + (endingCount === 1 ? ' ending' : ' endings') + ' · Printable Branching Story</p>' + studentLine + '</header>\n<main>\n' + (scenesHtml || '<p>No scenes recorded.</p>') + '\n</main>\n</body>\n</html>';
+  return '<!DOCTYPE html>\n' + '<html lang="' + _offlineEscapeHtml(langInfo.lang) + '" dir="' + langInfo.dir + '">\n<head>\n' + '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n' + '<meta name="referrer" content="no-referrer">\n' + '<title>' + _offlineEscapeHtml(title) + ' — Offline Adventure</title>\n<style>\n' + '@page{margin:14mm;}\n' + 'body{font-family:Georgia,"Times New Roman",serif;line-height:1.65;color:#1e293b;background:#f8fafc;max-width:780px;margin:0 auto;padding:28px 20px;}\n' + 'header.doc-head{border-bottom:2px solid #cbd5e1;padding-bottom:14px;margin-bottom:22px;font-family:system-ui,-apple-system,sans-serif;}\n' + 'h1{margin:0 0 6px;font-size:1.75em;color:#0f172a;}\n' + '.meta{margin:4px 0 0;color:#475569;font-size:0.9em;}\n' + '.scene{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px 20px;margin-bottom:16px;break-inside:avoid;page-break-inside:avoid;}\n' + '.scene-ending{border-color:#818cf8;background:#f8faff;}\n' + '.scene-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-family:system-ui,-apple-system,sans-serif;}\n' + '.scene-head h2{margin:0;font-size:1.05em;color:#1e293b;}\n' + '.badges{display:flex;gap:6px;}\n' + '.badge{font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 9px;border-radius:999px;}\n' + '.badge-start{background:#dcfce7;color:#166534;border:1px solid #86efac;}\n' + '.badge-end{background:#e0e7ff;color:#312e81;border:1px solid #a5b4fc;}\n' + '.scene-fig{margin:0 0 12px;}\n' + '.scene-fig img{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:0 auto;}\n' + '.scene-text{white-space:pre-wrap;font-size:1.02em;}\n' + '.choices{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;font-family:system-ui,-apple-system,sans-serif;}\n' + '.choices-label{margin:0 0 6px;font-size:0.78em;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#475569;}\n' + '.choices ol{margin:0;padding-inline-start:20px;}\n' + '.choices li{margin:4px 0;}\n' + '.choices a{color:#1d4ed8;text-decoration:none;font-weight:600;}\n' + '.choices a:hover{text-decoration:underline;}\n' + '.jump{color:#475569;font-weight:700;font-size:0.88em;}\n' + '.reflection{margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-family:system-ui,-apple-system,sans-serif;}\n' + '.reflection h3{margin:0 0 4px;font-size:0.8em;text-transform:uppercase;letter-spacing:.05em;color:#92400e;}\n' + '.reflection p{margin:0;white-space:pre-wrap;font-size:0.95em;color:#1e293b;}\n' + '@media print{body{background:#fff;padding:0;}.scene{border-color:#94a3b8;box-shadow:none;}.choices a{color:#0f172a;}}\n' + '</style>\n</head>\n<body>\n' + '<header class="doc-head"><h1>' + _offlineEscapeHtml(title) + '</h1>' + '<p class="meta">' + scenes.length + ' scenes · ' + endingCount + (endingCount === 1 ? ' ending' : ' endings') + ' · Printable Branching Story</p>' + studentLine + '</header>\n<main>\n' + (scenesHtml || '<p>No scenes recorded.</p>') + '\n</main>\n</body>\n</html>';
 }
 
 // Student/preview player. Pure UI: no AI, no network.

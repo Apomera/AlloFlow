@@ -12,8 +12,13 @@
  *     immediately after `a.click()` / `link.click()` (races browser download handoff).
  *  3. PARTIAL_CSV_FORMULA_GUARD — CSV cell sanitizer regexes testing `=`, `+`, `-`, `@`
  *     that omit leading `\v`, `\f`, `\u00A0`, `\uFEFF`, or `|` bypass characters.
- *  4. PRINT_CSP_MISSING_OBJECT_NONE — standalone print HTML `Content-Security-Policy`
- *     meta tags using `default-src 'none'` without `object-src 'none'`.
+ *  4. UNSAFE_INLINE_PRINT_HANDLER — inline `onclick="window.print()"` inside a strict
+ *     `default-src 'none'` template lacking `script-src 'unsafe-inline'`.
+ *  5. MISSING_NOOPENER_BLANK_LINK — `<a ... target="_blank">` or React `target: '_blank'`
+ *     external links lacking `noopener` in `rel` (tabnabbing / opener-leakage defense).
+ *  6. CSP_MISSING_OBJECT_NONE — non-Packets standalone print/export HTML `Content-Security-Policy`
+ *     meta tags using `default-src 'none'` without explicit `object-src 'none'` defense-in-depth.
+ *     (Hash-locked `packets*.html` files are still reported under `--strict` as advisories.)
  *
  * Usage:
  *   node dev-tools/check_export_hygiene.cjs
@@ -120,8 +125,9 @@ function scanFile(absPath) {
   const hasCandidate = src.includes('noopener')
     || src.includes('revokeObjectURL')
     || src.includes('onclick="window.print()"')
+    || src.includes('_blank')
     || (src.includes('/^') && src.includes('@'))
-    || (STRICT_MODE && src.includes('Content-Security-Policy'));
+    || src.includes('Content-Security-Policy');
   if (!hasCandidate) return { issues, advisories };
   const lines = src.split(/\r?\n/);
 
@@ -198,21 +204,47 @@ function scanFile(absPath) {
       }
     }
 
-    // Advisory (--strict): explicit object-src 'none' defense-in-depth alongside default-src 'none'
+    // Rule 5 (HARD CI GATE): <a ... target="_blank"> or React target: '_blank' external links missing `noopener`
+    if (line.includes('_blank') && !/window\.open\s*\(/.test(line)) {
+      const hasHtmlBlankAnchor = /<a\b[^>]*\btarget\s*=\s*(?:\\?["'])_blank(?:\\?["'])/i.test(line);
+      const hasJsBlankTarget = /\btarget\s*:\s*['"]_blank['"]/.test(line);
+      if (hasHtmlBlankAnchor || hasJsBlankTarget) {
+        const ctxWindow = lines.slice(Math.max(0, i - 2), Math.min(lines.length, i + 4)).join(' ');
+        if (!/\bnoopener\b/i.test(ctxWindow)) {
+          issues.push({
+            rule: 'MISSING_NOOPENER_BLANK_LINK',
+            file: rel,
+            line: lineNo,
+            snippet: trimmed.slice(0, 140),
+          });
+        }
+      }
+    }
+
+    // Rule 7 (HARD CI GATE for non-Packets; --strict advisory for hash-locked packets*.html):
+    // explicit object-src 'none' defense-in-depth alongside default-src 'none'
     if (
-      STRICT_MODE
-      && line.includes('Content-Security-Policy')
+      line.includes('Content-Security-Policy')
       && line.includes('default-src')
       && /http-equiv\s*=\s*(?:\\?["'])Content-Security-Policy(?:\\?["'])/i.test(line)
       && /default-src\s+\\?'none\\?'/i.test(line)
       && !/object-src\s+\\?'none\\?'/i.test(line)
     ) {
-      advisories.push({
-        rule: 'STRICT_CSP_EXPLICIT_OBJECT_NONE',
-        file: rel,
-        line: lineNo,
-        snippet: trimmed.slice(0, 140),
-      });
+      if (!/^packets(?:-[^/]+)?\.(?:html|js)$/i.test(rel)) {
+        issues.push({
+          rule: 'CSP_MISSING_OBJECT_NONE',
+          file: rel,
+          line: lineNo,
+          snippet: trimmed.slice(0, 140),
+        });
+      } else if (STRICT_MODE) {
+        advisories.push({
+          rule: 'STRICT_CSP_EXPLICIT_OBJECT_NONE',
+          file: rel,
+          line: lineNo,
+          snippet: trimmed.slice(0, 140),
+        });
+      }
     }
   }
 

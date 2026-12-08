@@ -4443,8 +4443,9 @@ var GEOGRAPHY_PROFILES = {
       var link = document.createElement('a');
       link.href = url;
       link.download = filename;
-      link.click();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
       return true;
     } catch (error) { return false; }
   }
@@ -6931,7 +6932,7 @@ var GEOGRAPHY_PROFILES = {
           d.terrainEvidenceInvalidatedMessage && h('p', { className: 'mt-2 text-xs ' + copyClass, role: 'status', 'aria-live': 'polite', 'data-weather-terrain-evidence-invalidated': true }, d.terrainEvidenceInvalidatedMessage),
           d.liveWeather && h('p', { className: 'mt-3 break-words text-xs ' + copyClass }, 'Loaded location: ' + (d.liveWeather.label || 'Selected location') + '. Retrieved: ' + (d.liveWeather.retrievedAt || 'time not recorded') + '.'),
           connectionFreshness && h('p', { className: 'mt-1 text-xs ' + copyClass, 'data-weather-connection-freshness': connectionFreshness.code }, connectionFreshness.label + '. ' + connectionFreshness.detail),
-          h('p', { className: 'mt-2 text-[0.6875rem] leading-relaxed ' + copyClass }, 'Source: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noreferrer', className: 'font-bold underline ' + labelClass }, 'Open-Meteo'), ' weather model data. Coordinates are rounded and stored only with this local lab state.'),
+          h('p', { className: 'mt-2 text-[0.6875rem] leading-relaxed ' + copyClass }, 'Source: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer', className: 'font-bold underline ' + labelClass }, 'Open-Meteo'), ' weather model data. Coordinates are rounded and stored only with this local lab state.'),
           h('p', { className: 'mt-2 text-[0.6875rem] ' + copyClass }, 'Educational visualization only; not a safety or operational forecast.')
         );
       }
@@ -16509,7 +16510,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                     h('p', { className: 'mt-1 text-[0.6875rem] leading-relaxed text-slate-300' }, 'Continue with published map labels, the true-scale study area, and the observed wind vector. Terrain sampling and terrain forecast evidence require a successful terrain-tile load.')
                   ),
                   h('p', { className: 'mt-2 text-[0.6875rem] text-slate-300', role: 'status', 'aria-live': 'polite', 'data-weather-geographic-status': true }, d.geographicMapStatus || 'Geographic layers are preparing.'),
-                  h('p', { className: 'mt-3 text-[0.6875rem] leading-relaxed text-slate-300', 'data-weather-map-attribution': true }, 'Map: ', h('a', { href: 'https://openfreemap.org/', target: '_blank', rel: 'noreferrer', className: 'font-bold text-emerald-300 underline' }, 'OpenFreeMap'), ' with ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noreferrer', className: 'font-bold text-emerald-300 underline' }, 'OpenStreetMap data'), '. 3D terrain: ', h('a', { href: 'https://tiles.mapterhorn.com/', target: '_blank', rel: 'noreferrer', className: 'font-bold text-emerald-300 underline' }, 'Mapterhorn'), '. Renderer: ', h('a', { href: 'https://maplibre.org/', target: '_blank', rel: 'noreferrer', className: 'font-bold text-emerald-300 underline' }, 'MapLibre'), '.', d.geographicWeatherField && h('span', null, ' Weather field: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noreferrer', className: 'font-bold text-sky-300 underline' }, 'Open-Meteo'), ' multi-location model values.'))
+                  h('p', { className: 'mt-3 text-[0.6875rem] leading-relaxed text-slate-300', 'data-weather-map-attribution': true }, 'Map: ', h('a', { href: 'https://openfreemap.org/', target: '_blank', rel: 'noopener noreferrer', className: 'font-bold text-emerald-300 underline' }, 'OpenFreeMap'), ' with ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener noreferrer', className: 'font-bold text-emerald-300 underline' }, 'OpenStreetMap data'), '. 3D terrain: ', h('a', { href: 'https://tiles.mapterhorn.com/', target: '_blank', rel: 'noopener noreferrer', className: 'font-bold text-emerald-300 underline' }, 'Mapterhorn'), '. Renderer: ', h('a', { href: 'https://maplibre.org/', target: '_blank', rel: 'noopener noreferrer', className: 'font-bold text-emerald-300 underline' }, 'MapLibre'), '.', d.geographicWeatherField && h('span', null, ' Weather field: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer', className: 'font-bold text-sky-300 underline' }, 'Open-Meteo'), ' multi-location model values.'))
                 ),
 
                 liveWeatherConnectionPanel('immersive'),

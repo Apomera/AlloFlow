@@ -1123,7 +1123,8 @@
       form: form,
       formBadge: wsFormBadgeLabel(form),
       formSeed: formSeed,
-      easier: easier,
+      isCheck: isCheckMode,
+      easier: isCheckMode ? false : easier,
       fontId: fontId,
       font: wsFontEntry(fontId),
       pageSize: pageSize,
@@ -1273,8 +1274,8 @@
       });
 
       sheet.appendChild(el('div', 'paper-stem-spec',
-        'Circuit Setup: ' + topo + ' circuit | Battery: ' + volts + ' V | Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms. '
-        + 'Reference: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.'));
+        'Circuit Setup: ' + topo + ' circuit | Battery: ' + volts + ' V | Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms.'
+        + (stemIsCheck ? '' : ' Reference: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.')));
 
       sheet.appendChild(el('p', 'paper-stem-sub', 'Circuit Trial Observation Log'));
       var cTbl = el('table', 'paper-stem-table');
@@ -1354,8 +1355,10 @@
       });
       sheet.appendChild(dqList);
     } else if (prep.activity === 'stem_forces_lever') {
-      sheet.appendChild(el('div', 'paper-stem-spec',
-        'Simple Machines Reference: Lever Balance => Left Force x Left Distance = Right Force x Right Distance | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.'));
+      if (!stemIsCheck) {
+        sheet.appendChild(el('div', 'paper-stem-spec',
+          'Simple Machines Reference: Lever Balance => Left Force x Left Distance = Right Force x Right Distance | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.'));
+      }
       sheet.appendChild(el('p', 'paper-stem-sub', 'Forces & Simple Machines Trial Log'));
       var fTbl = el('table', 'paper-stem-table');
       var fHead = el('thead');
@@ -1397,7 +1400,7 @@
       var hasTiles = items.some(function (it) { return it.geoMode === 'tiles'; });
       var hasAngle = items.some(function (it) { return it.geoMode === 'angle'; });
 
-      if (hasAngle) {
+      if (hasAngle && !stemIsCheck) {
         sheet.appendChild(el('div', 'paper-stem-spec',
           'Angle Reference: Acute (< 90 deg) | Right (= 90 deg) | Obtuse (91 to 179 deg) | Straight (= 180 deg).'));
       }
@@ -1601,7 +1604,7 @@
         switches: [],
         bulbs: [{ id: 'b1', resistance: r1, branch: 0 }, { id: 'b2', resistance: r2, branch: topo === 'Parallel' ? 1 : 0 }],
       });
-      body.push('<div class="ws-spec">' + wsEsc('Circuit Setup: ' + topo + ' circuit | Battery: ' + volts + ' V | Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms. Reference: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.') + '</div>');
+      body.push('<div class="ws-spec">' + wsEsc('Circuit Setup: ' + topo + ' circuit | Battery: ' + volts + ' V | Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms.' + (opts.isCheck ? '' : ' Reference: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.')) + '</div>');
       body.push('<p class="ws-sub">Circuit Trial Observation Log</p>');
       body.push('<table class="ws-table"><thead><tr><th>Trial</th><th>Switches Closed</th><th>Bulbs Lit</th><th>Total R (ohms)</th><th>Current I (A)</th></tr></thead><tbody>');
       ['1. All open', '2. One closed', '3. All closed'].forEach(function (lbl) {
@@ -1652,7 +1655,9 @@
       });
       body.push('</ol>');
     } else if (prep.activity === 'stem_forces_lever') {
-      body.push('<div class="ws-spec">Simple Machines Reference: Lever Balance =&gt; Left Force x Left Distance = Right Force x Right Distance | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.</div>');
+      if (!opts.isCheck) {
+        body.push('<div class="ws-spec">Simple Machines Reference: Lever Balance =&gt; Left Force x Left Distance = Right Force x Right Distance | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.</div>');
+      }
       body.push('<p class="ws-sub">Forces &amp; Simple Machines Trial Log</p>');
       body.push('<table class="ws-table"><thead><tr><th>Task</th><th>Setup</th><th>Torque or IMA</th><th>Balanced / Effort</th></tr></thead><tbody>');
       items.forEach(function (it, idx) {
@@ -1682,7 +1687,7 @@
     } else {
       var hasTiles = items.some(function (it) { return it.geoMode === 'tiles'; });
       var hasAngle = items.some(function (it) { return it.geoMode === 'angle'; });
-      if (hasAngle) {
+      if (hasAngle && !opts.isCheck) {
         body.push('<div class="ws-spec">Angle Reference: Acute (&lt; 90 deg) | Right (= 90 deg) | Obtuse (91 to 179 deg) | Straight (= 180 deg).</div>');
       }
       if (hasTiles) {
@@ -1882,12 +1887,12 @@
       });
 
       sections.push({
-        heading: 'Circuit Setup & Formulas',
+        heading: stemIsCheckDocx ? 'Circuit Setup' : 'Circuit Setup & Formulas',
         type: 'boxes',
         columns: 1,
         items: [{
           title: topo + ' Circuit (' + volts + ' V Battery)',
-          detail: 'Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms | Formulas: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.',
+          detail: 'Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms' + (stemIsCheckDocx ? '.' : ' | Formulas: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.'),
         }],
       });
       sections.push({
@@ -1956,15 +1961,17 @@
         });
       }
     } else if (prep.activity === 'stem_forces_lever') {
-      sections.push({
-        heading: 'Simple Machines Formulas',
-        type: 'boxes',
-        columns: 1,
-        items: [{
-          title: 'Balanced Forces & Mechanical Advantage',
-          detail: 'Lever Torque = Force x Distance (Balanced when Left Torque = Right Torque) | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.',
-        }],
-      });
+      if (!stemIsCheckDocx) {
+        sections.push({
+          heading: 'Simple Machines Formulas',
+          type: 'boxes',
+          columns: 1,
+          items: [{
+            title: 'Balanced Forces & Mechanical Advantage',
+            detail: 'Lever Torque = Force x Distance (Balanced when Left Torque = Right Torque) | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.',
+          }],
+        });
+      }
       sections.push({
         heading: 'Forces & Machines Trial Log',
         type: 'table',
@@ -2001,7 +2008,7 @@
       var hasTiles = items.some(function (it) { return it.geoMode === 'tiles'; });
       var hasAngle = items.some(function (it) { return it.geoMode === 'angle'; });
 
-      if (hasAngle) {
+      if (hasAngle && !stemIsCheckDocx) {
         sections.push({
           heading: 'Angle Reference',
           type: 'boxes',
@@ -2514,7 +2521,7 @@
     body.push('<section class="cer-section" data-cer-part="question">'
       + '<h2 class="cer-section-title">1. Investigation Question &amp; Prediction</h2>'
       + '<p class="cer-question">' + wsEsc(p.investigationQuestion) + '</p>'
-      + '<p class="cer-starter">Prediction starter: "I predict that __________________ will happen because __________________."</p>'
+      + (!p.isCheck ? '<p class="cer-starter">Prediction starter: "I predict that __________________ will happen because __________________."</p>' : '')
       + '<div class="cer-line"></div><div class="cer-line"></div>'
       + '</section>');
 
@@ -2531,21 +2538,21 @@
     body.push('<section class="cer-section" data-cer-part="claim">'
       + '<h2 class="cer-section-title">3. Claim</h2>'
       + '<p class="cer-hint">Write one clear sentence answering the investigation question.</p>'
-      + '<p class="cer-starter">Sentence starter: "Based on our investigation, I claim that..."</p>'
+      + (!p.isCheck ? '<p class="cer-starter">Sentence starter: "Based on our investigation, I claim that..."</p>' : '')
       + '<div class="cer-line"></div><div class="cer-line"></div>'
       + '</section>');
 
     body.push('<section class="cer-section" data-cer-part="evidence">'
       + '<h2 class="cer-section-title">4. Evidence</h2>'
       + '<p class="cer-hint">Cite specific numbers, measurements, units, or observations from your data table.</p>'
-      + '<p class="cer-starter">Sentence starter: "My data shows that..."</p>'
+      + (!p.isCheck ? '<p class="cer-starter">Sentence starter: "My data shows that..."</p>' : '')
       + '<div class="cer-line"></div><div class="cer-line"></div><div class="cer-line"></div>'
       + '</section>');
 
     body.push('<section class="cer-section" data-cer-part="reasoning">'
       + '<h2 class="cer-section-title">5. Reasoning</h2>'
       + '<p class="cer-hint">Explain the science or math rule that connects your evidence to your claim.</p>'
-      + '<p class="cer-starter">Sentence starter: "This evidence supports my claim because..."</p>'
+      + (!p.isCheck ? '<p class="cer-starter">Sentence starter: "This evidence supports my claim because..."</p>' : '')
       + '<div class="cer-line"></div><div class="cer-line"></div><div class="cer-line"></div>'
       + '</section>');
 
@@ -3001,16 +3008,18 @@
     state.timeMin = res.timeLimitS ? Math.round(res.timeLimitS / 60) : '';
     state.adaptiveScaffold = !!res.adaptiveScaffold;
     // The file wins over the default: a check that was made with Read aloud off opens with it off.
-    if (res.allowReadAloudInCheck !== undefined) {
-      state.allowReadAloudInCheck = res.allowReadAloudInCheck !== false;
-    } else if (verifyCore && typeof verifyCore.readParts === 'function') {
-      try {
-        var rParts = verifyCore.readParts(u8);
-        var rLesson = rParts && rParts.lesson;
-        state.allowReadAloudInCheck = !(rLesson && rLesson.mode === 'probe' && rLesson.readAloud === false);
-      } catch (_) { state.allowReadAloudInCheck = true; }
-    } else {
-      state.allowReadAloudInCheck = true;
+    if (res.mode === 'probe') {
+      if (res.allowReadAloudInCheck !== undefined) {
+        state.allowReadAloudInCheck = res.allowReadAloudInCheck !== false;
+      } else if (verifyCore && typeof verifyCore.readParts === 'function') {
+        try {
+          var rParts = verifyCore.readParts(u8);
+          var rLesson = rParts && rParts.lesson;
+          state.allowReadAloudInCheck = !(rLesson && rLesson.mode === 'probe' && rLesson.readAloud === false);
+        } catch (_) { state.allowReadAloudInCheck = true; }
+      } else {
+        state.allowReadAloudInCheck = true;
+      }
     }
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});

@@ -216,6 +216,7 @@ describe('Wave 15B: Upgraded view_pdf_validator_module.js & in-place PDF/UA-2 Ma
       FT: PDFName.of('Tx'),
       T: PDFString.of('answer'),
       TU: PDFString.of('Equation solution'),
+      Contents: PDFString.of('Equation solution'),
       Rect: [72, 620, 220, 640],
       StructParent: PDFNumber.of(1),
     }));
@@ -314,7 +315,7 @@ describe('Wave 15B: Upgraded view_pdf_validator_module.js & in-place PDF/UA-2 Ma
     expect(report.uaClaim.xmpUnreadable).toBe(false);
     expect(report.cellChecks.formulasWithMathMlAf).toBe(1);
     expect(report.structureTally.byRole.H1).toBe(1); // CustomTitle mapped via /RoleMap -> H1
-    expect(report.widgetAnnots).toEqual({ total: 1, withTu: 1, withStructParent: 1 });
+    expect(report.widgetAnnots).toEqual({ total: 1, withTu: 1, withContents: 1, withStructParent: 1 });
     expect(report.readingNotes.some((n) => n.id === 'heading-skip')).toBe(true);
 
     // Now break /Version, /Suspects, and widget /TU -> all three checks must FAIL.

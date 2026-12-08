@@ -220,7 +220,7 @@ describe('Wave 111 Task 3: RTL Arabic Parity Upgrade on 4 Earlier Spanish-Only B
     ]);
     const SP = ctx.AlloPacketStarterPacks;
     const VERIFY = ctx.AlloPacketVerify;
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
     expect(SP.filterPacks({ features: ['Bilingual Family Kit'] }).length).toBeGreaterThanOrEqual(50);
 
     const upgradedIds = [

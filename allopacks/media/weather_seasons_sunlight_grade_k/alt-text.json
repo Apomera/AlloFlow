@@ -1,0 +1,74 @@
+{
+  "wss-term-sunny": {
+    "file": "wss-term-sunny.webp",
+    "alt": "A radiant golden star disk surrounded by alternating long and short rays inside a soft pale-blue sky ring.",
+    "altSource": "vision",
+    "altHash": "img-h2f-0fe287eb"
+  },
+  "wss-term-rainy": {
+    "file": "wss-term-rainy.webp",
+    "alt": "A plump slate-blue cloud dropping neat sparkling turquoise water droplets over an open bright red umbrella and small green-grass puddles.",
+    "altSource": "vision",
+    "altHash": "img-cqr-6984e612"
+  },
+  "wss-term-windy": {
+    "file": "wss-term-windy.webp",
+    "alt": "Swirling translucent cyan air ribbons curving left to right, bending a green leafy tree while two golden leaves flutter through the breeze.",
+    "altSource": "vision",
+    "altHash": "img-cwj-b987209d"
+  },
+  "wss-term-snowy": {
+    "file": "wss-term-snowy.webp",
+    "alt": "A soft cool-gray winter cloud drifting crisp geometric white and ice-blue six-pointed crystals onto a rounded white hill with a small pine tree.",
+    "altSource": "vision",
+    "altHash": "img-8pb-2d2df839"
+  },
+  "wss-term-sunlight-warmth": {
+    "file": "wss-term-sunlight-warmth.webp",
+    "alt": "Bright golden beams streaming diagonally down from an overhead sun onto a warm terracotta stone radiating soft orange heat waves upward.",
+    "altSource": "vision",
+    "altHash": "img-6tv-c5be506a"
+  },
+  "wss-term-shade": {
+    "file": "wss-term-shade.webp",
+    "alt": "A wide leafy emerald oak canopy blocking golden overhead beams and casting a cool soft blue-violet dark patch over green grass underneath.",
+    "altSource": "vision",
+    "altHash": "img-9gn-a33b489c"
+  },
+  "wss-term-seasons": {
+    "file": "wss-term-seasons.webp",
+    "alt": "A four-slice circular wheel emblem showing a pink spring cherry blossom, golden summer sun, orange-red autumn maple leaf, and ice-blue winter snowflake.",
+    "altSource": "vision",
+    "altHash": "img-b7v-264bfc03"
+  },
+  "wss-term-forecast": {
+    "file": "wss-term-forecast.webp",
+    "alt": "A sky-blue clipboard displaying four icon tiles of a sun, cloud, sun behind cloud, and cloud with droplets beside an unmarked red-bulb thermometer.",
+    "altSource": "vision",
+    "altHash": "img-dlr-aa894cb2"
+  },
+  "wss-panel-four-weathers": {
+    "file": "wss-panel-four-weathers.webp",
+    "alt": "Four circular medallions left to right showing sunny green hills, a rain cloud over a red umbrella and puddle, swirling wind with a bending tree and kite, and falling snow over evergreen hills.",
+    "altSource": "vision",
+    "altHash": "img-fhj-7d387703"
+  },
+  "wss-panel-four-seasons": {
+    "file": "wss-panel-four-seasons.webp",
+    "alt": "Four circular vignettes of one oak tree across the yearly cycle: pink blossoms with raindrops, lush green leaves with bright sun, orange-red falling leaves, and bare snowy branches with snowflakes.",
+    "altSource": "vision",
+    "altHash": "img-n9z-aa7c6529"
+  },
+  "wss-panel-sun-vs-shade": {
+    "file": "wss-panel-sun-vs-shade.webp",
+    "alt": "Split comparison: left shows a playground slide and sandbox glowing with orange heat waves under direct sunbeams; right shows an identical slide and sandbox resting in cool blue shadow under a leafy tree.",
+    "altSource": "vision",
+    "altHash": "img-rt7-5dad4048"
+  },
+  "wss-panel-weather-prep": {
+    "file": "wss-panel-weather-prep.webp",
+    "alt": "Three gear sets arranged left to right: straw hat, sunglasses, and water bottle under a sun; raincoat, boots, and umbrella under rain; knit hat, mittens, jacket, and warm-lit window under a storm cloud.",
+    "altSource": "vision",
+    "altHash": "img-jwn-0962a951"
+  }
+}

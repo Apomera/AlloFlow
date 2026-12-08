@@ -432,7 +432,8 @@
     { key: 'license_agreed', label: 'I agree to release it under the selected license.' },
     { key: 'age_eligible', label: 'I am 18+ or submitting on behalf of an institution.' }
   ];
-  var LICENSES = ['CC-BY-SA-4.0', 'CC-BY-4.0', 'CC0', 'MIT', 'Apache-2.0'];
+  // Executable .js plugins use AGPLv3-compatible OSI software licenses (not CC content licenses).
+  var LICENSES = ['AGPL-3.0-or-later', 'GPL-3.0-or-later', 'MIT', 'Apache-2.0', 'BSD-3-Clause'];
 
   // ── the contract, as a compact prompt block for the generator ──
   function contractPrompt() {
@@ -1761,7 +1762,7 @@
     var s_acornErr = useState(''); var acornError = s_acornErr[0], setAcornError = s_acornErr[1];
     var s_aff = useState({}); var affirm = s_aff[0], setAffirm = s_aff[1];
     var s_author = useState(ctx.studentNickname || ''); var author = s_author[0], setAuthor = s_author[1];
-    var s_license = useState('CC-BY-SA-4.0'); var license = s_license[0], setLicense = s_license[1];
+    var s_license = useState('AGPL-3.0-or-later'); var license = s_license[0], setLicense = s_license[1];
     var s_submitting = useState(false); var submitting = s_submitting[0], setSubmitting = s_submitting[1];
     var s_crisis = useState({}); var crisisFieldMap = s_crisis[0], setCrisisFieldMap = s_crisis[1];
     var s_dismiss = useState(''); var dismissedSig = s_dismiss[0], setDismissedSig = s_dismiss[1];
@@ -1911,9 +1912,7 @@
         var fr = iframeRef.current;
         if (!smokeSrcRef.current) return;
         if (typeof e.origin === 'string' && e.origin !== '' && e.origin !== 'null') return;
-        if ((fr && fr.contentWindow) || e.source !== null) {
-          if (!fr || !fr.contentWindow || e.source !== fr.contentWindow) return;
-        }
+        if (!fr || !fr.contentWindow || e.source !== fr.contentWindow) return;
         // cap the error string so a hostile candidate cannot DoS the parent UI with a huge payload
         var err = (d.error == null) ? null : String(d.error).slice(0, 10000);
         setSmoke({ ok: !!d.ok, error: err, ids: Array.isArray(d.ids) ? d.ids.slice(0, 50) : [] });

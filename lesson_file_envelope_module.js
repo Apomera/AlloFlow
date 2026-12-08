@@ -310,7 +310,7 @@
     '      var base = (meta && meta.title ? String(meta.title) : "alloflow-project")',
     '        .replace(/[^a-zA-Z0-9 _-]+/g, "").trim().replace(/\\s+/g, "-") || "alloflow-project";',
     '      var isEncrypted = !!(meta && typeof meta.fileName === "string" && /\\.enc\\.(?:html|htm|json)$/i.test(meta.fileName));',
-    '      var blob = new Blob([lessonText], { type: "application/json" });',
+    '      var blob = new Blob([lessonText], { type: "application/json;charset=utf-8" });',
     '      var url = URL.createObjectURL(blob);',
     '      var a = document.createElement("a");',
     '      a.href = url;',

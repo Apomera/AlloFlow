@@ -217,18 +217,19 @@
   function _mfIsSharedStudentDevice() {
     try {
       if (typeof window === 'undefined') return false;
+      var qm = window.__alloQrStudentMode;
+      var qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
       return window.__alloStudentView === true
         || window.__alloLearnerRoleActive === true
-        || Boolean(window.__alloQrStudentMode)
+        || qrActive
         || window.__alloIndependentMode === true;
     } catch (_) { return false; }
   }
   function _mfStorage() {
-    try {
-      if (_mfIsSharedStudentDevice() && typeof sessionStorage !== 'undefined' && sessionStorage) return sessionStorage;
-      if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
-    } catch (_) {}
-    return null;
+    if (_mfIsSharedStudentDevice()) {
+      try { return (typeof sessionStorage !== 'undefined' && sessionStorage) ? sessionStorage : null; } catch (_) { return null; }
+    }
+    try { return (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null; } catch (_) { return null; }
   }
   function _mfStorageGet(key) {
     try { var st = _mfStorage(); return st ? st.getItem(key) : null; } catch (_) { return null; }
@@ -1528,7 +1529,7 @@
         if (typeof window !== 'undefined' && window.localStorage) {
           var raw = window.localStorage.getItem('alloflow_ai_config');
           if (raw) {
-            var parsed = JSON.parse(raw);
+            var parsed = JSON.parse(raw, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
             if (parsed && parsed.ttsProvider === 'off') return true;
           }
         }
@@ -4930,7 +4931,9 @@
 
       function matchSpokenSymbol(transcript, item) {
         if (!item || !transcript) return false;
-        var raw = String(transcript).toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+        var raw = String(transcript).toLowerCase();
+        try { raw = raw.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' '); } catch (_) { raw = raw.replace(/[^a-z0-9\s-]/g, ' '); }
+        raw = raw.replace(/\s+/g, ' ').trim();
         if (!raw) return false;
         var ans = String(item.answer).toLowerCase().trim();
         var variants = Object.prototype.hasOwnProperty.call(SPOKEN_MAP, ans) ? SPOKEN_MAP[ans].slice() : [ans];
@@ -5239,7 +5242,7 @@
             if (root && root.localStorage) {
               var raw = root.localStorage.getItem('alloflow_ai_config');
               if (raw) {
-                var parsed = JSON.parse(raw);
+                var parsed = JSON.parse(raw, function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
                 if (parsed && parsed.ttsProvider === 'off') return true;
               }
             }
@@ -6601,7 +6604,12 @@
       function readAloudSupported(modeId, items) {
         if (READ_ALOUD_MODES.indexOf(modeId) >= 0) return true;
         if (modeId !== 'custom' || !items || !items.length) return false;
-        return items.every(function (it) { return it && /^[a-z0-9]+$/i.test(String(it.answer)); });
+        return items.every(function (it) {
+          if (!it) return false;
+          var s = String(it.answer || '').trim();
+          if (!s) return false;
+          try { return /^[\p{L}\p{M}\p{N}]+$/u.test(s); } catch (_) { return /^[a-z0-9]+$/i.test(s); }
+        });
       }
       function readAloudVariants(answer) {
         var a = String(answer == null ? '' : answer).toLowerCase().trim();
@@ -6612,10 +6620,14 @@
       }
       function readAloudTokens(transcript, singleLetters) {
         var out = [];
-        String(transcript == null ? '' : transcript).replace(/['’]/g, '').replace(/[^A-Za-z0-9\s-]/g, ' ').split(/[\s-]+/).forEach(function (part) {
+        var cleanedTx = String(transcript == null ? '' : transcript).replace(/['’]/g, '');
+        try { cleanedTx = cleanedTx.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' '); } catch (_) { cleanedTx = cleanedTx.replace(/[^A-Za-z0-9\s-]/g, ' '); }
+        cleanedTx.split(/[\s-]+/).forEach(function (part) {
           if (!part) return;
           // "BDPQ" from a fast reader of single letters is four letters, not one word.
-          if (singleLetters && /^[A-Z]{2,}$/.test(part)) part.split('').forEach(function (ch) { out.push(ch.toLowerCase()); });
+          var isMultiUpper = false;
+          try { isMultiUpper = /^\p{Lu}{2,}$/u.test(part); } catch (_) { isMultiUpper = /^[A-Z]{2,}$/.test(part); }
+          if (singleLetters && isMultiUpper) Array.from(part).forEach(function (ch) { out.push(ch.toLowerCase()); });
           else out.push(part.toLowerCase());
         });
         return out;

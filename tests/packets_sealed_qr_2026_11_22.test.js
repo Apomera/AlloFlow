@@ -503,8 +503,10 @@ describe('Offline Sealed QR — teacher collector page (packets-qr.html) static 
     expect(doc.querySelectorAll('[style]')).toHaveLength(0);
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);
     expect(js).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b/);
-    // 2026-11-30 / 2026-12-01: packets-qr.js keeps zero localStorage; tab-scoped sessionStorage is used only to resume scanned results on reload (packets_qr_scan_more_resume_2026_11_30.test.js).
-    expect(js).not.toMatch(/\blocalStorage\b/);
+    // 2026-11-30 / 2026-12-07 (Wave 164): packets-qr.js never writes to localStorage (only reads shared UDL font/page defaults read-only); tab-scoped sessionStorage resumes scanned results on reload.
+    expect(js).not.toMatch(/\blocalStorage\s*\.\s*(?:setItem|removeItem|clear)\b/);
+    expect(js).not.toMatch(/\blocalStorage\s*\[/);
+    expect(js).toContain("var QR_SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1'");
 
     // Proof bar names every loaded file accurately
     const proofText = doc.querySelector('details.proof').textContent;

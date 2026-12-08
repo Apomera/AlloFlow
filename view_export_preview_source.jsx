@@ -85,21 +85,33 @@ function _scrubBuilderInlineStyle(cssText) {
 // host iframe does not expose the browser's native spelling menu. The pinned
 // ESM + WASM runtime is served as versioned static assets from AlloFlow's Pages
 // CDN; the function-wrapped import keeps esbuild from resolving it at build.
+function _epExternalNetworkBlocked() {
+  try {
+    if (typeof window === 'undefined') return false;
+    if (window._isDesktopBundledApp === true || window.__alloOfflineOnly === true || window.__ALLOFLOW_DESKTOP_OFFLINE__ === true || window._alloQrBlocked === true) return true;
+    const qr = window.__alloQrStudentMode;
+    if (qr === true || (qr && typeof qr === 'object' && (qr.active === true || qr.allowExternalSearch === false || qr.aiEnabled === false || qr.aiPolicy === 'off'))) return true;
+    const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp && typeof mp === 'object' && (mp.enabled === false || mp.allowExternalSearch === false || (mp.version === 1 && mp.allowExternalSearch !== true))) return true;
+    return false;
+  } catch (_) { return true; }
+}
 let _harperPromise = null;
 function _ensureHarper() {
   if (_harperPromise) return _harperPromise;
   _harperPromise = (async () => {
     const _imp = new Function('u', 'return import(u)');
-    const isDesktop = typeof window !== 'undefined' && window._isDesktopBundledApp === true;
+    const isDesktop = typeof window !== 'undefined' && (window._isDesktopBundledApp === true || window.__alloOfflineOnly === true);
     const localBase = (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol))
       ? new URL('vendor/harper/2.4.0', window.location.href).href.replace(/\/$/, '')
       : '';
+    const allowCdn = !_epExternalNetworkBlocked();
     const roots = isDesktop
       ? (localBase ? [localBase] : [])
       : (localBase && !localBase.startsWith('https://alloflow-cdn.pages.dev/')
-          ? [localBase, 'https://alloflow-cdn.pages.dev/vendor/harper/2.4.0']
-          : ['https://alloflow-cdn.pages.dev/vendor/harper/2.4.0']);
-    if (!roots.length) throw new Error('Harper offline bundle unavailable in desktop mode.');
+          ? (allowCdn ? [localBase, 'https://alloflow-cdn.pages.dev/vendor/harper/2.4.0'] : [localBase])
+          : (allowCdn ? ['https://alloflow-cdn.pages.dev/vendor/harper/2.4.0'] : []));
+    if (!roots.length) throw new Error('Harper offline bundle unavailable under current offline or managed policy.');
     let mod = null;
     let activeRoot = '';
     let lastErr = null;
@@ -252,8 +264,10 @@ function _builderFindUniqueSuggestionTarget(doc, original) {
 function _builderReplaceSuggestionHtml(doc, original, replacementHtml) {
   const located = _builderFindUniqueSuggestionTarget(doc, original);
   if (!located.ok) return located;
+  const sanitized = _builderSanitizeTemplateHtml(doc, String(replacementHtml || '').trim());
+  if (!sanitized || !sanitized.trim()) return { ok: false, reason: 'invalid-replacement' };
   const template = doc.createElement('template');
-  template.innerHTML = String(replacementHtml || '').trim();
+  template.innerHTML = sanitized.trim();
   const nodes = Array.from(template.content.childNodes).filter((node) => node.nodeType !== 3 || String(node.textContent || '').trim());
   if (nodes.length !== 1 || nodes[0].nodeType !== 1) return { ok: false, reason: 'invalid-replacement' };
   const beforeHtml = located.element.outerHTML;
@@ -2654,7 +2668,22 @@ function _builderTrackCitationStoreMutation(doc, store, beforeSnapshot, label, s
 }
 function _builderCitationSourceFingerprint(value) {
   const source = _builderNormalizeCitationSource(value);
-  const compact = (text) => String(text || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const fnv1a = (s) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  };
+  const compact = (text) => {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    let out = '';
+    try {
+      out = raw.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    } catch (_) {
+      out = raw.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    }
+    return out || ('h' + fnv1a(raw.normalize('NFKC').toLowerCase()));
+  };
   if (source.doi) return 'doi:' + source.doi.toLowerCase();
   if (source.url) return 'url:' + source.url.toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
   return 'meta:' + compact(_builderCitationAuthorKey(source, 'mla')) + '|' + compact(source.year) + '|' + compact(source.title);
@@ -4966,7 +4995,7 @@ function _builderMarkdownFromRoot(root, options = {}) {
     const tag = node.tagName.toLowerCase();
     if (['script', 'style', 'head', 'template'].includes(tag)) return '';
     if (tag === 'math') {
-      const spoken = options.spokenByBlock?.[mathBlocks.indexOf(node)];
+      const spoken = options.spokenByBlock?.[mathBlocks.indexOf(node)] || String(node.getAttribute('aria-label') || node.getAttribute('alttext') || '').trim();
       const latexAttr = String(node.getAttribute('data-allo-latex') || '').trim();
       if (latexAttr) {
         const isBlockMath = node.getAttribute('display') === 'block' || (typeof node.closest === 'function' && !!node.closest('.math-block,.alloflow-math-display'));
@@ -4997,7 +5026,14 @@ function _builderMarkdownFromRoot(root, options = {}) {
       const desc = parts.join(' \u2014 ').trim();
       return desc ? '[Diagram: ' + escaped(desc) + ']' : '';
     }
-    if (tag === 'pre') { const value = node.textContent || '', mark = fence(value); return '\n\n' + mark + '\n' + value + '\n' + mark + '\n\n'; }
+    if (tag === 'pre') {
+      const value = node.textContent || '', mark = fence(value);
+      const codeEl = node.querySelector && node.querySelector('code');
+      const cls = String((codeEl && codeEl.getAttribute && codeEl.getAttribute('class')) || (node.getAttribute && node.getAttribute('class')) || '');
+      const langMatch = cls.match(/\b(?:language|lang)-([a-z0-9_+#.-]{1,24})\b/i);
+      const fenceLang = langMatch ? langMatch[1].toLowerCase() : '';
+      return '\n\n' + mark + fenceLang + '\n' + value + '\n' + mark + '\n\n';
+    }
     if (tag === 'code') {
       const value = node.textContent || '';
       const maxRun = Math.max(0, ...((String(value).match(/`+/g) || []).map(run => run.length)));
@@ -5041,7 +5077,7 @@ function _builderMarkdownFromRoot(root, options = {}) {
       if (!rows.length) return '';
       const width = Math.max(...rows.map(row => row.length));
       const line = row => '| ' + Array.from({ length: width }, (_, index) => row[index] || '').join(' | ') + ' |';
-      const caption = node.caption ? escaped(node.caption.textContent) + '\n\n' : '';
+      const caption = node.caption ? escaped(String(node.caption.textContent || '').trim()) + '\n\n' : '';
       return '\n\n' + caption + line(rows[0]) + '\n' + line(Array(width).fill('---')) + '\n' + rows.slice(1).map(line).join('\n') + '\n\n';
     }
     if (tag === 'a') {
@@ -5076,7 +5112,7 @@ function _builderMarkdownFromRoot(root, options = {}) {
     if (tag === 'sub') { const t = inner.trim(); return !t ? '' : (/^-?[A-Za-z0-9]+$/.test(t) ? '_' + t : '_(' + t + ')'); }
     if (tag === 'br') return '\n';
     if (tag === 'hr') return '\n\n---\n\n';
-    if (tag === 'blockquote') return '\n\n' + inner.trim().replace(/^/gm, '> ') + '\n\n';
+    if (tag === 'blockquote') return '\n\n' + inner.trim().replace(/\n{3,}/g, '\n\n').replace(/^/gm, '> ') + '\n\n';
     if (['p', 'div', 'section', 'article', 'figure', 'figcaption', 'main'].includes(tag)) return '\n\n' + inner.trim().replace(/ +\u2014 +/g, ' \u2014 ') + '\n\n';
     return inner;
   };
@@ -5156,6 +5192,9 @@ const ALLO_DRIVE_DOCX_MIME = 'application/vnd.openxmlformats-officedocument.word
 
 function _alloReadMailboxConfig(storage) {
   try {
+    if (typeof window !== 'undefined' && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true || Boolean(window.__alloQrStudentMode) || window.__alloIndependentMode === true)) {
+      return null;
+    }
     const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
     if (!store) return null;
     const url = String(store.getItem(ALLO_DRIVE_MB_URL_KEY) || '').trim();
@@ -5181,6 +5220,8 @@ async function _alloMailboxDeliverCall(config, payload, fetchImpl) {
   if (!doFetch) throw new Error('This browser cannot reach the mailbox.');
   const res = await doFetch(config.url, {
     method: 'POST',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ ...payload, admin: config.admin }),
   });
@@ -5661,7 +5702,7 @@ function _builderPolishPlainTextClone(root, doc) {
     if (node.nodeType === 3) return String(node.nodeValue || '');
     if (node.nodeType !== 1) return '';
     const tag = String(node.tagName || '').toLowerCase();
-    if (tag === 'annotation' || tag === 'annotation-xml') return '';
+    if (tag === 'annotation' || tag === 'annotation-xml' || tag === 'mphantom') return '';
     if (tag === 'mfrac') {
       const parts = Array.from(node.children || []).map(mathToText);
       if (parts.length >= 2) return '(' + _cleanSp(parts[0]) + ')/(' + _cleanSp(parts[1]) + ')';
@@ -5703,6 +5744,59 @@ function _builderPolishPlainTextClone(root, doc) {
         return (base && idx) ? 'root(' + idx + ', ' + base + ')' : base;
       }
     }
+    if (tag === 'menclose') {
+      const inner = _cleanSp(Array.from(node.childNodes || []).map(mathToText).join(''));
+      if (!inner) return '';
+      const notation = String(node.getAttribute && node.getAttribute('notation') || '').toLowerCase();
+      return /\bradical\b/.test(notation) ? ('sqrt(' + inner + ')') : inner;
+    }
+    if (tag === 'mmultiscripts') {
+      const kids = Array.from(node.children || []);
+      const base = kids.length ? _cleanSp(mathToText(kids[0])) : '';
+      const preIdx = kids.findIndex((c, idx) => idx > 0 && String(c.tagName || '').toLowerCase() === 'mprescripts');
+      const postKids = preIdx >= 0 ? kids.slice(1, preIdx) : kids.slice(1);
+      const preKids = preIdx >= 0 ? kids.slice(preIdx + 1) : [];
+      const fmtPairs = (arr) => {
+        let s = '';
+        for (let i = 0; i < arr.length; i += 2) {
+          const sub = _cleanSp(mathToText(arr[i]));
+          const sup = arr[i + 1] ? _cleanSp(mathToText(arr[i + 1])) : '';
+          if (sub) s += '_' + _mathScript(sub);
+          if (sup) s += '^' + _mathScript(sup);
+        }
+        return s;
+      };
+      return fmtPairs(preKids) + base + fmtPairs(postKids);
+    }
+    if (tag === 'mfenced') {
+      const open = node.getAttribute && node.getAttribute('open') != null ? String(node.getAttribute('open')) : '(';
+      const close = node.getAttribute && node.getAttribute('close') != null ? String(node.getAttribute('close')) : ')';
+      const seps = node.getAttribute && node.getAttribute('separators') != null ? String(node.getAttribute('separators')).replace(/\s+/g, '') : ',';
+      const parts = Array.from(node.children || []).map((c) => _cleanSp(mathToText(c))).filter(Boolean);
+      let joined = '';
+      parts.forEach((p, idx) => {
+        if (idx > 0) joined += (seps ? (seps[Math.min(idx - 1, seps.length - 1)] + ' ') : ', ');
+        joined += p;
+      });
+      return open + joined + close;
+    }
+    if (tag === 'munder' || tag === 'mover' || tag === 'munderover') {
+      const parts = Array.from(node.children || []).map((c) => _cleanSp(mathToText(c)));
+      if (tag === 'munderover' && parts.length >= 3) {
+        return parts[0] + (parts[1] ? '_' + _mathScript(parts[1]) : '') + (parts[2] ? '^' + _mathScript(parts[2]) : '');
+      }
+      if (tag === 'munder' && parts.length >= 2) return parts[0] + (parts[1] ? '_' + _mathScript(parts[1]) : '');
+      if (tag === 'mover' && parts.length >= 2) return parts[0] + (parts[1] ? '^' + _mathScript(parts[1]) : '');
+    }
+    if (tag === 'mtable') {
+      const rows = Array.from(node.children || [])
+        .filter((c) => String(c.tagName || '').toLowerCase() === 'mtr' || String(c.tagName || '').toLowerCase() === 'mlabeledtr')
+        .map((tr) => Array.from(tr.children || [])
+          .filter((td) => String(td.tagName || '').toLowerCase() === 'mtd')
+          .map((td) => _cleanSp(mathToText(td))).join(', '))
+        .filter(Boolean);
+      return rows.length ? '[' + rows.join('; ') + ']' : '';
+    }
     return Array.from(node.childNodes || []).map(mathToText).join('');
   };
   Array.from(root.querySelectorAll('math')).forEach((mathEl) => {
@@ -5741,6 +5835,9 @@ function _builderPolishPlainTextClone(root, doc) {
     const alt = String(img.getAttribute('alt') || '').replace(/\s+/g, ' ').trim();
     if (alt && owner) img.replaceWith(owner.createTextNode(' [Image: ' + alt + '] '));
     else img.remove();
+  });
+  root.querySelectorAll('hr').forEach((hr) => {
+    if (owner) hr.replaceWith(owner.createTextNode('\n---\n'));
   });
   root.querySelectorAll('tr').forEach((tr) => {
     const cells = Array.from(tr.children || []).filter((c) => {
@@ -8640,8 +8737,8 @@ function ExportPreviewView(props) {
       setCitationImportFeedback({ tone: 'error', message: 'Enter a DOI before looking it up.' });
       return;
     }
-    if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) {
-      setCitationImportFeedback({ tone: 'error', message: 'DOI lookup is disabled in offline Desktop mode. You can still enter the source manually.' });
+    if (_epExternalNetworkBlocked()) {
+      setCitationImportFeedback({ tone: 'error', message: 'DOI lookup is disabled by your offline or school session policy. You can still enter the source manually.' });
       return;
     }
     if (typeof window.fetch !== 'function') {
@@ -9793,25 +9890,40 @@ function ExportPreviewView(props) {
     else addToast && addToast(builderText("export_preview.ui.the_builder_html_audit_is_not", "The Builder HTML audit is not available yet."), 'info');
   }, [addToast, exportPreviewRef]);
 
+  const getDraftStorage = React.useCallback(() => {
+    try {
+      const isSharedStudent = typeof window !== 'undefined' && (
+        window.__alloStudentView === true
+        || window.__alloLearnerRoleActive === true
+        || Boolean(window.__alloQrStudentMode)
+        || window.__alloIndependentMode === true
+      );
+      if (isSharedStudent) return (typeof window !== 'undefined' && window.sessionStorage) ? window.sessionStorage : null;
+      return typeof window !== 'undefined' ? window.localStorage : null;
+    } catch (_) { return null; }
+  }, []);
+
   const readLocalDraftStore = React.useCallback(() => {
     try {
-      if (!draftStorageKey) return null;
-      const rawDraft = window.localStorage.getItem(draftStorageKey);
+      const st = getDraftStorage();
+      if (!draftStorageKey || !st) return null;
+      const rawDraft = st.getItem(draftStorageKey);
       return _normalizeBuilderLocalDraft(rawDraft ? JSON.parse(rawDraft, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null, draftStorageKey);
     } catch (_) {
       return null;
     }
-  }, [draftStorageKey]);
+  }, [draftStorageKey, getDraftStorage]);
 
   const persistLocalDraft = React.useCallback((html, at = Date.now(), label = 'Auto-save') => {
-    if (!draftStorageKey || draftContextRef.current !== draftContext || typeof html !== 'string' || html.length < 100) return false;
+    const st = getDraftStorage();
+    if (!st || !draftStorageKey || draftContextRef.current !== draftContext || typeof html !== 'string' || html.length < 100) return false;
     try {
       const existing = readLocalDraftStore();
       const duplicate = existing?.snapshots?.some((snapshot) => snapshot.html === html);
       const snapshot = { id: `snapshot-${at}-${Math.random().toString(36).slice(2, 8)}`, sourceIdentity: draftStorageKey, at, label: String(label || 'Auto-save').slice(0, 80), html };
       const snapshots = (duplicate ? (existing?.snapshots || []) : [snapshot, ...(existing?.snapshots || [])]).slice(0, 10);
       const store = { version: 3, sourceIdentity: draftStorageKey, source: exportPreviewSource, title: draftDocumentTitle, html, at, snapshots };
-      window.localStorage.setItem(draftStorageKey, JSON.stringify(store));
+      st.setItem(draftStorageKey, JSON.stringify(store));
       setVersionHistory(store.snapshots);
       setDraftRecovery(null);
       setDraftCaptureAt(at);
@@ -9819,7 +9931,7 @@ function ExportPreviewView(props) {
     } catch (_) {
       return false;
     }
-  }, [readLocalDraftStore, draftStorageKey, draftDocumentTitle, draftContext, exportPreviewSource]);
+  }, [readLocalDraftStore, draftStorageKey, draftDocumentTitle, draftContext, exportPreviewSource, getDraftStorage]);
 
   const captureBuilderDraftDocument = React.useCallback((doc, label = 'Auto-save', context = draftContext, token = doc?.__alloBuilderCaptureToken) => {
     if (!mountedRef.current || !showExportPreview || draftContextRef.current !== context
@@ -13903,14 +14015,34 @@ const _downloadBRF = (brf) => {
                 </React.Fragment>}
 
                 {(() => {
-                  const _epPolicyBlocked = typeof window !== 'undefined' && (
-                    window.__alloStudentAiDisabled === true
-                    || window.__alloAiSecretsLocked === true
-                    || window._alloQrBlocked === true
-                    || window.hideStudentAiFeatures === true
-                    || (window.StudentPolicy && typeof window.StudentPolicy.isAiDisabled === 'function' && window.StudentPolicy.isAiDisabled())
-                    || (window.AlloModules && window.AlloModules.StudentPolicy && typeof window.AlloModules.StudentPolicy.isAiDisabled === 'function' && window.AlloModules.StudentPolicy.isAiDisabled())
-                  );
+                  const _epPolicyBlocked = (() => {
+                    try {
+                      if (typeof window === 'undefined') return true;
+                      if (
+                        window.__alloOfflineOnly === true
+                        || window.__alloStudentAiDisabled === true
+                        || window.__alloAiSecretsLocked === true
+                        || window._alloQrBlocked === true
+                        || window.hideStudentAiFeatures === true
+                      ) return true;
+                      const qr = window.__alloQrStudentMode;
+                      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return true;
+                      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+                      if (mp != null) {
+                        if (typeof mp !== 'object' || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off' || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return true;
+                      }
+                      const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+                      if (sp && typeof sp === 'object') {
+                        if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return true;
+                        if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return true;
+                        if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return true;
+                        if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('text') === false) return true;
+                      }
+                      return false;
+                    } catch (_) {
+                      return true;
+                    }
+                  })();
                   const epTextAiReady = typeof window !== 'undefined' && !_epPolicyBlocked && (
                     typeof window.__alloAiUsable === 'function'
                       ? !!window.__alloAiUsable('text', window.callGemini)

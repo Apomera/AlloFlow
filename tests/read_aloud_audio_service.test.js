@@ -917,8 +917,9 @@ describe('ReadAloudAudioService legacy compatibility bridge', () => {
 
 describe('ReadAloudAudioService legacy bridge identity safety', () => {
   it('allows human replacement only for explicit regenerate', async () => {
-    const harness = makeLegacyBridgeHarness();
-    const putSpy = vi.spyOn(harness.referenceStore, 'put');
+    const rawStore = KaraokeAudioStore.createStore();
+    const putSpy = vi.fn((...args) => rawStore.put(...args));
+    const harness = makeLegacyBridgeHarness({ referenceStore: { ...rawStore, put: putSpy } });
 
     await harness.bridge.regenerate('Explicit replacement.');
     expect(putSpy).toHaveBeenLastCalledWith(
@@ -1178,5 +1179,78 @@ describe('Save TTS bilingual per-entry profiles (2026-08-03)', () => {
     expect(byId.get('source/1/0').synthesisProfile).toMatchObject({ language: 'Spanish' });
     expect(byId.get('target/0/0').synthesisProfile).toMatchObject({ language: 'English' });
     expect(byId.get('target/1/0').synthesisProfile).toMatchObject({ language: 'English' });
+  });
+});
+
+describe('ReadAloudAudioService structured karaoke resource types (Category 1 promotion)', () => {
+  const STRUCTURED_TYPES = [
+    'anchor-chart',
+    'dbq',
+    'lesson-plan',
+    'note-taking',
+    'outline',
+    'timeline',
+    'quiz',
+    'brainstorm',
+    'sentence-frames',
+    'concept-sort',
+    'math',
+    'analysis',
+    'image',
+  ];
+
+  it.each(STRUCTURED_TYPES)('supports durable prepare, inspect, zero-duplicate resolve, and regenerate for %s', async (resourceType) => {
+    const sentence = `Read-aloud segment for ${resourceType}.`;
+    const harness = makeLegacyBridgeHarness({
+      resource: { id: `${resourceType}-1`, type: resourceType, data: {} },
+      enumerateResourceSegments: () => [{ text: sentence, segmentId: `${resourceType}/main/0`, scopeId: 'main' }],
+    });
+
+    const prep = await harness.bridge.prepare([sentence], vi.fn());
+    expect(prep).toMatchObject({ ok: true, generated: 1, total: 1, remaining: 0 });
+    expect(harness.synthesize).toHaveBeenCalledTimes(1);
+    expect(harness.persist).toHaveBeenCalled();
+
+    const inspected = harness.bridge.inspect(sentence);
+    expect(inspected).toMatchObject({ status: 'ready' });
+
+    const resolvedUrl = await harness.bridge.resolve(sentence, { reason: 'karaoke-play' });
+    expect(resolvedUrl).toBeTruthy();
+    // Reused durable clip without synthesizing a second time
+    expect(harness.synthesize).toHaveBeenCalledTimes(1);
+
+    const regenUrl = await harness.bridge.regenerate(sentence);
+    expect(regenUrl).toBeTruthy();
+    expect(harness.synthesize).toHaveBeenCalledTimes(2);
+  });
+
+  it('captures played TTS and reuses it on structured resources and enumerates anchor-chart fallback segments', async () => {
+    const quizSentence = 'Which career cluster includes aviation?';
+    const quizHarness = makeLegacyBridgeHarness({
+      resource: { id: 'quiz-9', type: 'quiz', data: {} },
+      enumerateResourceSegments: () => [{ text: quizSentence, segmentId: 'quiz/q/0/stem/0', scopeId: 'main' }],
+    });
+
+    const captured = await quizHarness.bridge.capturePlayed(quizSentence, 'blob:played-quiz');
+    expect(captured).toBe(true);
+    expect(quizHarness.bridge.inspect(quizSentence)).toMatchObject({ status: 'ready' });
+    const reused = await quizHarness.bridge.resolve(quizSentence, { reason: 'karaoke-play' });
+    expect(reused).toBeTruthy();
+    expect(quizHarness.synthesize).not.toHaveBeenCalled();
+
+    const anchorHarness = makeLegacyBridgeHarness({
+      resource: {
+        id: 'anchor-7',
+        type: 'anchor-chart',
+        data: {
+          title: 'Key Strategies',
+          sections: [{ label: 'Step 1', bullets: ['Look for headings first.'] }],
+        },
+      },
+      enumerateResourceSegments: null,
+    });
+    const prep = await anchorHarness.bridge.prepare(null, vi.fn());
+    expect(prep).toMatchObject({ ok: true, generated: 3, total: 3, remaining: 0 });
+    expect(anchorHarness.bridge.inspect('Look for headings first.')).toMatchObject({ status: 'ready' });
   });
 });

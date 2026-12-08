@@ -149,7 +149,9 @@ describe('the results reader and the CSV', () => {
     expect(table([{ activity: 'read_along', practice: 'read', done: true }]).summary).toMatchObject({ accuracyPct: '', accuracyOfAttemptedPct: '' });
   });
   it('keeps the apostrophe on a negative number, as the readers that check the integrity value expect', () => {
-    expect(read('word_sounds_take_home_loader.js')).toContain("if (typeof v === 'string' && /^[=+\\-@\\t\\r]/.test(t)) t = \"'\" + t;");
+    // 2026-12-07: the guard was hardened on 2026-12-06 (leading spaces, |, line breaks), in step with csvCell in
+    // packets_results_reader.js (wave 156 pins the same rule). It still starts a negative number with an apostrophe.
+    expect(read('word_sounds_take_home_loader.js')).toContain("if (typeof v === 'string' && /^(?:[\\t\\r\\n\\v\\f\\u00A0\\uFEFF ]*[=+\\-@|]|[\\t\\r\\n])/.test(t)) t = \"'\" + t;");
   });
   it('records nothing about the device or the browser', () => {
     expect(read('word_sounds_take_home_loader.js')).not.toMatch(/userAgent|navigator\.platform/);

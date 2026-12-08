@@ -179,7 +179,9 @@ describe('1. the practice buttons open the maker in a new tab', () => {
       const links = page.links();
       expect(links.length, view).toBeGreaterThan(0);
       for (const link of links) {
-        expect([link.tagName, link.getAttribute('target'), link.getAttribute('rel')], link.textContent).toEqual(['A', '_blank', 'noopener']);
+        // 2026-12-07: "Scan more QR codes" joined the new-tab links today with rel="noopener noreferrer" (stricter, so allowed).
+        expect([link.tagName, link.getAttribute('target')], link.textContent).toEqual(['A', '_blank']);
+        expect(link.getAttribute('rel'), link.textContent).toMatch(/^noopener(?: noreferrer)?$/);
         expect(link.textContent, view).toMatch(/ \(opens in a new tab\)$/);
         expect(link.querySelector('.sr-only').textContent).toBe(' (opens in a new tab)');
         expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#/);

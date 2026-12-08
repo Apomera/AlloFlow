@@ -112,8 +112,9 @@ function isTrustedHostingForward(req) {
 
 function hashIpBucket(label, ip) {
   if (!ip) return "";
-  const salt = String(process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || "alloflow");
-  return crypto.createHash("sha256").update(salt + ":" + label + ":" + ip).digest("hex");
+  const day = new Date().toISOString().slice(0, 10);
+  const salt = String(process.env.RATE_LIMIT_SALT || process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || "alloflow");
+  return crypto.createHmac("sha256", salt + ":" + day).update(label + ":" + ip).digest("hex");
 }
 
 function resolveRateLimitIpKeys(req) {

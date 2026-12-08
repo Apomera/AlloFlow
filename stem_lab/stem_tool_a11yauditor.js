@@ -2964,6 +2964,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         h('div', { className: 'al-hero al-panel rounded-2xl border-2 p-3.5 md:p-4 ' + (isContrast ? 'bg-black border-yellow-300' : 'bg-gradient-to-r from-teal-50 via-white to-cyan-50 border-teal-200') },
           h('div', { className: 'flex flex-wrap items-center gap-3' },
             !isEmbedded && h('button', Object.assign({
+              type: 'button',
               className: 'p-2 rounded-full hover:bg-teal-100 text-teal-800 border border-teal-300 bg-white transition-colors shrink-0',
               'aria-label': t('stem.a11yauditor.back_to_stem_tools', 'Back to STEM tools'),
               title: t('stem.a11yauditor.back', 'Back')
@@ -3016,7 +3017,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         // The contrast theme recolours text to yellow but cannot recolour a gradient background:
         // this intro measured yellow on pale cyan. Give it a solid black ground there.
         !introHidden && h('div', { className: (isContrast ? 'bg-black border-2 border-yellow-300' : 'bg-gradient-to-r from-teal-50 to-cyan-50 border-2 border-teal-200') + ' rounded-2xl p-5 relative' },
-          h('button', { onClick: function() { upd('introHidden', true); }, className: 'absolute top-3 right-3 text-teal-700 hover:text-teal-900 text-xs font-bold', 'aria-label': t('stem.a11yauditor.hide_intro', 'Hide intro') }, '\u2716'),
+          h('button', { type: 'button', onClick: function() { upd('introHidden', true); }, className: 'absolute top-3 right-3 text-teal-700 hover:text-teal-900 text-xs font-bold', 'aria-label': t('stem.a11yauditor.hide_intro', 'Hide intro') }, '\u2716'),
           h('h3', { className: 'text-base font-black text-teal-800 mb-2' }, t('stem.a11yauditor.what_is_digital_accessibility', '\u267F What is Digital Accessibility?')),
           h('p', { className: 'text-sm text-teal-700 leading-relaxed mb-3' },
             parseInt(gradeLevel, 10) <= 5
@@ -3139,7 +3140,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                 { id: 'social', icon: '\uD83D\uDCF1', label: t('stem.a11yauditor.social_media', 'Social Media') },
                 { id: 'gov', icon: '\uD83C\uDFDB\uFE0F', label: 'Gov/School' }
               ].filter(function(mode) { return callGemini || mode.id === 'html'; }).map(function(mode) {
-                return h('button', { key: mode.id,
+                return h('button', { type: 'button', key: mode.id,
                   'aria-pressed': auditInputMode === mode.id,
                   onClick: function() { upd('auditInputMode', mode.id); },
                   className: 'flex-1 px-2 py-1.5 rounded-md text-[0.6875rem] font-bold transition-all ' + (auditInputMode === mode.id ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600 hover:text-slate-700')
@@ -3172,7 +3173,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
               h('div', { className: 'flex flex-wrap gap-2 pt-2' },
                 h('span', { className: 'text-[0.6875rem] text-slate-600 font-bold' }, 'Try:'),
                 ['https://www.wikipedia.org', 'https://www.google.com', 'https://www.nytimes.com', 'https://www.amazon.com'].map(function(url) {
-                  return h('button', { key: url,
+                  return h('button', { type: 'button', key: url,
                     onClick: function() { upd('auditUrl', url); },
                     className: 'text-[0.6875rem] text-teal-700 hover:text-teal-900 font-medium hover:underline'
                   }, url.replace('https://www.', ''));
@@ -3254,7 +3255,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             // Platform selector
             h('div', { className: 'flex gap-1 bg-pink-50 rounded-lg p-1' },
               [{ id: 'instagram', label: t('stem.a11yauditor.instagram', 'Instagram') }, { id: 'twitter', label: 'X/Twitter' }, { id: 'facebook', label: t('stem.a11yauditor.facebook', 'Facebook') }, { id: 'linkedin', label: 'LinkedIn' }, { id: 'tiktok', label: 'TikTok' }].map(function(p) {
-                return h('button', { key: p.id, 'aria-pressed': socialPlatform === p.id, onClick: function() { upd('socialPlatform', p.id); },
+                return h('button', { type: 'button', key: p.id, 'aria-pressed': socialPlatform === p.id, onClick: function() { upd('socialPlatform', p.id); },
                   className: 'flex-1 px-2 py-1.5 rounded-md text-[0.6875rem] font-bold transition-all ' + (socialPlatform === p.id ? 'bg-white text-pink-700 shadow-sm' : 'text-pink-800 hover:text-pink-900')
                 }, p.label);
               })
@@ -3265,11 +3266,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
               className: 'w-full text-xs p-3 border border-pink-600 rounded-lg outline-none focus:ring-2 focus:ring-pink-700 resize-none h-28', 'aria-label': t('stem.a11yauditor.social_media_post_text', 'Social media post text')
             }),
             h('div', { className: 'flex gap-2' },
-              h('button', { 'aria-label': t('stem.a11yauditor.audit_social_media_post', 'Audit social media post'),
+              h('button', { type: 'button', 'aria-label': t('stem.a11yauditor.audit_social_media_post', 'Audit social media post'),
                 onClick: runSocialAudit, disabled: !socialText.trim() || auditLoading,
                 className: 'flex-1 px-4 py-2.5 bg-pink-600 text-white rounded-lg text-xs font-bold hover:bg-pink-700 disabled:opacity-40 transition-all'
               }, auditLoading ? 'Auditing...' : '\uD83D\uDD0D Audit Post'),
-              h('button', { 'aria-label': t('stem.a11yauditor.rewrite_post_accessibly', 'Rewrite post accessibly'),
+              h('button', { type: 'button', 'aria-label': t('stem.a11yauditor.rewrite_post_accessibly', 'Rewrite post accessibly'),
                 onClick: rewriteAccessibly, disabled: !socialText.trim() || socialRewriteLoading,
                 className: 'flex-1 px-4 py-2.5 bg-emerald-700 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 disabled:opacity-40 transition-all'
               }, socialRewriteLoading ? 'Rewriting...' : '\u2728 Rewrite Accessibly')
@@ -3278,7 +3279,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             socialRewrite && h('div', { className: 'bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2' },
               h('h4', { className: 'text-xs font-bold text-emerald-700' }, t('stem.a11yauditor.accessible_version', '\u2728 Accessible Version')),
               h('pre', { className: 'text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed' }, socialRewrite),
-              h('button', { 'aria-label': t('stem.a11yauditor.copy_rewrite', 'Copy rewrite'), onClick: function() { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(value) : Promise.reject(new Error('Clipboard unavailable')); })(socialRewrite)).then(function() { if (addToast) addToast(t('stem.a11yauditor.toast_copied', 'Copied!'), 'success'); }, function() { if (addToast) addToast(t('stem.a11yauditor.toast_copy_failed', 'Copy failed'), 'error'); }); },
+              h('button', { type: 'button', 'aria-label': t('stem.a11yauditor.copy_rewrite', 'Copy rewrite'), onClick: function() { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(value) : Promise.reject(new Error('Clipboard unavailable')); })(socialRewrite)).then(function() { if (addToast) addToast(t('stem.a11yauditor.toast_copied', 'Copied!'), 'success'); }, function() { if (addToast) addToast(t('stem.a11yauditor.toast_copy_failed', 'Copy failed'), 'error'); }); },
                 className: 'px-3 py-1.5 bg-emerald-100 text-emerald-800 rounded-lg text-[0.6875rem] font-bold hover:bg-emerald-200'
               }, t('stem.a11yauditor.copy_to_clipboard', '\uD83D\uDCCB Copy to Clipboard'))
             ),
@@ -3295,7 +3296,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             // Entity type
             h('div', { className: 'flex gap-1 bg-amber-50 rounded-lg p-1 mb-2' },
               [{ id: 'school', label: t('stem.a11yauditor.school', '\uD83C\uDFEB School') }, { id: 'library', label: t('stem.a11yauditor.library', '\uD83D\uDCDA Library') }, { id: 'city', label: t('stem.a11yauditor.city_county', '\uD83C\uDFD9\uFE0F City/County') }, { id: 'state', label: t('stem.a11yauditor.state', '\uD83C\uDFDB\uFE0F State') }].map(function(ent) {
-                return h('button', { key: ent.id, 'aria-pressed': govEntityType === ent.id, onClick: function() { upd('govEntityType', ent.id); },
+                return h('button', { type: 'button', key: ent.id, 'aria-pressed': govEntityType === ent.id, onClick: function() { upd('govEntityType', ent.id); },
                   className: 'flex-1 px-2 py-1.5 rounded-md text-[0.6875rem] font-bold transition-all ' + (govEntityType === ent.id ? 'bg-white text-amber-700 shadow-sm' : 'text-amber-800 hover:text-amber-900')
                 }, ent.label);
               })
@@ -3307,7 +3308,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                 placeholder: 'https://www.portlandschools.org', 'aria-label': t('stem.a11yauditor.government_website_url', 'Government website URL'),
                 className: 'flex-1 text-sm p-2.5 border border-amber-600 rounded-lg outline-none focus:ring-2 focus:ring-amber-700'
               }),
-              h('button', { 'aria-label': t('stem.a11yauditor.run_title_ii_audit', 'Run Title II audit'),
+              h('button', { type: 'button', 'aria-label': t('stem.a11yauditor.run_title_ii_audit', 'Run Title II audit'),
                 onClick: runGovAudit, disabled: !govUrl.trim() || auditLoading,
                 className: 'px-4 py-2 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 disabled:opacity-40 transition-colors'
               }, auditLoading ? 'Auditing...' : '\u2696\uFE0F Title II Audit')
@@ -3443,7 +3444,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                   );
                 })
               ),
-              h('button', { 'aria-label': t('stem.a11yauditor.file_complaint_about_findings', 'File complaint about findings'), onClick: async function() {
+              h('button', { type: 'button', 'aria-label': t('stem.a11yauditor.file_complaint_about_findings', 'File complaint about findings'), onClick: async function() {
                 // Same integrity gate as the Generate button below: the point is
                 // that an AI-generated guess is never carried forward as a
                 // verified finding, so it fails CLOSED — no dialog, no navigation.
@@ -3497,8 +3498,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
 
             // Action buttons
             h('div', { className: 'flex gap-2 justify-center' },
-              h('button', { 'aria-label': t('stem.a11yauditor.download_report', 'Download Report'), onClick: downloadReport, className: 'px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-200 transition-colors' }, t('stem.a11yauditor.download_report_2', '📥 Download Report')),
-              h('button', { 'aria-label': t('stem.a11yauditor.new_audit', 'New Audit'), onClick: function() { setAuditHtml(''); setLastAuditedHtml(''); setSrCursor(0); updMulti({ auditResult: null, auditUrl: '', deterministicAudit: null, auditSource: null }); }, className: 'px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold hover:bg-slate-200 transition-colors' }, t('stem.a11yauditor.new_audit_2', '🔄 New Audit'))
+              h('button', { type: 'button', 'aria-label': t('stem.a11yauditor.download_report', 'Download Report'), onClick: downloadReport, className: 'px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-200 transition-colors' }, t('stem.a11yauditor.download_report_2', '📥 Download Report')),
+              h('button', { type: 'button', 'aria-label': t('stem.a11yauditor.new_audit', 'New Audit'), onClick: function() { setAuditHtml(''); setLastAuditedHtml(''); setSrCursor(0); updMulti({ auditResult: null, auditUrl: '', deterministicAudit: null, auditSource: null }); }, className: 'px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold hover:bg-slate-200 transition-colors' }, t('stem.a11yauditor.new_audit_2', '🔄 New Audit'))
             )
           )
         ),
@@ -4605,7 +4606,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             // Recipient selector
             h('div', { className: 'flex gap-2 mb-3' },
               [{ id: 'ada_coordinator', label: t('stem.a11yauditor.ada_coordinator', '\uD83C\uDFE2 ADA Coordinator') }, { id: 'doj', label: t('stem.a11yauditor.dept_of_justice', '\uD83C\uDFDB\uFE0F Dept. of Justice') }].map(function(opt) {
-                return h('button', { key: opt.id, 'aria-pressed': complaintType === opt.id, onClick: function() { upd('complaintType', opt.id); },
+                return h('button', { type: 'button', key: opt.id, 'aria-pressed': complaintType === opt.id, onClick: function() { upd('complaintType', opt.id); },
                   className: 'flex-1 px-3 py-2 rounded-lg text-xs font-bold border-2 transition-all ' + (complaintType === opt.id ? 'border-red-400 bg-red-50 text-red-700' : 'border-slate-200 text-slate-600 hover:border-red-600')
                 }, opt.label);
               })

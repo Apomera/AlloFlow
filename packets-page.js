@@ -101,13 +101,18 @@
   if (document.addEventListener) {
     var openMenus = function () { return Array.prototype.slice.call(document.querySelectorAll('details.top-menu[open]')); };
     document.addEventListener('keydown', function (event) {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key !== 'Escape' && event.key !== 'Esc') return;
-      openMenus().forEach(function (menu) {
+      var menus = openMenus();
+      if (!menus.length) return;
+      menus.forEach(function (menu) {
         var button = menu.querySelector('summary');
         var inside = menu.contains(document.activeElement);
         menu.open = false;
         if (inside && button && button.focus) button.focus();
       });
+      if (typeof event.preventDefault === 'function') event.preventDefault();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
     });
     document.addEventListener('click', function (event) {
       openMenus().forEach(function (menu) { if (!menu.contains(event.target)) menu.open = false; });
@@ -120,12 +125,23 @@
       var nav = menu.querySelector('nav');
       if (!nav || !nav.getBoundingClientRect) return;
       nav.style.marginLeft = '';
+      nav.style.marginRight = '';
       var rect = nav.getBoundingClientRect();
       var vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
       if (!vw) return;
       var margin = 12;
-      if (rect.left < margin) nav.style.marginLeft = Math.round(margin - rect.left) + 'px';
-      else if (rect.right > vw - margin) nav.style.marginLeft = Math.round((vw - margin) - rect.right) + 'px';
+      var rightAnchored = false;
+      try {
+        var cs = window.getComputedStyle && window.getComputedStyle(nav);
+        rightAnchored = !!(cs && cs.left === 'auto' && cs.right !== 'auto');
+      } catch (_) {}
+      if (rect.left < margin) {
+        if (rightAnchored) nav.style.marginRight = Math.round(rect.left - margin) + 'px';
+        else nav.style.marginLeft = Math.round(margin - rect.left) + 'px';
+      } else if (rect.right > vw - margin) {
+        if (rightAnchored) nav.style.marginRight = Math.round(rect.right - (vw - margin)) + 'px';
+        else nav.style.marginLeft = Math.round((vw - margin) - rect.right) + 'px';
+      }
     };
     Array.prototype.forEach.call(document.querySelectorAll('details.top-menu'), function (menu) {
       menu.addEventListener('toggle', function () { clampMenu(menu); });

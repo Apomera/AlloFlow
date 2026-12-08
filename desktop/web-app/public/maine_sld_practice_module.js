@@ -694,7 +694,7 @@ function MaineSldStateRequirements(props) {
   };
   const download = () => {
     try {
-      const blob = new Blob([MState.serializeWorkspace(workspace)], { type: "application/json" });
+      const blob = new Blob([MState.serializeWorkspace(workspace)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       try {
         const link2 = document.createElement("a");
@@ -1390,7 +1390,7 @@ function MaineSldPracticePanel(props) {
     }
   }, [confirm]);
   const download = () => {
-    const blob = new Blob([JSON.stringify(Core.exportWorksheet(state, data), null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(Core.exportWorksheet(state, data), null, 2)], { type: "application/json;charset=utf-8" });
     const href = URL.createObjectURL(blob);
     try {
       const link = document.createElement("a");

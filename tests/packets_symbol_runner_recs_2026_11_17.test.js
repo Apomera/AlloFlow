@@ -225,7 +225,8 @@ describe('2. The shared maker layout', () => {
     check.checked = true;
     check.dispatchEvent(new p.w.Event('change', { bubbles: true }));
     expect(p.$('sr-after-save').hidden).toBe(true);
-    expect(p.$('sr-summary-line').textContent).toMatch(/2 practice cards, then 40 cards with one try on each\. A 1-minute clock\./);
+    // 2026-12-07: a 1-minute check has 100 scored cards since wave 52 (at least 100, so a fast student does not run out).
+    expect(p.$('sr-summary-line').textContent).toMatch(/2 practice cards, then 100 cards with one try on each\. A 1-minute clock\./);
     p.d.querySelector('.step-tab[data-go="1"]').click();
     expect(p.$('step-1').hidden).toBe(false);
   });

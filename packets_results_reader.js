@@ -32,7 +32,9 @@
     'item_n', 'item_id', 'activity', 'activity_title', 'scored', 'word', 'target', 'responses', 'correct', 'first_try', 'tries', 'time_ms', 'supports', 'flag'];
   // A check (mode "check"; files saved before 2026-11-12 say "probe") has two more cells in every item row, after "flag".
   var PROBE_COLUMNS = ['digits_correct', 'digits_possible'];
-  var HELP_COLUMNS = ['help_mode', 'help_level', 'steps_seen', 'modeled_first', 'sound_source', 'phase'];
+  // 2026-12-07: teach_kind, taught_from and missed_sound are read when a file has columns of those names (found by name, in any place).
+  var HELP_COLUMNS = ['help_mode', 'help_level', 'steps_seen', 'modeled_first', 'sound_source', 'phase', 'part', 'taught_sound', 'picked_sound', 'teach_supports', 'transfer_type', 'items_after_teaching',
+    'teach_kind', 'taught_from', 'missed_sound'];
   // Both file values are a check. Inside this reader (and in what it keeps on the device) a check is mode 'probe'.
   function isCheckMode(value) { return value === 'check' || value === 'probe'; }
   // 2026-11-13: four columns appended (append only: every earlier column keeps its place and its meaning).
@@ -257,6 +259,14 @@
     var id = text(value, max || 40).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     return id && !(id in {}) ? id : '';
   }
+  // 2026-12-07: a sound as the sound skills files name it (sh, oo_short, th): lower-case letters, digits and
+  // underscores, at most 12, or ''. Used for the row fields added on this date and for links into the maker.
+  function soundKey(value) {
+    var k = text(value, 16).toLowerCase();
+    return /^[a-z][a-z0-9_]{0,11}$/.test(k) && !(k in {}) ? k : '';
+  }
+  // The activities whose misses can lead to a teaching moment.
+  var TEACHABLE_ACTIVITIES = { isolation: true, blending: true, segmentation: true, manipulation: true };
   // A number, or null. Text that is not a number, true, false and objects are null.
   function number(value) {
     if (typeof value === 'string') { if (value.trim() === '') return null; value = Number(value); }
@@ -455,13 +465,16 @@
     // now keep what was typed) is not an answer: never attempted, never right, as the check's own score counts it.
     var setAside = flag === 'paused' || flag === 'time_up';
     var correct = !setAside && raw.correct === true;
+    var part = text(raw.part, 20).toLowerCase();
+    if (part !== 'pretest' && part !== 'teaching' && part !== 'posttest' && part !== 'transfer') part = '';
     var item = { n: whole(raw.n, 9999) || 0, itemId: text(raw.itemId, 80), activity: activity, activityTitle: text(raw.activityTitle, 60),
       word: text(raw.word, 40), target: text(raw.target, 40), responses: responses, correct: correct, firstTry: correct && raw.firstTry === true, tries: tries,
-      // Letter Trace and unscored items are practice: counted, never graded.
-      practice: raw.scored === false || activity === 'letter_tracing',
+      // Letter Trace, teaching moments and unscored items are practice: counted apart, never graded.
+      practice: raw.scored === false || activity === 'letter_tracing' || part === 'teaching',
       attempted: !setAside && (raw.done === true || tries > 0 || responses.length > 0 || correct),
       timeMs: whole(raw.timeMs, 86400000) || 0, supports: text(raw.supports, 200), flag: flag,
       digitsCorrect: whole(raw.digitsCorrect), digitsPossible: whole(raw.digitsPossible) };
+    if (part) item.part = part;
     var helpMode = text(raw.helpMode, 20);
     var hasHelpLevel = raw.helpLevel !== '' && raw.helpLevel != null && isFinite(Number(raw.helpLevel));
     if (helpMode || hasHelpLevel) {
@@ -471,6 +484,46 @@
         ? raw.stepsSeen.map(function (s) { return text(s, 20); }).filter(Boolean).slice(0, 8)
         : text(raw.stepsSeen, 120).split('>').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
       item.modeledFirst = raw.modeledFirst === true || yes(raw.modeledFirst);
+    }
+    var teachRaw = raw.teach && typeof raw.teach === 'object' ? raw.teach : null;
+    var taughtSound = text(raw.taughtSound || (teachRaw && teachRaw.sound), 16).toLowerCase();
+    var pickedSound = text(raw.pickedSound || (teachRaw && teachRaw.picked), 16).toLowerCase();
+    var supportsUsed = Array.isArray(raw.supportsUsed)
+      ? raw.supportsUsed.map(function (s) { return text(s, 32); }).filter(Boolean).slice(0, 12)
+      : (teachRaw && Array.isArray(teachRaw.supports))
+        ? teachRaw.supports.map(function (s) { return text(s, 32); }).filter(Boolean).slice(0, 12)
+        : text(raw.teachSupports, 200).split('>').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 12);
+    if (taughtSound) {
+      item.taughtSound = taughtSound;
+      if (pickedSound) item.pickedSound = pickedSound;
+      if (supportsUsed.length) item.supportsUsed = supportsUsed;
+      if (teachRaw || part === 'teaching' || supportsUsed.length) {
+        item.teach = {
+          sound: taughtSound,
+          picked: pickedSound || null,
+          at: teachRaw && Number.isInteger(teachRaw.at) ? teachRaw.at : null,
+          supports: supportsUsed.slice(),
+        };
+      }
+    }
+    var transferType = text(raw.transferType, 20).toLowerCase();
+    if (transferType === 'nonword') transferType = 'made-up';
+    if (transferType === 'near' || transferType === 'farther' || transferType === 'made-up') item.transferType = transferType;
+    var itemsAfterTeaching = whole(raw.itemsAfterTeaching, 200);
+    if (itemsAfterTeaching != null && itemsAfterTeaching >= 1) item.itemsAfterTeaching = itemsAfterTeaching;
+    // 2026-12-07: three more row fields from the student file. Each is kept only where it belongs and only when it
+    // is one of the known values; a file without them (every file saved before this date) reads as before.
+    // teachKind on a teaching row: full (the 3-step teaching moment), short (a one-step reminder), adult (no teaching
+    // was given: the sound was already taught twice and missed again). taughtFrom on a follow-up row: the activity
+    // where the miss that led to teaching happened. missedSound on a missed row: the sound the miss points to.
+    var teachKind = text(raw.teachKind, 12).toLowerCase();
+    if (part === 'teaching' && (teachKind === 'full' || teachKind === 'short' || teachKind === 'adult')) item.teachKind = teachKind;
+    var taughtFrom = idOf(raw.taughtFrom, 40);
+    if ((part === 'transfer' || part === 'posttest') && own(TEACHABLE_ACTIVITIES, taughtFrom)) item.taughtFrom = taughtFrom;
+    var missedSound = soundKey(raw.missedSound);
+    if (missedSound && !correct && part !== 'teaching' && part !== 'transfer' && part !== 'posttest') {
+      item.missedSound = missedSound;
+      if (!item.pickedSound && soundKey(pickedSound) && pickedSound !== missedSound) item.pickedSound = pickedSound;
     }
     var soundSource = text(raw.soundSource, 20);
     if (soundSource === 'teacher' || soundSource === 'dictionary') item.soundSource = soundSource;
@@ -769,7 +822,9 @@
       group.items.push(makeItem({ n: get('item_n'), itemId: get('item_id'), activity: get('activity'), activityTitle: get('activity_title'), word: get('word'), target: get('target'),
         responses: get('responses').split(' | '), correct: yes(get('correct')), firstTry: yes(get('first_try')), tries: get('tries'), scored: scored === '' ? true : yes(scored),
         timeMs: get('time_ms'), supports: get('supports'), flag: get('flag'), digitsCorrect: get('digits_correct'), digitsPossible: get('digits_possible'),
-        helpMode: get('help_mode'), helpLevel: get('help_level'), stepsSeen: get('steps_seen'), modeledFirst: get('modeled_first'), soundSource: get('sound_source'), phase: get('phase') }));
+        helpMode: get('help_mode'), helpLevel: get('help_level'), stepsSeen: get('steps_seen'), modeledFirst: get('modeled_first'), soundSource: get('sound_source'), phase: get('phase'),
+        part: get('part'), taughtSound: get('taught_sound'), pickedSound: get('picked_sound'), teachSupports: get('teach_supports'), transferType: get('transfer_type'), itemsAfterTeaching: get('items_after_teaching'),
+        teachKind: get('teach_kind'), taughtFrom: get('taught_from'), missedSound: get('missed_sound') }));
     });
     if (!order.length) return { ok: false, reason: newer ? 'newer' : 'no_items' };
     // The check line covers the file's one result.
@@ -831,11 +886,18 @@
     var session = plain(data.sessionId);
     var seconds = Math.round((Number(data.durationMs) || 0) / 1000);
     var hasHelp = data.items.slice(0, MAX_ITEMS).some(function (it) { return it && (it.helpMode != null || it.helpLevel != null); }) || !!plain(packet.helpMode) || !!plain(packet.phase);
+    var hasDynamicParts = data.items.slice(0, MAX_ITEMS).some(function (it) { return it && (it.part || it.teach || it.taughtSound || it.transferType); });
+    // 2026-12-07: the same three cells the loader writes (teach_kind, taught_from, missed_sound), under the same rule.
+    var hasTeachDetail = data.items.slice(0, MAX_ITEMS).some(function (it) { return it && (it.teachKind || it.taughtFrom || it.missedSound); });
     return data.items.slice(0, MAX_ITEMS).map(function (it, i) {
       it = it && typeof it === 'object' ? it : {};
       var activity = plain(it.activity);
-      var practice = !!it.practice || activity === 'letter_tracing';
+      var practice = !!it.practice || activity === 'letter_tracing' || it.part === 'teaching';
       var supports = it.supports && typeof it.supports === 'object' ? Object.keys(it.supports).map(function (k) { return k + ':' + plain(it.supports[k]); }).join(';') : '';
+      var teachObj = it.teach && typeof it.teach === 'object' ? it.teach : null;
+      var taughtSound = plain(it.taughtSound || (teachObj && teachObj.sound));
+      var pickedSound = plain(it.pickedSound || (teachObj && teachObj.picked));
+      var teachSupports = Array.isArray(it.supportsUsed) ? it.supportsUsed.join('>') : (teachObj && Array.isArray(teachObj.supports) ? teachObj.supports.join('>') : '');
       return [FORMAT, session, plain(packet.id), plain(packet.version), plain(packet.form), plain(packet.mode), learner,
         plain(data.startedLocal), plain(data.finishedLocal), seconds, Number(it.n) || i + 1, plain(it.itemId), activity, plain(own(titles, activity) ? titles[activity] : ''),
         practice ? 0 : 1, plain(it.word), plain(it.target), (Array.isArray(it.responses) ? it.responses : []).map(plain).join(' | '),
@@ -843,6 +905,8 @@
         .concat(probe ? [count(it.digitsCorrect), count(it.digitsPossible)] : [])
         .concat(hasHelp ? [plain(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : count(it.helpLevel),
           Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, plain(it.soundSource), plain(it.phase || packet.phase || data.phase)] : [])
+        .concat(hasDynamicParts ? [plain(it.part), taughtSound, pickedSound, teachSupports, plain(it.transferType), count(it.itemsAfterTeaching)] : [])
+        .concat(hasTeachDetail ? [plain(it.teachKind), plain(it.taughtFrom), plain(it.missedSound)] : [])
         .map(csvCell).join(',');
     });
   }
@@ -894,7 +958,10 @@
           responses: it.responses, correct: it.correct === true, firstTry: it.firstTry === true, tries: it.attempts != null ? it.attempts : it.tries, done: it.done === true,
           scored: !(it.scored === false || it.practice), timeMs: it.ms, supports: supports, flag: it.flag, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible,
           helpMode: it.helpMode || packet.helpMode, helpLevel: it.helpLevel, stepsSeen: it.stepsSeen, modeledFirst: it.modeledFirst,
-          soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase || packet.phase || data.phase, questionMeta: it.questionMeta });
+          soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase || packet.phase || data.phase, questionMeta: it.questionMeta,
+          part: it.part, teach: it.teach, taughtSound: it.taughtSound, pickedSound: it.pickedSound, supportsUsed: it.supportsUsed,
+          transferType: it.transferType, itemsAfterTeaching: it.itemsAfterTeaching,
+          teachKind: it.teachKind, taughtFrom: it.taughtFrom, missedSound: it.missedSound });
       }), lines: lines, linesAll: null, integrity: integrity, score: score, attempt: score ? score.attempt : null }] };
   }
 
@@ -904,14 +971,45 @@
   // Everything that is counted from the answers: the summary, the rows by activity and by skill
   // strand, the wrong answers, the notes. It is made again whenever a result is opened, so the
   // numbers shown always come from the answers themselves.
+  // 2026-12-07: an item the file added after a teaching moment, on top of the packet's own questions.
+  function isAddedFollowUp(s, it) {
+    return !!s && s.mode !== 'probe' && !!it && !it.practice && (it.part === 'transfer' || (it.part === 'posttest' && !!it.transferType));
+  }
   function tally(s) {
     var acts = Object.create(null), order = [];
     var wrong = Object.create(null), wrongList = [];
     var done = 0, graded = 0, firstTry = 0, correct = 0, given = 0, digits = 0, digitsPossible = 0, hasDigits = false;
     var split = null;
+    // 2026-12-07: the score is counted from the packet's own questions, as the student's finish screen counts it.
+    // A follow-up item added after a teaching moment (a transfer row, or a posttest row that names its kind of word)
+    // is counted apart, in summary.followUp. A later word of the packet's own list stays in the score.
+    var follow = null;
+    var noteWrong = function (it) {
+      if (!it.word) return;
+      (it.correct ? it.responses.slice(0, -1) : it.responses).slice(0, 4).forEach(function (picked) {
+        if (picked === it.target) return;
+        var key = it.word.toLowerCase() + '\t' + picked.slice(0, 24);
+        if (wrong[key]) wrong[key].times++;
+        else if (wrongList.length < 24) {
+          wrongList.push(wrong[key] = { word: it.word.toLowerCase(), answer: picked.slice(0, 24), times: 1 });
+          // 2026-12-07: a made-up follow-up word is noted, so a table of wrong answers can say it is not a real word.
+          if (it.transferType === 'made-up') wrong[key].madeUp = true;
+        }
+      });
+    };
     s.items.forEach(function (it) {
+      if (isAddedFollowUp(s, it)) {
+        follow = follow || { items: 0, attempted: 0, correct: 0, firstTry: 0 };
+        follow.items++;
+        if (!it.attempted) return;
+        follow.attempted++;
+        if (it.correct) follow.correct++;
+        if (it.firstTry) follow.firstTry++;
+        noteWrong(it);
+        return;
+      }
       if (!it.practice) given++;
-      if (!it.attempted) return;
+      if (it.part === 'teaching' || !it.attempted) return;
       var a = acts[it.activity];
       if (!a) {
         if (order.length >= 24) return;
@@ -939,17 +1037,12 @@
         if (it.firstTry) { half.firstTry++; if (it.timeMs > 0) half.ms.push(it.timeMs); }
       }
       if (it.digitsPossible !== null) { hasDigits = true; digits += it.digitsCorrect || 0; digitsPossible += it.digitsPossible; }
-      if (!it.word) return;
-      (it.correct ? it.responses.slice(0, -1) : it.responses).slice(0, 4).forEach(function (picked) {
-        if (picked === it.target) return;
-        var key = it.word.toLowerCase() + '\t' + picked.slice(0, 24);
-        if (wrong[key]) wrong[key].times++;
-        else if (wrongList.length < 24) wrongList.push(wrong[key] = { word: it.word.toLowerCase(), answer: picked.slice(0, 24), times: 1 });
-      });
+      noteWrong(it);
     });
     var percent = function (part, of) { return of ? Math.round(part / of * 100) : null; };
     s.summary = { itemsInFile: s.items.length, done: done, given: given, attempted: graded, correct: correct, firstTry: firstTry,
       accuracyPct: percent(correct, given), firstTryPct: percent(firstTry, graded) };
+    if (follow) s.summary.followUp = follow;
     s.byActivity = order;
     s.byStrand = GROUPS.map(function (row) {
       var sum = { strand: row[0], name: row[1], graded: 0, correct: 0, firstTry: 0, firstTryPct: null };
@@ -1195,7 +1288,10 @@
         correct: it.correct === true, firstTry: it.firstTry === true, tries: it.tries, done: it.attempted === true, scored: it.practice !== true, timeMs: it.timeMs,
         supports: it.supports, flag: it.flag, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible,
         helpMode: it.helpMode, helpLevel: it.helpLevel, stepsSeen: it.stepsSeen, modeledFirst: it.modeledFirst,
-        soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase, questionMeta: it.questionMeta });
+        soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase, questionMeta: it.questionMeta,
+        part: it.part, teach: it.teach, taughtSound: it.taughtSound, pickedSound: it.pickedSound, supportsUsed: it.supportsUsed,
+        transferType: it.transferType, itemsAfterTeaching: it.itemsAfterTeaching,
+        teachKind: it.teachKind, taughtFrom: it.taughtFrom, missedSound: it.missedSound });
     });
     var sid = text(s.sessionId, 64);
     var probe = isCheckMode(s.mode);
@@ -1237,6 +1333,28 @@
     });
     return out;
   }
+  function cleanAdultRatings(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return Object.create(null);
+    var out = Object.create(null), count = 0;
+    var okResp = { quick: true, coached: true, hard: true };
+    var okEffort = { low: true, moderate: true, high: true };
+    var okUse = { right_away: true, with_reminder: true, not_yet: true };
+    Object.keys(raw).forEach(function (k) {
+      if (count >= 500) return;
+      var key = labelKey(text(k, 80));
+      var r = raw[k];
+      if (!key || !r || typeof r !== 'object' || Array.isArray(r)) return;
+      var row = {};
+      var resp = text(r.responsiveness, 20).toLowerCase();
+      var eff = text(r.effort, 20).toLowerCase();
+      var used = text(r.carryover, 20).toLowerCase();
+      if (own(okResp, resp)) row.responsiveness = resp;
+      if (own(okEffort, eff)) row.effort = eff;
+      if (own(okUse, used)) row.carryover = used;
+      if (Object.keys(row).length) { out[key] = row; count++; }
+    });
+    return out;
+  }
   function makeBundle(state) {
     state = state || {};
     var bundle = { kind: BUNDLE_KIND, version: BUNDLE_VERSION,
@@ -1249,6 +1367,8 @@
       goalDates: cleanGoalDates(state.goalDates, false), paper: cleanPaper(state.paper, false) };
     var marks = cleanOpenMarks(state.openMarks);
     if (Object.keys(marks).length) bundle.openMarks = marks;
+    var ratings = cleanAdultRatings(state.adultRatings);
+    if (Object.keys(ratings).length) bundle.adultRatings = ratings;
     return bundle;
   }
   // 2026-11-17: a day as YYYY-MM-DD, a real one, or ''.
@@ -1297,7 +1417,7 @@
       apart: list(data.apart).map(function (row) { return Array.isArray(row) ? [key(row[0]), key(row[1])] : null; }).filter(function (row) { return row && row[0] && row[1]; }),
       goals: list(data.goals).map(function (row) { return row && typeof row === 'object' ? { learner: key(row.learner), measure: scalar(row.measure).slice(0, 200), value: number(row.value) } : null; })
         .filter(function (row) { return row && row.measure && row.value !== null && row.value >= 0 && row.value <= 1000000; }),
-      goalDates: cleanGoalDates(data.goalDates, true), paper: cleanPaper(data.paper, true), openMarks: cleanOpenMarks(data.openMarks) };
+      goalDates: cleanGoalDates(data.goalDates, true), paper: cleanPaper(data.paper, true), openMarks: cleanOpenMarks(data.openMarks), adultRatings: cleanAdultRatings(data.adultRatings) };
   }
 
   // ---------------------------------------------------------------------------
@@ -1503,6 +1623,7 @@
       s.wrong.forEach(function (row) {
         var key = row.word + '\t' + row.answer;
         if (map[key]) map[key].times += row.times; else list.push(map[key] = { word: row.word, answer: row.answer, times: row.times });
+        if (row.madeUp === true) map[key].madeUp = true;
       });
     });
     return list.sort(function (a, b) { return b.times - a.times || (a.word < b.word ? -1 : a.word > b.word ? 1 : 0); }).slice(0, limit || 8);
@@ -1737,6 +1858,8 @@
       var byActSession = Object.create(null);
       s.items.forEach(function (it) {
         if (!it || it.practice || (it.helpMode == null && it.helpLevel == null)) return;
+        // Skip unassisted Sandwich pretest/posttest rows where no help ladder ran.
+        if (it.helpMode === 'dynamic' && (it.part === 'pretest' || it.part === 'posttest') && it.helpLevel === 5 && Array.isArray(it.stepsSeen) && it.stepsSeen.length === 0) return;
         var level = it.helpLevel != null ? Number(it.helpLevel) : (it.correct ? 0 : 5);
         if (!isFinite(level)) return;
         var act = it.activity || 'other';
@@ -1761,6 +1884,9 @@
           soundSource: it.soundSource || '', helpMode: it.helpMode || '', helpLevel: level,
           helpLabel: HELP_LEVEL_NAMES[level] || '', stepsSeen: Array.isArray(it.stepsSeen) ? it.stepsSeen.slice() : [],
           modeledFirst: !!it.modeledFirst, correct: !!it.correct, tries: Number(it.tries) || 0, timeMs: Number(it.timeMs) || 0,
+          // 2026-12-07: a follow-up item says what kind of word it used, so a made-up word is not read as a real one.
+          part: it.part || '', taughtSound: it.taughtSound || '', taughtFrom: it.taughtFrom || '',
+          followupKind: it.part === 'transfer' || it.part === 'posttest' ? followupKindLabel(it.transferType || (it.part === 'transfer' ? 'near' : 'posttest')) : '',
         };
         sk.words.push(row);
         allRows.push(row);
@@ -1801,14 +1927,65 @@
   }
   function helpNeededCsv(sessions, learnerLabel) {
     var report = helpNeededReport(sessions);
-    var header = ['student', 'date', 'phase', 'skill', 'word', 'sounds', 'sound_source', 'help_mode', 'help_level', 'help_label', 'steps_seen', 'modeled_first', 'correct', 'tries', 'time_ms'];
+    // 2026-12-07: four columns appended (append only). item_kind is "packet item" or "follow-up item"; for a follow-up
+    // item, taught_sound is the sound it checks, word_kind says what kind of word it used and missed_in the activity
+    // where the miss that led to teaching happened.
+    var header = ['student', 'date', 'phase', 'skill', 'word', 'sounds', 'sound_source', 'help_mode', 'help_level', 'help_label', 'steps_seen', 'modeled_first', 'correct', 'tries', 'time_ms',
+      'item_kind', 'taught_sound', 'word_kind', 'missed_in'];
     var lines = [header.map(csvCell).join(',')];
     report.rows.forEach(function (r) {
       lines.push([
         text(learnerLabel, 60), r.date, r.phase, r.skill, r.word,
         r.phonemes.join(' '), r.soundSource, r.helpMode, r.helpLevel, r.helpLabel,
         r.stepsSeen.join('>'), r.modeledFirst ? 1 : 0, r.correct ? 1 : 0, r.tries, r.timeMs,
+        r.followupKind ? 'follow-up item' : 'packet item', r.followupKind ? r.taughtSound : '', r.followupKind, r.followupKind && r.taughtFrom ? activityName(r.taughtFrom, '') : '',
       ].map(csvCell).join(','));
+    });
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+  // 2026-12-07: the teaching data as a file of its own, one row per taught sound per session, in date order: the
+  // lines of the "Response to teaching" card. adultRating is the saved adult observation for this student
+  // ({ responsiveness, effort, carryover }, any of them), or nothing; it is written once, in rows of its own at the end.
+  var ADULT_RATING_LABELS = {
+    responsiveness: ['How responsive was the student during teaching?', { quick: 'Quick to respond', coached: 'Responded with coaching', hard: 'Needed full modeling' }],
+    effort: ['How much teaching effort did it take?', { low: 'Low effort', moderate: 'Moderate effort', high: 'High effort' }],
+    carryover: ['Did the student use what was taught on later items?', { right_away: 'Used right away', with_reminder: 'Used with a reminder', not_yet: 'Not yet' }],
+  };
+  // [{ field, question, answer }] for the answers that were given, in the order the page asks them.
+  function adultRatingLines(rating) {
+    var out = [];
+    if (!rating || typeof rating !== 'object') return out;
+    ['responsiveness', 'effort', 'carryover'].forEach(function (field) {
+      var value = text(rating[field], 20).toLowerCase();
+      if (own(ADULT_RATING_LABELS[field][1], value)) out.push({ field: field, question: ADULT_RATING_LABELS[field][0], answer: ADULT_RATING_LABELS[field][1][value] });
+    });
+    return out;
+  }
+  function dynamicTeachingCsv(sessions, learnerLabel, adultRating) {
+    var rep = dynamicResponsivenessReport(sessions);
+    // taught_how (round 3) is the last column, so the columns before it keep their places.
+    var header = ['student', 'date', 'help_used', 'sound', 'taught', 'times_taught', 'short_reminders', 'teach_with_adult', 'follow_up_right_alone', 'follow_up_items', 'result',
+      'follow_up_words', 'missed_in', 'checked_with', 'picked_instead', 'line', 'taught_how'];
+    var lines = [header.map(csvCell).join(',')];
+    var name = text(learnerLabel, 60);
+    if (rep) {
+      rep.taughtRows.forEach(function (row) {
+        row.sessions.forEach(function (e) {
+          lines.push([
+            name, e.date || DATE_NOT_SAVED, e.format && own(HELP_FORMAT_NAMES, e.format) ? HELP_FORMAT_NAMES[e.format] : '', row.sound, e.taught ? 1 : 0, e.fullTimes + e.shortTimes, e.shortTimes,
+            e.needsAdult ? 1 : 0, e.right, e.total, e.outcome ? OUTCOME_LABELS[e.outcome] : 'Not taught',
+            e.wordsText, e.fromActivities.map(function (id) { return activityName(id, ''); }).join('; '), e.checkedActivities.map(function (id) { return activityName(id, ''); }).join('; '),
+            e.picked.map(function (p) { return p.sound + ' x' + p.times; }).join('; '), '/' + row.sound + '/: ' + e.lineText, e.taughtHow,
+          ].map(csvCell).join(','));
+        });
+      });
+      rep.missedNotTaught.forEach(function (m) {
+        lines.push([name, '', '', m.sound, 0, 0, 0, 0, '', '', 'Missed, not taught', '', m.activities.map(function (id) { return activityName(id, ''); }).join('; '), '',
+          m.picked.map(function (p) { return p.sound + ' x' + p.times; }).join('; '), 'Missed ' + (m.times === 1 ? 'once' : m.times + ' times') + ', not taught.', 'not taught'].map(csvCell).join(','));
+      });
+    }
+    adultRatingLines(adultRating).forEach(function (r) {
+      lines.push([name, '', '', '', '', '', '', '', '', '', 'Adult observation', '', '', '', '', r.question + ' ' + r.answer, ''].map(csvCell).join(','));
     });
     return '\ufeff' + lines.join('\r\n') + '\r\n';
   }
@@ -1978,6 +2155,600 @@
       };
     });
   }
+  var DYNAMIC_DISCLAIMER = 'This shows how the student responded to brief, scripted teaching. It is not a standardized dynamic assessment and has no published reference group yet. Use it with other evidence, never alone for eligibility.';
+  var TEACH_SUPPORT_LABELS = {
+    contrast_pair: 'contrast pair',
+    throat_buzz: 'throat buzz',
+    stretch_sound: 'stretch sound',
+    short_vowel: 'short vowel cue',
+    mouth_contrast: 'mouth contrast',
+    box_highlight: 'sound spot',
+    l1_bridge: 'home-language bridge',
+    mouth_tip: 'mouth tip',
+    key_word: 'key word',
+    say_with_me: 'say it with me',
+    your_turn: 'your turn',
+    // 2026-12-07 (round 3): the teaching moment said the whole word (Blend Sounds: each sound, then the word; Break it Down: the word, then each sound).
+    word_model: 'whole word modelled',
+  };
+
+  // 2026-12-07 (Packets direct-instruction review A1-A3, B3, B5, B9, D). One name per thing, as a teacher reads it.
+  var HELP_MODE_NAMES = { dynamic: 'Dynamic practice', practice: 'Guided practice', guided: 'Guided practice', custom: 'Choose myself' };
+  var HELP_FORMAT_NAMES = { graduated: 'Help as they go', sandwich: 'Test, teach, retest' };
+  // What kind of word a follow-up item used. "posttest" is an ordinary later item of the list that asked for the taught sound.
+  var FOLLOWUP_KIND_LABELS = { near: 'a close word', farther: 'a different word', 'made-up': 'made-up word', posttest: 'a later list word' };
+  var OUTCOME_LABELS = { held: 'Held', partly: 'Partly', not_yet: 'Not yet', no_followup: 'Taught, not checked' };
+  var OUTCOME_LEGEND = 'Held: every follow-up item right alone. Partly: some. Not yet: none. Right alone means right on the first try with no help.';
+  var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function followupKindLabel(type) { return own(FOLLOWUP_KIND_LABELS, type) ? FOLLOWUP_KIND_LABELS[type] : FOLLOWUP_KIND_LABELS.posttest; }
+  // "Dec 3" from 2026-12-03, as the results page writes a day; '' when the day is not known.
+  function shortDay(day, withYear) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(scalar(day));
+    var month = m ? Number(m[2]) : 0;
+    return month >= 1 && month <= 12 ? MONTHS_SHORT[month - 1] + ' ' + Number(m[3]) + (withYear ? ', ' + m[1] : '') : '';
+  }
+  function plainList(list) { return list.length <= 1 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
+  function slashSounds(list) { return list.map(function (s) { return '/' + s + '/'; }).join(', '); }
+  function teachCountText(full, short) {
+    var n = full + short;
+    if (!n) return 'no teaching moment';
+    if (n === 1) return short ? 'taught once (a short reminder)' : 'taught once';
+    if (n === 2 && short === 1) return 'taught 2 times (the second was a short reminder)';
+    return 'taught ' + n + ' times' + (short ? ' (' + short + (short === 1 ? ' short reminder)' : ' short reminders)') : '');
+  }
+  // 2026-12-07 (round 3): how a sound was taught in one session, for the per-sound history.
+  var DATE_NOT_SAVED = 'date not saved';
+  function taughtHowText(full, short, adult) {
+    var bits = [];
+    if (full > 0) bits.push(full === 1 ? 'in full' : 'in full ' + full + ' times');
+    if (short > 0) bits.push(short === 1 ? 'a short reminder' : short + ' short reminders');
+    if (adult > 0) bits.push('then left for an adult');
+    if (!bits.length) return 'not taught here (follow-up items only)';
+    if (!full && !short) return 'left for an adult';
+    return bits.join(', ');
+  }
+  function followupResultText(row) {
+    return row.rightAlone ? 'right alone' : (row.correct ? ('needed ' + row.helps + (row.helps === 1 ? ' help' : ' helps')) : 'not yet');
+  }
+  // A link into the maker for one sound (the link contract of 2026-12-07):
+  // packets-make.html#sound=<s>&help=dynamic&format=<graduated|sandwich>&confused=<s>&activity=<id>[,<id>]&script=1
+  // entry: { sound, format, confused, activities }. Every part is checked here and encoded; a part that is not a known
+  // value is left out, and '' comes back when the sound itself is not usable.
+  function dynamicMakerLink(entry, options) {
+    var e = entry && typeof entry === 'object' ? entry : {};
+    var sound = soundKey(e.sound);
+    if (!sound) return '';
+    var bits = ['sound=' + encodeURIComponent(sound), 'help=dynamic'];
+    var format = text(e.format, 12).toLowerCase();
+    if (format === 'graduated' || format === 'sandwich') bits.push('format=' + encodeURIComponent(format));
+    var confused = soundKey(e.confused);
+    if (confused && confused !== sound) bits.push('confused=' + encodeURIComponent(confused));
+    var acts = [];
+    (Array.isArray(e.activities) ? e.activities : []).slice(0, 8).forEach(function (a) {
+      var id = idOf(a, 40);
+      if (own(TEACHABLE_ACTIVITIES, id) && acts.indexOf(id) < 0) acts.push(id);
+    });
+    if (acts.length) bits.push('activity=' + acts.map(encodeURIComponent).join(','));
+    if (options && options.script) bits.push('script=1');
+    return 'packets-make.html#' + bits.join('&');
+  }
+
+  // 2026-12-07: the verdict comes from follow-up items only, per taught sound.
+  // A follow-up item is a row with part "transfer" or "posttest" for that sound. Its outcome in one session:
+  //   held (every follow-up item right alone, at least one answered), partly (some), not_yet (none),
+  //   no_followup (taught, no follow-up item answered); needsAdult when a teaching row says teachKind "adult".
+  // Nothing here depends on where a row sits in the list: a session that has follow-up rows never counts a
+  // "pretest" row as after teaching (older files saved the teaching row out of time order). With more than one
+  // session, a sound's outcome is the one of its latest session with teaching, and "sessions" on its row holds
+  // every session in date order. The helps in the first and last third of the items are still returned, as
+  // information only: they follow where the hard items fell, so no verdict is made from them.
+  function dynamicResponsivenessReport(sessions) {
+    var parts = { pretest: [], teaching: [], posttest: [], transfer: [] };
+    var coreItems = [];
+    var teachBySound = Object.create(null);
+    var soundOrder = [];
+    var hasDynamic = false;
+    var afterTeachingRightAlone = 0, afterTeachingTotal = 0;
+    // Test, teach, retest sessions are counted apart from the others: their two numbers are different item sets.
+    var sandwichSessions = 0, sandwichTaught = 0, beforeRight = 0, beforeTotal = 0, afterRight = 0, afterTotal = 0;
+    var otherFollowRight = 0, otherFollowTotal = 0, otherTaught = 0;
+    var modeLabels = [], adultFlags = 0, sessionLogs = [];
+    var missedBySound = Object.create(null), missedOrder = [];
+
+    var helpsCountOf = function (it) {
+      if (Array.isArray(it.stepsSeen) && it.stepsSeen.length) return it.stepsSeen.length;
+      if (it.helpLevel === 5 && Array.isArray(it.stepsSeen) && it.stepsSeen.length === 0 && (it.part === 'pretest' || it.part === 'posttest')) return 0;
+      if (it.helpLevel != null && isFinite(Number(it.helpLevel))) {
+        var lvl = Number(it.helpLevel);
+        return lvl === 0 ? 0 : Math.min(4, lvl);
+      }
+      return it.firstTry ? 0 : (it.tries > 1 ? Math.min(4, it.tries - 1) : (it.correct ? 0 : 1));
+    };
+    var ensureSound = function (sound) {
+      var k = text(sound, 16).toLowerCase();
+      if (!k) return null;
+      if (!teachBySound[k]) {
+        teachBySound[k] = { sound: k, times: 0, fullTimes: 0, shortTimes: 0, adultFlags: 0, pickedBy: Object.create(null), supports: [], transfers: [] };
+        soundOrder.push(k);
+      }
+      return teachBySound[k];
+    };
+    // One sound in one session: how it was taught there and its follow-up items there.
+    var sessionRecOf = function (log, k) {
+      if (!log.recs[k]) {
+        log.recs[k] = { full: 0, short: 0, adult: 0, pickedBy: Object.create(null), follow: [], teachActs: [] };
+        log.order.push(k);
+      }
+      return log.recs[k];
+    };
+    var recordTeach = function (log, sound, picked, supportsList, kind, activity) {
+      var row = ensureSound(sound);
+      if (!row) return;
+      var rec = sessionRecOf(log, row.sound);
+      if (kind === 'adult') { row.adultFlags++; rec.adult++; adultFlags++; }
+      else {
+        row.times++;
+        if (kind === 'short') { row.shortTimes++; rec.short++; } else { row.fullTimes++; rec.full++; }
+      }
+      var p = text(picked, 16).toLowerCase();
+      if (p) {
+        row.pickedBy[p] = (row.pickedBy[p] || 0) + 1;
+        rec.pickedBy[p] = (rec.pickedBy[p] || 0) + 1;
+      }
+      (Array.isArray(supportsList) ? supportsList : []).forEach(function (sup) {
+        var cleanSup = text(sup, 32);
+        if (cleanSup && row.supports.indexOf(cleanSup) < 0) row.supports.push(cleanSup);
+      });
+      var act = idOf(activity, 40);
+      if (own(TEACHABLE_ACTIVITIES, act) && rec.teachActs.indexOf(act) < 0) rec.teachActs.push(act);
+    };
+    var pickedList = function (map) {
+      return Object.keys(map).map(function (p) { return { sound: p, times: map[p] }; })
+        .sort(function (a, b) { return (b.times - a.times) || (a.sound < b.sound ? -1 : 1); });
+    };
+    // The rows this report reads: sound skills items of a file that gives help. Never a Check, never a read-along page.
+    var usable = function (it) {
+      if (!it || typeof it !== 'object') return false;
+      var isSoundHelp = !!(it.helpMode && it.helpMode !== 'check') || it.part === 'teaching' || it.part === 'transfer' || !!(it.teach && it.teach.sound);
+      if (!isSoundHelp && it.helpLevel == null) return false;
+      return it.activity !== 'read_along' && it.helpMode !== 'check';
+    };
+    // In date order, whatever order the sessions came in (the per-sound history below reads in this order).
+    var ordered = (Array.isArray(sessions) ? sessions : []).map(function (s, i) {
+      var ok = !!s && Array.isArray(s.items);
+      // 2026-12-07 (round 3): a date is the one the result itself saved (from the student's device). A date taken
+      // from the file on disk (dateFromFile) is when the file was copied or saved, so it is never used here.
+      var day = ok && s.dateFromFile !== true ? (dayText(s.date) || dayText(s.finishedLocal || s.startedLocal || '')) : '';
+      return { s: s, i: i, ok: ok, day: day, start: ok && day && Number(s.start) > 0 ? Number(s.start) : 0 };
+    }).filter(function (e) { return e.ok; });
+    // Dated sessions in date order; then the ones with no saved date, in the order they were loaded.
+    ordered.sort(function (a, b) {
+      if (!a.day !== !b.day) return a.day ? -1 : 1;
+      return (a.day < b.day ? -1 : a.day > b.day ? 1 : 0) || (a.start - b.start) || (a.i - b.i);
+    });
+
+    // 2026-12-07 (round 3): a result collected by QR code may hold a follow-up item with no word (the words that did
+    // not fit one code). The report says so in words, and where the words are.
+    var qrWordsMissing = false;
+    ordered.forEach(function (entry) {
+      var s = entry.s;
+      var rows = s.items.filter(usable);
+      if (!rows.length) return;
+      hasDynamic = true;
+      var hasExplicitTeachRows = rows.some(function (it) { return it.part === 'teaching'; });
+      var hasPosttestRows = rows.some(function (it) { return it.part === 'posttest'; });
+      var hasTransferRows = rows.some(function (it) { return it.part === 'transfer'; });
+      var hasFollowRows = hasPosttestRows || hasTransferRows;
+      // Which format the session was. Test, teach, retest gives no help on an item, so no item has a help step or a
+      // teaching moment of its own; Help as they go teaches on the item that was missed.
+      var isDynamicMode = rows.some(function (it) { return it.helpMode === 'dynamic'; });
+      var helpOnItems = rows.some(function (it) {
+        return it.part !== 'teaching' && ((Array.isArray(it.stepsSeen) && it.stepsSeen.length > 0) || !!(it.teach && it.teach.sound));
+      });
+      var missWithNoHelp = rows.some(function (it) {
+        return it.helpMode === 'dynamic' && it.part === 'pretest' && it.helpLevel === 5 && Array.isArray(it.stepsSeen) && it.stepsSeen.length === 0;
+      });
+      var isSandwich = isDynamicMode && !hasTransferRows && !helpOnItems && (hasPosttestRows || missWithNoHelp);
+      var format = isSandwich ? 'sandwich' : (isDynamicMode && helpOnItems ? 'graduated' : '');
+      rows.forEach(function (it) {
+        var mode = text(it.helpMode, 20).toLowerCase();
+        if (!own(HELP_MODE_NAMES, mode)) return;
+        var label = HELP_MODE_NAMES[mode] + (mode === 'dynamic' && format ? ' (' + HELP_FORMAT_NAMES[format] + ')' : '');
+        if (modeLabels.indexOf(label) < 0) modeLabels.push(label);
+      });
+      // The sounds taught anywhere in this session (read first, so a follow-up row is matched wherever the teaching row sits).
+      var taughtHere = Object.create(null);
+      rows.forEach(function (it) {
+        var k0 = '';
+        if (it.part === 'teaching') k0 = text(it.taughtSound || (it.teach && it.teach.sound) || it.target || '', 16).toLowerCase();
+        else if (!hasExplicitTeachRows && it.teach && it.teach.sound) k0 = text(it.teach.sound, 16).toLowerCase();
+        if (k0) taughtHere[k0] = true;
+      });
+      var log = { day: entry.day, sessionId: text(s.sessionId || s.sid, 64), format: format, recs: Object.create(null), order: [],
+        asked: Object.create(null), missed: Object.create(null), missedOrder: [] };
+      var sawTeachingYet = false;
+      var sessionTaught = Object.create(null);
+      var followRight = 0, followTotal = 0, firstRight = 0, firstTotal = 0, taughtCount = 0;
+      rows.forEach(function (it) {
+        if (it.part === 'teaching') {
+          sawTeachingYet = true;
+          var tSound = it.taughtSound || (it.teach && it.teach.sound) || it.target || '';
+          var tKey = text(tSound, 16).toLowerCase();
+          if (tKey) sessionTaught[tKey] = true;
+          var pSound = it.pickedSound || (it.teach && it.teach.picked) || '';
+          var supList = Array.isArray(it.supportsUsed) && it.supportsUsed.length ? it.supportsUsed : (it.teach && Array.isArray(it.teach.supports) ? it.teach.supports : []);
+          var kind = it.teachKind === 'short' || it.teachKind === 'adult' ? it.teachKind : 'full';
+          // An "adult" row is a flag, not a teaching moment: nothing was taught there.
+          if (kind !== 'adult') {
+            parts.teaching.push({ word: it.word || '', activity: it.activity || '', sound: tSound, picked: pSound, supports: supList.slice(), kind: kind });
+            taughtCount++;
+          }
+          recordTeach(log, tSound, pSound, kind === 'adult' ? [] : supList, kind, it.activity);
+          return;
+        }
+        // Not graded, or never answered (the student stopped before it): not evidence either way.
+        if (it.practice || it.attempted === false) return;
+        var helps = helpsCountOf(it);
+        var rightAlone = it.correct === true && (it.helpLevel === 0 || (it.helpLevel == null && it.firstTry === true));
+        var triggeredTeachHere = !!(it.teach && it.teach.sound);
+        if (!hasExplicitTeachRows && triggeredTeachHere) {
+          sawTeachingYet = true;
+          var fKey = text(it.teach.sound, 16).toLowerCase();
+          if (fKey) sessionTaught[fKey] = true;
+          var fallbackSup = Array.isArray(it.teach.supports) ? it.teach.supports : [];
+          parts.teaching.push({ word: it.word || '', activity: it.activity || '', sound: it.teach.sound, picked: it.teach.picked || '', supports: fallbackSup.slice(), kind: 'full' });
+          taughtCount++;
+          recordTeach(log, it.teach.sound, it.teach.picked, fallbackSup, 'full', it.activity);
+        }
+        if (it.part === 'transfer' || it.part === 'posttest') {
+          var isTransfer = it.part === 'transfer';
+          // A follow-up row names its taught sound. Only an older Find Sounds row with none is read from its target:
+          // the target of a Blend Sounds or Break it Down follow-up item is a word, not a sound.
+          var wordTarget = it.activity === 'blending' || it.activity === 'segmentation';
+          var fSound = text(it.taughtSound || (isTransfer && !wordTarget ? it.target : ''), 16).toLowerCase();
+          if (!fSound && it.activity === 'isolation') {
+            var ownTarget = text(it.target, 16).toLowerCase();
+            if (ownTarget && taughtHere[ownTarget]) fSound = ownTarget;
+          }
+          var fType = it.transferType || (isTransfer ? 'near' : 'posttest');
+          var fRow = {
+            word: it.word || '',
+            taughtSound: fSound,
+            transferType: fType,
+            kindLabel: followupKindLabel(fType),
+            correct: !!it.correct,
+            rightAlone: rightAlone,
+            helps: helps,
+            helpLevel: it.helpLevel,
+            itemsAfterTeaching: it.itemsAfterTeaching != null ? it.itemsAfterTeaching : null,
+            part: it.part,
+            activity: idOf(it.activity, 40),
+            taughtFrom: own(TEACHABLE_ACTIVITIES, it.taughtFrom) ? it.taughtFrom : '',
+            date: log.day,
+            sessionId: log.sessionId,
+          };
+          fRow.text = ((it.word || '') + ' ' + followupResultText(fRow)).trim();
+          if (!it.word && Number(s.qrShort) >= 2) qrWordsMissing = true;
+          if (isTransfer) parts.transfer.push(fRow);
+          else parts.posttest.push(it);
+          // A follow-up item that was missed so far that it led to teaching again still counts: it was not right alone.
+          afterTeachingTotal++;
+          followTotal++;
+          if (rightAlone) { afterTeachingRightAlone++; followRight++; }
+          var sEntry = fSound ? ensureSound(fSound) : null;
+          if (sEntry) {
+            sEntry.transfers.push(fRow);
+            sessionRecOf(log, sEntry.sound).follow.push(fRow);
+          }
+          if (!isTransfer) coreItems.push({ word: it.word || '', helps: helps, rightAlone: rightAlone, correct: !!it.correct, helpLevel: it.helpLevel });
+          return;
+        }
+        parts.pretest.push(it);
+        firstTotal++;
+        if (rightAlone) firstRight++;
+        // Only a file with no parts at all (saved before the parts were written) is read by row order: a later item
+        // with the taught sound counts as after teaching. A row the file itself calls "pretest" never does.
+        if (!it.part && !hasFollowRows && sawTeachingYet && !triggeredTeachHere) {
+          var itemSnds = (it.activity === 'isolation' || it.activity === 'manipulation') && it.target
+            ? [text(it.target, 16).toLowerCase()]
+            : (Array.isArray(it.phonemes) && it.phonemes.length ? it.phonemes.map(function (p) { return text(p, 16).toLowerCase(); }) : [text(it.target, 16).toLowerCase()]);
+          var matchesTaught = itemSnds.some(function (sk) { return !!(sk && sessionTaught[sk]); });
+          if (matchesTaught) {
+            afterTeachingTotal++;
+            if (rightAlone) afterTeachingRightAlone++;
+          }
+        }
+        // Find Sounds items by the sound they asked for: the per-sound history shows them for a session that did not teach the sound.
+        var askedKey = it.activity === 'isolation' ? soundKey(it.target) : '';
+        if (askedKey) {
+          var asked = log.asked[askedKey] || (log.asked[askedKey] = { right: 0, total: 0 });
+          asked.total++;
+          if (rightAlone) asked.right++;
+        }
+        // A miss, by the sound it points to: named below when the sound was not taught.
+        if (it.correct !== true) {
+          var missKey = soundKey(it.missedSound) || askedKey;
+          if (missKey) {
+            var miss = log.missed[missKey];
+            if (!miss) {
+              miss = log.missed[missKey] = { times: 0, pickedBy: Object.create(null), activities: [] };
+              log.missedOrder.push(missKey);
+            }
+            miss.times++;
+            var missPicked = soundKey(it.pickedSound);
+            if (missPicked && missPicked !== missKey) miss.pickedBy[missPicked] = (miss.pickedBy[missPicked] || 0) + 1;
+            var missAct = idOf(it.activity, 40);
+            if (own(TEACHABLE_ACTIVITIES, missAct) && miss.activities.indexOf(missAct) < 0) miss.activities.push(missAct);
+          }
+        }
+        coreItems.push({ word: it.word || '', helps: helps, rightAlone: rightAlone, correct: !!it.correct, helpLevel: it.helpLevel });
+      });
+      if (isSandwich) {
+        sandwichSessions++;
+        sandwichTaught += taughtCount;
+        beforeRight += firstRight; beforeTotal += firstTotal;
+        afterRight += followRight; afterTotal += followTotal;
+      } else {
+        otherTaught += taughtCount;
+        otherFollowRight += followRight; otherFollowTotal += followTotal;
+      }
+      log.order.forEach(function (k) {
+        var rec = log.recs[k];
+        rec.total = rec.follow.length;
+        rec.right = rec.follow.filter(function (f) { return f.rightAlone; }).length;
+        rec.outcome = !rec.total ? 'no_followup' : rec.right === rec.total ? 'held' : rec.right > 0 ? 'partly' : 'not_yet';
+        rec.needsAdult = rec.adult > 0;
+        // Where the miss that led to teaching happened: the follow-up rows say so (taughtFrom); an older file's
+        // teaching rows carry the activity of the missed item.
+        var from = [];
+        rec.follow.forEach(function (f) { if (f.taughtFrom && from.indexOf(f.taughtFrom) < 0) from.push(f.taughtFrom); });
+        rec.fromActs = from.length ? from : rec.teachActs.slice();
+        rec.checkedActs = [];
+        rec.follow.forEach(function (f) { if (own(TEACHABLE_ACTIVITIES, f.activity) && rec.checkedActs.indexOf(f.activity) < 0) rec.checkedActs.push(f.activity); });
+      });
+      log.missedOrder.forEach(function (k) {
+        if (log.recs[k]) return;
+        var from = log.missed[k];
+        var into = missedBySound[k];
+        if (!into) {
+          into = missedBySound[k] = { sound: k, times: 0, pickedBy: Object.create(null), activities: [] };
+          missedOrder.push(k);
+        }
+        into.times += from.times;
+        Object.keys(from.pickedBy).forEach(function (p) { into.pickedBy[p] = (into.pickedBy[p] || 0) + from.pickedBy[p]; });
+        from.activities.forEach(function (a) { if (into.activities.indexOf(a) < 0) into.activities.push(a); });
+      });
+      sessionLogs.push(log);
+    });
+
+    if (!hasDynamic) return null;
+
+    var avgOf = function (arr) {
+      if (!arr.length) return null;
+      var sum = arr.reduce(function (acc, r) { return acc + r.helps; }, 0);
+      return Math.round(sum / arr.length * 10) / 10;
+    };
+    var firstThirdAvg = null, lastThirdAvg = null;
+    if (coreItems.length >= 3) {
+      var third = Math.max(1, Math.floor(coreItems.length / 3));
+      firstThirdAvg = avgOf(coreItems.slice(0, third));
+      lastThirdAvg = avgOf(coreItems.slice(coreItems.length - third));
+    } else if (coreItems.length === 2) {
+      firstThirdAvg = coreItems[0].helps;
+      lastThirdAvg = coreItems[1].helps;
+    } else if (coreItems.length === 1) {
+      firstThirdAvg = coreItems[0].helps;
+      lastThirdAvg = coreItems[0].helps;
+    }
+
+    var actNames = function (ids) { return ids.map(function (id) { return activityName(id, ''); }); };
+    var years = Object.create(null), yearCount = 0;
+    sessionLogs.forEach(function (log) { var y = log.day.slice(0, 4); if (y && !years[y]) { years[y] = true; yearCount++; } });
+    var dayLabel = function (day) { return shortDay(day, yearCount > 1); };
+    // One sound in one session, as the card and the exports say it.
+    var entryOf = function (k, log) {
+      var rec = log.recs[k];
+      var date = log.day, when = dayLabel(date);
+      if (!rec) {
+        var asked = log.asked[k];
+        if (!asked) return null;
+        return { date: date, dateLabel: when, dateSaved: !!date, whenText: when || DATE_NOT_SAVED, sessionId: log.sessionId, format: log.format, taught: false, fullTimes: 0, shortTimes: 0, adultFlags: 0,
+          taughtHow: 'not taught', resultLabel: 'Not taught', rightText: asked.right + ' of ' + asked.total + ' Find Sounds items for this sound',
+          right: asked.right, total: asked.total, outcome: '', needsAdult: false, follow: [], picked: [], fromActivities: [], checkedActivities: [],
+          taughtText: 'not taught', followupText: 'Find Sounds items for this sound right alone: ' + asked.right + ' of ' + asked.total + '.', wordsText: '', fromText: '', adultText: '',
+          detailText: 'Not taught. Find Sounds items for this sound right alone: ' + asked.right + ' of ' + asked.total + '.',
+          lineText: 'Not taught. Find Sounds items for this sound right alone: ' + asked.right + ' of ' + asked.total + '.',
+          shortText: (when ? when + ', not taught: ' : 'not taught (' + DATE_NOT_SAVED + '): ') + asked.right + ' of ' + asked.total };
+      }
+      var taughtText = teachCountText(rec.full, rec.short);
+      var followupText = rec.total ? 'Follow-up items right alone: ' + rec.right + ' of ' + rec.total + '.' : 'No follow-up item was answered.';
+      // A word a QR code left out is said by its kind alone ("a close word right alone").
+      var wordsText = rec.follow.map(function (f) { return (f.word ? f.word + ' (' + f.kindLabel + ')' : f.kindLabel) + ' ' + followupResultText(f); }).join('; ');
+      var fromNames = actNames(rec.fromActs), checkedNames = actNames(rec.checkedActs);
+      var notChecked = fromNames.filter(function (n) { return checkedNames.indexOf(n) < 0; });
+      var fromText = fromNames.length && checkedNames.length && notChecked.length
+        ? 'Missed in ' + plainList(fromNames) + ', checked with ' + plainList(checkedNames) + '. ' + plainList(notChecked) + (notChecked.length === 1 ? ' was' : ' were') + ' not checked again.'
+        : '';
+      var adultText = rec.needsAdult ? 'Teach this one with an adult.' : '';
+      var taughtSentence = taughtText.charAt(0).toUpperCase() + taughtText.slice(1) + '.';
+      // detailText is the line without the adult flag, for a page that shows the flag as a mark of its own.
+      var detailText = [taughtSentence, followupText, wordsText ? wordsText + '.' : '', fromText].filter(Boolean).join(' ');
+      var lineText = detailText + (adultText ? ' ' + adultText : '');
+      var shortText = (rec.full + rec.short > 0 ? 'taught' : 'checked') + (when ? ' ' + when : ' (' + DATE_NOT_SAVED + ')') + ': ' + (rec.total ? rec.right + ' of ' + rec.total : 'no follow-up items');
+      return { date: date, dateLabel: when, dateSaved: !!date, whenText: when || DATE_NOT_SAVED, taughtHow: taughtHowText(rec.full, rec.short, rec.adult),
+        resultLabel: OUTCOME_LABELS[rec.outcome] + (rec.needsAdult ? '. Teach with an adult' : ''), rightText: rec.total ? rec.right + ' of ' + rec.total + ' follow-up items' : 'no follow-up item answered',
+        sessionId: log.sessionId, format: log.format, taught: rec.full + rec.short > 0, fullTimes: rec.full, shortTimes: rec.short, adultFlags: rec.adult,
+        right: rec.right, total: rec.total, outcome: rec.outcome, needsAdult: rec.needsAdult, follow: rec.follow, picked: pickedList(rec.pickedBy),
+        fromActivities: rec.fromActs.slice(), checkedActivities: rec.checkedActs.slice(),
+        taughtText: taughtText, followupText: followupText, wordsText: wordsText, fromText: fromText, adultText: adultText, detailText: detailText, lineText: lineText, shortText: shortText };
+    };
+
+    var taughtRows = soundOrder.map(function (k) {
+      var row = teachBySound[k];
+      var picked = pickedList(row.pickedBy);
+      var speed = null;
+      row.transfers.forEach(function (tr, idx) {
+        if (!tr.rightAlone) return;
+        var d = tr.itemsAfterTeaching != null ? tr.itemsAfterTeaching : (idx + 1);
+        if (speed === null || d < speed) speed = d;
+      });
+      var pieces = ['taught /' + row.sound + '/'].concat(row.transfers.map(function (tr) { return tr.text; }));
+      var history = [];
+      sessionLogs.forEach(function (log) { var e = entryOf(k, log); if (e) history.push(e); });
+      // The latest session that taught the sound or checked it with follow-up items decides its outcome.
+      // A session with no saved date is listed last, but when it happened is not known: it gives the outcome only
+      // when no dated session taught the sound, and it is never counted as "since then".
+      var latestAt = -1;
+      history.forEach(function (e, i) { if (e.outcome && e.dateSaved) latestAt = i; });
+      if (latestAt < 0) history.forEach(function (e, i) { if (e.outcome) latestAt = i; });
+      var latest = latestAt >= 0 ? history[latestAt] : null;
+      var sinceRight = 0, sinceTotal = 0, sinceDate = '';
+      history.forEach(function (e, i) { if (i > latestAt && !e.outcome && e.dateSaved && latest && latest.dateSaved) { sinceRight += e.right; sinceTotal += e.total; sinceDate = e.dateLabel; } });
+      var taughtSessions = history.filter(function (e) { return !!e.outcome; }).length;
+      return {
+        sound: row.sound,
+        times: row.times,
+        picked: picked,
+        supportsUsed: row.supports.map(function (s) { return own(TEACH_SUPPORT_LABELS, s) ? TEACH_SUPPORT_LABELS[s] : s; }),
+        supportKeys: row.supports.slice(),
+        transfers: row.transfers,
+        transferSpeed: speed,
+        rowText: pieces.join(' \u2192 '),
+        fullTimes: row.fullTimes,
+        shortTimes: row.shortTimes,
+        adultFlags: row.adultFlags,
+        outcome: latest ? latest.outcome : 'no_followup',
+        outcomeLabel: OUTCOME_LABELS[latest ? latest.outcome : 'no_followup'],
+        needsAdult: latest ? latest.needsAdult : false,
+        followupRight: latest ? latest.right : 0,
+        followupTotal: latest ? latest.total : 0,
+        format: latest ? latest.format : '',
+        fromActivities: latest ? latest.fromActivities.slice() : [],
+        checkedActivities: latest ? latest.checkedActivities.slice() : [],
+        latestPicked: latest ? latest.picked : [],
+        lineText: latest ? '/' + row.sound + '/: ' + latest.lineText : '/' + row.sound + '/',
+        sessions: history,
+        taughtSessions: taughtSessions,
+        sinceRight: sinceRight,
+        sinceTotal: sinceTotal,
+        sinceText: sinceTotal ? 'Since then' + (sinceDate ? ' (' + sinceDate + ')' : '') + ', with no teaching: ' + sinceRight + ' of ' + sinceTotal + ' Find Sounds items for this sound right alone.' : '',
+        historyText: '/' + row.sound + '/: ' + history.map(function (e) { return e.shortText; }).join('; '),
+      };
+    });
+
+    // A sound to work on is one whose follow-up items were not all right alone, or one the file flagged for an adult.
+    var workRank = function (r) { return r.outcome === 'not_yet' ? 0 : r.outcome === 'partly' ? 1 : 2; };
+    var soundsToWorkOn = taughtRows.filter(function (r) { return r.outcome === 'not_yet' || r.outcome === 'partly' || r.needsAdult; })
+      .sort(function (a, b) { return (workRank(a) - workRank(b)) || (b.times - a.times) || (a.sound < b.sound ? -1 : 1); })
+      .map(function (r) {
+        var confused = '';
+        (r.latestPicked.length ? r.latestPicked : r.picked).forEach(function (p) { if (!confused && soundKey(p.sound) && p.sound !== r.sound) confused = p.sound; });
+        return { sound: r.sound, times: r.times, picked: r.picked, outcome: r.outcome, outcomeLabel: r.outcomeLabel, needsAdult: r.needsAdult,
+          followupRight: r.followupRight, followupTotal: r.followupTotal, format: r.format, confused: confused, activities: r.fromActivities.slice(),
+          sinceText: r.sinceText,
+          text: '/' + r.sound + '/: ' + (r.followupTotal ? r.followupRight + ' of ' + r.followupTotal + ' follow-up items right alone' : 'no follow-up item answered')
+            + (r.needsAdult ? '. Teach this one with an adult' : '') + '.' };
+      });
+
+    var missedNotTaught = missedOrder.filter(function (k) { return !teachBySound[k]; }).map(function (k) {
+      var m = missedBySound[k];
+      return { sound: m.sound, times: m.times, picked: pickedList(m.pickedBy), activities: m.activities.slice() };
+    });
+    var alsoMissedLine = missedNotTaught.length
+      ? (taughtRows.length ? 'Also missed, not taught this time: ' : 'Missed, not taught: ') + slashSounds(missedNotTaught.map(function (m) { return m.sound; })) + '.'
+      : '';
+
+    // The headline: the taught sounds by outcome, named. Never a verdict on learning, never a score.
+    var outcomeGroups = { held: [], partly: [], not_yet: [], no_followup: [], needsAdult: [] };
+    taughtRows.forEach(function (r) {
+      outcomeGroups[r.outcome].push(r.sound);
+      if (r.needsAdult) outcomeGroups.needsAdult.push(r.sound);
+    });
+    var description = '';
+    if (taughtRows.length) {
+      var headline = [];
+      ['held', 'partly', 'not_yet', 'no_followup'].forEach(function (key) {
+        if (outcomeGroups[key].length) headline.push(OUTCOME_LABELS[key] + ': ' + slashSounds(outcomeGroups[key]) + '.');
+      });
+      if (outcomeGroups.needsAdult.length) headline.push('Teach with an adult: ' + slashSounds(outcomeGroups.needsAdult) + '.');
+      description = headline.join(' ');
+    } else {
+      var aloneCount = coreItems.filter(function (c) { return c.rightAlone; }).length;
+      if (!coreItems.length) description = 'No teaching moment in these results.';
+      else if (aloneCount === coreItems.length) description = 'No teaching was needed: ' + (coreItems.length === 1 ? 'the 1 item was right alone.' : 'all ' + coreItems.length + ' items were right alone.');
+      else description = 'No teaching moment. ' + aloneCount + ' of ' + coreItems.length + ' items right alone.';
+    }
+
+    var pretestRight = parts.pretest.filter(function (p) { return p && p.correct === true && (p.helpLevel === 0 || (p.helpLevel == null && p.firstTry === true)); }).length;
+    var posttestRight = parts.posttest.filter(function (p) { return p && p.correct === true && (p.helpLevel === 0 || (p.helpLevel == null && p.firstTry === true)); }).length;
+
+    // The counts under the headline. In Test, teach, retest the two numbers are different sets of items, and each is
+    // said for what it is: they are never put side by side as one score that moved.
+    var summaryParts = [];
+    if (sandwichSessions > 0) {
+      var swLead = sandwichSessions > 1 ? 'Test, teach, retest, ' + sandwichSessions + ' sessions added up. ' : '';
+      var swAfter = afterTotal > 0
+        ? 'After teaching, on new words for the taught sounds: ' + afterRight + ' of ' + afterTotal + ' right alone. These are different words, so the two counts are not one score.'
+        : (sandwichTaught > 0 ? 'No follow-up item was answered after teaching.' : 'No teaching moment followed.');
+      summaryParts.push(swLead + 'Before teaching: ' + beforeRight + ' of ' + beforeTotal + ' right alone. ' + swAfter);
+    }
+    if (otherFollowTotal > 0) {
+      summaryParts.push((sandwichSessions > 0 ? 'Other sessions: follow-up' : 'Follow-up') + ' items right alone: ' + otherFollowRight + ' of ' + otherFollowTotal + '.');
+    } else if (otherTaught > 0) {
+      summaryParts.push((sandwichSessions > 0 ? 'Other sessions: no' : 'No') + ' follow-up item was answered after teaching.');
+    }
+    // Information only (see the note above the function): shown apart from the headline, with no verdict.
+    var anyHelps = coreItems.some(function (c) { return c.helps > 0; });
+    var helpsLine = anyHelps && firstThirdAvg != null && lastThirdAvg != null && coreItems.length >= 2
+      ? 'For information only: ' + firstThirdAvg + ' help steps per item in the first third of the items, ' + lastThirdAvg + ' in the last third. This follows where the hard items fell, so it does not show learning.'
+      : '';
+
+    return {
+      disclaimer: DYNAMIC_DISCLAIMER,
+      description: description,
+      summaryLine: summaryParts.join(' '),
+      firstThirdHelps: firstThirdAvg,
+      lastThirdHelps: lastThirdAvg,
+      pretestRight: pretestRight,
+      pretestTotal: parts.pretest.length,
+      posttestRight: posttestRight,
+      posttestTotal: parts.posttest.length,
+      afterTeachingRightAlone: afterTeachingRightAlone,
+      afterTeachingTotal: afterTeachingTotal,
+      parts: {
+        pretest: parts.pretest.length,
+        teaching: parts.teaching.length,
+        posttest: parts.posttest.length,
+        transfer: parts.transfer.length,
+      },
+      teachingRecords: parts.teaching,
+      transferRecords: parts.transfer,
+      taughtRows: taughtRows,
+      soundsToWorkOn: soundsToWorkOn,
+      // 2026-12-07, beside the fields above (none of those was renamed).
+      outcomeGroups: outcomeGroups,
+      outcomeLegend: OUTCOME_LEGEND,
+      helpsLine: helpsLine,
+      helpModes: modeLabels.slice(),
+      modeLine: modeLabels.length ? 'Help used: ' + modeLabels.join(', ') + '.' : '',
+      missedNotTaught: missedNotTaught,
+      alsoMissedLine: alsoMissedLine,
+      adultFlags: adultFlags,
+      sessionCount: sessionLogs.length,
+      latestNote: taughtRows.some(function (r) { return r.taughtSessions > 1; }) ? 'A sound taught in more than one session is listed by its latest session. Each session is shown below in date order.' : '',
+      // 2026-12-07 (round 3): shown with the per-sound history (a sound with more than one session).
+      historyNote: taughtRows.some(function (r) { return r.sessions.length > 1; })
+        ? 'Dates come from the clock of the student\'s device.' + (sessionLogs.some(function (log) { return !log.day; })
+          ? ' A result with no saved date is listed last as "' + DATE_NOT_SAVED + '": when it was done is not known, so it is not counted as the latest session when a dated one taught the sound.' : '')
+        : '',
+      undatedSessions: sessionLogs.filter(function (log) { return !log.day; }).length,
+      wordsNote: qrWordsMissing ? 'Some follow-up words are not shown: this result was collected by QR code, and the words of some items did not fit in the code. Every item is counted. Add the student\'s saved results file to see the words.' : '',
+      followupRight: afterRight + otherFollowRight,
+      followupTotal: afterTotal + otherFollowTotal,
+      testTeachRetest: { sessions: sandwichSessions, beforeRight: beforeRight, beforeTotal: beforeTotal, afterRight: afterRight, afterTotal: afterTotal },
+    };
+  }
+
   function groupHelpNeededCsv(learners, openMarks) {
     var rows = groupHelpNeededReport(learners, openMarks);
     var header = ['skill', 'students', 'right_no_help', 'items', 'most_common_step', 'students_needing_help'];
@@ -2004,6 +2775,9 @@
     read: read, refuse: refuse, parseCsv: parseCsv, readCsv: readCsv, readJson: readJson, finish: finish, fnv1a: fnv1a, sha256: sha256, stamp: stamp, sheetStamp: sheetStamp, csvCell: csvCell,
     labelKey: labelKey, looksAlike: looksAlike, pairKey: pairKey, middle: middle, addUp: addUp, learnerSeries: learnerSeries, wrongAnswers: wrongAnswers, checkMissedItems: checkMissedItems,
     sameAnswerOf: sameAnswerOf, mazeCeilingOf: mazeCeilingOf, helpNeededReport: helpNeededReport, helpNeededCsv: helpNeededCsv, HELP_LEVEL_NAMES: HELP_LEVEL_NAMES,
+    DYNAMIC_DISCLAIMER: DYNAMIC_DISCLAIMER, dynamicResponsivenessReport: dynamicResponsivenessReport, cleanAdultRatings: cleanAdultRatings,
+    dynamicMakerLink: dynamicMakerLink, followupKindLabel: followupKindLabel, soundKey: soundKey, HELP_MODE_NAMES: HELP_MODE_NAMES, HELP_FORMAT_NAMES: HELP_FORMAT_NAMES,
+    dynamicTeachingCsv: dynamicTeachingCsv, adultRatingLines: adultRatingLines, DATE_NOT_SAVED: DATE_NOT_SAVED,
     readAlongComprehensionReport: readAlongComprehensionReport, readAlongComprehensionCsv: readAlongComprehensionCsv, groupHelpNeededReport: groupHelpNeededReport, groupHelpNeededCsv: groupHelpNeededCsv, openMarkKey: openMarkKey, cleanOpenMarks: cleanOpenMarks,
     summaryCsv: summaryCsv, makeBundle: makeBundle, readBundle: readBundle, cleanSession: cleanSession, unpackZip: unpackZip,
     dayText: dayText, cleanGoalDates: cleanGoalDates, cleanPaper: cleanPaper,

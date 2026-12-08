@@ -35099,7 +35099,7 @@ function getFlightCityLayout(city) {
               var resource = { url: null, anchor: null, timer: null }, started = false;
               journalExportRef.current.resources.push(resource);
               try {
-                var blob = new Blob([JSON.stringify(journal, null, 2)], { type: 'application/json' });
+                var blob = new Blob([JSON.stringify(journal, null, 2)], { type: 'application/json;charset=utf-8' });
                 resource.url = URL.createObjectURL(blob); resource.anchor = document.createElement('a');
                 resource.anchor.href = resource.url; resource.anchor.download = 'skyschool-flight-practice-journal.json';
                 document.body.appendChild(resource.anchor); resource.anchor.click(); started = true;
@@ -37933,7 +37933,7 @@ function getFlightCityLayout(city) {
             var resource = { url: null, anchor: null, timer: null }, started = false;
             investigationExportRef.current.resources.push(resource);
             try {
-              var blob = new Blob([JSON.stringify(liveIQ(), null, 2)], { type: 'application/json' });
+              var blob = new Blob([JSON.stringify(liveIQ(), null, 2)], { type: 'application/json;charset=utf-8' });
               resource.url = URL.createObjectURL(blob);
               resource.anchor = document.createElement('a');
               resource.anchor.href = resource.url; resource.anchor.download = 'skyschool-stall-investigation.json';

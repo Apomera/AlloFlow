@@ -246,7 +246,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
         }
       }
       function goto(v) { setMI({ view: v }); }
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },

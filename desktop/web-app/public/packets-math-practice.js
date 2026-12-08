@@ -699,7 +699,7 @@
 
   // title (2026-11-13): the file's title, empty for the builder's own. learner: a student's code name for the file. It is
   // not kept: the next file is often for someone else.
-  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false }; }
+  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -907,7 +907,7 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -984,6 +984,7 @@
     fresh.recallFirst = !!saved.recallFirst;
     fresh.stationMode = saved.stationMode === true;
     fresh.wsReflection = saved.wsReflection === true;
+    if (saved.teachMissed === false) fresh.teachMissed = false;
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
     if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
     if (saved.known && typeof saved.known === 'object' && !Array.isArray(saved.known)) {
@@ -1078,6 +1079,10 @@
     resetPreview(false);
     remember();
     drawOwn();
+    var list = $('own-list');
+    var btns = list ? list.querySelectorAll('[data-remove-fact]') : [];
+    var targetFocus = btns[Math.min(removeIdx, btns.length - 1)] || $('mp-quick-fact') || $('f-facts');
+    if (targetFocus && typeof targetFocus.focus === 'function') { try { targetFocus.focus(); } catch (_) {} }
   }
   function inspectQuickFact(raw) {
     var text = String(raw || '').trim();
@@ -1334,6 +1339,7 @@
   function drawStep2() {
     syncRadios('method', state.method);
     syncRadios('recall', state.recallFirst ? 'memory' : 'study');
+    if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed !== false;
     drawKnown();
   }
   function stopAtStep2() {
@@ -1379,6 +1385,7 @@
     show('try', false);
     show('download-worksheet', false);
     show('download-docx', false);
+    show('download-routine', false);
     show('download-bundle', false);
     show('math-ws-options', false);
     show('save', false);
@@ -1444,6 +1451,8 @@
       plan = builder.planMathPractice(spec.input);
       var input = Object.assign({ loader: loader }, spec.input);
       if (spec.edited && !state.title && pick.set) input.title = titleFallback();
+      // 2026-12-07: "After a miss, teach the fact" (on unless the teacher turned it off).
+      if (state.teachMissed === false) input.teachMissed = false;
       lesson = builder.lessonFromMathPractice(input);
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var pktOpts = { lesson: lesson, loader: activeLoader, title: state.title };
@@ -1635,6 +1644,7 @@
         : 'Each new fact is asked 4 times, and shown with its answer the first time.')]);
     }
     rows.push(['Feedback', 'Right or wrong after every answer. After a wrong answer the file shows the answer, the student types it while looking, and then answers again from memory. Up to 3 tries from memory on each card.']);
+    rows.push(['After 3 misses', result.lesson.teachFacts ? 'The file shows the fact with its answer and a line that counts it out. Nothing is asked on that card.' : 'No teaching card.']);
     rows.push(['Clock', 'None.']);
     rows.push(['Title', result.lesson.title]);
     built = { baseHtml: result.html, html: result.html, name: result.lesson.lessonId + '.html', bytes: 0, lesson: lesson, plain: result.lesson.lessonId + '.html', slug: result.lesson.lessonId || 'math-practice', title: result.lesson.title || 'Math Fact Practice', plan: plan, cards: cards, summaryBase: rows, codeName: '' };
@@ -1643,6 +1653,7 @@
     show('summary', true);
     show('download-worksheet', true);
     show('download-docx', true);
+    show('download-routine', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'));
     show('math-ws-options', true);
     show('save', true);
@@ -2019,6 +2030,87 @@
       return Object.assign({}, model, { facts: facts });
     });
   }
+  // ---------------------------------------------------------------------------
+  // 2026-12-07: a one-page teacher routine for a missed fact, made from the facts of the file.
+  // Each fact's counting line is the line the file's own card shows after 3 misses
+  // (word_sounds_take_home/check_adapters/math_ccc.js, teachCard): keep the two the same.
+  // ---------------------------------------------------------------------------
+  var ROUTINE_LINES = {
+    add: '{a} and {b} more make {answer}.',
+    sub: 'Start with {a}. Take away {b}. That leaves {answer}.',
+    mul: 'Rows: {a}. In each row: {b}. In all: {answer}.',
+    div: 'Put {a} in rows of {b}. Count the rows: {answer}.'
+  };
+  // One row per fact of the file, in the order of its cards: { word, answer, line, goesWith }.
+  function routineFacts(cards) {
+    var seen = Object.create(null), out = [];
+    (Array.isArray(cards) ? cards : []).forEach(function (card) {
+      var f = card && card.fact, key = f ? builder.factKey(f) : '';
+      if (!key || seen[key]) return;
+      var answer = builder.answerOf(f);
+      if (!Number.isSafeInteger(answer) || answer < 0) return;
+      seen[key] = true;
+      var other = f.op === 'add' || f.op === 'mul' ? (f.a !== f.b ? { a: f.b, b: f.a, op: f.op } : null)
+        : f.op === 'sub' ? { a: f.b, b: answer, op: 'add' }
+        : f.op === 'div' ? { a: f.b, b: answer, op: 'mul' } : null;
+      var goesWith = '';
+      if (other) { try { goesWith = word(other) + ' = ' + builder.answerOf(other); } catch (_) { goesWith = ''; } }
+      var line = String(ROUTINE_LINES[f.op] || '').replace('{a}', String(f.a)).replace('{b}', String(f.b)).replace('{answer}', String(answer));
+      out.push({ word: word(f), answer: String(answer), line: line, goesWith: goesWith });
+    });
+    return out;
+  }
+  // options: { title, facts: routineFacts(...), cardOn: the file shows its card after 3 misses }
+  function buildMathRoutineHtml(options) {
+    var o = options && typeof options === 'object' ? options : {};
+    var title = String(o.title || 'Math Fact Practice').trim() || 'Math Fact Practice';
+    var facts = (Array.isArray(o.facts) ? o.facts : []).filter(function (f) { return f && f.word; });
+    var first = facts[0] || null;
+    var said = first ? escHtml(first.word + ' = ' + first.answer) : '';
+    var asked = first ? escHtml(first.word) : '';
+    var many = facts.length > 12;
+    var css = '@page{margin:12mm}*{box-sizing:border-box}' +
+      'body{margin:0;padding:14px 18px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:' + (many ? '12px' : '14px') + ';line-height:1.4;color:#000000;background:#ffffff}' +
+      'h1{font-size:1.45em;margin:0 0 2px}h2{font-size:1.1em;margin:12px 0 4px}p{margin:4px 0}' +
+      '.sub{color:#333333}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}' +
+      '.facts{list-style:none;margin:6px 0 0;padding:0;' + (many ? 'columns:2;column-gap:18px' : '') + '}' +
+      '.facts li{break-inside:avoid;border-top:1px solid #808080;padding:4px 0}' +
+      '.fact{font-weight:700;font-variant-numeric:tabular-nums}.how{display:block}' +
+      '.note{border:1px solid #808080;border-radius:6px;padding:6px 8px;margin-top:10px}' +
+      '@media print{.screen{display:none}body{padding:0}}';
+    var steps = first ? [
+      '<li><strong>Show it.</strong> Write the fact and its answer where the student can see them. Say: &ldquo;This is ' + said + '.&rdquo;</li>',
+      '<li><strong>Say it together.</strong> Say: &ldquo;Say it with me. ' + said + '.&rdquo;</li>',
+      '<li><strong>Copy it.</strong> The student writes the whole fact while looking at it.</li>',
+      '<li><strong>Cover it and ask.</strong> Cover the answer. Ask: &ldquo;What is ' + asked + '?&rdquo; Wait for the answer.</li>',
+      '<li><strong>If the answer is right,</strong> say: &ldquo;Yes. ' + said + '.&rdquo; <strong>If it is not,</strong> uncover the answer, say it together again, then cover it and ask once more.</li>',
+      '<li><strong>Show why.</strong> Use counters or draw dots, and say that fact&rsquo;s line from the list below.</li>',
+      '<li><strong>Come back to it.</strong> Ask the same fact again after a few other facts, and once more before you stop.</li>'
+    ] : [];
+    var rows = facts.map(function (f) {
+      return '<li><span class="fact">' + escHtml(f.word + ' = ' + f.answer) + '</span>' +
+        (f.line ? '<span class="how">Say and show: ' + escHtml(f.line) + '</span>' : '') +
+        (f.goesWith ? '<span class="how">Goes with it: ' + escHtml(f.goesWith) + '.</span>' : '') + '</li>';
+    });
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + escHtml('Teacher routine: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teacher routine for a missed fact</h1>\n' +
+      '<p class="sub">' + escHtml(title) + '. For the adult. Not for the student to read.</p>\n' +
+      '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
+      (first ? '<h2>What to say and do</h2>\n<p>The words below use the first fact of the file, ' + asked + '. Use the fact the student missed.</p>\n<ol>\n' + steps.join('\n') + '\n</ol>\n' : '') +
+      '<p class="note">The practice file follows the same steps on screen. After a wrong answer it shows the answer, the student types it while looking, and then answers again from memory, up to 3 tries.' +
+      (o.cardOn ? ' After 3 misses it shows the fact with its answer and the same counting line as in the list below.' : '') + '</p>\n' +
+      '<h2>The facts in this file</h2>\n<ul class="facts" data-routine-facts>\n' + rows.join('\n') + '\n</ul>\n</body>\n</html>\n';
+  }
+  window.AlloMathWorksheet.buildMathRoutineHtml = buildMathRoutineHtml;
+  window.AlloMathWorksheet.routineFacts = routineFacts;
+  function downloadRoutine() {
+    if (!built || !built.plan) return;
+    var html = buildMathRoutineHtml({ title: built.title, facts: routineFacts(built.plan.cards), cardOn: !!(built.lesson && built.lesson.teachFacts) });
+    var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
+    downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-teacher-routine.html');
+  }
   function downloadWorksheet() {
     if (!built) return;
     var opts = mathWorksheetOpts();
@@ -2043,6 +2135,7 @@
   }
   function downloadDocx() {
     if (!built) return;
+    var snap = built;
     var btn = $('download-docx');
     var prevText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Building Word file...'; }
@@ -2052,7 +2145,7 @@
     var opts, orderedFacts, docxGloss;
     try {
       opts = mathWorksheetOpts();
-      orderedFacts = shuffleFactsForForm(worksheetFactsFromBuilt(), opts.form, built.title);
+      orderedFacts = shuffleFactsForForm(worksheetFactsFromBuilt(), opts.form, snap.title);
       docxGloss = cleanGlossaryObj(state && state.bilingualGlossary);
     } catch (error) {
       restore();
@@ -2061,9 +2154,9 @@
     }
     Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
       var zipMod = mods[0], docxMod = mods[1];
-      var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
+      var slug = snap.slug || snap.plain.replace(/\.html$/i, '') || 'math-practice';
       var model = {
-        title: built.title,
+        title: snap.title,
         subtitle: opts.form !== 'A' ? ('Form ' + opts.form) : '',
         directions: opts.scaffolded
           ? 'Use the visual model and workspace to solve each math fact.'
@@ -2102,6 +2195,7 @@
   }
   function downloadBundle() {
     if (!built || !built.html) return;
+    var snap = built;
     if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
       return problem('This page could not load the part that makes .zip files. Load the page again.');
     }
@@ -2115,7 +2209,7 @@
     try {
       opts = mathWorksheetOpts();
       rawFacts = worksheetFactsFromBuilt();
-      orderedFacts = shuffleFactsForForm(rawFacts, opts.form, built.title);
+      orderedFacts = shuffleFactsForForm(rawFacts, opts.form, snap.title);
       bundleGloss = cleanGlossaryObj(state && state.bilingualGlossary);
       bundleLangs = cleanHomeLanguages(state && state.homeLanguages);
       bundleExamples = workedExamplesForMathFacts(orderedFacts);
@@ -2129,7 +2223,7 @@
         var zip = window.AlloPacketZip.create();
         var encoder = new TextEncoder();
         var sharedHtmlOpts = {
-          title: built.title,
+          title: snap.title,
           facts: rawFacts,
           layout: opts.layout,
           density: opts.density,
@@ -2150,7 +2244,7 @@
           { name: '03-Worksheet-Independent.html', role: 'Student paper', note: 'Printable independent worksheet (no models or answer key)' },
           { name: '04-Teacher-Answer-Key.html', role: 'Teacher only', note: 'Printable Teacher Answer Key' },
         ];
-        zip.add('01-Interactive-Math-Practice.html', encoder.encode(built.html));
+        zip.add('01-Interactive-Math-Practice.html', encoder.encode(snap.html));
         zip.add('02-Worksheet-Scaffolded.html', encoder.encode(wsScaffolded));
         zip.add('03-Worksheet-Independent.html', encoder.encode(wsIndependent));
         zip.add('04-Teacher-Answer-Key.html', encoder.encode(wsAnswerKey));
@@ -2162,7 +2256,7 @@
         });
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', encoder.encode(window.AlloPacketHandoff.buildBundleReadme({
-            title: built.title || 'Math Fact Practice',
+            title: snap.title || 'Math Fact Practice',
             maker: 'Math Fact Practice Maker',
             mode: 'practice',
             fontFamily: resolveWsFont(opts.fontFamily).docxName,
@@ -2174,7 +2268,7 @@
           })));
         }
         var parts = zip.finish();
-        var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
+        var slug = snap.slug || snap.plain.replace(/\.html$/i, '') || 'math-practice';
         downloadBlobWithRevoke(new Blob(parts, { type: 'application/zip' }), slug + '-math-classroom-bundle.zip');
         restore();
       } catch (error) {
@@ -2184,7 +2278,7 @@
     };
     ensureDocx().then(function (docxMod) {
       var scaffModel = {
-        title: built.title,
+        title: snap.title,
         subtitle: opts.form !== 'A' ? ('Form ' + opts.form) : '',
         directions: 'Use the visual model and workspace to solve each math fact.',
         layout: opts.layout,
@@ -2200,7 +2294,7 @@
         workedExamples: bundleExamples,
       };
       var indepModel = {
-        title: built.title,
+        title: snap.title,
         subtitle: opts.form !== 'A' ? ('Form ' + opts.form) : '',
         directions: 'Write the answer to each math fact.',
         layout: opts.layout,
@@ -2388,12 +2482,14 @@
     fresh.facts = match.facts;
     fresh.method = match.method;
     fresh.recallFirst = !!match.recallFirst;
+    fresh.teachMissed = state.teachMissed !== false;
     fresh.title = match.title;
     Object.keys(match.known || {}).forEach(function (source) {
       if (Array.isArray(match.known[source])) fresh.known[source] = match.known[source].slice();
     });
     state = fresh;
     remember();
+    if (typeof syncStationBilingualUi === 'function') syncStationBilingualUi();
     drawStep1();
     if (step === 2) drawStep2();
     if (step === 3) { drawTitle(); makeSoon(30); }
@@ -2545,6 +2641,8 @@
     fresh.kind = got.kind;
     fresh.method = got.method;
     fresh.recallFirst = !!recallFirst;
+    // The teacher's remembered "After a miss, teach the fact" choice stays (an older file says nothing about it).
+    fresh.teachMissed = state.teachMissed !== false;
     if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
     if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
     if (extraReopen && extraReopen.bilingualGlossary && typeof extraReopen.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(extraReopen.bilingualGlossary);
@@ -2861,6 +2959,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="method"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.method = radio.value; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });
+    if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; remember(); });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="recall"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.recallFirst = radio.value === 'memory'; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });
@@ -2918,6 +3017,7 @@
       if (built && built.plan) { try { drawPaper({ lesson: built.lesson }, built.plan); } catch (_) {} }
     });
     if ($('download-worksheet')) $('download-worksheet').addEventListener('click', downloadWorksheet);
+    if ($('download-routine')) $('download-routine').addEventListener('click', downloadRoutine);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadDocx);
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadBundle);
     if ($('math-preset-save')) $('math-preset-save').addEventListener('click', savePreset);

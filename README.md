@@ -426,7 +426,8 @@ Contributions are welcome — especially new STEM/SEL tools, accessibility impro
 
 ## 📄 License & Credits
 
-**AGPL v3 (`AGPL-3.0-or-later`)** — free and open source under a strong copyleft license, supporting educational technology as a public good. See [LICENSE](./LICENSE) for the verbatim GNU AGPL v3 text and [NOTICE.md](./NOTICE.md) for the project copyright and SPDX notice.
+- **Software & code:** **GNU AGPL v3 (`AGPL-3.0-or-later`)** — free and open source under a strong copyleft license, supporting educational technology as a public good. See [LICENSE](./LICENSE) for the verbatim GNU AGPL v3 text and [NOTICE.md](./NOTICE.md) for the project copyright and SPDX notice.
+- **Published educational AlloPacks & lesson media:** **Creative Commons Attribution 4.0 International (`CC-BY-4.0`)** — educational lesson content in [allopacks/](./allopacks/LICENSE.md) is licensed separately from the software (as declared in each pack's `allopack.license` field), keeping OER lessons freely reusable and compatible with AlloFlow's AGPL v3 software and standalone HTML exports.
 
 © 2026 Aaron Pomeranz, PsyD
 

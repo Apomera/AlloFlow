@@ -1217,7 +1217,7 @@ window.SelHub = window.SelHub || {
       var announceToSR = ctx.announceToSR;
       var a11yClick = ctx.a11yClick;
       var callGemini = ctx.callGemini;
-      var _goAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn); } catch (_) {} return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true; })(callGemini);
+      var _goAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false; if (typeof window !== 'undefined') { if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return !!window.SelHub.isAiUsable('text', fn); if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false; var qm = window.__alloQrStudentMode; if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false; var mp = window.ALLOFLOW_MANAGED_AI_POLICY; if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false; var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy); if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false; if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false; } return true; } catch (_) { return false; } })(callGemini);
       var callTTS = ctx.callTTS;
       var gradeLevel = ctx.gradeLevel;
       var t = ctx.t || function(k) { return k; };
@@ -1691,9 +1691,53 @@ window.SelHub = window.SelHub || {
           return quotes[dayIndex];
         };
 
+        var _goalScreenNonAiCrisis = function(raw, surface) {
+          var s = String(raw == null ? '' : raw);
+          try { s = s.normalize('NFKC'); } catch (_) {}
+          s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+          if (!s) return false;
+          var hit = null;
+          var onFlag = (ctx && typeof ctx.onSafetyFlag === 'function') ? ctx.onSafetyFlag : null;
+          try {
+            if (typeof window !== 'undefined') {
+              if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+                var sr = window.SelHub.safeRehearseCheck(s, { toolId: surface || 'goals_reflection', onSafetyFlag: onFlag });
+                if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+              }
+              if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+                var sc = window.SelHub.scanForCrisis(s);
+                if (sc && (sc.triggered || sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+              }
+              if (!hit) {
+                var chk = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || null;
+                if (chk && typeof chk.check === 'function') {
+                  var res = chk.check(s);
+                  hit = Array.isArray(res) ? res.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); }) : (res && (res.severity === 'critical' || res.action === 'block' || res.blocked === true || res.crisis === true) ? res : null);
+                }
+              }
+            }
+          } catch (_) {}
+          if (!hit) {
+            if (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self)\b/i.test(s)) hit = { category: 'self_harm', severity: 'critical' };
+            else if (/\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)) hit = { category: 'abuse_disclosure', severity: 'critical' };
+            else if (/\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s)) hit = { category: 'harm_to_others', severity: 'critical' };
+          }
+          if (hit) {
+            if (onFlag) { try { onFlag({ tool: 'goals', source: surface || 'goals_reflection', category: hit.category || 'self_harm', severity: 'critical', context: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+            if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
+              try { window.SelHub.showCrisisModal({ toolName: 'Goal Setting', contentSnippet: s.slice(0, 200) }); } catch (_) {}
+            }
+            if (addToast) addToast('Your safety matters right now. Please talk with a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency.', 'warning');
+            return true;
+          }
+          return false;
+        };
+
         // ── Goal Reflection helpers ──
         var saveReflection = function(goalId, reflectionData) {
           if (!goals.some(function(goal) { return goal.id === goalId && goal.completed; })) return;
+          var reflText = reflectionData && typeof reflectionData === 'object' ? Object.values(reflectionData).join(' ') : String(reflectionData || '');
+          if (_goalScreenNonAiCrisis(reflText, 'goals_reflection')) return;
           var next = goals.map(function(g) {
             if (g.id !== goalId) return g;
             var reflections = (g.reflections || []).concat([Object.assign({ date: Date.now() }, reflectionData)]);
@@ -1761,6 +1805,7 @@ window.SelHub = window.SelHub || {
             if (addToast) addToast('Add a note or rating to save another check-in this week.', 'info');
             return;
           }
+          if (_goalScreenNonAiCrisis([weeklyDraft.obstacles, weeklyDraft.support, weeklyDraft.focus].join(' '), 'goals_weekly_checkin')) return;
           var summary = goalReviewSnapshot(goals, reviewNow);
           var checkin = {
             summaryVersion: 2, periodStart: reviewNow - 7 * 86400000, periodEnd: reviewNow,
@@ -1863,6 +1908,7 @@ window.SelHub = window.SelHub || {
 
         var saveCompletionJournal = function(goalId, learnedText) {
           if (!goals.some(function(goal) { return goal.id === goalId && goal.completed; })) return;
+          if (_goalScreenNonAiCrisis(learnedText, 'goals_completion_journal')) return;
           var next = goals.map(function(g) {
             if (g.id !== goalId) return g;
             return Object.assign({}, g, { completionJournal: { whatLearned: learnedText, savedAt: Date.now() } });
@@ -2390,10 +2436,10 @@ window.SelHub = window.SelHub || {
                   ),
                   h('p', null, 'Your unfinished note stays with this goal when you switch tabs or pause. Use the Hub save/export controls to keep a project copy.'),
                   h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' } },
-                    h('button', { onClick: function() { saveCompletionJournal(celebGoal.id, goalNoteValue(celebGoal.id, 'whatLearned')); }, style: noteSaveStyle }, 'Save completion note'),
-                    h('button', { onClick: dismissCelebration, style: noteButtonStyle }, 'Pause for now'),
-                    h('button', { onClick: function() { shareAchievement(celebGoal); }, style: noteButtonStyle }, 'Copy achievement'),
-                    h('button', { onClick: function() { dismissCelebration(); addGoal('', 'personal'); }, style: noteButtonStyle }, 'Set another goal')
+                    h('button', { type: 'button', onClick: function() { saveCompletionJournal(celebGoal.id, goalNoteValue(celebGoal.id, 'whatLearned')); }, style: noteSaveStyle }, 'Save completion note'),
+                    h('button', { type: 'button', onClick: dismissCelebration, style: noteButtonStyle }, 'Pause for now'),
+                    h('button', { type: 'button', onClick: function() { shareAchievement(celebGoal); }, style: noteButtonStyle }, 'Copy achievement'),
+                    h('button', { type: 'button', onClick: function() { dismissCelebration(); addGoal('', 'personal'); }, style: noteButtonStyle }, 'Set another goal')
                   )
                 );
               })() : null,
@@ -2411,9 +2457,9 @@ window.SelHub = window.SelHub || {
                       h('span', { style: { flex: '1 1 180px', fontSize: 16, color: _goaFg('#6ee7b7'), textDecoration: 'line-through' } }, goal.text),
                       h('span', { style: { fontSize: 10, letterSpacing: -2 } }, getDifficultyFlames(goalDiffLvl)),
                       h('span', { style: { fontSize: 10, color: _goaFg('#34d399') } }, '\uD83C\uDF89 Done!'),
-                      !goal.completionJournal ? h('button', { 'aria-label': 'Completion note for ' + (goal.text || 'unnamed goal'), onClick: function() { upd({ celebratingGoalId: goal.id, goalNotesNotice: '' }); focusGoalNote(goal.id, 'whatLearned'); }, style: noteButtonStyle }, 'Completion note') : null,
-                      !hasReflections ? h('button', { 'aria-label': (isReflecting ? 'Pause reflection for ' : 'Reflect on ') + (goal.text || 'unnamed goal'), onClick: function() { upd({ reflectingGoalId: isReflecting ? null : goal.id, goalNotesNotice: '' }); if (!isReflecting) focusGoalNote(goal.id, 'whatWorked'); }, style: noteButtonStyle }, isReflecting ? 'Pause reflection' : 'Reflect') : null,
-                      h('button', { 'aria-label': 'Copy goal: ' + (goal.text || 'unnamed goal'), onClick: function() { shareGoalToClipboard(goal); }, style: noteButtonStyle }, 'Copy goal')
+                      !goal.completionJournal ? h('button', { type: 'button', 'aria-label': 'Completion note for ' + (goal.text || 'unnamed goal'), onClick: function() { upd({ celebratingGoalId: goal.id, goalNotesNotice: '' }); focusGoalNote(goal.id, 'whatLearned'); }, style: noteButtonStyle }, 'Completion note') : null,
+                      !hasReflections ? h('button', { type: 'button', 'aria-label': (isReflecting ? 'Pause reflection for ' : 'Reflect on ') + (goal.text || 'unnamed goal'), onClick: function() { upd({ reflectingGoalId: isReflecting ? null : goal.id, goalNotesNotice: '' }); if (!isReflecting) focusGoalNote(goal.id, 'whatWorked'); }, style: noteButtonStyle }, isReflecting ? 'Pause reflection' : 'Reflect') : null,
+                      h('button', { type: 'button', 'aria-label': 'Copy goal: ' + (goal.text || 'unnamed goal'), onClick: function() { shareGoalToClipboard(goal); }, style: noteButtonStyle }, 'Copy goal')
                     ),
                     // Completion stats line
                     (goal.completedAt || goal.completionJournal) ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 4, paddingLeft: 22, fontSize: 10, color: _goaFg('#94a3b8') } },
@@ -2439,12 +2485,12 @@ window.SelHub = window.SelHub || {
                       }),
                       h('p', null, 'Your draft stays with this goal when you switch tabs or pause. Use the Hub save/export controls to keep a project copy. Sharing is your choice.'),
                       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
-                        h('button', { onClick: function() {
+                        h('button', { type: 'button', onClick: function() {
                           var reflection = {};
                           reflectionFields.forEach(function(field) { reflection[field.key] = goalNoteValue(goal.id, field.key); });
                           saveReflection(goal.id, reflection);
                         }, style: noteSaveStyle }, 'Save reflection'),
-                        h('button', { onClick: function() { upd({ reflectingGoalId: null, goalNotesNotice: 'Reflection paused. Your draft stays with this goal in this activity.' }); focusCompletedGoal(goal.id); }, style: noteButtonStyle }, 'Pause for now')
+                        h('button', { type: 'button', onClick: function() { upd({ reflectingGoalId: null, goalNotesNotice: 'Reflection paused. Your draft stays with this goal in this activity.' }); focusCompletedGoal(goal.id); }, style: noteButtonStyle }, 'Pause for now')
                       )
                     ) : null,
                     hasReflections ? h('details', { style: { marginTop: 12, fontSize: 14, lineHeight: 1.6 } },
@@ -2483,13 +2529,13 @@ window.SelHub = window.SelHub || {
                 h('p', null, 'These are starting points. Choose an amount and a way of participating that fit your situation.'),
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
                   [{ n: 'Read or listen to a short section', c: 'academic' }, { n: 'Check my plan and supports', c: 'health' }, { n: 'Make time to create', c: 'creative' }].map(function(sug) {
-                    return h('button', { 'aria-label': 'Add suggested habit: ' + sug.n, key: sug.n, onClick: function() { addHabit(sug.n, sug.c); }, style: noteButtonStyle }, sug.n);
+                    return h('button', { type: 'button', 'aria-label': 'Add suggested habit: ' + sug.n, key: sug.n, onClick: function() { addHabit(sug.n, sug.c); }, style: noteButtonStyle }, sug.n);
                   })
                 )
               ),
               habits.length > 0 && h('div', { role: 'group', 'aria-label': 'Filter routines', style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 } },
-                h('button', { 'aria-pressed': habitCategoryFilter === 'all', onClick: function() { upd({ habitCategoryFilter: 'all' }); }, style: habitCategoryFilter === 'all' ? noteSaveStyle : noteButtonStyle }, 'All routines'),
-                HABIT_CATEGORIES.map(function(hc) { return h('button', { key: hc.id, 'aria-label': 'Filter habits by ' + hc.label, 'aria-pressed': habitCategoryFilter === hc.id, onClick: function() { upd({ habitCategoryFilter: hc.id }); }, style: habitCategoryFilter === hc.id ? noteSaveStyle : noteButtonStyle }, hc.label); })
+                h('button', { type: 'button', 'aria-pressed': habitCategoryFilter === 'all', onClick: function() { upd({ habitCategoryFilter: 'all' }); }, style: habitCategoryFilter === 'all' ? noteSaveStyle : noteButtonStyle }, 'All routines'),
+                HABIT_CATEGORIES.map(function(hc) { return h('button', { type: 'button', key: hc.id, 'aria-label': 'Filter habits by ' + hc.label, 'aria-pressed': habitCategoryFilter === hc.id, onClick: function() { upd({ habitCategoryFilter: hc.id }); }, style: habitCategoryFilter === hc.id ? noteSaveStyle : noteButtonStyle }, hc.label); })
               ),
               habits.length === 0 ? h('p', null, 'No routines recorded yet. You can start with one manageable action.') : !habits.some(function(hab) { return habitCategoryFilter === 'all' || getHabitCategory(hab) === habitCategoryFilter; }) ? h('p', null, 'No routines in this category. Choose All routines to see your other records.') : null,
               habits.map(function(hab, hi) {
@@ -2506,7 +2552,7 @@ window.SelHub = window.SelHub || {
                       var checked = !!habitLog[hi + '-' + date];
                       var dateText = new Date(date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
                       var today = date === weekDates[6];
-                      return h('button', { key: date, 'data-habit-date': date, 'aria-labelledby': 'goal-habit-day-' + hi + '-' + date + ' goal-habit-name-' + hi, 'aria-pressed': checked, onClick: function() { toggleHabit(hi, date); }, style: Object.assign({}, checked ? noteSaveStyle : noteButtonStyle, { minWidth: 0, padding: 8, textAlign: 'left' }) },
+                      return h('button', { type: 'button', key: date, 'data-habit-date': date, 'aria-labelledby': 'goal-habit-day-' + hi + '-' + date + ' goal-habit-name-' + hi, 'aria-pressed': checked, onClick: function() { toggleHabit(hi, date); }, style: Object.assign({}, checked ? noteSaveStyle : noteButtonStyle, { minWidth: 0, padding: 8, textAlign: 'left' }) },
                         h('span', { id: 'goal-habit-day-' + hi + '-' + date },
                           h('span', { style: { display: 'block' } }, dateText), ' ',
                           today && h('span', { style: { display: 'block', fontWeight: 700 } }, 'Today'), ' ',
@@ -2518,10 +2564,10 @@ window.SelHub = window.SelHub || {
                   pending ? h('div', { role: 'group', 'aria-label': 'Confirm removal of ' + name, style: { marginTop: 12 } },
                     h('p', null, 'Remove this routine, its plan and all its dated records? This cannot be undone here. Other routine records will stay.'),
                     h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
-                      h('button', { id: 'goal-habit-remove-cancel-' + hi, onClick: function() { upd({ pendingHabitRemoval: null }); focusHabitControl('goal-habit-remove-' + hi); }, style: noteButtonStyle }, 'Keep routine'),
-                      h('button', { onClick: function() { removeHabit(hi); }, style: noteButtonStyle }, 'Remove routine and records')
+                      h('button', { type: 'button', id: 'goal-habit-remove-cancel-' + hi, onClick: function() { upd({ pendingHabitRemoval: null }); focusHabitControl('goal-habit-remove-' + hi); }, style: noteButtonStyle }, 'Keep routine'),
+                      h('button', { type: 'button', onClick: function() { removeHabit(hi); }, style: noteButtonStyle }, 'Remove routine and records')
                     )
-                  ) : h('button', { id: 'goal-habit-remove-' + hi, 'aria-label': 'Remove routine: ' + name, onClick: function() { requestHabitRemoval(hi); }, style: Object.assign({}, noteButtonStyle, { marginTop: 12 }) }, 'Remove routine')
+                  ) : h('button', { type: 'button', id: 'goal-habit-remove-' + hi, 'aria-label': 'Remove routine: ' + name, onClick: function() { requestHabitRemoval(hi); }, style: Object.assign({}, noteButtonStyle, { marginTop: 12 }) }, 'Remove routine')
                 );
               }),
               habits.length > 0 && h('details', { style: { marginTop: 16 } },
@@ -2630,13 +2676,13 @@ window.SelHub = window.SelHub || {
                           smartKeys.map(function(key, index) {
                             var done = !!(editGoal.smart && editGoal.smart[key] && editGoal.smart[key].trim());
                             var current = index === smartStep;
-                            return h('button', { key: key, 'aria-label': key + ': ' + SMART_LABELS[key].label + (done ? ', complete' : ', not complete'), 'aria-current': current ? 'step' : undefined, onClick: function() { moveSmartStep(editGoal, index); }, style: { minWidth: 44, minHeight: 44, borderRadius: '50%', border: current ? '2px solid #a855f7' : done ? '2px solid #22c55e' : '1px solid rgba(99,102,241,0.2)', background: current ? 'rgba(168,85,247,0.18)' : done ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.03)', color: current ? _goaFg('#ddd6fe') : done ? _goaFg('#86efac') : _goaFg('#94a3b8'), fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, done && !current ? '\u2713' : key);
+                            return h('button', { type: 'button', key: key, 'aria-label': key + ': ' + SMART_LABELS[key].label + (done ? ', complete' : ', not complete'), 'aria-current': current ? 'step' : undefined, onClick: function() { moveSmartStep(editGoal, index); }, style: { minWidth: 44, minHeight: 44, borderRadius: '50%', border: current ? '2px solid #a855f7' : done ? '2px solid #22c55e' : '1px solid rgba(99,102,241,0.2)', background: current ? 'rgba(168,85,247,0.18)' : done ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.03)', color: current ? _goaFg('#ddd6fe') : done ? _goaFg('#86efac') : _goaFg('#94a3b8'), fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, done && !current ? '\u2713' : key);
                           })
                         ),
                         renderSmartField(editGoal, currentKey),
                         h('div', { style: { display: 'flex', gap: 8, justifyContent: 'space-between' } },
-                          h('button', { disabled: smartStep === 0, onClick: function() { moveSmartStep(editGoal, smartStep - 1); }, style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid rgba(99,102,241,0.2)', background: 'rgba(255,255,255,0.03)', color: _goaFg('#cbd5e1'), fontSize: 11, fontWeight: 'bold', cursor: smartStep === 0 ? 'not-allowed' : 'pointer', opacity: smartStep === 0 ? 0.45 : 1 } }, '\u2190 Previous'),
-                          h('button', { onClick: function() { if (smartStep === 4) upd({ smartBuildMode: 'all' }); else moveSmartStep(editGoal, smartStep + 1); }, style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid rgba(168,85,247,0.35)', background: _goaBg('#7c3aed'), color: _goaFg('#fff'), fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, smartStep === 4 ? 'Review all fields' : 'Next: ' + smartKeys[smartStep + 1] + ' \u2192')
+                          h('button', { type: 'button', disabled: smartStep === 0, onClick: function() { moveSmartStep(editGoal, smartStep - 1); }, style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid rgba(99,102,241,0.2)', background: 'rgba(255,255,255,0.03)', color: _goaFg('#cbd5e1'), fontSize: 11, fontWeight: 'bold', cursor: smartStep === 0 ? 'not-allowed' : 'pointer', opacity: smartStep === 0 ? 0.45 : 1 } }, '\u2190 Previous'),
+                          h('button', { type: 'button', onClick: function() { if (smartStep === 4) upd({ smartBuildMode: 'all' }); else moveSmartStep(editGoal, smartStep + 1); }, style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid rgba(168,85,247,0.35)', background: _goaBg('#7c3aed'), color: _goaFg('#fff'), fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, smartStep === 4 ? 'Review all fields' : 'Next: ' + smartKeys[smartStep + 1] + ' \u2192')
                         )
                       );
                     })() : h('div', null,
@@ -2655,7 +2701,7 @@ window.SelHub = window.SelHub || {
                         ),
                         filled === 5 ? h('div', { style: { marginTop: 10 } },
                           h('p', { style: { margin: '0 0 8px', color: _goaFg('#a7f3d0'), fontSize: 11, lineHeight: 1.5 } }, 'Your plan is clear. Turn it into one small action you can start.'),
-                          h('button', { onClick: function() { upd({ tab: 'goals', editingGoal: editGoal.id, expandedGoalId: editGoal.id, renamingGoalId: null }); focusGoalStepInput(editGoal.id); }, style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid rgba(52,211,153,0.35)', background: 'rgba(52,211,153,0.16)', color: _goaFg('#a7f3d0'), fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, 'Add the first action step \u2192')
+                          h('button', { type: 'button', onClick: function() { upd({ tab: 'goals', editingGoal: editGoal.id, expandedGoalId: editGoal.id, renamingGoalId: null }); focusGoalStepInput(editGoal.id); }, style: { minHeight: 44, padding: '9px 16px', borderRadius: 8, border: '1px solid rgba(52,211,153,0.35)', background: 'rgba(52,211,153,0.16)', color: _goaFg('#a7f3d0'), fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, 'Add the first action step \u2192')
                         ) : h('p', { style: { margin: '8px 0 0', color: _goaFg('#94a3b8'), fontSize: 10, lineHeight: 1.5 } }, 'Use guided steps or view everything at once. Your work is saved either way.')
                       );
                     })()
@@ -2923,7 +2969,7 @@ window.SelHub = window.SelHub || {
                   try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { if (typeof addToast === 'function') addToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
                   if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
                   try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-                  try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+                  try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
                 },
                 style: planBtnStyle
               }, '🔊 Listen'),

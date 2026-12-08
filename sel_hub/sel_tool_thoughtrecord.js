@@ -169,11 +169,11 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
       }
       var view = TR_VIEWS.indexOf(d.view) !== -1 ? d.view : 'new';
       function goto(v) { setTR({ view: TR_VIEWS.indexOf(v) !== -1 ? v : 'new' }); }
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
+          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
             style: { background: 'rgba(255,255,255,0.05)', border: '1px solid ' + _thBd('#334155'), borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: _thFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _thFg('#c4b5fd'), fontSize: 22, fontWeight: 900 } }, '📓 CBT Thought Record'),
@@ -193,7 +193,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
-            return h('button', { key: t.id, id: 'tr-tab-' + t.id, 'aria-controls': 'tr-panel-' + t.id,
+            return h('button', { type: 'button', key: t.id, id: 'tr-tab-' + t.id, 'aria-controls': 'tr-panel-' + t.id,
               tabIndex: active ? 0 : -1,
               onClick: function() { goto(t.id); },
               onKeyDown: function(e) {
@@ -271,7 +271,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
               h('div', { style: { fontSize: 12, color: _thFg('#c4b5fd'), fontWeight: 900, textTransform: 'uppercase', marginBottom: 2 } }, 'Thought lab'),
               h('div', { style: { fontSize: 13, color: _thFg('#e2e8f0'), lineHeight: 1.55 } }, 'Start with facts, test the thought, then check whether the feeling shifted.')
             ),
-            h('button', { onClick: function() { goto('past'); }, 'aria-label': 'Past records — view saved thought records',
+            h('button', { type: 'button', onClick: function() { goto('past'); }, 'aria-label': 'Past records — view saved thought records',
               style: { padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _thBd('#a78bfa'), background: _thHC ? '#000000' : 'rgba(167,139,250,0.14)', color: _thFg('#e9d5ff'), cursor: 'pointer', fontWeight: 800, fontSize: 12 } },
               'Past records')
           ),
@@ -407,7 +407,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 6 } },
               DISTORTIONS.map(function(dist) {
                 var on = draft.distortions.indexOf(dist.id) !== -1;
-                return h('button', { key: dist.id, onClick: function() { toggleDistortion(dist.id); }, 'aria-label': dist.label, 'aria-pressed': on,
+                return h('button', { type: 'button', key: dist.id, onClick: function() { toggleDistortion(dist.id); }, 'aria-label': dist.label, 'aria-pressed': on,
                   style: { textAlign: 'left', padding: 8, borderRadius: 6, border: '1px solid ' + (on ? _thBd('#6366f1') : _thBd('#334155')), background: on ? (_thHC ? '#000000' : 'rgba(99,102,241,0.18)') : _thBg('#1e293b'), color: on ? _thFg('#c7d2fe') : _thFg('#cbd5e1'), cursor: 'pointer' } },
                   h('div', { style: { fontSize: 12, fontWeight: 700 } }, (on ? '✓ ' : '') + dist.label),
                   h('div', { style: { fontSize: 10, color: _thFg('#94a3b8'), marginTop: 2, lineHeight: 1.45 } }, dist.desc)
@@ -442,9 +442,9 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
 
           // Save / clear
           h('div', { style: { display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' } },
-            h('button', { onClick: saveEntry, style: { padding: '10px 22px', borderRadius: 10, border: _thHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _thHC ? '#000000' : 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)', color: _thFg('#fff'), fontWeight: 800, fontSize: 14 } },
+            h('button', { type: 'button', onClick: saveEntry, style: { padding: '10px 22px', borderRadius: 10, border: _thHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _thHC ? '#000000' : 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)', color: _thFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '✓ Save this record'),
-            h('button', { onClick: clearDraft, 'aria-label': 'Clear and start over',
+            h('button', { type: 'button', onClick: clearDraft, 'aria-label': 'Clear and start over',
               style: { padding: '10px 22px', borderRadius: 10, border: '1px solid ' + _thBd('#475569'), background: _thBg('#1e293b'), color: _thFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, 'Clear')
           ),
 
@@ -484,7 +484,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('div', { style: { padding: 20, borderRadius: 12, background: _thBg('#0f172a'), border: '1px solid ' + _thBd('#1e293b'), textAlign: 'center' } },
               h('div', { style: { fontSize: 36, marginBottom: 8 } }, '📚'),
               h('div', { style: { color: _thFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'No past records yet'),
-              h('button', { onClick: function() { goto('new'); }, style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid ' + _thBd('#a78bfa'), background: _thHC ? '#000000' : 'rgba(167,139,250,0.18)', color: _thFg('#e9d5ff'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '+ Start a new record')
+              h('button', { type: 'button', onClick: function() { goto('new'); }, style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid ' + _thBd('#a78bfa'), background: _thHC ? '#000000' : 'rgba(167,139,250,0.18)', color: _thFg('#e9d5ff'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '+ Start a new record')
             )
           );
         }
@@ -505,7 +505,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
                 h('span', { style: { fontSize: 11, color: _thFg('#94a3b8'), fontFamily: 'ui-monospace, monospace' } }, e.date),
                 h('span', { style: { fontSize: 12, color: _thFg('#e9d5ff'), fontWeight: 700 } }, (e.emotion1 || 'emotion') + ' · ' + e.emotion1Rating + ' → ' + e.emotion2Rating),
                 shift > 0 ? h('span', { style: { fontSize: 11, color: _thFg('#22c55e') } }, '↓ ' + shift + ' points') : null,
-                h('button', { onClick: function() { deleteEntry(e.id); }, 'aria-label': 'Delete record from ' + (e.date || 'entry'),
+                h('button', { type: 'button', onClick: function() { deleteEntry(e.id); }, 'aria-label': 'Delete record from ' + (e.date || 'entry'),
                   style: { marginLeft: 'auto', background: 'transparent', border: '1px solid ' + _thBd('#475569'), color: _thFg('#94a3b8'), borderRadius: 4, padding: '2px 8px', cursor: 'pointer', fontSize: 10 } }, '✕')
               ),
               e.situation ? h('div', { style: { fontSize: 12, color: _thFg('#94a3b8'), marginBottom: 4 } }, h('strong', null, 'Situation: '), e.situation) : null,
@@ -527,8 +527,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('div', { style: { flex: 1, minWidth: 200, fontSize: 12.5, color: _thFg('#e9d5ff'), lineHeight: 1.55 } },
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
-            h('button', { onClick: printNow, style: { padding: '8px 18px', borderRadius: 8, border: _thHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _thHC ? '#000000' : 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)', color: _thFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { onClick: function() { goto('past'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: printNow, style: { padding: '8px 18px', borderRadius: 8, border: _thHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _thHC ? '#000000' : 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)', color: _thFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
+            h('button', { type: 'button', onClick: function() { goto('past'); }, 'aria-label': 'Back',
               style: { padding: '8px 18px', borderRadius: 8, border: '1px solid ' + _thBd('#475569'), background: _thBg('#1e293b'), color: _thFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 

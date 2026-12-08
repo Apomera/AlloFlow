@@ -232,7 +232,7 @@ describe('Reader controls and word accessibility',()=>{
   const word=host.querySelector('[role="button"]');expect(word.tabIndex).toBe(0);key(word,'Enter');key(word,'Space');expect(onClick).toHaveBeenCalledTimes(2);expect(word.className).not.toContain('text-slate-800');
  });
  it('wraps Tab into the reader from its dialog container and skips hidden controls',async()=>{
-  render('FocusReaderOverlay',{text:passage});await tick(0);const dialog=host.querySelector('[role="dialog"]');const first=dialog.querySelector('button');first.hidden=true;dialog.focus();key(dialog,'Tab');
+  render('FocusReaderOverlay',{text:passage});await tick(0);const dialog=host.querySelector('[role="dialog"]');const skip=dialog.querySelector('a[href="#focus-reader-stage"]');if(skip)skip.hidden=true;const first=dialog.querySelector('button');first.hidden=true;dialog.focus();key(dialog,'Tab');
   expect(document.activeElement).toBe(dialog.querySelector('input'));
  });
 });

@@ -15,7 +15,7 @@
   // gatedRms below measures them: the median of the 198 pilot recordings, 2026-11-23 (0.0984, -20.1 dB; 10 to 90 percent
   // within 1.1 dB).
   var TARGET_RMS = 0.098;
-  var state = { list: [], clips: Object.create(null), keys: Object.create(null), making: false, stop: null, ready: false, storage: false };
+  var state = { list: [], clips: Object.create(null), keys: Object.create(null), making: false, stop: null, ready: false, storage: false, refreshRun: 0, playing: null };
   function abortError() { var e = new Error('Stopped.'); e.name = 'AbortError'; return e; }
 
   // The text the voice is given: as spokenText in dev-tools/build_packets_meaning_audio.cjs (a test compares them).
@@ -82,8 +82,10 @@
   function el(tag, cls, text) { var node = doc.createElement(tag); if (cls) node.className = cls; if (text != null) node.textContent = text; return node; }
   function needing() { return state.list.filter(function (t) { return !state.clips[t]; }); }
   function refresh() {
+    var run = ++state.refreshRun;
     if (!myWords || typeof myWords.getMeaningClips !== 'function') return Promise.resolve();
     return myWords.getMeaningClips(state.list).then(function (found) {
+      if (run !== state.refreshRun) return;
       state.clips = Object.assign(Object.create(null), found || {});
     }, function () {});
   }
@@ -91,8 +93,11 @@
     var clip = state.clips[text];
     if (!clip || !/^data:audio\//i.test(clip.dataUri || '')) return;
     try { if (state.playing) state.playing.pause(); } catch (_) {}
-    state.playing = new win.Audio(clip.dataUri);
-    state.playing.play().catch(function () { setText('meanings-said', 'This browser could not play that recording.'); });
+    if (typeof win.Audio !== 'function') { setText('meanings-said', 'This browser could not play that recording.'); return; }
+    var audio;
+    try { audio = new win.Audio(clip.dataUri); } catch (_) { setText('meanings-said', 'This browser could not play that recording.'); return; }
+    state.playing = audio;
+    Promise.resolve().then(function () { return audio.play(); }).catch(function () { setText('meanings-said', 'This browser could not play that recording.'); });
   }
   function draw() {
     var list = $('meaning-rows');
@@ -143,7 +148,10 @@
   function make(texts) {
     if (state.making || !state.ready || !state.storage || !myWords || !texts.length) return;
     var words = $('stop');
-    if (words && !words.hidden) { setText('meanings-problem', 'Wait for the word recordings to finish first.'); return; }
+    if ((words && !words.hidden) || (doc.body && doc.body.getAttribute('data-voice-busy') === '1')) {
+      setText('meanings-problem', 'Wait for the word recordings to finish first.');
+      return;
+    }
     var stop = typeof win.AbortController === 'function' ? new win.AbortController() : { signal: { aborted: false }, abort: function () { this.signal.aborted = true; } };
     var notifyMeaningsState = function () {
       try { doc.dispatchEvent(new (win.Event || Event)('alloflow-meanings-state')); } catch (_) {}
@@ -194,13 +202,30 @@
     $('stop-meanings').addEventListener('click', function () { if (state.stop) state.stop.abort(); });
     doc.addEventListener('keydown', function (ev) {
       if (ev.isComposing || ev.keyCode === 229) return;
-      if (ev.key === 'Escape' && state.making && state.stop) {
-        ev.preventDefault();
-        state.stop.abort();
+      if (ev.key === 'Escape') {
+        if (state.making && state.stop) {
+          ev.preventDefault();
+          state.stop.abort();
+        } else if (state.playing && !state.playing.paused) {
+          try { state.playing.pause(); } catch (_) {}
+        }
       }
+    });
+    win.addEventListener('pagehide', function () {
+      if (state.stop) { try { state.stop.abort(); } catch (_) {} state.stop = null; }
+      state.making = false;
+      if (doc.body) doc.body.removeAttribute('data-making-meanings');
+      try { if (state.playing) state.playing.pause(); } catch (_) {}
+      state.playing = null;
     });
     var readyStorage = myWords && typeof myWords.available === 'function' ? myWords.available() : Promise.resolve(!!myWords);
     readyStorage.then(function (ok) { state.storage = !!ok; }, function () { state.storage = false; })
+      .then(function () {
+        var saidNode = $('meanings-said');
+        if (state.storage && state.ready && saidNode && saidNode.textContent === 'This browser cannot keep recordings on this device.') {
+          saidNode.textContent = '';
+        }
+      })
       .then(refresh).then(draw);
   }
 

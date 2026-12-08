@@ -6770,7 +6770,7 @@
                               wonAnalyst: !!d.warRoomWonAnalyst,
                               settings: { plainLanguage: !!d.warRoomPlainLanguage, a11y: d.warRoomA11y || null, soundMuted: !!d.warRoomSoundMuted, storyMode: !!d.warRoomStoryMode, focusMode: !!d.warRoomFocusMode }
                             };
-                            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
                             var url = URL.createObjectURL(blob);
                             var a = document.createElement('a');
                             a.href = url; a.download = 'war-room-data-' + new Date().toISOString().slice(0, 10) + '.json';

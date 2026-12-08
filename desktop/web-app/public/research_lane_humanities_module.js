@@ -5992,7 +5992,9 @@ function _alloE2T(key, fallback, params) {
         }
       };
       try {
-        window.localStorage.setItem("__alloHubEgressToStoryForge", JSON.stringify(payload));
+        var suppressPersist = typeof window !== "undefined" && (typeof window.__alloShouldSuppressLearnerDeviceStorage === "function" && window.__alloShouldSuppressLearnerDeviceStorage() || Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloStudentMode === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true);
+        var egressStore = suppressPersist ? typeof sessionStorage !== "undefined" ? sessionStorage : null : typeof window !== "undefined" ? window.localStorage : null;
+        if (egressStore) egressStore.setItem("__alloHubEgressToStoryForge", JSON.stringify(payload));
         try {
           window.dispatchEvent(new CustomEvent("alloflow:hub-egress", { detail: { target: "StoryForge", payload } }));
         } catch (_) {

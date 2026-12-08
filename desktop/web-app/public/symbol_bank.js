@@ -126,37 +126,75 @@
     };
   }
 
+  var DEFAULT_CDN_BASE = 'https://alloflow-cdn.pages.dev/';
+  var SCRIPT_BASE = (function () {
+    try {
+      if (typeof document !== 'undefined' && document.currentScript && typeof document.currentScript.src === 'string') {
+        var src = document.currentScript.src;
+        if (/^https?:\/\//i.test(src)) return src.replace(/[^/?#]+(?:[?#].*)?$/, '');
+      }
+    } catch (_) {}
+    return '';
+  })();
+
   var shardPromises = Object.create(null);
   var loadedShardUrls = Object.create(null);
 
+  function shardBaseCandidates(opts) {
+    if (opts && typeof opts.base === 'string') return [opts.base];
+    var list = [];
+    var push = function (b) {
+      if (typeof b !== 'string') return;
+      if (list.indexOf(b) < 0) list.push(b);
+    };
+    if (root && typeof root.__alloSymbolBankBase === 'string' && root.__alloSymbolBankBase) push(root.__alloSymbolBankBase);
+    if (SCRIPT_BASE) push(SCRIPT_BASE);
+    var isSandboxedOrigin = false;
+    try {
+      var loc = (root && root.location) || (typeof window !== 'undefined' && window.location);
+      var host = loc ? String(loc.hostname || loc.origin || loc.href || '') : '';
+      if (/(?:googleusercontent|usercontent\.goog|scf\.usercontent|gemini\.google)/i.test(host)) isSandboxedOrigin = true;
+    } catch (_) {}
+    if (!isSandboxedOrigin) push('');
+    var desktopOnly = !!(root && root._isDesktopBundledApp === true) || !!(opts && opts.localOnly === true);
+    if (!desktopOnly) push(DEFAULT_CDN_BASE);
+    if (isSandboxedOrigin) push('');
+    return list;
+  }
+
   function fetchShardInto(bank, shard, opts) {
     if (!bank || !shard || !shard.url) return Promise.resolve(false);
-    var base = (opts && typeof opts.base === 'string') ? opts.base : '';
-    var fullUrl = base + shard.url;
-    if (loadedShardUrls[fullUrl]) return Promise.resolve(true);
-    if (shardPromises[fullUrl]) return shardPromises[fullUrl];
+    var key = String(shard.url);
+    if (loadedShardUrls[key]) return Promise.resolve(true);
+    if (shardPromises[key]) return shardPromises[key];
     var fetchFn = (opts && opts.fetch) || (typeof fetch === 'function' ? fetch : null);
     if (!fetchFn) return Promise.resolve(false);
-    shardPromises[fullUrl] = Promise.resolve(fetchFn(fullUrl, { credentials: 'omit' }))
-      .then(function (r) { return r && r.ok ? r.text() : null; })
-      .then(function (txt) {
-        if (!txt || txt.length > 4 * 1024 * 1024) return false;
-        var data = JSON.parse(txt, function (k, v) {
-          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-        });
-        if (data && typeof bank.add === 'function') {
-          bank.add(data);
-          loadedShardUrls[fullUrl] = true;
-          return true;
-        }
-        return false;
-      })
-      .catch(function () { return false; })
-      .then(function (ok) {
-        if (!ok) delete shardPromises[fullUrl];
-        return ok;
-      });
-    return shardPromises[fullUrl];
+    var bases = shardBaseCandidates(opts);
+    var tryAt = function (idx) {
+      if (idx >= bases.length) return Promise.resolve(false);
+      var fullUrl = bases[idx] + shard.url;
+      return Promise.resolve(fetchFn(fullUrl, { credentials: 'omit' }))
+        .then(function (r) { return r && r.ok ? r.text() : null; })
+        .then(function (txt) {
+          if (!txt || txt.length > 4 * 1024 * 1024) return false;
+          var data = JSON.parse(txt, function (k, v) {
+            return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+          });
+          if (data && typeof bank.add === 'function') {
+            bank.add(data);
+            loadedShardUrls[key] = true;
+            return true;
+          }
+          return false;
+        })
+        .catch(function () { return false; })
+        .then(function (ok) { return ok ? true : tryAt(idx + 1); });
+    };
+    shardPromises[key] = tryAt(0).then(function (ok) {
+      if (!ok) delete shardPromises[key];
+      return ok;
+    });
+    return shardPromises[key];
   }
 
   function findShardForWord(bank, word) {
@@ -181,7 +219,7 @@
     var ext = getExtBank();
     var jobs = [];
     if (base) jobs.push(loadBankShards(base, opts));
-    if (ext) jobs.push(typeof ext.load === 'function' && !(opts && opts.fetch) && !(opts && opts.base) ? ext.load(opts) : loadBankShards(ext, opts));
+    if (ext) jobs.push(loadBankShards(ext, opts));
     return Promise.all(jobs).then(function () { return ready(); });
   }
 
@@ -289,7 +327,20 @@
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (rows) {
         if (!Array.isArray(rows) || !rows.length) return null;
-        var best = rows.find(function (row) { return row && row._id && !row.violence && !row.sex; });
+        var forms = candidateForms(w);
+        var kwMatches = function (row) {
+          if (!row || !Array.isArray(row.keywords) || !row.keywords.length) return true;
+          return row.keywords.some(function (kObj) {
+            var kwText = String((kObj && kObj.keyword) || '').toLowerCase();
+            if (!kwText) return false;
+            var toks = kwText.split(/[^a-z]+/).filter(Boolean);
+            for (var fi = 0; fi < forms.length; fi++) {
+              if (toks.indexOf(forms[fi]) >= 0) return true;
+            }
+            return false;
+          });
+        };
+        var best = rows.find(function (row) { return row && row._id && !row.violence && !row.sex && kwMatches(row); });
         if (!best) return null;
         var imgUrl = 'https://static.arasaac.org/pictograms/' + encodeURIComponent(String(best._id)) + '/' + encodeURIComponent(String(best._id)) + '_300.png';
         var kw = Array.isArray(best.keywords) && best.keywords[0] && best.keywords[0].keyword ? String(best.keywords[0].keyword) : w;

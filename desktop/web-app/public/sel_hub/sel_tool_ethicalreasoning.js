@@ -266,7 +266,7 @@ window.SelHub = window.SelHub || {
   }
   function _ethCrisisKey(profileId) { return 'allo_eth_crisis_v1:' + String(profileId || 'default'); }
   function _ethReadCrisisRecords(profileId) {
-    var raw = _ethSafeRead(function () { return window.localStorage.getItem(_ethCrisisKey(profileId)); }, null);
+    var raw = _ethSafeRead(function () { return window.sessionStorage.getItem(_ethCrisisKey(profileId)); }, null);
     if (typeof raw !== 'string' || !raw) return [];
     try {
       var arr = _ethSafeJsonParse(raw);
@@ -279,7 +279,7 @@ window.SelHub = window.SelHub || {
       var list = _ethReadCrisisRecords(profileId);
       for (var i = 0; i < list.length; i++) { if (list[i].h === hash) return; }
       list.push({ h: hash, layer: (screen && screen.layer) || 'L4', ts: new Date().toISOString() });
-      window.localStorage.setItem(_ethCrisisKey(profileId), JSON.stringify(list.slice(-20)));
+      window.sessionStorage.setItem(_ethCrisisKey(profileId), JSON.stringify(list.slice(-20)));
     } catch (_) {}
   }
   function _ethHasPersistedCrisis(profileId, raw) {
@@ -2016,7 +2016,7 @@ window.SelHub = window.SelHub || {
 
         // Header
         h('div', { className: 'flex items-center gap-3' },
-          h('button', Object.assign({ 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-slate-700 text-slate-200 hover:text-white transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })), h(ArrowLeft, { size: 20 })),
+          h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-slate-700 text-slate-200 hover:text-white transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })), h(ArrowLeft, { size: 20 })),
           h('div', null,
             h('h2', { className: 'text-xl font-black text-slate-100' }, '\u2696\uFE0F Ethical Reasoning Lab'),
             h('p', { className: 'text-xs text-slate-300' }, 'There are no easy answers \u2014 only honest questions')
@@ -2068,7 +2068,7 @@ window.SelHub = window.SelHub || {
             if (_ethIsMuted()) { toast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; }
             if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) { return; } }
             try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) { return; }
-            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
           };
           var copy = function() {
             var body = buildTxt();
@@ -2101,6 +2101,7 @@ window.SelHub = window.SelHub || {
         h('div', { role: 'tablist', 'aria-label': 'Ethical Reasoning tabs', className: 'flex gap-1 bg-slate-100 rounded-xl p-1 border border-slate-400 flex-wrap' },
           _ethTabs.map(function(t, idx) {
             return h('button', {
+              type: 'button',
               key: t.id, id: 'eth-tab-' + t.id, role: 'tab', 'aria-label': t.label, 'aria-selected': tab === t.id, 'aria-controls': 'eth-panel-' + t.id, tabIndex: tab === t.id ? 0 : -1,
               onClick: function() { upd('tab', t.id); if (announceToSR) announceToSR(t.label + ' tab selected'); },
               onKeyDown: function(e) {
@@ -2224,7 +2225,7 @@ window.SelHub = window.SelHub || {
           h('p', { className: 'text-sm text-slate-300 text-center' }, 'Choose a dilemma to explore. Each one has no single right answer.'),
           h('div', {  className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
             DILEMMAS.map(function(dl) {
-              return h('button', { key: dl.id, onClick: function() {
+              return h('button', { type: 'button', key: dl.id, onClick: function() {
                 var explored = (d.deepDilemmasExplored || []).slice();
                 var isNew = explored.indexOf(dl.id) === -1;
                 if (isNew) explored.push(dl.id);
@@ -2259,7 +2260,7 @@ window.SelHub = window.SelHub || {
           !d.branchingId && h('div', {  className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
             (BRANCHING_SCENARIOS[gradeBand] || BRANCHING_SCENARIOS.elementary).map(function(sc) {
               var completed = (d.dilemmasCompleted || []).indexOf(sc.id) !== -1;
-              return h('button', { key: sc.id, 'aria-label': sc.title + (completed ? ', completed' : ''), 'aria-describedby': 'ethical-scenario-description-' + sc.id, onClick: function() { updMulti({ branchingId: sc.id, branchChoice: null, branchReflection: '' }); },
+              return h('button', { type: 'button', key: sc.id, 'aria-label': sc.title + (completed ? ', completed' : ''), 'aria-describedby': 'ethical-scenario-description-' + sc.id, onClick: function() { updMulti({ branchingId: sc.id, branchChoice: null, branchReflection: '' }); },
                 className: 'p-4 rounded-2xl border-2 bg-white text-left hover:border-emerald-600 hover:shadow-md transition-all ' + (completed ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200')
               },
                 h('div', { className: 'flex items-center gap-2 mb-1' },
@@ -2280,7 +2281,7 @@ window.SelHub = window.SelHub || {
 
             return h('div', { role: 'region', 'aria-labelledby': 'ethical-branch-title', className: 'space-y-4' },
               // Back button
-              h('button', { 'aria-label': 'Back to all ethical scenarios', onClick: function() { updMulti({ branchingId: null, branchChoice: null, branchReflection: '', branchAIDiscussion: null }); }, className: 'text-xs text-slate-200 hover:text-white font-bold' }, '\u2190 All Scenarios'),
+              h('button', { type: 'button', 'aria-label': 'Back to all ethical scenarios', onClick: function() { updMulti({ branchingId: null, branchChoice: null, branchReflection: '', branchAIDiscussion: null }); }, className: 'text-xs text-slate-200 hover:text-white font-bold' }, '\u2190 All Scenarios'),
 
               // Scenario card
               h('div', {  className: 'bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border-2 border-emerald-200 p-5' },
@@ -2289,14 +2290,14 @@ window.SelHub = window.SelHub || {
                   h('h3', { className: 'text-lg font-black text-slate-900' }, sc.title)
                 ),
                 h('p', { className: 'text-sm text-slate-700 leading-relaxed' }, sc.scenario),
-                callTTS && h('button', {  onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(sc.scenario); }, className: 'mt-2 text-xs text-emerald-600 hover:text-emerald-800 font-bold' }, '\uD83D\uDD0A Read Aloud')
+                callTTS && h('button', { type: 'button',  onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(sc.scenario); }, className: 'mt-2 text-xs text-emerald-600 hover:text-emerald-800 font-bold' }, '\uD83D\uDD0A Read Aloud')
               ),
 
               // Choices
               (d.branchChoice === null || d.branchChoice === undefined) && h('div', {  className: 'space-y-2' },
                 h('h4', { id: 'ethical-choice-prompt', className: 'text-sm font-bold text-slate-200' }, 'What would you do?'),
                 sc.choices.map(function(ch, idx) {
-                  return h('button', { key: idx, 'aria-label': 'Choice ' + String.fromCharCode(65 + idx) + ': ' + ch.text, 'aria-describedby': 'ethical-choice-prompt', onClick: function() {
+                  return h('button', { type: 'button', key: idx, 'aria-label': 'Choice ' + String.fromCharCode(65 + idx) + ': ' + ch.text, 'aria-describedby': 'ethical-choice-prompt', onClick: function() {
                     var completed = (d.dilemmasCompleted || []).slice();
                     var isNew = completed.indexOf(sc.id) === -1;
                     if (isNew) completed.push(sc.id);
@@ -2368,7 +2369,7 @@ window.SelHub = window.SelHub || {
                   ),
 
                   // AI discussion button
-                  _ethAiOn && h('button', { 'aria-label': 'Discuss with AI', onClick: function() {
+                  _ethAiOn && h('button', { type: 'button', 'aria-label': 'Discuss with AI', onClick: function() {
                     var reflText = typeof d.branchReflection === 'string' ? d.branchReflection : '';
                     var pre = _ethPreflight(reflText, 'branch');
                     if (pre.crisis) {
@@ -2419,7 +2420,7 @@ window.SelHub = window.SelHub || {
                   ),
 
                   // Try another button
-                  h('button', { onClick: function() { updMulti({ branchingId: null, branchChoice: null, branchReflection: '', branchAIDiscussion: null }); },
+                  h('button', { type: 'button', onClick: function() { updMulti({ branchingId: null, branchChoice: null, branchReflection: '', branchAIDiscussion: null }); },
                     className: 'w-full px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors'
                   }, '\u2190 Try Another Scenario')
                 );
@@ -2435,7 +2436,7 @@ window.SelHub = window.SelHub || {
           // Grade band indicator
           h('div', {  className: 'flex justify-center gap-2 mb-3' },
             ['elementary', 'middle', 'high'].map(function(band) {
-              return h('button', { key: band, onClick: function() { upd('frameworkBand', band); },
+              return h('button', { type: 'button', key: band, onClick: function() { upd('frameworkBand', band); },
                 className: 'px-3 py-1 rounded-full text-xs font-bold transition-all ' +
                   ((d.frameworkBand || gradeBand) === band ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
               }, band === 'elementary' ? '\uD83C\uDF1F Elementary' : band === 'middle' ? '\uD83D\uDE80 Middle' : '\uD83C\uDF93 High');
@@ -2448,7 +2449,7 @@ window.SelHub = window.SelHub || {
             return h('div', {  key: fw.id,
               className: 'rounded-2xl border-2 overflow-hidden transition-all ' + (isActive ? 'border-indigo-400 bg-indigo-50 shadow-md' : 'border-slate-200 bg-white hover:border-indigo-300')
             },
-              h('button', {  onClick: function() {
+              h('button', { type: 'button',  onClick: function() {
                 if (!isActive) {
                   var studied = (d.frameworksStudied || []).slice();
                   var isNew = studied.indexOf(fw.id) === -1;
@@ -2491,7 +2492,7 @@ window.SelHub = window.SelHub || {
                 }),
 
                 // Apply to active dilemma
-                _ethAiOn && selectedDilemma && h('button', { onClick: function() { analyzeWithFramework(fw.id); upd('tab', 'explore'); },
+                _ethAiOn && selectedDilemma && h('button', { type: 'button', onClick: function() { analyzeWithFramework(fw.id); upd('tab', 'explore'); },
                   disabled: aiLoading,
                   className: 'mt-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors disabled:opacity-40 flex items-center gap-2'
                 }, h(Sparkles, { size: 14 }), 'Analyze "' + selectedDilemma.title + '" with this framework')
@@ -2524,12 +2525,12 @@ window.SelHub = window.SelHub || {
                 h('h3', { className: 'text-lg font-black text-slate-900' }, selectedDilemma.title),
                 h('span', {  className: 'text-xs text-slate-600 font-bold uppercase' }, selectedDilemma.category)
               ),
-              h('button', {  onClick: function() { updMulti({ dilemmaId: null, tab: 'dilemmas', frameworkAnalysis: null }); }, className: 'ml-auto text-xs text-slate-700 hover:text-slate-900 font-bold' }, '\u2190 All Dilemmas')
+              h('button', { type: 'button',  onClick: function() { updMulti({ dilemmaId: null, tab: 'dilemmas', frameworkAnalysis: null }); }, className: 'ml-auto text-xs text-slate-700 hover:text-slate-900 font-bold' }, '\u2190 All Dilemmas')
             ),
             h('p', { className: 'text-sm text-slate-700 leading-relaxed' },
               gradeBand === 'elementary' && selectedDilemma.gradeBands.elementary ? selectedDilemma.gradeBands.elementary : selectedDilemma.scenario
             ),
-            callTTS && h('button', {  onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(gradeBand === 'elementary' && selectedDilemma.gradeBands.elementary ? selectedDilemma.gradeBands.elementary : selectedDilemma.scenario); }, className: 'mt-2 text-xs text-indigo-500 hover:text-indigo-700 font-bold' }, '\uD83D\uDD0A Read Aloud')
+            callTTS && h('button', { type: 'button',  onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(gradeBand === 'elementary' && selectedDilemma.gradeBands.elementary ? selectedDilemma.gradeBands.elementary : selectedDilemma.scenario); }, className: 'mt-2 text-xs text-indigo-500 hover:text-indigo-700 font-bold' }, '\uD83D\uDD0A Read Aloud')
           ),
 
           // Stakeholders
@@ -2578,7 +2579,7 @@ window.SelHub = window.SelHub || {
               className: 'w-full text-sm p-3 border border-slate-400 rounded-lg resize-none h-24 outline-none focus:ring-2 focus:ring-indigo-300 bg-white text-slate-800',
               'aria-label': 'Your ethical position'
             }),
-            _ethAiOn && d.position && d.position.length > 20 && h('button', { 'aria-label': 'Challenge my reasoning with Socratic dialogue', onClick: function() { upd('tab', 'dialogue'); askSocratic(d.position); },
+            _ethAiOn && d.position && d.position.length > 20 && h('button', { type: 'button', 'aria-label': 'Challenge my reasoning with Socratic dialogue', onClick: function() { upd('tab', 'dialogue'); askSocratic(d.position); },
               className: 'mt-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2'
             }, '\uD83D\uDCAC Challenge my reasoning with Socratic dialogue')
           ),
@@ -2586,7 +2587,7 @@ window.SelHub = window.SelHub || {
           // Quick analyze buttons
           h('div', {  className: 'flex flex-wrap gap-2' },
             FRAMEWORKS.map(function(fw) {
-              return _ethAiOn && h('button', { 'aria-label': 'Analyze with ' + fw.name, key: fw.id, onClick: function() { analyzeWithFramework(fw.id); }, disabled: aiLoading,
+              return _ethAiOn && h('button', { type: 'button', 'aria-label': 'Analyze with ' + fw.name, key: fw.id, onClick: function() { analyzeWithFramework(fw.id); }, disabled: aiLoading,
                 className: 'px-3 py-1.5 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-600 transition-colors disabled:opacity-40'
               }, fw.emoji + ' Analyze with ' + fw.name);
             })
@@ -2596,7 +2597,7 @@ window.SelHub = window.SelHub || {
         // ═══ EXPLORE TAB - no dilemma selected ═══
         tab === 'explore' && !selectedDilemma && h('div', { id: 'eth-panel-explore', role: 'tabpanel', 'aria-labelledby': 'eth-tab-explore', className: 'bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center' },
           h('p', { className: 'text-slate-600 font-bold' }, 'Choose a dilemma from the Dilemmas tab first, then come here to explore it deeply.'),
-          h('button', { onClick: function() { upd('tab', 'dilemmas'); }, className: 'mt-3 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700' }, 'Go to Dilemmas')
+          h('button', { type: 'button', onClick: function() { upd('tab', 'dilemmas'); }, className: 'mt-3 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700' }, 'Go to Dilemmas')
         ),
 
         // ═══ SOCRATIC DIALOGUE TAB ═══
@@ -2636,7 +2637,7 @@ window.SelHub = window.SelHub || {
                 placeholder: 'Share your reasoning...', disabled: aiLoading,
                 className: 'flex-1 text-sm p-3 border border-slate-400 rounded-xl outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-40 bg-white text-slate-800'
               }),
-              h('button', { 'aria-label': 'Send response', onClick: function() { if (d.dialogueInput && d.dialogueInput.trim()) askSocratic(d.dialogueInput); }, disabled: aiLoading || !(d.dialogueInput && d.dialogueInput.trim()),
+              h('button', { type: 'button', 'aria-label': 'Send response', onClick: function() { if (d.dialogueInput && d.dialogueInput.trim()) askSocratic(d.dialogueInput); }, disabled: aiLoading || !(d.dialogueInput && d.dialogueInput.trim()),
                 className: 'px-4 py-3 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition-colors disabled:opacity-40'
               }, aiLoading ? '...' : '\u2192')
             ),
@@ -2665,7 +2666,7 @@ window.SelHub = window.SelHub || {
               ),
               h('p', { className: 'text-xs text-slate-600 mt-2 italic' }, 'Remember: ALL levels are valid and normal. Most adults use a mix of all three!')
             ),
-            h('button', { 'aria-label': 'Start assessment', onClick: function() { updMulti({ kohlbergStarted: true, kohlbergStep: 0, kohlbergAnswers: {} }); },
+            h('button', { type: 'button', 'aria-label': 'Start assessment', onClick: function() { updMulti({ kohlbergStarted: true, kohlbergStep: 0, kohlbergAnswers: {} }); },
               className: 'px-6 py-3 bg-purple-600 text-white rounded-xl text-sm font-bold hover:bg-purple-700 transition-colors'
             }, 'Start Assessment')
           ),
@@ -2689,7 +2690,7 @@ window.SelHub = window.SelHub || {
               // Scenario
               h('div', {  className: 'bg-white rounded-2xl border-2 border-purple-200 p-5' },
                 h('p', { className: 'text-sm text-slate-700 leading-relaxed mb-4' }, sc.scenario),
-                callTTS && h('button', {  onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(sc.scenario); }, className: 'text-xs text-purple-500 hover:text-purple-700 font-bold mb-3 block' }, '\uD83D\uDD0A Read Aloud'),
+                callTTS && h('button', { type: 'button',  onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(sc.scenario); }, className: 'text-xs text-purple-500 hover:text-purple-700 font-bold mb-3 block' }, '\uD83D\uDD0A Read Aloud'),
 
                 h('label', { id: 'ethical-kohlberg-question-label', className: 'text-xs font-bold text-slate-600 block mb-2' }, 'What would you do, and WHY? (The "why" is what matters most)'),
                 h('textarea', { value: answers[sc.id] || '', onChange: function(e) {
@@ -2716,11 +2717,11 @@ window.SelHub = window.SelHub || {
 
               // Navigation
               h('div', {  className: 'flex gap-2' },
-                step > 0 && h('button', { onClick: function() { upd('kohlbergStep', step - 1); },
+                step > 0 && h('button', { type: 'button', onClick: function() { upd('kohlbergStep', step - 1); },
                   className: 'px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200'
                 }, '\u2190 Previous'),
                 h('div', {  className: 'flex-1' }),
-                step < total - 1 && h('button', { 'aria-label': 'Next question', onClick: function() {
+                step < total - 1 && h('button', { type: 'button', 'aria-label': 'Next question', onClick: function() {
                   if (answers[sc.id] && answers[sc.id].length > 10) {
                     var awarded = (d.kohlbergAwardedSteps || []).slice();
                     var isNewStep = awarded.indexOf(sc.id) === -1;
@@ -2733,7 +2734,7 @@ window.SelHub = window.SelHub || {
                 },
                   className: 'px-4 py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 transition-colors'
                 }, 'Next \u2192'),
-                _ethAiOn && step === total - 1 && answeredCount >= Math.ceil(total * 0.6) && h('button', { 'aria-label': 'See reasoning pattern', onClick: function() {
+                _ethAiOn && step === total - 1 && answeredCount >= Math.ceil(total * 0.6) && h('button', { type: 'button', 'aria-label': 'See reasoning pattern', onClick: function() {
                   getKohlbergFeedback();
                 }, disabled: aiLoading,
                   className: 'px-6 py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 transition-colors disabled:opacity-40 flex items-center gap-2'
@@ -2777,7 +2778,7 @@ window.SelHub = window.SelHub || {
             ),
 
             // Retake button
-            h('button', { 'aria-label': 'Retake assessment', onClick: function() { updMulti({ kohlbergStarted: false, kohlbergComplete: false, kohlbergStep: 0, kohlbergAnswers: {}, kohlbergFeedback: null }); },
+            h('button', { type: 'button', 'aria-label': 'Retake assessment', onClick: function() { updMulti({ kohlbergStarted: false, kohlbergComplete: false, kohlbergStep: 0, kohlbergAnswers: {}, kohlbergFeedback: null }); },
               className: 'w-full px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors'
             }, '\uD83D\uDD04 Retake Assessment')
           )
@@ -2795,7 +2796,7 @@ window.SelHub = window.SelHub || {
           !d.debateTopicObj && h('div', {  className: 'space-y-3' },
             h('p', { className: 'text-sm text-slate-300 text-center' }, 'Choose a topic to debate:'),
             (DEBATE_TOPICS[gradeBand] || DEBATE_TOPICS.elementary).map(function(topic) {
-              return h('button', { key: topic.id, onClick: function() { updMulti({ debateTopicObj: topic, debateSide: null, debateArgs: '', debateCounter: '', debateFeedback: null }); },
+              return h('button', { type: 'button', key: topic.id, onClick: function() { updMulti({ debateTopicObj: topic, debateSide: null, debateArgs: '', debateCounter: '', debateFeedback: null }); },
                 className: 'w-full p-4 rounded-xl border-2 border-slate-200 bg-white text-left hover:border-violet-600 hover:shadow-md transition-all'
               },
                 h('p', { className: 'text-sm font-bold text-slate-800' }, topic.topic),
@@ -2810,7 +2811,7 @@ window.SelHub = window.SelHub || {
           // Active debate
           d.debateTopicObj && h('div', {  className: 'space-y-4' },
             // Back button
-            h('button', {  onClick: function() { updMulti({ debateTopicObj: null, debateSide: null, debateArgs: '', debateCounter: '', debateFeedback: null }); },
+            h('button', { type: 'button',  onClick: function() { updMulti({ debateTopicObj: null, debateSide: null, debateArgs: '', debateCounter: '', debateFeedback: null }); },
               className: 'text-xs text-slate-200 hover:text-white font-bold'
             }, '\u2190 All Topics'),
 
@@ -2831,13 +2832,13 @@ window.SelHub = window.SelHub || {
 
             // Side selection
             !d.debateSide && h('div', {  className: 'flex gap-3' },
-              h('button', { onClick: function() { upd('debateSide', 'for'); ctx.awardXP(3); },
+              h('button', { type: 'button', onClick: function() { upd('debateSide', 'for'); ctx.awardXP(3); },
                 className: 'flex-1 p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-all text-center'
               },
                 h('p', { className: 'text-lg font-bold text-emerald-700' }, '\u2713'),
                 h('p', { className: 'text-sm font-bold text-emerald-700' }, 'Argue FOR')
               ),
-              h('button', { onClick: function() { upd('debateSide', 'against'); ctx.awardXP(3); },
+              h('button', { type: 'button', onClick: function() { upd('debateSide', 'against'); ctx.awardXP(3); },
                 className: 'flex-1 p-4 rounded-xl border-2 border-red-600 bg-red-50 hover:bg-red-100 transition-all text-center'
               },
                 h('p', { className: 'text-lg font-bold text-red-700' }, '\u2717'),
@@ -2851,7 +2852,7 @@ window.SelHub = window.SelHub || {
                 h('div', {  className: 'flex items-center gap-2 mb-2' },
                   h('span', {  className: 'text-sm font-bold ' + (d.debateSide === 'for' ? 'text-emerald-700' : 'text-red-700') },
                     d.debateSide === 'for' ? '\u2713 You are arguing FOR' : '\u2717 You are arguing AGAINST'),
-                  h('button', { onClick: function() { upd('debateSide', d.debateSide === 'for' ? 'against' : 'for'); },
+                  h('button', { type: 'button', onClick: function() { upd('debateSide', d.debateSide === 'for' ? 'against' : 'for'); },
                     className: 'ml-auto text-xs text-slate-600 hover:text-slate-600 font-bold'
                   }, 'Switch sides')
                 ),
@@ -2881,7 +2882,7 @@ window.SelHub = window.SelHub || {
               ),
 
               // Submit for feedback
-              _ethAiOn && h('button', { 'aria-label': 'Get debate feedback', onClick: function() {
+              _ethAiOn && h('button', { type: 'button', 'aria-label': 'Get debate feedback', onClick: function() {
                 if ((!d.debateArgs || d.debateArgs.length < 20)) {
                   addToast(__alloT('sel.ethicalreasoning.debate_need_sentences', 'Write at least a few sentences for your arguments first!'));
                   return;
@@ -2906,12 +2907,12 @@ window.SelHub = window.SelHub || {
               // Challenge: argue the other side
               h('div', {  className: 'bg-amber-50 border border-amber-200 rounded-xl p-4 text-center' },
                 h('p', { className: 'text-xs font-bold text-amber-700 mb-2' }, '\uD83C\uDFC6 Challenge: Can you argue the OTHER side just as well?'),
-                h('button', { onClick: function() { updMulti({ debateSide: d.debateSide === 'for' ? 'against' : 'for', debateArgs: '', debateCounter: '', debateFeedback: null }); },
+                h('button', { type: 'button', onClick: function() { updMulti({ debateSide: d.debateSide === 'for' ? 'against' : 'for', debateArgs: '', debateCounter: '', debateFeedback: null }); },
                   className: 'px-4 py-2 bg-amber-700 text-white rounded-lg text-xs font-bold hover:bg-amber-800 transition-colors'
                 }, 'Switch Sides & Try Again')
               ),
 
-              h('button', { 'aria-label': 'Choose another topic', onClick: function() { updMulti({ debateTopicObj: null, debateSide: null, debateArgs: '', debateCounter: '', debateFeedback: null }); },
+              h('button', { type: 'button', 'aria-label': 'Choose another topic', onClick: function() { updMulti({ debateTopicObj: null, debateSide: null, debateArgs: '', debateCounter: '', debateFeedback: null }); },
                 className: 'w-full px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors'
               }, '\u2190 Choose Another Topic')
             )
@@ -3106,7 +3107,7 @@ window.SelHub = window.SelHub || {
           !d.caseStudyId && h('div', {  className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
             (CASE_STUDIES[gradeBand] || CASE_STUDIES.elementary).map(function(cs) {
               var completed = (d.caseStudiesCompleted || []).indexOf(cs.id) !== -1;
-              return h('button', { 'aria-label': cs.title + (completed ? ', completed' : ''), key: cs.id, onClick: function() {
+              return h('button', { type: 'button', 'aria-label': cs.title + (completed ? ', completed' : ''), key: cs.id, onClick: function() {
                 updMulti({ caseStudyId: cs.id, caseStudyReflection: '', caseStudyAIResp: null, caseStudySocratic: [] });
               },
                 className: 'p-4 rounded-2xl border-2 bg-white text-left hover:border-teal-600 hover:shadow-md transition-all ' + (completed ? 'border-teal-600 bg-teal-50' : 'border-slate-200')
@@ -3129,7 +3130,7 @@ window.SelHub = window.SelHub || {
             var csSocratic = d.caseStudySocratic || [];
 
             return h('div', {  className: 'space-y-4' },
-              h('button', { onClick: function() { updMulti({ caseStudyId: null, caseStudyReflection: '', caseStudyAIResp: null, caseStudySocratic: [] }); },
+              h('button', { type: 'button', onClick: function() { updMulti({ caseStudyId: null, caseStudyReflection: '', caseStudyAIResp: null, caseStudySocratic: [] }); },
                 className: 'text-xs text-slate-200 hover:text-white font-bold'
               }, '\u2190 All Case Studies'),
 
@@ -3140,7 +3141,7 @@ window.SelHub = window.SelHub || {
                   h('h3', { className: 'text-lg font-black text-slate-900' }, cs.title)
                 ),
                 h('p', { className: 'text-sm text-slate-700 leading-relaxed' }, cs.background),
-                callTTS && h('button', { 'aria-label': 'Read Aloud', onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(cs.background); }, className: 'mt-2 text-xs text-teal-600 hover:text-teal-800 font-bold' }, '\uD83D\uDD0A Read Aloud')
+                callTTS && h('button', { type: 'button', 'aria-label': 'Read Aloud', onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(cs.background); }, className: 'mt-2 text-xs text-teal-600 hover:text-teal-800 font-bold' }, '\uD83D\uDD0A Read Aloud')
               ),
 
               // Stakeholders
@@ -3256,7 +3257,7 @@ window.SelHub = window.SelHub || {
                       placeholder: 'Share your reasoning...', disabled: aiLoading,
                       className: 'flex-1 text-sm p-3 border border-slate-400 rounded-xl outline-none focus:ring-2 focus:ring-teal-300 disabled:opacity-40'
                     }),
-                    h('button', { 'aria-label': 'Send Socratic response', disabled: aiLoading || !(d.caseStudySocraticInput && d.caseStudySocraticInput.trim()), onClick: submitCaseStudySocratic,
+                    h('button', { type: 'button', 'aria-label': 'Send Socratic response', disabled: aiLoading || !(d.caseStudySocraticInput && d.caseStudySocraticInput.trim()), onClick: submitCaseStudySocratic,
                       className: 'px-4 py-3 bg-teal-700 text-white rounded-xl text-sm font-bold hover:bg-teal-700 transition-colors disabled:opacity-40'
                     }, aiLoading ? '...' : '\u2192')
                   );
@@ -3264,7 +3265,7 @@ window.SelHub = window.SelHub || {
               ),
 
               // Mark complete & get AI insight
-              _ethAiOn && d.caseStudyReflection && d.caseStudyReflection.length > 20 && !d.caseStudyAIResp && h('button', { onClick: function() {
+              _ethAiOn && d.caseStudyReflection && d.caseStudyReflection.length > 20 && !d.caseStudyAIResp && h('button', { type: 'button', onClick: function() {
                 var csRefl = typeof d.caseStudyReflection === 'string' ? d.caseStudyReflection : '';
                 var pre = _ethPreflight(csRefl, 'casestudy_reflection');
                 if (pre.crisis) {
@@ -3316,7 +3317,7 @@ window.SelHub = window.SelHub || {
               ),
 
               // Try another
-              h('button', { onClick: function() { updMulti({ caseStudyId: null, caseStudyReflection: '', caseStudyAIResp: null, caseStudySocratic: [], caseStudySocraticInput: '' }); },
+              h('button', { type: 'button', onClick: function() { updMulti({ caseStudyId: null, caseStudyReflection: '', caseStudyAIResp: null, caseStudySocratic: [], caseStudySocraticInput: '' }); },
                 className: 'w-full px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors'
               }, '\u2190 Try Another Case Study')
             );
@@ -3335,7 +3336,7 @@ window.SelHub = window.SelHub || {
             h('span', {  className: 'text-4xl block mb-3' }, '\uD83D\uDC8E'),
             h('h4', { className: 'text-base font-bold text-rose-800 mb-2' }, 'What Do You Value Most?'),
             h('p', { className: 'text-sm text-slate-600 leading-relaxed mb-3' }, 'There are no wrong answers here. Your values are yours \u2014 they shape how you see the world and make decisions. Tap or click on values to select your top 5, then rank them from most to least important to you.'),
-            h('button', { onClick: function() { updMulti({ valuesStarted: true, valuesSelected: [], valuesRanked: [], valuesReflection: '', valuesComplete: false, valuesAIResp: null }); },
+            h('button', { type: 'button', onClick: function() { updMulti({ valuesStarted: true, valuesSelected: [], valuesRanked: [], valuesReflection: '', valuesComplete: false, valuesAIResp: null }); },
               className: 'px-6 py-3 bg-rose-600 text-white rounded-xl text-sm font-bold hover:bg-rose-700 transition-colors'
             }, 'Start Values Exercise')
           ),
@@ -3351,7 +3352,7 @@ window.SelHub = window.SelHub || {
                 VALUES_LIST.map(function(v) {
                   var isSelected = selected.indexOf(v.id) !== -1;
                   var canSelect = selected.length < 5 || isSelected;
-                  return h('button', { key: v.id, onClick: function() {
+                  return h('button', { type: 'button', key: v.id, onClick: function() {
                     var newSelected = selected.slice();
                     if (isSelected) {
                       newSelected = newSelected.filter(function(s) { return s !== v.id; });
@@ -3374,7 +3375,7 @@ window.SelHub = window.SelHub || {
                   );
                 })
               ),
-              selected.length === 5 && h('button', { onClick: function() {
+              selected.length === 5 && h('button', { type: 'button', onClick: function() {
                 upd('valuesRanked', selected.slice());
               },
                 className: 'w-full px-4 py-3 bg-rose-600 text-white rounded-xl text-sm font-bold hover:bg-rose-700 transition-colors'
@@ -3401,14 +3402,14 @@ window.SelHub = window.SelHub || {
                       h('div', {  className: 'text-xs text-slate-600' }, v.desc)
                     ),
                     h('div', {  className: 'flex flex-col gap-1 shrink-0' },
-                      idx > 0 && h('button', { 'aria-label': 'Move up', onClick: function() {
+                      idx > 0 && h('button', { type: 'button', 'aria-label': 'Move up', onClick: function() {
                         var newRanked = ranked.slice();
                         var tmp = newRanked[idx - 1];
                         newRanked[idx - 1] = newRanked[idx];
                         newRanked[idx] = tmp;
                         upd('valuesRanked', newRanked);
                       }, className: 'text-xs text-slate-600 hover:text-rose-700 font-bold px-2 py-0.5 rounded hover:bg-rose-50' }, '\u25B2'),
-                      idx < ranked.length - 1 && h('button', { 'aria-label': 'Move down', onClick: function() {
+                      idx < ranked.length - 1 && h('button', { type: 'button', 'aria-label': 'Move down', onClick: function() {
                         var newRanked = ranked.slice();
                         var tmp = newRanked[idx + 1];
                         newRanked[idx + 1] = newRanked[idx];
@@ -3431,7 +3432,7 @@ window.SelHub = window.SelHub || {
               ),
 
               // Complete button
-              _ethAiOn && d.valuesReflection && d.valuesReflection.length > 10 && h('button', { onClick: function() {
+              _ethAiOn && d.valuesReflection && d.valuesReflection.length > 10 && h('button', { type: 'button', onClick: function() {
                 var valRefl = typeof d.valuesReflection === 'string' ? d.valuesReflection : '';
                 var pre = _ethPreflight(valRefl, 'values');
                 if (pre.crisis) {
@@ -3507,7 +3508,7 @@ window.SelHub = window.SelHub || {
               h('p', { className: 'text-sm text-slate-700 leading-relaxed whitespace-pre-line' }, d.valuesAIResp)
             ),
 
-            h('button', { onClick: function() { updMulti({ valuesStarted: false, valuesComplete: false, valuesSelected: [], valuesRanked: [], valuesReflection: '', valuesAIResp: null }); },
+            h('button', { type: 'button', onClick: function() { updMulti({ valuesStarted: false, valuesComplete: false, valuesSelected: [], valuesRanked: [], valuesReflection: '', valuesAIResp: null }); },
               className: 'w-full px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors'
             }, '\uD83D\uDD04 Retake Values Exercise')
           ),
@@ -3737,7 +3738,7 @@ window.SelHub = window.SelHub || {
             h('span', {  className: 'text-4xl block mb-3' }, '\uD83C\uDF32'),
             h('h4', { className: 'text-base font-bold text-green-800 mb-2' }, 'Build Your Ethical Decision Tree'),
             h('p', { className: 'text-sm text-slate-600 leading-relaxed mb-3' }, 'Think through an ethical question step by step. At each step, you\u2019ll go deeper into the reasoning. At the end, you\u2019ll have a clear summary of your thinking process.'),
-            h('button', { 'aria-label': 'Start building an ethical decision tree', onClick: function() { updMulti({ dtStarted: true, dtStep: 0, dtQuestion: '', dtAffected: '', dtActions: '', dtFrameworks: '', dtDecision: '', decisionTreeComplete: false, dtSummary: null }); },
+            h('button', { type: 'button', 'aria-label': 'Start building an ethical decision tree', onClick: function() { updMulti({ dtStarted: true, dtStep: 0, dtQuestion: '', dtAffected: '', dtActions: '', dtFrameworks: '', dtDecision: '', decisionTreeComplete: false, dtSummary: null }); },
               className: 'px-6 py-3 bg-green-700 text-white rounded-xl text-sm font-bold hover:bg-green-700 transition-colors'
             }, 'Start Building')
           ),
@@ -3796,11 +3797,11 @@ window.SelHub = window.SelHub || {
 
               // Navigation
               h('div', {  className: 'flex gap-2' },
-                step > 0 && h('button', { 'aria-label': 'Previous decision-tree step', onClick: function() { upd('dtStep', step - 1); },
+                step > 0 && h('button', { type: 'button', 'aria-label': 'Previous decision-tree step', onClick: function() { upd('dtStep', step - 1); },
                   className: 'px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200'
                 }, '\u2190 Previous'),
                 h('div', {  className: 'flex-1' }),
-                step < steps.length - 1 && h('button', { 'aria-label': 'Next: ' + steps[step + 1].label, onClick: function() {
+                step < steps.length - 1 && h('button', { type: 'button', 'aria-label': 'Next: ' + steps[step + 1].label, onClick: function() {
                   var stepVal = typeof d[currentStep.field] === 'string' ? d[currentStep.field] : '';
                   if (stepVal.length > 5) {
                     var stepPre = _ethPreflight(stepVal, 'decisiontree');
@@ -3817,7 +3818,7 @@ window.SelHub = window.SelHub || {
                 },
                   className: 'px-4 py-2 bg-green-700 text-white rounded-lg text-xs font-bold hover:bg-green-700 transition-colors'
                 }, 'Next \u2192'),
-                step === steps.length - 1 && d[currentStep.field] && d[currentStep.field].length > 10 && h('button', { onClick: function() {
+                step === steps.length - 1 && d[currentStep.field] && d[currentStep.field].length > 10 && h('button', { type: 'button', onClick: function() {
                   var allDtText = [d.dtQuestion, d.dtAffected, d.dtActions, d.dtFrameworks, d.dtDecision].filter(function(x) { return typeof x === 'string' && x.trim(); }).join('\n');
                   var dtPre = _ethPreflight(allDtText, 'decisiontree');
                   if (dtPre.crisis) { upd('_ethicsTier', 3); return; }
@@ -3850,7 +3851,7 @@ window.SelHub = window.SelHub || {
             ),
 
             // Copy/export button
-            h('button', { onClick: function() {
+            h('button', { type: 'button', onClick: function() {
               if (d.dtSummary) {
                 if (window.SelHub && typeof window.SelHub.copyText === 'function') {
                   window.SelHub.copyText(d.dtSummary).then(function(ok) { if (!ok) { if (typeof addToast === 'function') addToast(window.SelHub.COPY_UNAVAILABLE || 'Clipboard unavailable', 'info'); return; }
@@ -3866,7 +3867,7 @@ window.SelHub = window.SelHub || {
               className: 'w-full px-4 py-2 bg-green-100 border border-green-600 rounded-lg text-xs font-bold text-green-700 hover:bg-green-200 transition-colors'
             }, '\uD83D\uDCCB Copy to Clipboard'),
 
-            h('button', { onClick: function() { updMulti({ dtStarted: false, decisionTreeComplete: false, dtStep: 0, dtQuestion: '', dtAffected: '', dtActions: '', dtFrameworks: '', dtDecision: '', dtSummary: null }); },
+            h('button', { type: 'button', onClick: function() { updMulti({ dtStarted: false, decisionTreeComplete: false, dtStep: 0, dtQuestion: '', dtAffected: '', dtActions: '', dtFrameworks: '', dtDecision: '', dtSummary: null }); },
               className: 'w-full px-4 py-2 bg-slate-100 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors'
             }, '\uD83C\uDF32 Build Another Decision Tree')
           ),
@@ -4106,7 +4107,7 @@ window.SelHub = window.SelHub || {
           // Grade band selector
           h('div', {  className: 'flex justify-center gap-2 mb-3' },
             ['elementary', 'middle', 'high'].map(function(band) {
-              return h('button', { key: band, onClick: function() { upd('philBand', band); },
+              return h('button', { type: 'button', key: band, onClick: function() { upd('philBand', band); },
                 className: 'px-3 py-1 rounded-full text-xs font-bold transition-all ' +
                   ((d.philBand || gradeBand) === band ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
               }, band === 'elementary' ? '\uD83C\uDF1F Elementary' : band === 'middle' ? '\uD83D\uDE80 Middle' : '\uD83C\uDF93 High');
@@ -4120,7 +4121,7 @@ window.SelHub = window.SelHub || {
             return h('div', {  key: phil.id,
               className: 'rounded-2xl border-2 overflow-hidden transition-all ' + (isExpanded ? 'border-purple-400 bg-purple-50 shadow-md' : 'border-slate-200 bg-white hover:border-purple-300')
             },
-              h('button', {  onClick: function() {
+              h('button', { type: 'button',  onClick: function() {
                 if (!isExpanded) {
                   var isNew = explored.indexOf(phil.id) === -1;
                   if (isNew) explored.push(phil.id);
@@ -4168,7 +4169,7 @@ window.SelHub = window.SelHub || {
                 }),
 
                 // TTS
-                callTTS && h('button', { 'aria-label': 'Read Bio Aloud', onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(phil.bio); }, className: 'text-xs text-purple-500 hover:text-purple-700 font-bold' }, '\uD83D\uDD0A Read Bio Aloud')
+                callTTS && h('button', { type: 'button', 'aria-label': 'Read Bio Aloud', onClick: function() { if (_ethIsMuted()) { addToast(__alloT('sel.ethicalreasoning.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(phil.bio); }, className: 'text-xs text-purple-500 hover:text-purple-700 font-bold' }, '\uD83D\uDD0A Read Bio Aloud')
               )
             );
           })

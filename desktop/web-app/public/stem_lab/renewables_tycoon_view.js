@@ -171,7 +171,7 @@
     function exportSave() {
       if (!state || typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
       try {
-        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
         var url = URL.createObjectURL(blob), link = document.createElement('a');
         link.href = url; link.download = 'north-harbor-month-' + state.month + '.json'; document.body.appendChild(link); link.click(); link.remove();
         if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') {

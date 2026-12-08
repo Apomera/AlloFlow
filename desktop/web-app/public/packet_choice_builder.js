@@ -479,8 +479,16 @@
   }
 
   function slug(text, max) {
-    var out = String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return (out || 'packet').slice(0, max || 48).replace(/-+$/, '') || 'packet';
+    var raw = String(text || '').trim();
+    var lim = max || 48;
+    var out = '';
+    try {
+      out = raw.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+    } catch (_) {
+      out = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    if (!out && raw) out = 'packet-' + fnv1a(raw);
+    return (out || 'packet').slice(0, lim).replace(/-+$/, '') || 'packet';
   }
 
   function resolveAdapters(explicit) {

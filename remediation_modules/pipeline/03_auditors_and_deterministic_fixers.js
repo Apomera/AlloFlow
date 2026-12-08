@@ -542,7 +542,7 @@ HTML section ${chunkNum}/${chunks.length}:
           const n = attr.name;
           const compactVal = String(attr.value || '').replace(/[\u0000-\u0020]+/g, '');
           if (/^on/i.test(n)) { try { el.setAttribute('data-allo-neutralized-' + n, attr.value); } catch (_) {} el.removeAttribute(n); }
-          else if (/^(href|src|action|formaction|data|xlink:href)$/i.test(n) && /^(?:javascript:|vbscript:|data:text\/html)/i.test(compactVal)) el.setAttribute(n, 'about:blank#neutralized');
+          else if (/^(href|src|action|formaction|data|xlink:href)$/i.test(n) && /^(?:javascript:|vbscript:|data:(?:text\/html|image\/svg\+xml|application\/xhtml\+xml|application\/javascript|text\/javascript))/i.test(compactVal)) el.setAttribute(n, 'about:blank#neutralized');
         });
         const tag = el.tagName ? el.tagName.toLowerCase() : '';
         if (tag === 'iframe' || tag === 'frame' || tag === 'embed' || tag === 'object') {
@@ -961,7 +961,7 @@ HTML section ${chunkNum}/${chunks.length}:
     // a visible notice instead of riding the weaker sanitizer into a distributed file. Benign
     // blocks (no execution vectors — even ones with forbidden-but-inert tags like <style> or form
     // controls) still sanitize exactly as before, so offline export of normal content is unchanged.
-    let _execShaped = /<script\b|<iframe\b|<frame\b|<object\b|<embed\b|<svg\b|<math\b|[\s/"']on[a-z]+\s*=|\bsrcdoc\s*=|(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/i.test(html);
+    let _execShaped = /<script\b|<iframe\b|<frame\b|<object\b|<embed\b|<svg\b|<math\b|[\s/"']on[a-z]+\s*=|\bsrcdoc\s*=|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml|application\/xhtml\+xml|application\/javascript|text\/javascript)/i.test(html);
     if (!_execShaped && typeof DOMParser !== 'undefined') {
       try {
         const _parsed = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
@@ -974,7 +974,7 @@ HTML section ${chunkNum}/${chunks.length}:
             for (let _a = 0; _a < _attrs.length; _a++) {
               const _n = String(_attrs[_a].name || '').toLowerCase();
               const _v = String(_attrs[_a].value || '').replace(/[\u0000-\u0020]+/g, '');
-              if (/^on/.test(_n) || _n === 'srcdoc' || (/^(?:href|src|action|formaction|data|xlink:href)$/.test(_n) && /^(?:javascript:|vbscript:|data:text\/html)/i.test(_v))) {
+              if (/^on/.test(_n) || _n === 'srcdoc' || (/^(?:href|src|action|formaction|data|xlink:href)$/.test(_n) && /^(?:javascript:|vbscript:|data:(?:text\/html|image\/svg\+xml|application\/xhtml\+xml|application\/javascript|text\/javascript))/i.test(_v))) {
                 _execShaped = true;
                 break;
               }
@@ -999,7 +999,7 @@ HTML section ${chunkNum}/${chunks.length}:
       .replace(/<\/?(?:script|style|iframe|frame|object|embed|svg|math|link|meta|base|template|form|input|button|textarea|select)\b[^>]*>?/gi, '')
       .replace(/[\s/"']on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
       .replace(/\bsrcdoc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-      .replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, '');
+      .replace(/(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml|application\/xhtml\+xml|application\/javascript|text\/javascript)/gi, '');
   };
   // Best-effort warm-up at module init (browser only; no-op in node) so the first export
   // can already use DOMPurify rather than only the regex baseline.

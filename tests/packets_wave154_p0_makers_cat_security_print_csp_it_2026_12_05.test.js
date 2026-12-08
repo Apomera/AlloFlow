@@ -876,7 +876,8 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
 
     const aboutHtml = read('packets-about.html');
     expect(aboutHtml).toContain('Send feedback');
-    expect(aboutHtml).toContain('2026-12-06');
+    // 2026-12-07: the About page gained "Dynamic practice and the Teacher script", so its date moved.
+    expect(aboutHtml).toContain('2026-12-07');
 
     // 2. Full 33-page Packets site plan & all 32 per-page subset plans
     const fullPlan = SITE_BUILD.plan();

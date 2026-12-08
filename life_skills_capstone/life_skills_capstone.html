@@ -218,6 +218,8 @@
     h1, h2, h3 { break-after: avoid; }
   }
 </style>
+
+<script>(function(){try{var p=new URLSearchParams(window.location.search||'');var raw=String(p.get('lang')||p.get('locale')||'').trim();if(raw&&/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(raw)){document.documentElement.lang=raw;if(/^(?:ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug)(?:-|$)/i.test(raw))document.documentElement.dir='rtl';else if(p.get('dir')==='rtl')document.documentElement.dir='rtl';}else if(p.get('dir')==='rtl'){document.documentElement.dir='rtl';}}catch(_){}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -540,11 +542,19 @@
       .replace(/\ba responsible adult\b/g, 'a supervisor, maintenance contact, or trusted support person');
   }
   var storageKey = 'alloflow-life-capstone-3d-progress-v1';
-  var rawLearnerParam = String(params.get('learner') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+  var rawLearnerParam = (function(_v){var _s=String(_v||'').trim();if(!_s)return '';var _o='';try{_o=_s.normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}_-]/gu,'').slice(0,48);}catch(_){_o=_s.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);}if(_o)return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return 'u_'+_h.toString(36);})(params.get('learner'));
   if (rawLearnerParam) storageKey = 'alloflow-life-capstone-3d-progress-v1:' + rawLearnerParam;
+  function _lsProgressStore() {
+    try {
+      var qm = window.__alloQrStudentMode;
+      var qr = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+      var isStudent = window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qr || window.__alloIndependentMode === true || params.get('student') === '1' || params.get('qr') === '1' || params.get('role') === 'student';
+      return isStudent ? (window.sessionStorage || null) : (window.localStorage || null);
+    } catch (_) { return null; }
+  }
   function loadState() {
     try {
-      var parsed = JSON.parse(window.localStorage.getItem(storageKey) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var parsed = JSON.parse((_lsProgressStore() ? _lsProgressStore().getItem(storageKey) : null) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       return parsed && parsed.done && typeof parsed.done === 'object' ? parsed : { done: {}, missteps: 0, hints: 0 };
     } catch (_) { return { done: {}, missteps: 0, hints: 0 }; }
   }
@@ -568,7 +578,7 @@
   function ensureChallengeChoices() { if (state.mode !== 'challenge' && !state.replayTarget) return; TASKS.forEach(function (task) { if (state.mode !== 'challenge' && state.replayTarget !== task.id) return; var savedIds = Array.isArray(state.challengeChoices[task.id]) ? state.challengeChoices[task.id] : []; var valid = savedIds.length === task.choices.length && savedIds.every(function (id) { return task.choices.some(function (choice) { return choice.id === id; }); }); if (!valid) state.challengeChoices[task.id] = shuffle(task.choices.map(function (choice) { return choice.id; })); }); }
   ensureChallengeChoices();
   if (state.procedureTarget) ensureProcedureChoices(BY_ID[state.procedureTarget], false);
-  function saveState() { try { window.localStorage.setItem(storageKey, JSON.stringify({ missionFocus: state.missionFocus, support: state.support, mode: state.mode, order: state.order, challengeChoices: state.challengeChoices, contexts: state.contexts, contextTransfers: state.contextTransfers, procedures: state.procedures, procedureChoices: state.procedureChoices, procedureMistakes: state.procedureMistakes, procedureTarget: state.procedureTarget, procedureStep: state.procedureStep, procedureError: state.procedureError, procedureWrongSlot: state.procedureWrongSlot, procedureUsed3d: state.procedureUsed3d, risk: state.risk, attempts: state.attempts, hinted: state.hinted, outcomes: state.outcomes, replayTarget: state.replayTarget, replayFrom: state.replayFrom, replayContextFrom: state.replayContextFrom, debrief: state.debrief, done: state.done, missteps: state.missteps, hints: state.hints, updatedAt: Date.now() })); } catch (_) {} }
+  function saveState() { try { var _lsSt = _lsProgressStore(); if (_lsSt) _lsSt.setItem(storageKey, JSON.stringify({ missionFocus: state.missionFocus, support: state.support, mode: state.mode, order: state.order, challengeChoices: state.challengeChoices, contexts: state.contexts, contextTransfers: state.contextTransfers, procedures: state.procedures, procedureChoices: state.procedureChoices, procedureMistakes: state.procedureMistakes, procedureTarget: state.procedureTarget, procedureStep: state.procedureStep, procedureError: state.procedureError, procedureWrongSlot: state.procedureWrongSlot, procedureUsed3d: state.procedureUsed3d, risk: state.risk, attempts: state.attempts, hinted: state.hinted, outcomes: state.outcomes, replayTarget: state.replayTarget, replayFrom: state.replayFrom, replayContextFrom: state.replayContextFrom, debrief: state.debrief, done: state.done, missteps: state.missteps, hints: state.hints, updatedAt: Date.now() })); } catch (_) {} }
   function doneCount() { return TASKS.filter(function (task) { return !!state.done[task.id]; }).length; }
   function recordedOutcome(task) { return state.outcomes[task.id] || (state.replayTarget === task.id ? state.replayFrom : ''); }
   function evidenceCounts() {
@@ -998,7 +1008,7 @@
   }
   function itemPosition(id) { return ({ stove: '-5.2 .14 -2.5', lint: '-1.8 .14 -2.5', shutoff: '1.8 .14 -2.5', alarm: '5.1 .14 -2.5', visibility: '0 .14 2.5' })[id] || '0 .14 -2.5'; }
   function recordDebrief(field, value) { state.debrief[field] = value; saveState(); postProgressSnapshot(); render(); var message = field === 'confidence' ? 'Readiness saved.' : 'Next practice step saved.'; announce(message); if (state.debrief.confidence && state.debrief.nextStep) postToOpener({ type: 'alloflow-life-capstone-3d-debrief', confidence: state.debrief.confidence, nextStep: state.debrief.nextStep, mode: state.mode, missionFocus: state.missionFocus, support: state.support }); }
-  function saveTeachBack() { var text = String(state.debriefDraft || '').trim(); if (!text) { state.teachBackMessage = 'Write a sentence before saving, or leave it blank to skip.'; render(); announce('Write a sentence before saving the teach-back.'); return; } state.debrief.teachBack = text; state.debriefDraft = text; state.teachBackMessage = 'Teach-back saved.'; saveState(); render(); postToOpener({ type: 'alloflow-life-capstone-3d-teach-back', mode: state.mode, missionFocus: state.missionFocus, support: state.support }); announce('Teach-back saved.'); }
+  function saveTeachBack() { _lsScreenCrisis(state.debriefDraft, document.getElementById('teachBackInput')); var text = String(state.debriefDraft || '').trim(); if (!text) { state.teachBackMessage = 'Write a sentence before saving, or leave it blank to skip.'; render(); announce('Write a sentence before saving the teach-back.'); return; } state.debrief.teachBack = text; state.debriefDraft = text; state.teachBackMessage = 'Teach-back saved.'; saveState(); render(); postToOpener({ type: 'alloflow-life-capstone-3d-teach-back', mode: state.mode, missionFocus: state.missionFocus, support: state.support }); announce('Teach-back saved.'); }
   function beginChallenge() { state.procedureTarget = ''; state.procedureStep = 0; state.procedureError = false; state.procedureWrongSlot = -1; state.procedureUsed3d = false; state.procedureChoices = {}; state.procedureMistakes = {}; state.replayTarget = ''; state.replayFrom = ''; state.replayContextFrom = ''; state.mode = 'challenge'; state.support = 'independent'; state.order = shuffle(TASKS.map(function (task) { return task.id; })); state.challengeChoices = {}; state.contextTransfers = {}; assignShiftedContexts(); state.risk = {}; state.attempts = {}; state.hinted = {}; state.outcomes = {}; state.debrief = { confidence: '', nextStep: '', teachBack: '' }; state.debriefDraft = ''; state.teachBackMessage = ''; ensureChallengeChoices(); state.done = {}; state.missteps = 0; state.hints = 0; state.activeIndex = 0; state.focused = state.order[0]; state.hintShown = false; setFeedback('Context-shift challenge ready. Choose the safer response without the visual cue.'); saveState(); render(); renderScene(); postProgressSnapshot(); postToOpener({ type: 'alloflow-life-capstone-3d-challenge-start', mode: 'challenge', total: TASKS.length, missionFocus: state.missionFocus, support: state.support, contextShift: true }); announce('Transfer challenge started with changed situations, a new station order, and hidden answer cues.'); }
   document.getElementById('hintButton').addEventListener('click', function () { var task = runTasks()[state.activeIndex]; if (!state.hinted[task.id]) state.hints += 1; state.hinted[task.id] = true; state.hintShown = true; saveState(); render(); announce('Hint: ' + adaptRoleCopy(task.hint)); });
   document.getElementById('focusButton').addEventListener('click', function () { focus(runTasks()[state.activeIndex].id, true); });
@@ -1007,7 +1017,35 @@
   document.getElementById('transferActionButton').addEventListener('click', function () { var station = this.getAttribute('data-station'); var procedure = this.getAttribute('data-procedure'); if (station) beginTargetedReplay(station); else if (procedure) beginProcedure(procedure); else beginChallenge(); });
   document.querySelectorAll('[data-confidence]').forEach(function (button) { button.addEventListener('click', function () { recordDebrief('confidence', button.getAttribute('data-confidence')); }); });
   document.querySelectorAll('[data-next-step]').forEach(function (button) { button.addEventListener('click', function () { recordDebrief('nextStep', button.getAttribute('data-next-step')); }); });
-  document.getElementById('teachBackInput').addEventListener('input', function () { state.debriefDraft = this.value.slice(0, 180); state.teachBackMessage = ''; document.getElementById('teachBackCount').textContent = state.debriefDraft.length + ' / 180'; document.getElementById('teachBackFeedback').textContent = state.debriefDraft !== state.debrief.teachBack ? 'Draft ready. Save when it says what you would do first.' : state.debrief.teachBack ? 'Teach-back saved.' : 'Optional practice; not saved yet.'; });
+  
+  var _LS_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['\u2019]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _LS_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _LS_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var _LS_CRISIS_MSG = 'It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+  function _lsScreenCrisis(raw, anchorEl) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+    var hit = !!s && (_LS_CRISIS_SELF_RE.test(s) || _LS_CRISIS_ABUSE_RE.test(s) || _LS_CRISIS_OTHERS_RE.test(s));
+    var el = document.getElementById('alloLsCrisisBanner');
+    if (hit) {
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'alloLsCrisisBanner';
+        el.setAttribute('role', 'alert');
+        el.setAttribute('data-crisis-banner', 'true');
+        el.style.cssText = 'margin:8px 0;padding:10px 12px;border-radius:8px;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;font-size:13px;font-weight:700;line-height:1.5;';
+      }
+      el.textContent = _LS_CRISIS_MSG;
+      if (anchorEl && anchorEl.parentNode && el.parentNode !== anchorEl.parentNode) {
+        anchorEl.parentNode.insertBefore(el, anchorEl.nextSibling);
+      }
+      return true;
+    }
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    return false;
+  }
+  document.getElementById('teachBackInput').addEventListener('input', function () { _lsScreenCrisis(this.value, this); state.debriefDraft = this.value.slice(0, 180); state.teachBackMessage = ''; document.getElementById('teachBackCount').textContent = state.debriefDraft.length + ' / 180'; document.getElementById('teachBackFeedback').textContent = state.debriefDraft !== state.debrief.teachBack ? 'Draft ready. Save when it says what you would do first.' : state.debrief.teachBack ? 'Teach-back saved.' : 'Optional practice; not saved yet.'; });
   document.getElementById('teachBackInput').addEventListener('keydown', function (e) { if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.altKey) return; if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); saveTeachBack(); } });
   document.getElementById('saveTeachBackButton').addEventListener('click', saveTeachBack);
   document.getElementById('resetButton').addEventListener('click', function () { state.missionFocus = requestedFocus; state.support = requestedSupport; state.mode = 'guided'; state.order = missionFor(state.missionFocus).order.slice(); state.challengeChoices = {}; state.contexts = {}; state.contextTransfers = {}; state.procedures = {}; state.procedureChoices = {}; state.procedureMistakes = {}; state.procedureTarget = ''; state.procedureStep = 0; state.procedureError = false; state.procedureWrongSlot = -1; state.procedureUsed3d = false; state.risk = {}; state.attempts = {}; state.hinted = {}; state.outcomes = {}; state.replayTarget = ''; state.replayFrom = ''; state.replayContextFrom = ''; state.debrief = { confidence: '', nextStep: '', teachBack: '' }; state.debriefDraft = ''; state.teachBackMessage = ''; state.done = {}; state.missteps = 0; state.hints = 0; state.activeIndex = 0; state.focused = state.order[0]; state.hintShown = false; setFeedback('Fresh adaptive mission. Choose the safer response for the highlighted station.'); saveState(); render(); renderScene(); postProgressSnapshot(); postToOpener({ type: 'alloflow-life-capstone-3d-reset', missionFocus: state.missionFocus, support: state.support }); announce('Adaptive capstone mission reset.'); });

@@ -997,7 +997,7 @@ window.SelHub = window.SelHub || {
   }
   function _civCrisisKey(profileId) { return 'allo_civ_crisis_v1:' + String(profileId || 'default'); }
   function _civReadCrisisRecords(profileId) {
-    var raw = _civSafeRead(function () { return window.localStorage.getItem(_civCrisisKey(profileId)); }, null);
+    var raw = _civSafeRead(function () { return window.sessionStorage.getItem(_civCrisisKey(profileId)); }, null);
     if (typeof raw !== 'string' || !raw) return [];
     try {
       var arr = _civSafeJsonParse(raw);
@@ -1010,7 +1010,7 @@ window.SelHub = window.SelHub || {
       var list = _civReadCrisisRecords(profileId);
       for (var i = 0; i < list.length; i++) { if (list[i].h === hash) return; }
       list.push({ h: hash, layer: (screen && screen.layer) || 'L4', ts: new Date().toISOString() });
-      window.localStorage.setItem(_civCrisisKey(profileId), JSON.stringify(list.slice(-20)));
+      window.sessionStorage.setItem(_civCrisisKey(profileId), JSON.stringify(list.slice(-20)));
     } catch (_) {}
   }
   function _civHasPersistedCrisis(profileId, raw) {
@@ -2054,7 +2054,7 @@ window.SelHub = window.SelHub || {
         // ── Header ──
         h('div', { className: 'flex items-center justify-between' },
           h('div', { className: 'flex items-center gap-3' },
-            h('button', Object.assign({ 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-teal-100 text-teal-700 transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })),
+            h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-teal-100 text-teal-700 transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })),
               h(ArrowLeft, { size: 20 })
             ),
             h('div', null,
@@ -2094,7 +2094,7 @@ window.SelHub = window.SelHub || {
             if (_civIsMuted()) { addToast(__alloT('sel.civicaction.audio_muted', 'Audio is muted in top bar'), 'info'); return; }
             if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) { return; } }
             try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) { return; }
-            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
           };
           var copyCivic = function() {
             var body = buildCivicText();
@@ -2127,7 +2127,7 @@ window.SelHub = window.SelHub || {
         // ── Tab Navigation ──
         h('div', { role: 'tablist', 'aria-label': 'Civic Action sections', className: 'flex gap-1 bg-teal-50 rounded-xl p-1 border border-teal-200 overflow-x-auto' },
           TABS.map(function(t, ti) {
-            return h('button', { 'aria-label': t.label,
+            return h('button', { type: 'button', 'aria-label': t.label,
               key: t.id,
               'data-civic-tab': t.id,
               role: 'tab', 'aria-selected': tab === t.id, 'tabIndex': tab === t.id ? 0 : -1,
@@ -2230,7 +2230,7 @@ window.SelHub = window.SelHub || {
           h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
             FEELINGS_MAP.map(function(f) {
               var isSelected = selectedFeeling === f.id;
-              return h('button', { 
+              return h('button', { type: 'button', 
                 key: f.id,
                 onClick: function() { upd('feeling', f.id); _xpOnce('feeling_' + f.id, 3); },
                 className: 'p-4 rounded-2xl border-2 text-left transition-all hover:scale-[1.02] ' +
@@ -2259,7 +2259,7 @@ window.SelHub = window.SelHub || {
                 h('div', { className: 'bg-white rounded-xl p-3 border border-teal-200' },
                   h('p', { className: 'text-xs text-teal-700 italic' }, '\ud83d\udca1 ', f.reframe)
                 ),
-                callTTS && h('button', { 'aria-label': 'Hear this read aloud',
+                callTTS && h('button', { type: 'button', 'aria-label': 'Hear this read aloud',
                   onClick: function() { if (_civIsMuted()) { addToast(__alloT('sel.civicaction.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(f.validation + ' ' + f.reframe); },
                   className: 'text-xs text-teal-500 hover:text-teal-700 font-bold'
                 }, '\ud83d\udd0a Hear this read aloud')
@@ -2281,7 +2281,7 @@ window.SelHub = window.SelHub || {
           ),
 
           // AI counselor
-          _civAiOn && d.freeWrite && d.freeWrite.length > 20 && h('button', { 'aria-label': 'Talk to AI Counselor about this',
+          _civAiOn && d.freeWrite && d.freeWrite.length > 20 && h('button', { type: 'button', 'aria-label': 'Talk to AI Counselor about this',
             onClick: function() { askCounselor(d.freeWrite); },
             disabled: aiLoading,
             className: 'w-full px-4 py-2 bg-teal-50 border border-teal-600 rounded-lg text-xs font-bold text-teal-600 hover:bg-teal-100 transition-colors disabled:opacity-40 flex items-center justify-center gap-2'
@@ -2352,7 +2352,7 @@ window.SelHub = window.SelHub || {
                 className: 'rounded-2xl border-2 overflow-hidden transition-all ' +
                   (isExpanded ? 'border-teal-400 bg-teal-50 shadow-md' : 'border-slate-200 bg-white hover:border-teal-300')
               },
-                h('button', { 'aria-label': strategy.label,
+                h('button', { type: 'button', 'aria-label': strategy.label,
                   onClick: function() { upd('coping', isExpanded ? null : strategy.id); if (!isExpanded) _xpOnce('coping_' + strategy.id, 3); },
                   className: 'w-full p-4 text-left'
                 },
@@ -2381,7 +2381,7 @@ window.SelHub = window.SelHub || {
 
           !selectedIssue && h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
             issues.map(function(issue) {
-              return h('button', { 
+              return h('button', { type: 'button', 
                 key: issue.id,
                 onClick: function() {
                   upd('selectedIssue', issue.id);
@@ -2412,7 +2412,7 @@ window.SelHub = window.SelHub || {
             var issue = issues.find(function(i) { return i.id === selectedIssue; });
             if (!issue) return null;
             return h('div', { className: 'space-y-4' },
-              h('button', { 
+              h('button', { type: 'button', 
                 onClick: function() { upd('selectedIssue', null); },
                 className: 'text-xs text-teal-600 font-bold hover:text-teal-800 flex items-center gap-1'
               }, h(ArrowLeft, { size: 14 }), 'Back to all issues'),
@@ -2433,7 +2433,7 @@ window.SelHub = window.SelHub || {
                   h('h4', { className: 'text-xs font-bold text-emerald-700 uppercase tracking-widest mb-1' }, '\u270a What You Can Do'),
                   h('p', { className: 'text-sm text-slate-700 leading-relaxed' }, issue.act)
                 ),
-                callTTS && h('button', { 'aria-label': 'Hear this read aloud',
+                callTTS && h('button', { type: 'button', 'aria-label': 'Hear this read aloud',
                   onClick: function() { if (_civIsMuted()) { addToast(__alloT('sel.civicaction.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(issue.title + '. ' + issue.why + ' ' + issue.act); },
                   className: 'text-xs text-teal-500 hover:text-teal-700 font-bold'
                 }, '\ud83d\udd0a Hear this read aloud')
@@ -2466,7 +2466,7 @@ window.SelHub = window.SelHub || {
           (_civAiOn || (actionPlan && actionPlan.steps)) && h('div', { className: 'bg-gradient-to-r from-teal-50 to-emerald-50 rounded-2xl border border-teal-200 p-5' },
             _civAiOn && h('h4', { className: 'text-sm font-bold text-teal-700 mb-2 flex items-center gap-2' }, h(Sparkles, { size: 14 }), 'Get a Personalized Action Plan'),
             _civAiOn && d.issueText && h('p', { className: 'text-xs text-slate-600 mb-3' }, 'Based on your concern about: "' + d.issueText + '"'),
-            _civAiOn && h('button', { 'aria-label': aiLoading ? 'Creating your plan...' : '\u2728 Generate My Action Plan',
+            _civAiOn && h('button', { type: 'button', 'aria-label': aiLoading ? 'Creating your plan...' : '\u2728 Generate My Action Plan',
               onClick: generateActionPlan,
               disabled: aiLoading,
               className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700 transition-colors disabled:opacity-40 flex items-center gap-2'
@@ -2527,14 +2527,14 @@ window.SelHub = window.SelHub || {
               className: 'w-full text-sm p-3 border border-slate-400 rounded-lg resize-none h-28 outline-none focus:ring-2 focus:ring-teal-300 bg-white text-slate-800'
             }),
             h('div', { className: 'flex justify-between' },
-              plannerStep > 0 ? h('button', { 'aria-label': 'Previous',
+              plannerStep > 0 ? h('button', { type: 'button', 'aria-label': 'Previous',
                 onClick: function() { upd('plannerStep', plannerStep - 1); },
                 className: 'px-4 py-2 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50'
               }, '\u2190 Previous') : h('div'),
-              plannerStep < PLANNER_STEPS.length - 1 ? h('button', { 'aria-label': 'Next civic action plan step',
+              plannerStep < PLANNER_STEPS.length - 1 ? h('button', { type: 'button', 'aria-label': 'Next civic action plan step',
                 onClick: function() { upd('plannerStep', plannerStep + 1); if (announceToSR) announceToSR('Step ' + (plannerStep + 2) + ' of ' + PLANNER_STEPS.length); _xpOnce('planner_step_' + plannerStep, 5); },
                 className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700'
-              }, 'Next \u2192') : h('button', { onClick: function() {
+              }, 'Next \u2192') : h('button', { type: 'button', onClick: function() {
                   var planVals = Object.keys(plannerData || {}).map(function(k) { return typeof plannerData[k] === 'string' ? plannerData[k] : ''; });
                   var planCombined = planVals.join(' ').trim();
                   var pre = _civPreflight(planCombined, 'planner', planVals);
@@ -2557,7 +2557,7 @@ window.SelHub = window.SelHub || {
             h('div', { className: 'flex gap-2 flex-wrap' },
               Object.keys(LETTER_TEMPLATES).map(function(key) {
                 var tmpl = LETTER_TEMPLATES[key];
-                return h('button', { 'aria-label': tmpl.title,
+                return h('button', { type: 'button', 'aria-label': tmpl.title,
                   key: key,
                   onClick: function() { upd('selectedTemplate', selectedTemplate === key ? null : key); },
                   className: 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ' +
@@ -2617,7 +2617,7 @@ window.SelHub = window.SelHub || {
                 className: 'w-full text-sm p-3 border border-slate-400 rounded-lg resize-none h-20 outline-none focus:ring-2 focus:ring-amber-300 bg-white text-slate-800'
               })
             ),
-            d.petitionTitle && d.petitionDesc && h('button', { 'aria-label': 'Save Petition Draft',
+            d.petitionTitle && d.petitionDesc && h('button', { type: 'button', 'aria-label': 'Save Petition Draft',
               onClick: function() {
                 var petParts = [typeof d.petitionTitle === 'string' ? d.petitionTitle : '', typeof d.petitionDesc === 'string' ? d.petitionDesc : '', typeof d.petitionAsks === 'string' ? d.petitionAsks : ''];
                 var petText = petParts.join(' ').trim();
@@ -2664,7 +2664,7 @@ window.SelHub = window.SelHub || {
                     else if (!showResult) btnClass += 'border-slate-200 bg-white hover:border-teal-600 hover:bg-teal-50 text-slate-800';
                     else btnClass += 'border-slate-200 bg-slate-50 text-slate-400';
                     return h('div', { key: oi },
-                      h('button', { 'aria-label': opt.text,
+                      h('button', { type: 'button', 'aria-label': opt.text,
                         disabled: showResult,
                         onClick: function() {
                           var newChoices = {};
@@ -2687,7 +2687,7 @@ window.SelHub = window.SelHub || {
                     );
                   })
                 ),
-                simChoices[currentProposal.id] !== undefined && h('button', { 'aria-label': simStep < proposals.length - 1 ? 'Next Proposal \u2192' : '\u2728 See Overall Results',
+                simChoices[currentProposal.id] !== undefined && h('button', { type: 'button', 'aria-label': simStep < proposals.length - 1 ? 'Next Proposal \u2192' : '\u2728 See Overall Results',
                   onClick: function() {
                     if (simStep < proposals.length - 1) {
                       upd('simStep', simStep + 1);
@@ -2750,7 +2750,7 @@ window.SelHub = window.SelHub || {
                     })
                   );
                 }),
-                h('button', { 'aria-label': 'Submit Budget & See Reactions',
+                h('button', { type: 'button', 'aria-label': 'Submit Budget & See Reactions',
                   onClick: function() {
                     upd('simDone', true);
                     awardBadge('civic_simulator');
@@ -2780,7 +2780,7 @@ window.SelHub = window.SelHub || {
                   h('p', { className: 'text-sm text-slate-700' }, currentStep.desc),
                   currentStep.bills.map(function(bill) {
                     var isSelected = legBill === bill.id;
-                    return h('button', { 'aria-label': bill.title,
+                    return h('button', { type: 'button', 'aria-label': bill.title,
                       key: bill.id,
                       onClick: function() {
                         updMulti({ legBill: bill.id, legSupport: bill.support_base });
@@ -2794,7 +2794,7 @@ window.SelHub = window.SelHub || {
                       h('p', { className: 'text-xs text-teal-600 font-bold mt-1' }, 'Base support: ' + bill.support_base + '%')
                     );
                   }),
-                  legBill && h('button', { 'aria-label': 'Next: Build Coalition',
+                  legBill && h('button', { type: 'button', 'aria-label': 'Next: Build Coalition',
                     onClick: function() { upd('legStep', 1); },
                     className: 'w-full px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 mt-2'
                   }, 'Next: Build Coalition \u2192')
@@ -2823,7 +2823,7 @@ window.SelHub = window.SelHub || {
                       ),
                       h('p', { className: 'text-xs text-slate-600 mt-1' }, ally.ask),
                       !isRecruited && h('div', { className: 'flex gap-2 mt-2' },
-                        h('button', { 'aria-label': 'Accept & Recruit',
+                        h('button', { type: 'button', 'aria-label': 'Accept & Recruit',
                           onClick: function() {
                             var newAllies = legAllies.concat([ally.id]);
                             updMulti({ legAllies: newAllies, legSupport: legSupport + ally.bonus });
@@ -2831,7 +2831,7 @@ window.SelHub = window.SelHub || {
                           },
                           className: 'px-3 py-1 bg-emerald-700 text-white rounded-lg text-xs font-bold hover:bg-emerald-700'
                         }, '\u2705 Accept & Recruit'),
-                        h('button', { 'aria-label': 'Decline',
+                        h('button', { type: 'button', 'aria-label': 'Decline',
                           onClick: function() {
                             addToast(ally.label + ' declined to support your bill.', 'info');
                           },
@@ -2841,7 +2841,7 @@ window.SelHub = window.SelHub || {
                       isRecruited && h('span', { className: 'text-xs text-emerald-600 font-bold mt-1 block' }, '\u2705 Recruited')
                     );
                   }),
-                  h('button', { 'aria-label': 'Next: Committee Hearing',
+                  h('button', { type: 'button', 'aria-label': 'Next: Committee Hearing',
                     onClick: function() { upd('legStep', 2); },
                     className: 'w-full px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 mt-2'
                   }, 'Next: Committee Hearing \u2192')
@@ -2866,7 +2866,7 @@ window.SelHub = window.SelHub || {
                     return h('div', { key: qi, className: 'p-3 rounded-xl border-2 ' + (answered ? 'border-slate-200 bg-slate-50' : 'border-amber-300 bg-amber-50') },
                       h('p', { className: 'font-bold text-sm text-slate-800' }, '\ud83d\udde3\ufe0f "' + cq.q + '"'),
                       !answered && h('div', { className: 'flex gap-2 mt-2' },
-                        h('button', { 'aria-label': '\u2705 ' + cq.good,
+                        h('button', { type: 'button', 'aria-label': '\u2705 ' + cq.good,
                           onClick: function() {
                             var newAnswers = {};
                             for (var k in legAnswers) { if (legAnswers.hasOwnProperty(k)) newAnswers[k] = legAnswers[k]; }
@@ -2877,7 +2877,7 @@ window.SelHub = window.SelHub || {
                           },
                           className: 'flex-1 px-3 py-2 bg-emerald-700 text-white rounded-lg text-xs font-bold hover:bg-emerald-700'
                         }, '\u2705 ' + cq.good),
-                        h('button', { 'aria-label': '\u274c ' + cq.bad,
+                        h('button', { type: 'button', 'aria-label': '\u274c ' + cq.bad,
                           onClick: function() {
                             var newAnswers = {};
                             for (var k in legAnswers) { if (legAnswers.hasOwnProperty(k)) newAnswers[k] = legAnswers[k]; }
@@ -2891,7 +2891,7 @@ window.SelHub = window.SelHub || {
                       answered && h('p', { className: 'text-xs mt-1 font-bold ' + (legAnswers[qi] === 'good' ? 'text-emerald-600' : 'text-red-500') }, legAnswers[qi] === 'good' ? '\u2705 Strong response \u2014 committee impressed' : '\u274c Weak response \u2014 committee skeptical')
                     );
                   }),
-                  Object.keys(legAnswers).length >= currentStep.questions.length && h('button', { 'aria-label': 'Next: Floor Vote',
+                  Object.keys(legAnswers).length >= currentStep.questions.length && h('button', { type: 'button', 'aria-label': 'Next: Floor Vote',
                     onClick: function() { upd('legStep', 3); },
                     className: 'w-full px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 mt-2'
                   }, 'Next: Floor Vote \u2192')
@@ -2918,7 +2918,7 @@ window.SelHub = window.SelHub || {
                   h('div', { className: 'text-4xl mt-4' }, passed ? '\ud83c\udf89' : '\ud83d\udcaa'),
                   h('h4', { className: 'text-lg font-black ' + (passed ? 'text-emerald-700' : 'text-amber-700') }, passed ? 'Your Bill Passed!' : 'Your Bill Did Not Pass'),
                   h('p', { className: 'text-sm text-slate-700' }, passed ? 'Congratulations! Your coalition-building and strong committee answers made the difference. This is how democracy works.' : 'Your bill fell short of a majority. Consider building a broader coalition and preparing stronger evidence next time. Many great bills take multiple attempts to pass.'),
-                  h('button', { 'aria-label': 'Complete Simulation',
+                  h('button', { type: 'button', 'aria-label': 'Complete Simulation',
                     onClick: function() {
                       upd('simDone', true);
                       awardBadge('civic_simulator');
@@ -2957,7 +2957,7 @@ window.SelHub = window.SelHub || {
                   h('div', null, h('div', { className: 'text-2xl' }, '\ud83d\udc9a'), h('div', { className: 'text-sm font-bold ' + (totalHe >= 0 ? 'text-emerald-600' : 'text-red-500') }, (totalHe >= 0 ? '+' : '') + totalHe), h('div', { className: 'text-xs text-slate-600' }, 'Health'))
                 ),
                 h('p', { className: 'text-sm text-slate-700' }, 'Every decision has trade-offs. Great civic leaders think about how their choices affect everyone, not just themselves.'),
-                h('button', { 'aria-label': 'Try Again',
+                h('button', { type: 'button', 'aria-label': 'Try Again',
                   onClick: function() { updMulti({ simStep: 0, simChoices: {}, simDone: false }); },
                   className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700'
                 }, '\ud83d\udd04 Try Again')
@@ -2988,7 +2988,7 @@ window.SelHub = window.SelHub || {
                   );
                 }),
                 h('p', { className: 'text-sm text-slate-600 text-center mt-2' }, 'Budgeting is about balancing competing needs. There is no perfect answer \u2014 only thoughtful trade-offs.'),
-                h('button', { 'aria-label': 'Try Again',
+                h('button', { type: 'button', 'aria-label': 'Try Again',
                   onClick: function() { updMulti({ budgetAlloc: null, simDone: false }); },
                   className: 'w-full px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700'
                 }, '\ud83d\udd04 Try Again')
@@ -3001,7 +3001,7 @@ window.SelHub = window.SelHub || {
                 h('div', { className: 'text-4xl' }, '\ud83c\udfdb\ufe0f'),
                 h('h4', { className: 'text-lg font-black text-slate-900' }, 'Legislative Simulation Complete!'),
                 h('p', { className: 'text-sm text-slate-700' }, 'You experienced the full legislative process: drafting, coalition-building, committee testimony, and the floor vote. Real democracy requires patience, persuasion, and persistence.'),
-                h('button', { 'aria-label': 'Try Again',
+                h('button', { type: 'button', 'aria-label': 'Try Again',
                   onClick: function() { updMulti({ legStep: 0, legBill: null, legAllies: [], legAnswers: {}, legSupport: 0, simDone: false }); },
                   className: 'px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700'
                 }, '\ud83d\udd04 Try Again')
@@ -3040,7 +3040,7 @@ window.SelHub = window.SelHub || {
             h('div', { className: 'space-y-2' },
               surveyTemplates.map(function(tmpl, ti) {
                 var alreadyAdded = surveyQuestions.some(function(sq) { return sq.q === tmpl.q; });
-                return h('button', { 'aria-label': (alreadyAdded ? 'Added: ' : 'Add template question: ') + tmpl.q,
+                return h('button', { type: 'button', 'aria-label': (alreadyAdded ? 'Added: ' : 'Add template question: ') + tmpl.q,
                   key: ti,
                   disabled: alreadyAdded,
                   onClick: function() {
@@ -3073,11 +3073,11 @@ window.SelHub = window.SelHub || {
               className: 'w-full text-sm p-2.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-amber-300 bg-white text-slate-800'
             }),
             h('div', { className: 'flex gap-2' },
-              h('button', { 'aria-label': 'Open-ended',
+              h('button', { type: 'button', 'aria-label': 'Open-ended',
                 onClick: function() { upd('surveyCustomType', 'open'); },
                 className: 'px-3 py-1.5 rounded-lg text-xs font-bold border ' + (surveyCustomType === 'open' ? 'bg-amber-700 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-300')
               }, 'Open-ended'),
-              h('button', { 'aria-label': 'Multiple Choice',
+              h('button', { type: 'button', 'aria-label': 'Multiple Choice',
                 onClick: function() { upd('surveyCustomType', 'choice'); },
                 className: 'px-3 py-1.5 rounded-lg text-xs font-bold border ' + (surveyCustomType === 'choice' ? 'bg-amber-700 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-300')
               }, 'Multiple Choice')
@@ -3094,7 +3094,7 @@ window.SelHub = window.SelHub || {
                 className: 'w-full text-sm p-2.5 border border-slate-400 rounded-lg outline-none focus:ring-2 focus:ring-amber-300 bg-white text-slate-800'
               })
             ),
-            surveyCustomQ.length > 5 && h('button', { 'aria-label': '+ Add Question to Survey',
+            surveyCustomQ.length > 5 && h('button', { type: 'button', 'aria-label': '+ Add Question to Survey',
               onClick: function() {
                 var pre = _civPreflight(surveyCustomQ, 'survey', [surveyTitle, surveyCustomQ, surveyCustomOpts]);
                 if (pre.crisis) { setCivUi(function(prev) { return _civSafeMerge(prev, { tierCleared: false }); }); upd('_civicTier', 3); addToast(pre.blockedMsg, 'info'); return; }
@@ -3120,6 +3120,7 @@ window.SelHub = window.SelHub || {
                   sq.custom && h('span', { className: 'text-xs text-amber-500 ml-2 font-bold' }, '(custom)')
                 ),
                 h('button', {
+                  type: 'button',
                   onClick: function() {
                     var newQs = surveyQuestions.filter(function(_, i) { return i !== si; });
                     upd('surveyQuestions', newQs);
@@ -3132,7 +3133,7 @@ window.SelHub = window.SelHub || {
 
             // Export survey
             h('div', { className: 'flex gap-2 mt-2' },
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                   var text = '=== ' + (surveyTitle || 'Community Survey') + ' ===\n\n';
                   surveyQuestions.forEach(function(sq, si) {
                     text += (si + 1) + '. ' + sq.q + '\n';
@@ -3220,6 +3221,7 @@ window.SelHub = window.SelHub || {
                   var sectionDone = sExplored.length >= s.items.length;
                   var isActive = s.id === activeSection.id;
                   return h('button', {
+                    type: 'button',
                     key: s.id,
                     'data-rights-sec': s.id,
                     role: 'tab',
@@ -3252,6 +3254,7 @@ window.SelHub = window.SelHub || {
                   var isExplored = sectionExplored.indexOf(ii) !== -1;
                   var isCurrent = rightsIdx === ii;
                   return h('button', {
+                    type: 'button',
                     key: it.id,
                     'aria-label': it.title + (isExplored ? ' (explored)' : ''),
                     onClick: function() {
@@ -3295,6 +3298,7 @@ window.SelHub = window.SelHub || {
                   item.primarySource
                 ),
                 callTTS && h('button', {
+                  type: 'button',
                   'aria-label': 'Hear this read aloud',
                   onClick: function() { if (_civIsMuted()) { addToast(__alloT('sel.civicaction.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(item.title + '. ' + item.body); },
                   className: 'text-xs text-indigo-700 hover:text-indigo-800 font-bold'
@@ -3315,6 +3319,7 @@ window.SelHub = window.SelHub || {
                   className: 'w-full text-sm p-3 border border-amber-600 rounded-lg resize-none h-24 outline-none focus:ring-2 focus:ring-amber-300 bg-white text-slate-800'
                 }),
                 rightsScenarioAnswer && rightsScenarioAnswer.length > 15 && _civAiOn && h('button',{
+                  type: 'button',
                   'aria-label': 'Get feedback on your response',
                   onClick: function() {
                     var pre = _civPreflight(rightsScenarioAnswer, 'rightsprompt');
@@ -3356,20 +3361,24 @@ window.SelHub = window.SelHub || {
               // Item-level prev/next + section progress
               h('div', { className: 'flex justify-between items-center pt-1' },
                 rightsIdx > 0 ? h('button', {
+                  type: 'button',
                   'aria-label': 'Previous item',
                   onClick: function() { updMulti({ rightsIdx: rightsIdx - 1, rightsScenarioAnswer: '' }); civRecordField('rights', 'rightsScenarioAnswer', '', 'aiResponse'); },
                   className: 'px-3 py-1.5 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50'
                 }, '\u2190 Previous') : h('div'),
                 h('div', { className: 'text-xs text-slate-300 font-bold' }, totalExplored + ' / ' + totalItems + ' explored'),
                 rightsIdx < activeSection.items.length - 1 ? h('button', {
+                  type: 'button',
                   'aria-label': 'Next item',
                   onClick: function() { updMulti({ rightsIdx: rightsIdx + 1, rightsScenarioAnswer: '' }); civRecordField('rights', 'rightsScenarioAnswer', '', 'aiResponse'); },
                   className: 'px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700'
                 }, 'Next \u2192') : activeSectionIdx < sections.length - 1 ? h('button', {
+                  type: 'button',
                   'aria-label': 'Next section',
                   onClick: function() { updMulti({ rightsSection: sections[activeSectionIdx + 1].id, rightsIdx: 0, rightsScenarioAnswer: '' }); civRecordField('rights', 'rightsScenarioAnswer', '', 'aiResponse'); },
                   className: 'px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700'
                 }, 'Next Section: ' + sections[activeSectionIdx + 1].label + ' \u2192') : allExplored ? h('button', {
+                  type: 'button',
                   'aria-label': 'Complete',
                   onClick: function() { awardBadge('rights_scholar'); _xpOnce('rights_complete', 15); addToast('You have explored all of Rights & Dissent.', 'success'); ctx.celebrate(); },
                   className: 'px-3 py-1.5 bg-emerald-700 text-white rounded-lg text-xs font-bold hover:bg-emerald-800'
@@ -3382,7 +3391,7 @@ window.SelHub = window.SelHub || {
               h('div', { className: 'flex gap-1 bg-slate-50 rounded-xl p-1 border border-slate-400 overflow-x-auto' },
                 rightsInfo.rights.map(function(r, ri) {
                   var isExplored = rightsExplored.indexOf(ri) !== -1;
-                  return h('button', { 'aria-label': r.icon + ' ' + (ri + 1),
+                  return h('button', { type: 'button', 'aria-label': r.icon + ' ' + (ri + 1),
                     key: ri,
                     onClick: function() {
                       upd('rightsIdx', ri);
@@ -3417,7 +3426,7 @@ window.SelHub = window.SelHub || {
                       h('h5', { className: 'text-xs font-bold text-emerald-700 uppercase tracking-widest mb-1' }, 'Your Responsibility'),
                       h('p', { className: 'text-sm text-slate-700 leading-relaxed' }, right.responsibility)
                     ),
-                    callTTS && h('button', { 'aria-label': 'Hear this read aloud',
+                    callTTS && h('button', { type: 'button', 'aria-label': 'Hear this read aloud',
                       onClick: function() { if (_civIsMuted()) { addToast(__alloT('sel.civicaction.audio_muted', 'Audio is muted in top bar'), 'info'); return; } callTTS(right.right + '. ' + right.explain + '. Your responsibility: ' + right.responsibility); },
                       className: 'text-xs text-indigo-700 hover:text-indigo-800 font-bold'
                     }, '\ud83d\udd0a Hear this read aloud')
@@ -3434,7 +3443,7 @@ window.SelHub = window.SelHub || {
                       placeholder: 'Write your response here. Think about rights and responsibilities...',
                       className: 'w-full text-sm p-3 border border-amber-600 rounded-lg resize-none h-20 outline-none focus:ring-2 focus:ring-amber-300 bg-white text-slate-800'
                     }),
-                    rightsScenarioAnswer && rightsScenarioAnswer.length > 15 && _civAiOn && h('button',{ 'aria-label': 'Get feedback on your response',
+                    rightsScenarioAnswer && rightsScenarioAnswer.length > 15 && _civAiOn && h('button',{ type: 'button', 'aria-label': 'Get feedback on your response',
                       onClick: function() {
                         var pre = _civPreflight(rightsScenarioAnswer, 'rightsscenario');
                         if (pre.crisis) {
@@ -3472,14 +3481,14 @@ window.SelHub = window.SelHub || {
                     }, h(Sparkles, { size: 14 }), aiLoading ? 'Thinking...' : '\ud83d\udcac Get Feedback on Your Response')
                   ),
                   h('div', { className: 'flex justify-between' },
-                    rightsIdx > 0 ? h('button', { 'aria-label': 'Previous Right',
+                    rightsIdx > 0 ? h('button', { type: 'button', 'aria-label': 'Previous Right',
                       onClick: function() { updMulti({ rightsIdx: rightsIdx - 1, rightsScenarioAnswer: '' }); civRecordField('rights', 'rightsScenarioAnswer', '', 'aiResponse'); },
                       className: 'px-4 py-2 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50'
                     }, '\u2190 Previous Right') : h('div'),
-                    rightsIdx < rightsInfo.rights.length - 1 ? h('button', { 
+                    rightsIdx < rightsInfo.rights.length - 1 ? h('button', { type: 'button', 
                       onClick: function() { updMulti({ rightsIdx: rightsIdx + 1, rightsScenarioAnswer: '' }); civRecordField('rights', 'rightsScenarioAnswer', '', 'aiResponse'); },
                       className: 'px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700'
-                    }, 'Next Right \u2192') : h('button', { 'aria-label': 'Complete Rights Explorer',
+                    }, 'Next Right \u2192') : h('button', { type: 'button', 'aria-label': 'Complete Rights Explorer',
                       onClick: function() {
                         awardBadge('rights_scholar');
                         _xpOnce('rights_explorer_complete', 15);
@@ -3507,7 +3516,7 @@ window.SelHub = window.SelHub || {
             h('h4', { className: 'text-xs font-bold text-teal-600 uppercase tracking-widest' }, 'Choose a Project Template'),
             h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
               SERVICE_TEMPLATES.map(function(tmpl) {
-                return h('button', { 'aria-label': tmpl.title,
+                return h('button', { type: 'button', 'aria-label': tmpl.title,
                   key: tmpl.id,
                   onClick: function() {
                     upd('serviceTemplate', tmpl.id);
@@ -3530,7 +3539,7 @@ window.SelHub = window.SelHub || {
             var currentPhase = SERVICE_PHASES[servicePhase];
             var currentStep = tmpl.steps[servicePhase];
             return h('div', { className: 'space-y-4' },
-              h('button', { 'aria-label': 'Back to templates',
+              h('button', { type: 'button', 'aria-label': 'Back to templates',
                 onClick: function() { updMulti({ serviceTemplate: null, servicePhase: 0, serviceNotes: {}, serviceHours: 0 }); },
                 className: 'text-xs text-teal-600 font-bold hover:text-teal-800 flex items-center gap-1'
               }, h(ArrowLeft, { size: 14 }), 'Back to templates'),
@@ -3582,12 +3591,12 @@ window.SelHub = window.SelHub || {
                   h('div', { className: 'flex items-center justify-between' },
                     h('span', { className: 'text-xs font-bold text-amber-700' }, '\u23f0 Service Hours Logged'),
                     h('div', { className: 'flex items-center gap-2' },
-                      h('button', { 'aria-label': '-',
+                      h('button', { type: 'button', 'aria-label': '-',
                         onClick: function() { if (serviceHours > 0) upd('serviceHours', serviceHours - 0.5); },
                         className: 'w-6 h-6 rounded-full bg-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-300'
                       }, '-'),
                       h('span', { className: 'text-sm font-bold text-amber-800 w-10 text-center' }, serviceHours.toFixed(1)),
-                      h('button', { 'aria-label': '+',
+                      h('button', { type: 'button', 'aria-label': '+',
                         onClick: function() { upd('serviceHours', serviceHours + 0.5); },
                         className: 'w-6 h-6 rounded-full bg-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-300'
                       }, '+')
@@ -3598,14 +3607,14 @@ window.SelHub = window.SelHub || {
 
                 // Navigation
                 h('div', { className: 'flex justify-between mt-2' },
-                  servicePhase > 0 ? h('button', { 'aria-label': 'Previous Phase',
+                  servicePhase > 0 ? h('button', { type: 'button', 'aria-label': 'Previous Phase',
                     onClick: function() { upd('servicePhase', servicePhase - 1); },
                     className: 'px-4 py-2 border border-slate-400 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50'
                   }, '\u2190 Previous Phase') : h('div'),
-                  servicePhase < SERVICE_PHASES.length - 1 ? h('button', { 'aria-label': 'Next service-learning phase',
+                  servicePhase < SERVICE_PHASES.length - 1 ? h('button', { type: 'button', 'aria-label': 'Next service-learning phase',
                     onClick: function() { upd('servicePhase', servicePhase + 1); if (announceToSR) announceToSR('Phase ' + (servicePhase + 2) + ' of ' + SERVICE_PHASES.length); if (typeof ctx.awardXP === 'function') ctx.awardXP(5); },
                     className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700'
-                  }, 'Next Phase \u2192') : h('button', { onClick: function() {
+                  }, 'Next Phase \u2192') : h('button', { type: 'button', onClick: function() {
                       var noteVals = Object.keys(serviceNotes || {}).map(function(k) { return typeof serviceNotes[k] === 'string' ? serviceNotes[k] : ''; });
                       var noteCombined = noteVals.join(' ').trim();
                       var pre = _civPreflight(noteCombined, 'service', noteVals);
@@ -3649,7 +3658,7 @@ window.SelHub = window.SelHub || {
                 h('p', { className: 'text-xs text-slate-600' }, '\u2022 What I would do differently: ________')
               ),
               h('p', { className: 'text-sm text-slate-700' }, 'Service is not just about helping others \u2014 it transforms you too. The skills you built here will serve you for a lifetime.'),
-              h('button', { 'aria-label': 'Plan Another Project',
+              h('button', { type: 'button', 'aria-label': 'Plan Another Project',
                 onClick: function() { updMulti({ serviceTemplate: null, servicePhase: 0, serviceNotes: {}, serviceHours: 0, serviceDone: false }); },
                 className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700'
               }, '\ud83d\udd04 Plan Another Project')
@@ -3690,7 +3699,7 @@ window.SelHub = window.SelHub || {
                     else if (showResult && isChosen && !isCorrect) btnClass += 'border-red-400 bg-red-50 text-red-800';
                     else if (!showResult) btnClass += 'border-slate-200 bg-white hover:border-teal-600 hover:bg-teal-50 text-slate-700';
                     else btnClass += 'border-slate-200 bg-slate-50 text-slate-600';
-                    return h('button', { 'aria-label': String.fromCharCode(65 + oi) + '. ' + opt,
+                    return h('button', { type: 'button', 'aria-label': String.fromCharCode(65 + oi) + '. ' + opt,
                       key: oi,
                       disabled: quizAnswered,
                       onClick: function() {
@@ -3714,7 +3723,7 @@ window.SelHub = window.SelHub || {
                 ),
 
                 // Next button
-                quizAnswered && h('button', { 'aria-label': quizIdx < quizQuestions.length - 1 ? 'Next Question \u2192' : 'See Results',
+                quizAnswered && h('button', { type: 'button', 'aria-label': quizIdx < quizQuestions.length - 1 ? 'Next Question \u2192' : 'See Results',
                   onClick: function() {
                     if (quizIdx < quizQuestions.length - 1) {
                       updMulti({ quizIdx: quizIdx + 1, quizAnswer: undefined, quizAnswered: false });
@@ -3739,7 +3748,7 @@ window.SelHub = window.SelHub || {
               quizScore >= quizQuestions.length * 0.7 ? 'Great job! You have a strong understanding of civic concepts.' :
               'Good effort! Keep learning \u2014 civic knowledge is a superpower.'
             ),
-            h('button', { 'aria-label': 'Try Again',
+            h('button', { type: 'button', 'aria-label': 'Try Again',
               onClick: function() { updMulti({ quizIdx: 0, quizAnswer: undefined, quizScore: 0, quizDone: false, quizAnswered: false }); },
               className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700'
             }, '\ud83d\udd04 Try Again')
@@ -3780,7 +3789,7 @@ window.SelHub = window.SelHub || {
                     else if (!showResult) btnClass += 'border-slate-200 bg-white hover:border-indigo-600 hover:bg-indigo-50 text-slate-800';
                     else btnClass += 'border-slate-200 bg-slate-50 text-slate-600';
                     return h('div', { key: ci },
-                      h('button', { 'aria-label': choice.text,
+                      h('button', { type: 'button', 'aria-label': choice.text,
                         disabled: scenarioChosen,
                         onClick: function() {
                           var newTotal = scenarioScore + choice.score;
@@ -3798,7 +3807,7 @@ window.SelHub = window.SelHub || {
                   })
                 ),
 
-                scenarioChosen && h('button', { 'aria-label': scenarioIdx < scenarios.length - 1 ? 'Next Scenario \u2192' : 'See Results',
+                scenarioChosen && h('button', { type: 'button', 'aria-label': scenarioIdx < scenarios.length - 1 ? 'Next Scenario \u2192' : 'See Results',
                   onClick: function() {
                     if (scenarioIdx < scenarios.length - 1) {
                       updMulti({ scenarioIdx: scenarioIdx + 1, scenarioChoice: undefined, scenarioChosen: false });
@@ -3823,7 +3832,7 @@ window.SelHub = window.SelHub || {
               scenarioScore >= scenarios.length * 3 ? 'Great civic instincts! You are on your way to being a skilled advocate.' :
               'Good start! Civic skills grow with practice. Try again and explore different choices.'
             ),
-            h('button', { 'aria-label': 'Try Again',
+            h('button', { type: 'button', 'aria-label': 'Try Again',
               onClick: function() { updMulti({ scenarioIdx: 0, scenarioChoice: undefined, scenarioScore: 0, scenarioDone: false, scenarioChosen: false }); },
               className: 'px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700'
             }, '\ud83d\udd04 Try Again')
@@ -3901,7 +3910,7 @@ window.SelHub = window.SelHub || {
             // Controls
             h('div', { className: 'bg-white rounded-2xl border border-slate-300 p-4' },
               h('h4', { className: 'text-xs font-bold text-slate-700 uppercase tracking-widest mb-3' }, 'Stakeholders'),
-              h('button', { onClick: addStakeholder, className: 'px-3 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold mb-3' }, '+ Add stakeholder'),
+              h('button', { type: 'button', onClick: addStakeholder, className: 'px-3 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold mb-3' }, '+ Add stakeholder'),
               h('div', { className: 'space-y-2' },
                 stakeholders.map(function(s) {
                   return h('div', { key: s.id, className: 'flex items-center gap-2 p-2 bg-slate-50 rounded-lg' },
@@ -3914,7 +3923,7 @@ window.SelHub = window.SelHub || {
                       h('span', { className: 'text-xs text-slate-500 ml-2 mr-1' }, 'Pow:'),
                       h('button', { type: 'button', onClick: function() { moveSh(s.id, 'y', 10); }, 'aria-label': __alloT('sel.civicaction.pm_move_up', 'Move up'), className: 'w-7 h-7 rounded bg-white border border-slate-300 text-slate-700 text-sm' }, '↑'),
                       h('button', { type: 'button', onClick: function() { moveSh(s.id, 'y', -10); }, 'aria-label': __alloT('sel.civicaction.pm_move_down', 'Move down'), className: 'w-7 h-7 rounded bg-white border border-slate-300 text-slate-700 text-sm' }, '↓'),
-                      !s.isMe && h('button', { onClick: function() { removeSh(s.id); }, 'aria-label': 'Remove', className: 'w-7 h-7 rounded bg-white border border-rose-300 text-rose-600 text-sm ml-1' }, '×')
+                      !s.isMe && h('button', { type: 'button', onClick: function() { removeSh(s.id); }, 'aria-label': 'Remove', className: 'w-7 h-7 rounded bg-white border border-rose-300 text-rose-600 text-sm ml-1' }, '×')
                     )
                   );
                 })
@@ -4205,7 +4214,7 @@ window.SelHub = window.SelHub || {
               h('h3', { className: 'text-lg font-black text-slate-100' }, '🤝 Allies Web'),
               h('p', { className: 'text-sm text-slate-300' }, 'Who has your back? List the people and groups that already support you. Coverage check at the bottom shows whether you have someone for each kind of support — gaps are useful information.')
             ),
-            h('button', { onClick: addAlly, className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-bold' }, '+ Add an ally'),
+            h('button', { type: 'button', onClick: addAlly, className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-bold' }, '+ Add an ally'),
 
             allies.length === 0 && h('div', { className: 'bg-white p-6 rounded-xl text-center text-slate-500 border-2 border-dashed border-slate-300' },
               'No allies listed yet. Tap "Add an ally" to start.'),
@@ -4220,12 +4229,12 @@ window.SelHub = window.SelHub || {
                       className: 'text-xs border border-slate-300 rounded px-2 py-1' },
                       categories.map(function(c) { return h('option', { key: c.id, value: c.id }, c.label); })
                     ),
-                    h('button', { onClick: function() { removeAlly(a.id); }, 'aria-label': 'Remove', className: 'text-rose-500 text-lg leading-none px-1' }, '×')
+                    h('button', { type: 'button', onClick: function() { removeAlly(a.id); }, 'aria-label': 'Remove', className: 'text-rose-500 text-lg leading-none px-1' }, '×')
                   ),
                   h('div', { className: 'flex gap-1 flex-wrap' },
                     support.map(function(s) {
                       var active = (a.supports || []).indexOf(s) >= 0;
-                      return h('button', { key: s, onClick: function() { toggleSupport(a.id, s); },
+                      return h('button', { type: 'button', key: s, onClick: function() { toggleSupport(a.id, s); },
                         'aria-pressed': active,
                         className: 'px-2 py-0.5 rounded-full text-xs font-bold border ' + (active ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-300') },
                         (active ? '✓ ' : '') + s);
@@ -4290,7 +4299,7 @@ window.SelHub = window.SelHub || {
               h('h3', { className: 'text-lg font-black text-slate-100' }, '📅 Action Timeline'),
               h('p', { className: 'text-sm text-slate-300' }, 'Big civic action = many small milestones. List them in order. Check off as you finish. Pacing matters — most action campaigns stall because milestones got vague.')
             ),
-            h('button', { onClick: addMilestone, className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-bold' }, '+ Add a milestone'),
+            h('button', { type: 'button', onClick: addMilestone, className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-bold' }, '+ Add a milestone'),
 
             sorted.length > 0 && h('div', { className: 'bg-white rounded-xl border-2 border-teal-200 p-4' },
               h('div', { className: 'flex items-baseline justify-between mb-2' },
@@ -4312,7 +4321,7 @@ window.SelHub = window.SelHub || {
                 return h('div', { key: m.id, className: 'relative bg-white rounded-xl border-2 p-3 ' + (m.done ? 'border-emerald-300 bg-emerald-50' : 'border-slate-300') },
                   h('div', { 'aria-hidden': 'true', className: 'absolute -left-6 top-3 w-4 h-4 rounded-full border-2 border-white ' + (m.done ? 'bg-emerald-500' : 'bg-teal-400') }),
                   h('div', { className: 'flex items-center gap-2' },
-                    h('button', { onClick: function() { toggleM(m.id); }, 'aria-label': m.done ? 'Mark not done' : 'Mark done', 'aria-pressed': m.done,
+                    h('button', { type: 'button', onClick: function() { toggleM(m.id); }, 'aria-label': m.done ? 'Mark not done' : 'Mark done', 'aria-pressed': m.done,
                       // The tick is white on the fill: emerald-500 is 2.54:1,
                       // emerald-700 is 5.42:1. aria-pressed already tells a
                       // screen reader; this is for the student who looks.
@@ -4322,7 +4331,7 @@ window.SelHub = window.SelHub || {
                       h('div', { className: 'text-xs text-slate-500' }, m.date ? ('Target: ' + m.date) : 'No target date'),
                       m.doneOn && h('div', { className: 'text-xs text-emerald-600' }, 'Completed ' + m.doneOn)
                     ),
-                    h('button', { onClick: function() { removeM(m.id); }, 'aria-label': 'Remove', className: 'text-rose-400 text-lg px-1' }, '×')
+                    h('button', { type: 'button', onClick: function() { removeM(m.id); }, 'aria-label': 'Remove', className: 'text-rose-400 text-lg px-1' }, '×')
                   )
                 );
               })
@@ -4863,7 +4872,7 @@ window.SelHub = window.SelHub || {
               placeholder: 'Describe the world you want to help create...',
               className: 'w-full text-sm p-3 border border-slate-400 rounded-lg resize-none h-24 outline-none focus:ring-2 focus:ring-amber-300 bg-white text-slate-800'
             }),
-            d.visionText && d.visionText.length > 20 && h('button', { 'aria-label': 'Save My Vision',
+            d.visionText && d.visionText.length > 20 && h('button', { type: 'button', 'aria-label': 'Save My Vision',
               onClick: function() {
                 var pre = _civPreflight(d.visionText, 'vision');
                 if (pre.crisis) { setCivUi(function(prev) { return _civSafeMerge(prev, { tierCleared: false }); }); upd('_civicTier', 3); addToast(pre.blockedMsg, 'info'); return; }
@@ -4920,7 +4929,7 @@ window.SelHub = window.SelHub || {
               h('p', { className: 'text-sm text-teal-800 leading-relaxed' }, aiResponse)
             )
           ),
-          h('button', { 'aria-label': 'Dismiss', onClick: function() { upd('aiResponse', null); }, className: 'mt-2 text-xs text-teal-400 hover:text-teal-600 font-bold' }, 'Dismiss')
+          h('button', { type: 'button', 'aria-label': 'Dismiss', onClick: function() { upd('aiResponse', null); }, className: 'mt-2 text-xs text-teal-400 hover:text-teal-600 font-bold' }, 'Dismiss')
         )
       );
     }

@@ -89,7 +89,7 @@ function _adminHubCollectBackup() {
       const key = localStorage.key(i);
       if (!_adminHubKeyAllowed(key)) continue;
       const vaultFeat = _adminHubVaultFeatureFor(key);
-      if (vault.active && vaultFeat) {
+      if (vaultFeat) {
         if (skippedVaultFeatures.indexOf(vaultFeat) === -1) skippedVaultFeatures.push(vaultFeat);
         continue;
       }
@@ -117,6 +117,8 @@ function _adminHubCollectBackup() {
   return { format: ADMIN_HUB_BACKUP_FORMAT, version: 1, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), keyCount: count, hasSensitive, skippedVaultFeatures, keys };
 }
 const ADMIN_HUB_DRIVE_CFG_KEY = "allo_adminhubdrive_config_v1";
+const ADMIN_HUB_DRIVE_TOKEN_KEY = "allo_adminhubdrive_token_v1";
+const _adminHubSafeReviver = (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
 function _adminHubSafeDriveUrl(raw) {
   try {
     const url = new URL(String(raw || "").trim());
@@ -130,14 +132,54 @@ function _adminHubSafeDriveUrl(raw) {
     return "";
   }
 }
+function _adminHubSaveDriveCfg(next) {
+  try {
+    if (!next) {
+      localStorage.removeItem(ADMIN_HUB_DRIVE_CFG_KEY);
+      try {
+        if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(ADMIN_HUB_DRIVE_TOKEN_KEY);
+      } catch (_) {
+      }
+      return;
+    }
+    const { token, ...meta } = next;
+    localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(meta));
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        if (typeof token === "string" && token) sessionStorage.setItem(ADMIN_HUB_DRIVE_TOKEN_KEY, token);
+        else sessionStorage.removeItem(ADMIN_HUB_DRIVE_TOKEN_KEY);
+      }
+    } catch (_) {
+    }
+  } catch (_) {
+  }
+}
 function _adminHubDriveCfg() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(ADMIN_HUB_DRIVE_CFG_KEY) || "null", function(k, v) {
-      return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
-    });
-    if (!parsed || typeof parsed !== "object" || typeof parsed.url !== "string" || typeof parsed.token !== "string") return null;
+    const parsed = JSON.parse(localStorage.getItem(ADMIN_HUB_DRIVE_CFG_KEY) || "null", _adminHubSafeReviver);
+    if (!parsed || typeof parsed !== "object" || typeof parsed.url !== "string") return null;
+    let token = "";
+    try {
+      if (typeof sessionStorage !== "undefined") token = sessionStorage.getItem(ADMIN_HUB_DRIVE_TOKEN_KEY) || "";
+    } catch (_) {
+    }
+    if (!token && typeof parsed.token === "string" && parsed.token) {
+      token = parsed.token;
+      try {
+        if (typeof sessionStorage !== "undefined") sessionStorage.setItem(ADMIN_HUB_DRIVE_TOKEN_KEY, token);
+      } catch (_) {
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(parsed, "token")) {
+      const { token: _legacyTok, ...metaOnly } = parsed;
+      try {
+        localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(metaOnly));
+      } catch (_) {
+      }
+    }
+    if (!token) return null;
     const safeUrl = _adminHubSafeDriveUrl(parsed.url);
-    return safeUrl ? { ...parsed, url: safeUrl } : null;
+    return safeUrl ? { ...parsed, url: safeUrl, token } : null;
   } catch (_) {
     return null;
   }
@@ -161,6 +203,10 @@ async function _adminHubDrivePost(url, body) {
       ...controller ? { signal: controller.signal } : {}
     });
     if (res && res.ok === false) throw new Error("Drive backup request failed (HTTP " + res.status + ").");
+    if (res && typeof res.text === "function") {
+      const rawText = await res.text();
+      return rawText ? JSON.parse(rawText, _adminHubSafeReviver) : null;
+    }
     return await res.json();
   } finally {
     if (timer) clearTimeout(timer);
@@ -180,10 +226,7 @@ async function _adminHubMaybeDriveBackup(opts) {
     const latest = _adminHubDriveCfg();
     if (!latest || latest.url !== cfg.url || latest.token !== cfg.token) return { status: "cancelled" };
     const next = { ...latest, lastSavedAt: (/* @__PURE__ */ new Date()).toISOString(), lastHash: hash };
-    try {
-      localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(next));
-    } catch (_) {
-    }
+    _adminHubSaveDriveCfg(next);
     return { status: "saved", keyCount: backup.keyCount, lastSavedAt: next.lastSavedAt };
   } catch (err) {
     return { status: "error", error: String(err && err.message || err) };
@@ -204,11 +247,7 @@ function AdminHubDriveBackup({ tt, addToast }) {
     };
   }, []);
   const writeCfg = (next) => {
-    try {
-      if (next) localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(next));
-      else localStorage.removeItem(ADMIN_HUB_DRIVE_CFG_KEY);
-    } catch (_) {
-    }
+    _adminHubSaveDriveCfg(next);
     setCfg(next);
   };
   const saveToDrive = React.useCallback(async ({ auto, force } = {}) => {
@@ -855,7 +894,45 @@ function AdminHubPanel(props) {
           speakingRef.current = false;
           if (mountedRef.current) setIsSpeaking(false);
         };
-        window.speechSynthesis.speak(u);
+        (function(_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {
+                }
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function(k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {
+                    }
+                    return;
+                  }
+                }
+              } catch (_) {
+              }
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {
+          }
+          window.speechSynthesis.speak(_u);
+        })(u);
         return;
       }
     } catch (_) {
@@ -1056,7 +1133,7 @@ function AdminHubPanel(props) {
                 let vaultSkipped = 0;
                 for (const [k, v] of entries) {
                   const vaultFeature = _adminHubVaultFeatureFor(k);
-                  if (vault.active && vaultFeature) {
+                  if (vaultFeature) {
                     const sess = vault.phase === "ready" && vault.sw && typeof vault.sw.getSession === "function" ? vault.sw.getSession(vaultFeature) : null;
                     if (sess && sess.storage && typeof sess.storage.setItem === "function") {
                       sess.storage.setItem(k, v);

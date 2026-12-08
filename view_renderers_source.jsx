@@ -1254,7 +1254,7 @@ const OrganizerReviewPanel = ({ request, sessionCode, t }) => { if (typeof t ===
   React.useEffect(() => { if (groupKey && !selected) setSelected(groupKey); if (record && !revisionId) setRevisionId(record.id); }, [groupKey, record?.id, selected, revisionId]);
   const previous = record && revisions.find(item => item.revision === record.revision - 1);
   const exportWork = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'alloflow-organizer-review', version: 1, sessionCode, exportedAt: new Date().toISOString(), reflections: inbox.records }, null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'alloflow-organizer-review', version: 1, sessionCode, exportedAt: new Date().toISOString(), reflections: inbox.records }, null, 2)], { type: 'application/json;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = 'organizer-reflections-' + String(sessionCode).replace(/[^a-z0-9_-]/gi, '_') + '.json'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <section data-view-renderer="true" aria-label={tr('review_title', 'Review organizer reflections')} className="my-4 rounded-2xl border border-indigo-300 bg-white p-4 text-slate-900" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>

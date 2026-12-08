@@ -372,4 +372,49 @@ describe('LiveShareRoom Durable Object — zero-storage room lifecycle & star si
     }]);
     expect(ctx.storage.put).not.toHaveBeenCalled();
   });
+
+  it('emits strict API security headers and rejects >24 KB POST bodies with 413 payload_too_large', async () => {
+    const health = await worker.fetch(new Request('https://match.test/health'), {});
+    expect(health.status).toBe(200);
+    expect(health.headers.get('content-security-policy')).toBe("default-src 'none'; frame-ancestors 'none'");
+    expect(health.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(health.headers.get('x-frame-options')).toBe('DENY');
+    expect(health.headers.get('strict-transport-security')).toContain('max-age=31536000');
+    expect(health.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(health.headers.get('cache-control')).toBe('no-store');
+
+    const preflight = await worker.fetch(new Request('https://match.test/signal/send', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://alloflow.dev' }
+    }), { ALLOWED_ORIGINS: 'https://alloflow.dev' });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('x-frame-options')).toBe('DENY');
+    expect(preflight.headers.get('strict-transport-security')).toContain('max-age=31536000');
+
+    // Top-level Worker rejects oversized queryless POST BEFORE invoking the Durable Object binding
+    const idFromName = vi.fn();
+    const hugeBody = JSON.stringify({ room: 'BIG99', role: 'teacher', secret: 'ValidSecretToken1234567890', pad: 'x'.repeat(26000) });
+    const worker413 = await worker.fetch(new Request('https://match.test/signal/open', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', Origin: 'https://alloflow.dev' },
+      body: hugeBody
+    }), {
+      ALLOWED_ORIGINS: 'https://alloflow.dev',
+      LIVE_SHARE_ROOMS: { idFromName, get: vi.fn() }
+    });
+    expect(worker413.status).toBe(413);
+    expect(await worker413.json()).toEqual({ error: 'payload_too_large' });
+    expect(idFromName).not.toHaveBeenCalled();
+
+    // Direct Durable Object handler also enforces 413 on oversized query-routed POSTs
+    const ctx = createFakeDoCtx();
+    const room = new LiveShareRoom(ctx, {});
+    const do413 = await room.fetch(new Request('https://match.test/signal/send?room=BIG99&role=teacher&secret=ValidSecretToken1234567890', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: hugeBody
+    }));
+    expect(do413.status).toBe(413);
+    expect(await do413.json()).toEqual({ error: 'payload_too_large' });
+  });
 });

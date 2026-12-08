@@ -4,7 +4,7 @@ import {tr} from './lesson_board_strings.js';
 const React=window.React;
 const defaultStyle='Hand-painted watercolor tabletop, soft colors and quiet textures';
 const defaults=()=>({enabled:true,style:defaultStyle});
-function readPreference(key){try{const value=JSON.parse(localStorage.getItem(key));return {enabled:value?.enabled!==false,style:typeof value?.style==='string'&&value.style.trim()?value.style.slice(0,180):defaultStyle};}catch(_){return defaults();}}
+function readPreference(key){try{const value=JSON.parse(localStorage.getItem(key), function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});return {enabled:value?.enabled!==false,style:typeof value?.style==='string'&&value.style.trim()?value.style.slice(0,180):defaultStyle};}catch(_){return defaults();}}
 export function useSceneryPreference(appId,uid){
   const key='allo-board-scenery-pref-v1:'+encodeURIComponent(appId||'local')+':'+encodeURIComponent(uid||'local');
   const [record,setRecord]=React.useState(()=>({key,value:readPreference(key)})),value=record.key===key?record.value:readPreference(key);

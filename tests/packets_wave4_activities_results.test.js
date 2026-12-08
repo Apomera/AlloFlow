@@ -285,17 +285,21 @@ describe('Wave 4 Results Dashboard', () => {
     const doc = new JSDOM(html).window.document;
     const menuLinks = [...doc.querySelectorAll('header.top .top-menu nav a')].map((a) => [a.getAttribute('href'), a.textContent]);
     // 2026-11-24: Switch maker unified across all 18 Packets makers/libraries (adding the 10 zero-AI expansion pages).
+    // 2026-12-07: 21 links since 2026-11-29: Sound Skills Check, Word Reading CAT and Collect by sealed QR were added,
+    // and two were renamed (Maze Reading, STEM quick checks).
     expect(menuLinks).toEqual([
       ['packets-make.html', 'Word Sounds'],
+      ['packets-sound-check.html', 'Sound Skills Check'],
+      ['packets-cat.html', 'Word Reading CAT'],
       ['packets-vocab.html', 'Vocabulary'],
       ['packets-math-practice.html', 'Math Fact Practice'],
       ['packets-check.html', 'Math Check'],
       ['packets-read-along.html', 'Read-Along'],
       ['packets-symbol-runner.html', 'Symbol Runner'],
       ['packets-choice.html', 'Choice, Sort & Write'],
-      ['packets-maze.html', 'CBM-Maze Reading'],
+      ['packets-maze.html', 'Maze Reading'],
       ['packets-manipulatives.html', 'Visual Math Manipulatives'],
-      ['packets-stem-lab.html', 'STEM Labs'],
+      ['packets-stem-lab.html', 'STEM quick checks'],
       ['packets-life-skills.html', 'Life Skills & Transition'],
       ['packets-aac.html', 'AAC Boards'],
       ['packets-sel.html', 'Focus & UDL Toolkits'],
@@ -304,6 +308,7 @@ describe('Wave 4 Results Dashboard', () => {
       ['packets-compile.html', 'Compile Activity'],
       ['packets-present-export.html', 'Present & print'],
       ['packets-results.html', 'Add up results'],
+      ['packets-qr.html#scan', 'Collect by sealed QR'],
     ]);
     const css = read('packets-results.css');
     expect(css.slice(css.indexOf('@media print'))).toMatch(/\.check-missed-fold > summary/);
@@ -647,7 +652,8 @@ describe('Wave 4 Practice Adapters', () => {
     const slowBtn = [...h.root.querySelectorAll('button')].find((b) => b.textContent === 'Hear it slowly');
     expect(slowBtn).toBeTruthy();
     slowBtn.click();
-    expect(h.played).toContainEqual({ id: 'w-cat', rate: 0.5 });
+    // 2026-12-07: "Hear it slowly" plays at 0.75x since 2026-11-29, the one slow speed of every activity (wave 63 pins it).
+    expect(h.played).toContainEqual({ id: 'w-cat', rate: 0.75 });
     expect(h.supports).toContain('slowReplays');
   });
 

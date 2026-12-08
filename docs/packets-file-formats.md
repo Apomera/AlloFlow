@@ -7,7 +7,7 @@ For developers and school IT. This document says what is inside the files that P
 3. the file that "Save all of this as one file" makes on the Add up results page,
 4. the rules for versions.
 
-It describes what the code does as of 2026-11-19 (section 6, sealed QR results: as of 2026-11-23). The code is the final word. Where the code and its comments disagree, or where this document could not settle a point from the code, it says so in [Known differences](#5-known-differences).
+It describes what the code does as of 2026-11-19 (section 6, sealed QR results: as of 2026-11-23; the help-mode fields in 2.2 and 2.4: as of 2026-12-07). The code is the final word. Where the code and its comments disagree, or where this document could not settle a point from the code, it says so in [Known differences](#5-known-differences).
 
 The code that writes and reads these files:
 
@@ -193,7 +193,7 @@ Each part keeps letters, marks and digits and turns every other run of character
 | `schemaVersion` | `3` |
 | `player` | The lesson's player. |
 | `sessionId` | A random id for this run (a UUID). |
-| `packet` | `{ id, version, engine: "alloflow-packet/1", form, mode }`. `mode` is `practice` or `check`. |
+| `packet` | `{ id, version, engine: "alloflow-packet/1", form, mode }`. `mode` is `practice` or `check`. A file made with a help mode also has `helpMode` here (`practice`, `dynamic`, `check` or `custom`; see the help-mode fields below). |
 | `lessonId`, `revision` | The same as `packet.id` and `packet.version`. Kept for older readers. |
 | `lessonTitle`, `activityTitles` | As in the lesson. |
 | `learner`, `learnerName` | The label the student typed. Both carry the same value. |
@@ -222,6 +222,41 @@ Each item:
 | `flag` | `""`, `skipped`, `time_up`, `resumed` (shown before, in an earlier opening of the file; from 2026-11-23 never for a page looked at again in the same opening) or `paused` (a check's item set aside during a pause). |
 | `digitsCorrect`, `digitsPossible` | A check only: whole numbers, or `null`. |
 | `recallMs` | From 2026-11-17, math fact practice only (cover, copy, compare; rehearsal): the time from the fact being covered (or, for a card that starts covered, from its being shown) to the first answer from memory, in ms, not counting time the page was hidden. Absent when it was not timed (the file was reloaded in between). It is in the JSON only: the CSV item rows are unchanged. |
+
+**Help-mode fields on an item (Word Sounds).** A Word Sounds file made with a help mode adds the fields below to its items. The help modes are Guided practice (`practice`), Dynamic practice (`dynamic`), Check (`check`) and Choose myself (`custom`). A file made with Standard practice writes none of these fields. Dynamic practice has two formats: Help as they go (`graduated`) and Test, teach, retest (`sandwich`). A reader must accept a file without any of these fields.
+
+| Field | What it holds |
+|---|---|
+| `helpMode` | `practice`, `dynamic`, `check` or `custom`. |
+| `helpLevel` | 0 to 5: how much help the answer needed. `0` right on the first try with no help, `1` right after Listen again, `2` right after Slower, `3` right after the first-sound cue, `4` right after Show me, `5` not yet right. `null` when the item was not finished. |
+| `stepsSeen` | The help steps shown on this item, in order: `again`, `slower`, `cue`, `model`. The short form of the step-by-step help uses `again` and `model` only. |
+| `part` | `pretest`, `teaching`, `transfer` or `posttest`. `pretest`: a question of the packet, asked before its sound was taught. `teaching`: a teaching row (below). `transfer`: a follow-up item added after a teaching moment. `posttest`: in Test, teach, retest, a question of the retest; in Help as they go, a later Find Sounds question that asks for a sound already taught. |
+| `taughtSound` | The sound that was taught. On a `teaching` row, on the `transfer` and `posttest` rows that follow it up, and on the missed item that led to the teaching. |
+| `pickedSound` | The sound the student picked instead, when the file could tell. |
+| `supportsUsed` | On a `teaching` row: the teaching supports shown, in order (a short reminder holds `reminder`; for example `contrast_pair`, `mouth_tip`, `key_word`, `say_with_me`, `your_turn`, `throat_buzz`, `box_highlight`, `word_model`). `word_model`: the teaching moment modelled the whole word (Blend Sounds: each sound, then the word; Break it Down: the word, then each sound). |
+| `transferType` | On a `transfer` or `posttest` row: `near` (a new word with the sound in the same place), `farther` (a new word with the sound in another place) or `made-up` (a made-up word). Readers also read the older value `nonword` as `made-up`. |
+| `itemsAfterTeaching` | On a `transfer` or `posttest` row: how many items after the teaching moment this item came, from 1. |
+| `teach` | `{ sound, picked, at, supports }`, on a `teaching` row and on the missed item that led to it: the sound taught, the sound picked instead (or `null`), the place of the sound in the word counted from 0 (or `null`), and the supports shown. |
+| `teachKind` | Added 2026-12-07, optional. On a `teaching` row: `full` (the whole 3-step teaching moment), `short` (a one-step reminder, given the second time the same sound is missed) or `adult` (no teaching given: the sound was already taught twice in this sitting and was missed again; the file stopped adding questions for it and flags it for an adult). A teaching row with no `teachKind` is `full`. |
+| `taughtFrom` | Added 2026-12-07, optional. On a `transfer` or `posttest` row: the activity id where the miss that led to teaching happened (`isolation`, `blending`, `segmentation` or `manipulation`). The row's own `activity` says what the follow-up item checked: after a Find Sounds miss, Find Sounds items (`isolation`); after a Blend Sounds miss, Blend Sounds items (`blending`); after a Break it Down miss, Break it Down items (`segmentation`). How many follow-up items a sound gets is not fixed (two or three today), so a reader counts the rows. When the two differ, a reader says so: "missed in Blend Sounds, checked with Find Sounds". |
+| `missedSound` | Added 2026-12-07, optional. On a missed `pretest` row in Test, teach, retest: the sound the miss points to (with `pickedSound` when known). It lets a reader name sounds that were missed but not taught. |
+
+A **teaching row** records one teaching moment. It is not a question: `responses` is empty, `attempts` is 0, `practice` is `teaching`, and it is not counted in `summary` or in the CSV summary. Its `target` is the sound taught.
+
+Row order, from 2026-12-07, is true time order: in Test, teach, retest the teaching rows come after the last `pretest` row and before the first `posttest` row. In files saved before that date a teaching row sat beside the item that was first missed. Also from 2026-12-07, in Help as they go an ordinary later item is tagged `posttest` only when it is a Find Sounds item that asks for the taught sound. A Blend Sounds item that merely contains the sound is no longer tagged.
+
+**"Right alone"** means `helpLevel === 0`: right on the first try with no help.
+
+**Per-sound outcome.** A reader works this out; it is not in the file. For each `taughtSound`, take its follow-up rows (the `transfer` and `posttest` rows with that `taughtSound`):
+
+| Outcome | When |
+|---|---|
+| `held` | Every follow-up item was right alone, and at least one was answered. |
+| `partly` | Some follow-up items were right alone. |
+| `not_yet` | No follow-up item was right alone. |
+| `no_followup` | The sound was taught and no follow-up item was answered. |
+
+A reader adds `needsAdult: true` to the outcome when any teaching row for that sound has `teachKind: 'adult'`. These outcomes say what happened in one sitting. They are not a score, and the file never claims a sound was learned.
 
 The `score` of a check:
 
@@ -288,12 +323,15 @@ The columns, in order:
 | 25 | `digits_correct` | A check only: a whole number, or empty. |
 | 26 | `digits_possible` | A check only: a whole number, or empty. |
 
+A Word Sounds file made with a help mode (2.2) adds columns after these, at the end. When any item has help data: `help_mode`, `help_level`, `steps_seen` (joined with `>`), `modeled_first` (`1` or `0`), `sound_source` and `phase`. Then, when any item has a part or teaching data: `part`, `taught_sound`, `picked_sound`, `teach_supports` (the supports, joined with `>`), `transfer_type` and `items_after_teaching`. A teaching row has `scored` `0`. Then, when any item has one of the three fields added on 2026-12-07 (`teachKind`, `taughtFrom`, `missedSound`): `teach_kind`, `taught_from` and `missed_sound`. Like the columns before them they are part of the item rows, so the integrity value covers them. A file with none of these fields writes none of these columns, so files made before that date are unchanged.
+
 The trailer lines start with `#` in the first cell. Readers skip a `#` line they do not know.
 
 | Line | Cells |
 |---|---|
 | `#summary` | `#summary`, the session id, then `items_given=`, `attempted=`, `correct=`, `first_try=`, `accuracy_pct=`. In a check, then `attempt=`. Then `title=` (the title the student saw, at most 120 characters), in files from 2026-11-13 `active_s=`, and in files from 2026-11-17 `accuracy_of_attempted_pct=` (right / attempted; empty when nothing was attempted). A math fact practice file that timed a recall then adds `recall_items=` (how many facts were right at the first try from memory) and `recall_median_ms=` (the median of their `recallMs`). |
 | `#score` | A check only, between `#summary` and `#integrity`: `#score`, the session id, then `measure=`, `score=`, `score_unit=`, `digits_correct=`, `digits_possible=`, `items_correct=`, `items_attempted=`, `time_limit_s=`, `elapsed_s=`, `hidden_s=`, `completion=`, `prorated=` (`1` or `0`), `scoring_version=`, `form_version=`, `attempt=`, `flags=` (joined with `;`), `tools_used=` (joined with `;`). An untimed check adds `timing=untimed` and `usual_time_limit_s=`. A check that was paused then adds `paused_s=` and `pauses=`. A check whose Hear the directions button was pressed then adds `directions_heard=`. |
+| `#question` | A read-along only (from 2026-11-27), just before `#integrity`: one line for each answered "Check your understanding" question that has a skill, a source or a help mode. `#question`, the session id, then `page=`, `q_n=` (the question's place on its page, from 1), `id=`, `kind=` (for example `open`, `tf` or `order`), `skill=`, `prompt=` (at most 240 characters), `help_mode=`, `help_level=` (0 to 5, as `helpLevel` in 2.2), `steps_seen=` (joined with `>`) and `source=`. The check value does not cover these lines. |
 | `#integrity` | `#integrity`, the method (`sha256` or `fnv1a`), the value, and the words `detects accidental edits, not deliberate ones`. |
 
 In `#summary`, `accuracy_pct` is correct over items given, so in a timed check it counts items the student never reached; `accuracy_of_attempted_pct` is correct over items attempted. Both are empty when nothing in the file is scored (a read-along, or Letter Trace alone).
@@ -350,6 +388,15 @@ Each session holds `sessionId`, `learner`, `packetId`, `packetVersion`, `title`,
 `results-summary__<YYYY-MM-DD>.csv`: one row for each result, with the same cell rules as 2.4. Its columns, in order: `learner`, `date`, `measure`, `form`, `score`, `score_unit`, `accuracy_pct`, `first_try_pct`, `items_given`, `items_attempted`, `duration_s`, `flags`, `session_id`, `packet_id`, `packet_version`, `integrity`, `source_file`, `title`, `measure_name`, `accuracy_of_attempted_pct`, `active_s`. The last four were added on 2026-11-13, at the end.
 
 From 2026-11-23 the `flags` column of a check may hold `same_answer`, a note the page counts from the answers (it is not in the student's file): at least 8 answers were given, at least 8 in 10 of them were the same answer, and at least half of those were not right. It is a note only; the score is as counted.
+
+### 3.3 "Download teaching CSV" (added 2026-12-07)
+
+One student's Response to teaching, written by `dynamicTeachingCsv` in `packets_results_reader.js`, with the same cell rules as 2.4. Its columns, in order: `student`, `date`, `help_used`, `sound`, `taught`, `times_taught`, `short_reminders`, `teach_with_adult`, `follow_up_right_alone`, `follow_up_items`, `result`, `follow_up_words`, `missed_in`, `checked_with`, `picked_instead`, `line`, `taught_how`. `taught_how` was added on 2026-12-07 (round 3), at the end.
+
+- One row for each taught sound **in each session** that holds it, sessions in date order. `result` is one of `Held`, `Partly`, `Not yet`, `Taught, not checked`; `teach_with_adult` is `1` when the file left the sound for an adult. `taught_how` says how the sound was taught in that session: `in full`, `a short reminder`, `then left for an adult` (joined by commas, with a count when more than one).
+- A session that holds the sound but did not teach it gives a row with `taught` `0`, `result` `Not taught` and `taught_how` `not taught`; its `follow_up_right_alone` and `follow_up_items` then count the Find Sounds items of that session that asked for the sound.
+- `date` is the day the result itself saved, from the clock of the student's device. A result with no saved date has `date not saved` there and comes after the dated rows, in the order the files were loaded. A date taken from the file on disk is never written.
+- Then one row for each sound that was missed and not taught (`result` `Missed, not taught`), and one row for each answered adult observation (`result` `Adult observation`).
 
 ---
 
@@ -445,6 +492,18 @@ What is left out, when the whole does not fit:
 | `1` | The time on each item | Wording of every item |
 | `2` | Also the wording of items right at the first try, as many as do not fit. `R` rows then start with the item's place. `cn[0]` is how many items have no wording | Wording of every item that was missed, tried again, flagged, practice or not reached. `O` keeps what is counted from an item id (new or known, matching or conflicting) |
 | `3` | Also the wording of the missed items that do not fit (`cn[1]` of them), and which item each help was used on (`pt` holds the totals) | Every count |
+
+**The tight form (added 2026-12-07, round 3).** A result that fits one code in full is written exactly as above. A longer result that has teaching in it (teaching rows or follow-up items) is first written shorter, with nothing left out, and only then goes down the levels of `c`. The payload is still version 2; a tight payload has one or more of `z`, `xd`, `T`, `F`, `M`, and `expandResult` turns it back into the form above before it reads it (`plainFormOf`). A payload with none of them is read exactly as before. Each rule is used only when the reader gets back exactly what the file holds.
+
+| Field | Meaning |
+|---|---|
+| `xd` | `[tries, steps]`, said once: a finished, missed item with three or more tries and no `at` or `ss` of its own in `X` had these. An item that differs says its own (`ss` `-` for no steps). `0` or an empty string turns that half off |
+| `T` | Every teaching row, in order, pieces apart by commas: kind (`f` full, `s` short, `a` adult, `-` none), place in the word, `:` taught sound, `>` picked sound, `/` supports (two-letter codes). `f1:i>f/svbhmtkwswyt`. Teaching rows then have no entry in `X`, and `tk` is not written |
+| `F` | The follow-up fields (`fu`) of every follow-up item: item number, then the fields. `3tn=2:i,7tf=4:i` |
+| `M` | The missed sound and picked sound (`ms`, `ps`) of the items that have one: item number, missed sound, `>` picked sound. `0i>sh,15sh>l` |
+| `z` | Bits: `1` the helps on each item are its help steps (`help_` and the step name, once for each time), so `S` and `P` are not written, at any level. `2` a teaching row has the word and id of the row before it (an adult row's id ends `-adult-` and the sound) and its target is the taught sound, so its wording is not written. `4` in `R`, a target that is the word itself is `1`, and a list of plain answers is one string, apart by spaces. `8` `R` is one string: rows apart by `\|`, cells by commas, an empty cell is `0` and `=` is `1`. `16` the item right before a full or short teaching row led to it (`t` `2`) unless it says `t` `0`. `32` `sid` is `~` and the 16 bytes of a UUID in base64url |
+
+With the tight form, `cn[0]` does not count teaching rows, and a result with teaching that cannot reach the small size (680 bytes) by leaving out the words of first-try items uses the room of one full code for words (level `1` up to 1,050 bytes; at level `2`, first-try words are added back up to 1,050 bytes).
 
 A result whose counted part alone does not fit (several hundred items) is not sealed: `sealResult` throws an error with `code: "too_long"`, and the file tells the student to save the results file instead.
 

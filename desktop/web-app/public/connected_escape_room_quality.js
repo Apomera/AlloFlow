@@ -465,8 +465,13 @@ export function buildEscapeDebriefPortfolioHtml(opts) {
     : auditEscapeReflectionEvidence(reflectionText, room);
   const nodes = Array.isArray(room.nodes) ? room.nodes.filter(Boolean) : [];
   const solvedCount = nodes.filter(n => progress.solved && progress.solved[n.id] === true).length;
+  const _cerCountHintEntry = (v) => {
+    if (typeof v === 'number') return Math.max(0, v);
+    if (v && typeof v === 'object') return Object.values(v).filter(Boolean).length;
+    return Math.max(0, Number(v) || 0);
+  };
   const hintsUsed = progress.hints && typeof progress.hints === 'object'
-    ? Object.values(progress.hints).reduce((sum, v) => sum + Math.max(0, Number(v) || 0), 0)
+    ? Object.values(progress.hints).reduce((sum, v) => sum + _cerCountHintEntry(v), 0)
     : 0;
   const retriesTotal = progress.attempts && typeof progress.attempts === 'object'
     ? Object.values(progress.attempts).reduce((sum, v) => sum + Math.max(0, Number(v) || 0), 0)
@@ -478,7 +483,7 @@ export function buildEscapeDebriefPortfolioHtml(opts) {
   const trailHtml = nodes.filter(n => ['configure', 'sequence', 'route', 'use-tool'].includes(n.type)).map(node => {
     const q = cleanQuote(node.sourceQuote || '');
     const nodeObjective = node.learningObjective || node.objective;
-    const nHints = Math.max(0, Number(progress.hints && progress.hints[node.id]) || 0);
+    const nHints = _cerCountHintEntry(progress.hints && progress.hints[node.id]);
     const nTries = Math.max(0, Number(progress.attempts && progress.attempts[node.id]) || 0);
     return `<div class="trail-item" dir="auto"><h3>${esc(node.name || node.id)}${node.reward?.name ? ' &rarr; ' + esc(node.reward.name) : ''}</h3><p class="meta-line">Retries: ${nTries} &bull; Hints revealed: ${nHints}/3</p>${nodeObjective ? `<p><strong>Learning connection:</strong> ${esc(nodeObjective)}</p>` : ''}${node.explanation ? `<p><strong>Why it worked:</strong> ${esc(node.explanation)}</p>` : ''}${q ? `<blockquote>${esc(q)}</blockquote>` : ''}</div>`;
   }).join('');

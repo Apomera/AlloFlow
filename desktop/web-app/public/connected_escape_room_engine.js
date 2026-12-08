@@ -121,7 +121,7 @@ export function prepareRoom(raw, source) {
     })
   };
 }
-const _cerSanitizeUntrusted = (val) => _cerStr(val).replace(/<\/?UNTRUSTED_[A-Z0-9_]*>/gi, '');
+const _cerSanitizeUntrusted = (val) => _cerStr(val).replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '');
 const _cerFenceUntrusted = (tag, val) => '<UNTRUSTED_' + tag + '>\n' + _cerSanitizeUntrusted(val) + '\n</UNTRUSTED_' + tag + '>';
 
 export function promptFor(source, options = {}) {
@@ -292,10 +292,20 @@ const _cerAiUnavailable = (fn) => {
   try {
     const win = typeof globalThis !== 'undefined' && globalThis.window && (typeof globalThis.window === 'object' || typeof globalThis.window === 'function') ? globalThis.window : undefined;
     if (win) {
-      if (win.__alloAiSecretsLocked === true || win.__alloStudentAiDisabled === true || win._alloQrBlocked === true || win.__alloOfflineOnly === true) return true;
-      if (win.ALLOFLOW_MANAGED_AI_POLICY && typeof win.ALLOFLOW_MANAGED_AI_POLICY === 'object' && win.ALLOFLOW_MANAGED_AI_POLICY.enabled === false) return true;
+      if (win.__alloAiSecretsLocked === true || win.__alloStudentAiDisabled === true || win._alloQrBlocked === true || win.__alloOfflineOnly === true || win.hideStudentAiFeatures === true) return true;
       const qr = win.__alloQrStudentMode;
-      if (qr === true || (qr && typeof qr === 'object' && qr.active === true && qr.allowAi !== true)) return true;
+      if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return true;
+      const sp = win.StudentPolicy || (win.AlloModules && win.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object') {
+        if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return true;
+        if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return true;
+        if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return true;
+        if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('text') === false) return true;
+      }
+      const mp = win.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp != null) {
+        if (typeof mp !== 'object' || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off' || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return true;
+      }
       if (typeof win.__alloAiUsable === 'function' && !win.__alloAiUsable('text', fn)) return true;
     }
   } catch (_) {
@@ -422,7 +432,9 @@ export function createSession(room, hostId, roster = {}, options = {}) {
   Object.keys(safeRoster).forEach(uid => {
     if (uid && !['__proto__', 'constructor', 'prototype'].includes(uid)) teams[uid] = 'All';
   });
-  return { mode: 'connected-room', isActive: true, isPaused: false, isGameOver: false, isCoopMode: true, timeRemaining: 0, startedAt: Date.now(), hostId, hintPolicy, room: { theme: room?.title || '', description: room?.mission || '' }, puzzles: [], objects: [], connectedRoom: room, attemptId, teams, teamProgress: { All: { connectedActions: {}, connected: { [attemptId]: emptyProgress() } } } };
+  const initProgress = emptyProgress();
+  const publishedRoom = (opts.publicOnly === true && room && !room._public) ? (publicRoomSpec(room, initProgress) || room) : room;
+  return { mode: 'connected-room', isActive: true, isPaused: false, isGameOver: false, isCoopMode: true, timeRemaining: 0, startedAt: Date.now(), hostId, hintPolicy, room: { theme: room?.title || '', description: room?.mission || '' }, puzzles: [], objects: [], connectedRoom: publishedRoom, attemptId, teams, teamProgress: { All: { connectedActions: {}, connected: { [attemptId]: initProgress } } } };
 }
 export function initialDraft(node) {
   if (!plain(node)) return '';

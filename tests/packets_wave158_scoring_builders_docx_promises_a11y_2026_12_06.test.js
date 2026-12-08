@@ -545,7 +545,7 @@ describe('Wave 158 — Workstream D: Mirror SHA-256 Parity, Site Plans & Starter
 
     const g = loadGlobals(['packets_starter_packs.js']);
     const packs = g.AlloPacketStarterPacks.PACKS;
-    expect(packs.length).toBe(64);
-    expect(packs.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length).toBe(44);
+    expect(packs.length).toBe(65);
+    expect(packs.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length).toBe(45);
   });
 });

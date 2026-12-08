@@ -65,7 +65,15 @@ module.exports = {
         missing.push(isTarget ? 'word' : 'word:' + text.trim().toLowerCase());
       }
       if (isTarget) answerClip = clip;
-      return { text: text, audio: clip };
+      var choiceObj = { text: text, audio: clip };
+      if (isTarget) {
+        choiceObj.phonemes = labels.slice();
+      } else if (env.core && typeof env.core.dictionarySounds === 'function') {
+        var entry = env.core.dictionarySounds(text);
+        var cp = entry && Array.isArray(entry.sounds) ? entry.sounds.map(function (p) { return env.label(p); }).filter(Boolean) : [];
+        if (cp.length) choiceObj.phonemes = cp;
+      }
+      return choiceObj;
     });
     if (missing.length) return { missing: missing };
     return { item: { target: word, phonemes: labels, instruction: instruction, question: question, sounds: sounds, choices: choices,
@@ -176,9 +184,13 @@ module.exports = {
             correctText: ctx.L.blending_correct,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.blending_missed, { word: item.target }) : ctx.L.blending_missed_no_letters,
           });
-          if (outcome !== 'correct') {
-            box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
-            if (outcome === 'retry' && !ctx.noFocus) {
+          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+            var otherEnabled = cards.filter(function (c) { return c.choose !== choose && c.choose.getAttribute('aria-disabled') !== 'true'; }).length;
+            if (outcome !== 'retry' || otherEnabled >= 2) {
+              box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            }
+            var teachHidden = !!(ctx.root && ((ctx.root.closest && ctx.root.closest('[aria-hidden="true"]')) || (ctx.root.ownerDocument && ctx.root.ownerDocument.querySelector && ctx.root.ownerDocument.querySelector('[data-teach-panel="1"]'))));
+            if (outcome === 'retry' && !ctx.noFocus && !teachHidden) {
               var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
             }

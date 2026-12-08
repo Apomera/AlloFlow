@@ -214,14 +214,20 @@ describe('3. Server-assigned LAN identity', () => {
     function runScript(script, { local = {}, session = {} } = {}) {
       const store = (initial) => {
         const data = { ...initial };
-        return { data, getItem: (key) => (key in data ? data[key] : null), setItem: (key, value) => { data[key] = String(value); } };
+        return {
+          data,
+          getItem: (key) => (key in data ? data[key] : null),
+          setItem: (key, value) => { data[key] = String(value); },
+          removeItem: (key) => { delete data[key]; },
+        };
       };
       const localStorage = store(local);
       const sessionStorage = store(session);
       const atob = (value) => Buffer.from(value, 'base64').toString('binary');
       // eslint-disable-next-line no-new-func
       new Function('localStorage', 'sessionStorage', 'atob', script)(localStorage, sessionStorage, atob);
-      return { config: JSON.parse(localStorage.data.alloflow_live_session_config), tabUid: sessionStorage.data.alloflow_lan_participant_uid };
+      expect(localStorage.data.alloflow_live_session_config).toBeUndefined();
+      return { config: JSON.parse(sessionStorage.data.alloflow_live_session_config), tabUid: sessionStorage.data.alloflow_lan_participant_uid };
     }
     const fakeToken = (claims) => 'v1.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.sig';
 
@@ -237,15 +243,19 @@ describe('3. Server-assigned LAN identity', () => {
 
     it('keeps the same identity when the join page is reopened in the same tab', async () => {
       const first = runScript((await joinPage()).script);
-      const local = { alloflow_live_session_config: JSON.stringify(first.config) };
-      const again = runScript((await joinPage()).script, { local, session: { alloflow_lan_participant_uid: first.tabUid } });
+      const again = runScript((await joinPage()).script, {
+        session: {
+          alloflow_live_session_config: JSON.stringify(first.config),
+          alloflow_lan_participant_uid: first.tabUid,
+        },
+      });
       expect(again.config.lanToken).toBe(first.config.lanToken);
       expect(again.tabUid).toBe(first.tabUid);
     });
 
     it('issues a fresh identity for a new tab, an expired token, or a token from an earlier share run', async () => {
       const first = runScript((await joinPage()).script);
-      const reuse = (config, session) => runScript(lanPageScript, { local: { alloflow_live_session_config: JSON.stringify(config) }, session });
+      const reuse = (config, session) => runScript(lanPageScript, { session: { ...session, alloflow_live_session_config: JSON.stringify(config) } });
       const lanPageScript = (await joinPage()).script;
       const newTab = reuse(first.config, {});
       expect(newTab.config.lanUid).not.toBe(first.config.lanUid);
@@ -260,7 +270,12 @@ describe('3. Server-assigned LAN identity', () => {
     it('never pairs a kept token with a different uid', async () => {
       const first = runScript((await joinPage()).script);
       const tampered = { ...first.config, lanUid: 'lan-student-ffffffffffffffff' };
-      const result = runScript((await joinPage()).script, { local: { alloflow_live_session_config: JSON.stringify(tampered) }, session: { alloflow_lan_participant_uid: first.tabUid } });
+      const result = runScript((await joinPage()).script, {
+        session: {
+          alloflow_live_session_config: JSON.stringify(tampered),
+          alloflow_lan_participant_uid: first.tabUid,
+        },
+      });
       const claims = JSON.parse(Buffer.from(result.config.lanToken.split('.')[1], 'base64url').toString('utf8'));
       expect(claims.uid).toBe(result.config.lanUid);
       expect(result.tabUid).toBe(result.config.lanUid);

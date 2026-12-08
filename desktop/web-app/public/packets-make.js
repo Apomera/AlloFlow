@@ -31,6 +31,17 @@
     { name: 'gapFill', url: 'audio_bank_kokoro.json', bytes: 412 },
   ];
   var SOUND_BYTES = SOUND_FILES.reduce(function (sum, file) { return sum + file.bytes; }, 0);
+  // Pre-generated offline teaching lines & ear-checked transfer nonwords (loaded on demand only when teaching is active).
+  var TEACH_AUDIO_FILE = { url: 'audio_bank_teach.json', bytes: 2414449 };
+  var NONWORD_AUDIO_FILE = { url: 'audio_bank_nonwords.json', bytes: 399569 };
+  // 2026-12-07: spoken directions in a home language. One entry per bank on the site: lang (a home-language
+  // code), name, url (the bank file the import tool wrote), bytes (its size), reviewed (true only once a speaker
+  // of the language has heard every clip: the bank's own _meta.humanReviewed). A bank that is not reviewed is
+  // offered with a notice that says so (owner, 2026-12-07: an interpreter is with the student and corrects a
+  // line that is wrong). A language with no entry has no choice on the page, and nothing is fetched for it.
+  var DIRECTION_BANKS = [
+    { lang: 'pt', name: 'Portuguese (Brazil)', url: 'audio_bank_directions_pt_br.json', bytes: 1485703, reviewed: false },
+  ];
   // The word store: recordings made after the word bank above, cut into many files, with one index that says
   // which file holds which word. The page gets the index, then only the files its practice words need. It
   // follows the index and never works a file name out for itself. The word list (row.shards) says which words
@@ -204,14 +215,20 @@
       // questionOrder: the teacher's own order ('activity|word' keys, step 3), or null. mixSeed: another mix ("Mix
       // again"), or null for the version's own. Neither of the last two is kept between visits.
       mix: true, questionOrder: null, mixSeed: null,
-      helpMode: 'standard', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, phase: '',
-      stationMode: false, includeAttribution: true, homeLanguages: [], bilingualGlossary: {} };
+      helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, l1Bridge: false, phase: '',
+      stationMode: false, includeAttribution: true, homeLanguages: [], bilingualGlossary: {},
+      // The home language the spoken directions are in ('pt'), or '' for English (DIRECTION_BANKS).
+      spokenDirections: '' };
   }
   function currentHelpPlan() {
     if (!state || !state.helpMode || state.helpMode === 'standard') return null;
     var ladder = state.helpShort ? 'short' : 'full';
     if (state.helpMode === 'practice') return { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladder };
-    if (state.helpMode === 'dynamic') return { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladder };
+    if (state.helpMode === 'dynamic') {
+      var dynPlan = { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladder };
+      if (state.dynamicFormat === 'sandwich') dynPlan.format = 'sandwich';
+      return dynPlan;
+    }
     if (state.helpMode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, ladder: 'none' };
     if (state.helpMode === 'custom') return { mode: 'custom', before: !!state.helpBefore, afterMiss: !!state.helpAfterMiss, afterItem: !!state.helpAfterItem, ladder: state.helpAfterMiss ? ladder : 'none' };
     return null;
@@ -220,14 +237,26 @@
     if (!state) return;
     var mode = state.helpMode || 'standard';
     syncRadios('help-mode', mode);
+    syncRadios('dynamic-format', state.dynamicFormat === 'sandwich' ? 'sandwich' : 'graduated');
     if ($('f-help-before')) $('f-help-before').checked = !!state.helpBefore;
     if ($('f-help-after-miss')) $('f-help-after-miss').checked = state.helpAfterMiss !== false;
     if ($('f-help-after-item')) $('f-help-after-item').checked = state.helpAfterItem !== false;
     if ($('f-help-short')) $('f-help-short').checked = !!state.helpShort;
+    if ($('f-l1-bridge')) {
+      var canBridge = mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false);
+      $('f-l1-bridge').checked = !!state.l1Bridge;
+      $('f-l1-bridge').disabled = !canBridge;
+      if ($('l1-bridge-wrap')) $('l1-bridge-wrap').classList.toggle('is-on', !!state.l1Bridge && canBridge);
+    }
     if ($('f-phase') && $('f-phase').value !== String(state.phase || '')) $('f-phase').value = String(state.phase || '');
+    show('dynamic-format-box', mode === 'dynamic');
     show('help-custom-box', mode === 'custom');
-    show('help-ladder-length-box', mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false));
+    show('help-ladder-length-box', mode === 'practice' || (mode === 'dynamic' && state.dynamicFormat !== 'sandwich') || (mode === 'custom' && state.helpAfterMiss !== false));
     show('make-second-form', mode === 'check');
+    if ($('print-di-script')) $('print-di-script').hidden = mode === 'check';
+    // The line that says what the Teacher script is shows only while its button does.
+    if ($('di-script-hint')) $('di-script-hint').hidden = !$('print-di-script') || $('print-di-script').hidden;
+    syncHelpApplies();
     syncStationBilingualUi();
   }
   function cleanHomeLanguages(list) {
@@ -366,6 +395,7 @@
     });
     var sb = window.AlloPacketStationBilingual;
     if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
+    syncSpokenDirectionsUi(host, selected);
     var glossInput = $('f-glossary');
     if (glossInput) {
       var glossText = formatGlossaryText(state && state.bilingualGlossary);
@@ -392,12 +422,80 @@
       }
     }
   }
+  // 2026-12-07: "Say the directions in <language>". Offered under the home languages, and only for a picked home
+  // language that has a bank in DIRECTION_BANKS. With none to offer the page has no such element at all.
+  function syncSpokenDirectionsUi(host, selected) {
+    var wrap = $('spoken-directions');
+    var offered = DIRECTION_BANKS.filter(function (bank) { return selected.indexOf(bank.lang) >= 0; });
+    if (!offered.length) {
+      if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      return;
+    }
+    var langs = offered.map(function (bank) { return bank.lang; }).join(',');
+    // Drawn again only when what is offered changes, so a checkbox being used keeps the keyboard focus.
+    if (!wrap || wrap.getAttribute('data-langs') !== langs) {
+      if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      wrap = el('div', 'block');
+      wrap.id = 'spoken-directions';
+      wrap.setAttribute('data-langs', langs);
+      offered.forEach(function (bank) {
+        var lbl = el('label', 'radio');
+        var cb = doc.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = 'f-spoken-directions-' + bank.lang;
+        cb.value = bank.lang;
+        cb.setAttribute('aria-describedby', 'spoken-directions-hint');
+        cb.addEventListener('change', function () {
+          // One language at a time: the file has one voice for its directions.
+          state.spokenDirections = cb.checked ? bank.lang : '';
+          syncStationBilingualUi();
+          remember();
+          if (step === 3) makeSoon(0);
+        });
+        lbl.appendChild(cb);
+        lbl.appendChild(doc.createTextNode(' Say the directions in ' + bank.name));
+        wrap.appendChild(lbl);
+      });
+      var megabytesToGet = Math.round(offered.reduce(function (most, bank) { return Math.max(most, bank.bytes || 0); }, 0) / 1e5) / 10;
+      var hint = el('p', 'hint', 'The words, sounds and questions stay in English. Only the spoken directions change, and a direction with no recording in this language is said in English. The recordings are about ' + megabytesToGet + ' MB, fetched one time.');
+      hint.id = 'spoken-directions-hint';
+      wrap.appendChild(hint);
+      // Shown only while a bank that no speaker of the language has checked is the one in use. role="status":
+      // a screen reader says it when the box is checked.
+      var review = el('p', 'note', '');
+      review.id = 'spoken-directions-review';
+      review.setAttribute('role', 'status');
+      review.hidden = true;
+      wrap.appendChild(review);
+      if (host.parentNode) host.parentNode.insertBefore(wrap, host.nextSibling);
+    }
+    var on = directionBankNow();
+    Array.prototype.forEach.call(wrap.querySelectorAll('input[type="checkbox"]'), function (cb) {
+      cb.checked = !!on && on.lang === cb.value;
+      if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
+    });
+    var note = $('spoken-directions-review');
+    if (note) {
+      var awaiting = !!on && on.reviewed !== true;
+      var words = awaiting ? spokenDirectionsReviewNote(on) : '';
+      if (note.textContent !== words) note.textContent = words;
+      note.hidden = !awaiting;
+    }
+  }
+  // What the teacher is told about a bank no speaker of the language has checked yet.
+  function spokenDirectionsReviewNote(bank) {
+    return 'Awaiting human review. The ' + bank.name + ' recordings were made with a computer voice and have not yet been checked by a speaker of the language. '
+      + 'Use this file with someone who speaks the language beside the student, who can say a direction again if it sounds wrong.';
+  }
   function mountStationBilingualUi() {
     var host = $('bilingual-langs');
     if (!host) return;
     host.textContent = '';
     var onBiChange = function (langs) {
       state.homeLanguages = cleanHomeLanguages(langs);
+      // A home language taken away takes its spoken directions with it: picked again later, they start off.
+      if (state.spokenDirections && state.homeLanguages.indexOf(state.spokenDirections) < 0) state.spokenDirections = '';
+      syncSpokenDirectionsUi(host, state.homeLanguages);
       remember();
       if (step === 3) makeSoon(0);
     };
@@ -487,8 +585,17 @@
       if (state.multiStage) { payload.multiStage = true; payload.stages = stagesNow; }
       if (state.showLetters) payload.showLetters = true;
       if (state.stationMode) payload.stationMode = true;
+      if (state.helpMode && state.helpMode !== 'standard') payload.helpMode = state.helpMode;
+      if (state.dynamicFormat === 'sandwich') payload.dynamicFormat = 'sandwich';
+      if (state.helpBefore) payload.helpBefore = true;
+      if (state.helpAfterMiss === false) payload.helpAfterMiss = false;
+      if (state.helpAfterItem === false) payload.helpAfterItem = false;
+      if (state.helpShort) payload.helpShort = true;
+      if (state.l1Bridge) payload.l1Bridge = true;
+      if (state.phase && String(state.phase).trim()) payload.phase = String(state.phase).trim().slice(0, 60);
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) payload.homeLanguages = homeLangs;
+      if (directionBankNow()) payload.spokenDirections = state.spokenDirections;
       var glossObj = cleanGlossaryObj(state.bilingualGlossary);
       if (Object.keys(glossObj).length) payload.bilingualGlossary = glossObj;
       window.localStorage.setItem(STORE_KEY, JSON.stringify(payload));
@@ -558,7 +665,16 @@
     if (saved.directionsOnce === true) fresh.directionsOnce = true;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
     if (saved.stationMode === true) fresh.stationMode = true;
+    if (['standard', 'practice', 'dynamic', 'check', 'custom'].indexOf(saved.helpMode) >= 0) fresh.helpMode = saved.helpMode;
+    if (saved.dynamicFormat === 'sandwich') fresh.dynamicFormat = 'sandwich';
+    if (saved.helpBefore === true) fresh.helpBefore = true;
+    if (saved.helpAfterMiss === false) fresh.helpAfterMiss = false;
+    if (saved.helpAfterItem === false) fresh.helpAfterItem = false;
+    if (saved.helpShort === true) fresh.helpShort = true;
+    if (saved.l1Bridge === true) fresh.l1Bridge = true;
+    if (typeof saved.phase === 'string' && saved.phase.trim()) fresh.phase = saved.phase.trim().slice(0, 60);
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
+    if (typeof saved.spokenDirections === 'string' && directionBankFor(saved.spokenDirections)) fresh.spokenDirections = saved.spokenDirections;
     if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
     if (saved.mix === false) fresh.mix = false;
     if (Array.isArray(saved.chosen)) fresh.chosen = saved.chosen.filter(function (word, i, all) { return typeof word === 'string' && /^[a-z]+$/.test(word) && word.length >= 2 && word.length <= maxLetters() && all.indexOf(word) === i; }).slice(0, MAX_WORDS);
@@ -666,6 +782,7 @@
     var n = state.activities.length;
     setText('activity-count', n ? count(n, 'activity', 'activities') + ' chosen.' : 'No activity is chosen yet.');
     if (n) setText('step-1-problem', '');
+    syncHelpApplies();
     drawQuick();
   }
   function activitiesChanged() {
@@ -2592,6 +2709,136 @@
     if (!soundsLoading) soundsLoading = loadSounds().then(function (got) { sounds = got; soundsLoading = null; return got; }, function (error) { soundsLoading = null; throw error; });
     return soundsLoading;
   }
+  var TEACHABLE_ACTS = { isolation: 1, segmentation: 1, blending: 1, manipulation: 1 };
+  function hasTeachableActivity() {
+    return Array.isArray(state && state.activities) && state.activities.some(function (a) { return Object.prototype.hasOwnProperty.call(TEACHABLE_ACTS, a); });
+  }
+  // 2026-12-07: the line under the help choices. It says how many of the chosen activities the teaching on a miss
+  // works with, so a file is not made with Dynamic practice that then teaches nothing. Sound Swap (manipulation) is in
+  // TEACHABLE_ACTS but cannot be made yet, so it is not named here.
+  var TEACHING_NAMED_ACTS = ['isolation', 'blending', 'segmentation'];
+  function helpAppliesLine() {
+    if (!state) return '';
+    var mode = state.helpMode || 'standard';
+    var teaches = mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false);
+    if (!teaches) return '';
+    var nameOf = function (id) { return typeof core.activityEnglishName === 'function' ? core.activityEnglishName(id) : id; };
+    var worksWith = listed(TEACHING_NAMED_ACTS.map(nameOf));
+    var chosen = (Array.isArray(state.activities) ? state.activities : []).filter(function (id) { return order.indexOf(id) >= 0; });
+    if (!chosen.length) return 'Teaching on a miss works with ' + worksWith + '.';
+    var hit = TEACHING_NAMED_ACTS.filter(function (id) { return chosen.indexOf(id) >= 0; });
+    if (!hit.length) return 'None of your activities use teaching on a miss. It works with ' + worksWith + '.';
+    if (chosen.length === 1) return 'Teaching on a miss applies to your activity: ' + nameOf(hit[0]) + '.';
+    return 'Teaching on a miss applies to ' + hit.length + ' of your ' + chosen.length + ' activities: ' + listed(hit.map(nameOf)) + '.';
+  }
+  function syncHelpApplies() {
+    var node = $('help-applies');
+    if (!node) return;
+    var line = helpAppliesLine();
+    if (node.textContent !== line) node.textContent = line;
+    node.hidden = !line;
+  }
+  // 2026-12-07: what a results link or a hand-off asked to teach next: the target sound, the sound picked instead, and
+  // whether to open the Teacher script once the file is made. Not kept between visits.
+  var teachFocus = { sound: '', confused: '', script: false };
+  // A sound name the page knows (one of the sounds of step 2), or ''.
+  function knownSound(raw) {
+    var clean = String(raw == null ? '' : raw).trim().replace(/^\/+|\/+$/g, '').trim();
+    if (!clean || !/^[a-z_]{1,10}$/i.test(clean) || !$('f-sound')) return '';
+    var opts = Array.prototype.slice.call($('f-sound').options || []);
+    var match = opts.filter(function (o) { return o.value && o.value === clean; })[0]
+      || opts.filter(function (o) { return o.value && o.value.toLowerCase() === clean.toLowerCase(); })[0];
+    return match ? match.value : '';
+  }
+  // A link from Results asked for the Teacher script (script=1): it opens once, when the file is made, so that it
+  // lists what the file really has. Never in Check mode, where the button is hidden.
+  function openPendingScript() {
+    if (!teachFocus.script) return;
+    teachFocus.script = false;
+    var button = $('print-di-script');
+    if (!state || state.helpMode === 'check' || !button || button.hidden || typeof button.click !== 'function') return;
+    button.click();
+  }
+  // The sound the words of this file are for: the sound picked in step 2, else the one a hand-off named.
+  function teachSoundNow() {
+    if (!state) return '';
+    if (state.mode === 'pick') return state.sound || '';
+    return teachFocus.sound || '';
+  }
+  var teachSounds = null, teachSoundsLoading = null;
+  function getTeachSounds() {
+    var hp = currentHelpPlan();
+    if (!hp || hp.mode === 'check' || hp.afterMiss === false || !hasTeachableActivity()) return Promise.resolve(null);
+    if (teachSounds) return Promise.resolve(teachSounds);
+    if (!teachSoundsLoading) {
+      teachSoundsLoading = openCache().then(function (cache) {
+        return readSoundFile(cache, TEACH_AUDIO_FILE, function () {});
+      }).then(function (got) {
+        var data = got && got.data;
+        var clips = (data && data.clips && typeof data.clips === 'object') ? data.clips : (data && typeof data === 'object' ? data : null);
+        teachSounds = (clips && Object.keys(clips).length) ? clips : null;
+        teachSoundsLoading = null;
+        return teachSounds;
+      }, function () {
+        teachSoundsLoading = null;
+        return null;
+      });
+    }
+    return teachSoundsLoading;
+  }
+  var nonwordSounds = null, nonwordSoundsLoading = null;
+  function getNonwordSounds() {
+    var hp = currentHelpPlan();
+    if (!hp || hp.mode === 'check' || hp.afterMiss === false || !hasTeachableActivity()) return Promise.resolve(null);
+    if (nonwordSounds) return Promise.resolve(nonwordSounds);
+    if (!nonwordSoundsLoading) {
+      nonwordSoundsLoading = openCache().then(function (cache) {
+        return readSoundFile(cache, NONWORD_AUDIO_FILE, function () {});
+      }).then(function (got) {
+        var data = got && got.data;
+        nonwordSounds = (data && typeof data === 'object' && Object.keys(data).length) ? data : null;
+        nonwordSoundsLoading = null;
+        return nonwordSounds;
+      }, function () {
+        nonwordSoundsLoading = null;
+        return null;
+      });
+    }
+    return nonwordSoundsLoading;
+  }
+  // 2026-12-07: the spoken directions in a home language (DIRECTION_BANKS). Fetched only when the teacher asked for
+  // them, saved on the device like the other sound files. If the file does not arrive the packet is still made,
+  // with English directions.
+  function directionBankFor(lang) {
+    for (var i = 0; i < DIRECTION_BANKS.length; i++) if (DIRECTION_BANKS[i] && DIRECTION_BANKS[i].lang === lang) return DIRECTION_BANKS[i];
+    return null;
+  }
+  // The bank the file being made uses: asked for, and its language is still one of the home languages picked.
+  function directionBankNow() {
+    var lang = state && typeof state.spokenDirections === 'string' ? state.spokenDirections : '';
+    if (!lang || cleanHomeLanguages(state.homeLanguages).indexOf(lang) < 0) return null;
+    return directionBankFor(lang);
+  }
+  var directionSounds = Object.create(null), directionSoundsLoading = Object.create(null);
+  function getDirectionSounds() {
+    var bank = directionBankNow();
+    if (!bank) return Promise.resolve(null);
+    if (directionSounds[bank.lang]) return Promise.resolve(directionSounds[bank.lang]);
+    if (!directionSoundsLoading[bank.lang]) {
+      directionSoundsLoading[bank.lang] = openCache().then(function (cache) {
+        return readSoundFile(cache, bank, function () {});
+      }).then(function (got) {
+        var data = got && got.data;
+        directionSounds[bank.lang] = (data && typeof data === 'object' && (data.instructions || data.isolation || data.teach)) ? data : null;
+        directionSoundsLoading[bank.lang] = null;
+        return directionSounds[bank.lang];
+      }, function () {
+        directionSoundsLoading[bank.lang] = null;
+        return null;
+      });
+    }
+    return directionSoundsLoading[bank.lang];
+  }
   // The word store. One index (word -> shard, shard -> file and size), then only the files that hold the practice
   // words. Each file goes through readSoundFile, so it is saved, checked and read again exactly as the sound
   // files above are. A file that does not arrive stops the build with WORD_SOUNDS_FAILED: never a silent word.
@@ -2740,7 +2987,10 @@
   function toMp3(uri) {
     if (mp3s && mp3s.has(uri)) return mp3s.get(uri);
     if (!mp3Kit) { audioKit(); return Promise.resolve(null); }
-    var made = Promise.resolve().then(function () { return mp3Kit.wavUriToMp3Uri(uri, MP3_KBPS); });
+    // 2026-12-07: in background workers where the kit has them (the same bytes), so the page stays usable meanwhile.
+    var made = Promise.resolve().then(function () {
+      return typeof mp3Kit.wavUriToMp3UriAsync === 'function' ? mp3Kit.wavUriToMp3UriAsync(uri, MP3_KBPS) : mp3Kit.wavUriToMp3Uri(uri, MP3_KBPS);
+    });
     if (mp3s) {
       mp3s.set(uri, made);
       made.catch(function () { mp3s.delete(uri); });
@@ -3878,7 +4128,7 @@
   var STAGE_PRACTICE = {
     'K early': 'short-vowel words (cat, sun, hop)', 'K late': 'short words with long vowels (he, go, hi)',
     'G1 early': 'words with sh, ch, th and blends (ship, chin, thin)', 'G1 late': 'final e, vowel teams and r-controlled vowels (make, rain, bird)',
-    'G2': 'more vowel teams, diphthongs and spellings (house, coin, night)', 'G3+': 'longer words (station, vision, picture)',
+    'G2': 'more vowel teams, diphthongs and spellings (out, coin, night)', 'G3+': 'longer words (station, vision, picture)',
     'Reception': 'letter sounds and first digraphs (cat, ship)', 'Year 1': 'final e, vowel teams and r-controlled vowels (make, rain, car)',
     'Year 2': 'soft c and g, kn, wr and -tion (city, knee, station)'
   };
@@ -4041,12 +4291,15 @@
     setText('making-said', text);
   }
   // The clips of a file's own words go in beside the word bank, in the shape the builder already reads.
-  function banksWith(banks, clips) {
+  function banksWith(banks, clips, teachClips, nonwordClips, directionClips) {
     var withWords = {};
     Object.keys(banks).forEach(function (name) { withWords[name] = banks[name]; });
     withWords.kokoroWords = {};
     Object.keys(clips).forEach(function (word) { withWords.kokoroWords[word] = clips[word]; });
     Object.keys(banks.kokoroWords).forEach(function (word) { withWords.kokoroWords[word] = banks.kokoroWords[word]; });
+    if (teachClips && typeof teachClips === 'object') withWords.teach = teachClips;
+    if (nonwordClips && typeof nonwordClips === 'object') withWords.nonwords = nonwordClips;
+    if (directionClips && typeof directionClips === 'object') withWords.directions = directionClips;
     return withWords;
   }
   var autoQrCtrl = null;
@@ -4074,17 +4327,56 @@
       });
     }
     var options = { words: plan.words, activities: plan.activities, seed: plan.seed, title: plan.title, core: core, dictionary: dictionary, banks: withWords, loader: activeLoader,
-      wordlist: wordlist, toWav: toWav, toMp3: toMp3, picked: plan.picked, pictures: pictures, symbols: pictures && symbols && symbols.ready() ? symbols : null, matcher: pictures ? getStrictMatcher() : null };
+      wordlist: wordlist, toWav: toWav, toMp3: toMp3, clipsAtOnce: 3, picked: plan.picked, pictures: pictures, symbols: pictures && symbols && symbols.ready() ? symbols : null, matcher: pictures ? getStrictMatcher() : null };
     if (own) options.own = own;
     if (learner) options.learnerLabel = learner;
     if (state.tracing !== 'both' && plan.activities.indexOf('letter_tracing') >= 0) options.tracingCases = state.tracing;
     options.choices = CHOICE_LEVELS.indexOf(state.choices) >= 0 ? state.choices : 'medium';
     var helpPlan = currentHelpPlan();
     if (helpPlan) options.helpPlan = helpPlan;
+    // 2026-12-07: words handed over for one sound (not picked here by sound): Find Sounds asks for that sound.
+    if (!plan.picked && state.mode !== 'pick' && teachFocus.sound) options.focusSound = teachFocus.sound;
+    if (!isCheckHelp && state.l1Bridge && window.AlloPacketL1Phonology && $('f-l1-lang') && $('f-l1-lang').value) {
+      var l1Prof = window.AlloPacketL1Phonology.getLanguage($('f-l1-lang').value);
+      if (l1Prof && Array.isArray(l1Prof.patterns)) {
+        var bridgeSounds = Object.create(null);
+        l1Prof.patterns.forEach(function (pat) {
+          var pair = Array.isArray(pat.contrastPair) && pat.contrastPair.length >= 2 ? pat.contrastPair : null;
+          var confPairs = Array.isArray(pat.confusionPairs) ? pat.confusionPairs : [];
+          var pool = (pat.sounds || []).concat(pair || []);
+          pool.forEach(function (snd) {
+            var k = String(snd || '').trim().toLowerCase();
+            if (!k || bridgeSounds[k]) return;
+            var partner = null;
+            for (var ci = 0; ci < confPairs.length; ci++) {
+              var cp = confPairs[ci];
+              if (!Array.isArray(cp) || cp.length < 2) continue;
+              var c0 = String(cp[0] || '').trim().toLowerCase();
+              var c1 = String(cp[1] || '').trim().toLowerCase();
+              if (c0 === k && c1) { partner = c1; break; }
+              if (c1 === k && c0) { partner = c0; break; }
+            }
+            if (!partner && pair) {
+              var p0 = String(pair[0] || '').trim().toLowerCase();
+              var p1 = String(pair[1] || '').trim().toLowerCase();
+              if (p0 === k && p1) partner = p1;
+              else if (p1 === k && p0) partner = p0;
+            }
+            bridgeSounds[k] = {
+              partner: partner,
+              note: 'In ' + l1Prof.name + ', this English sound can feel new or close to another sound (' + pat.label + '). Listening to both side by side helps your ear catch the difference.'
+            };
+          });
+        });
+        if (Object.keys(bridgeSounds).length) {
+          options.l1Bridge = { lang: l1Prof.code, name: l1Prof.name, sounds: bridgeSounds };
+        }
+      }
+    }
     if (state.phase && String(state.phase).trim()) options.phase = String(state.phase).trim().slice(0, 60);
     options.showLetters = helpPlan && helpPlan.mode === 'check' ? false : !!state.showLetters;
     if (state.directionsOnce) options.directionsOnce = true;
-    if (state.repeatMissed) options.repeatMissed = true;
+    if (state.repeatMissed && !(helpPlan && helpPlan.mode === 'check')) options.repeatMissed = true;
     // The questions' order: the teacher's own, else a mix (another one after "Mix again"), else one activity at a time.
     if (state.questionOrder) options.order = state.questionOrder.slice();
     else if (state.mix !== false) options.order = 'mixed';
@@ -4141,15 +4433,16 @@
         if (run !== buildRun) return null;
         wavCount = 0;
         making('Putting the file together.', null);
-        var withWords = banksWith(banks, clips);
         return picturesFor(run, words).then(function (pictures) {
           if (run !== buildRun) return null;
           // What the teacher added to these words, read from the store now (not from what the page showed).
-          return Promise.all([ownFor(words), waitAudioKit()]).then(function (parts) {
+          return Promise.all([ownFor(words), waitAudioKit(), getTeachSounds(), getNonwordSounds(), getDirectionSounds()]).then(function (parts) {
             if (run !== buildRun) return null;
             var own = parts[0];
+            var teachClips = parts[2];
+            var nonwordClips = parts[3];
             return builder.buildPacket(packetOptions({ words: words, activities: activities, seed: seed(), title: title, picked: state.mode === 'pick' && !state.hand ? picked : null },
-              withWords, pictures, own, codeNameNow()));
+              banksWith(banks, clips, teachClips, nonwordClips, parts[4]), pictures, own, codeNameNow()));
           });
         });
       });
@@ -5002,10 +5295,19 @@
       var phNow = String((state && state.phase) || '').trim();
       var helpParts = [];
       if (hpNow) {
-        var HELP_MODE_LABELS = { practice: 'Practice with help', dynamic: 'Dynamic check', check: 'Check mode (no help)', custom: 'Custom help' };
+        // 2026-12-07: one name for each help mode, the same as its radio in step 1.
+        var HELP_MODE_LABELS = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check (no help)', custom: 'Choose myself' };
         var modeLbl = HELP_MODE_LABELS[hpNow.mode] || hpNow.mode;
-        if (hpNow.ladder === 'short') modeLbl += ' (short ladder)';
+        var modeBits = [];
+        if (hpNow.mode === 'dynamic') modeBits.push(hpNow.format === 'sandwich' ? 'Test, teach, retest' : 'Help as they go');
+        if (hpNow.ladder === 'short' && !(hpNow.mode === 'dynamic' && hpNow.format === 'sandwich')) modeBits.push('shorter step-by-step help');
+        if (modeBits.length) modeLbl += ' (' + modeBits.join(', ') + ')';
         helpParts.push('Help: ' + modeLbl);
+        // Said in the summary too: a file made with teaching that none of its activities can use.
+        var teachesNow = hpNow.mode !== 'check' && hpNow.afterMiss !== false;
+        if (teachesNow && !TEACHING_NAMED_ACTS.some(function (id) { return state.activities.indexOf(id) >= 0; })) {
+          helpParts.push('No teaching on a miss: none of these activities use it');
+        }
       }
       if (phNow) helpParts.push('Phase: ' + phNow);
       helpSumEl.textContent = helpParts.length ? (helpParts.join(' \u00b7 ') + '.') : '';
@@ -5057,7 +5359,7 @@
     }
     if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
       var hpReady = currentHelpPlan();
-      var readyModeMap = { practice: 'Practice with help', dynamic: 'Dynamic check', check: 'Check mode', custom: 'Custom help' };
+      var readyModeMap = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check', custom: 'Choose myself' };
       var readyModeLbl = hpReady && hpReady.mode ? (readyModeMap[hpReady.mode] || hpReady.mode) : 'Practice';
       var wsGlossCount = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
       window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
@@ -5120,6 +5422,7 @@
     }
     setText('making-said', 'The file is ready: ' + count(total, 'question') + ', ' + fileSize(built.bytes) + '.');
     drawBatch();
+    openPendingScript();
   }
   function applyItemEdits(announcement, focusSpec) {
     if (!baseLesson || !baseResult) return;
@@ -5838,9 +6141,9 @@
           line(needed.length > 1 ? 'Making version ' + version + ' (' + (i + 1) + ' of ' + needed.length + ').' : 'Making the file.', i / steps);
           return getWordSounds(plan.words, function () {}).then(function (clips) {
             return picturesFor(-1, plan.words).then(function (pictures) {
-              return ownFor(plan.words).then(function (own) {
+              return Promise.all([ownFor(plan.words), getTeachSounds(), getNonwordSounds(), getDirectionSounds()]).then(function (parts) {
                 if (run !== batchRun) return null;
-                return builder.buildPacket(packetOptions(plan, banksWith(banks, clips), pictures, own, ''));
+                return builder.buildPacket(packetOptions(plan, banksWith(banks, clips, parts[1], parts[2], parts[3]), pictures, parts[0], ''));
               });
             });
           }).then(function (result) {
@@ -6048,6 +6351,7 @@
     clearBuilt();
     closePanels();
     var fresh = defaults();
+    teachFocus = { sound: '', confused: '', script: false };
     fresh.activities = result.activities.slice();
     // The words go in "Type my own words", in the order of the file.
     fresh.mode = 'own';
@@ -6061,10 +6365,18 @@
     if (result.repeatMissed === true) fresh.repeatMissed = true;
     if (result.helpPlan && typeof result.helpPlan === 'object' && ['practice', 'dynamic', 'check', 'custom'].indexOf(result.helpPlan.mode) >= 0) {
       fresh.helpMode = result.helpPlan.mode;
+      fresh.dynamicFormat = (result.helpPlan.mode === 'dynamic' && result.helpPlan.format === 'sandwich') ? 'sandwich' : 'graduated';
       fresh.helpBefore = !!result.helpPlan.before;
       fresh.helpAfterMiss = result.helpPlan.afterMiss !== false;
       fresh.helpAfterItem = result.helpPlan.afterItem !== false;
       fresh.helpShort = result.helpPlan.ladder === 'short';
+    }
+    if (result.l1Bridge && typeof result.l1Bridge === 'object' && typeof result.l1Bridge.lang === 'string' && result.l1Bridge.lang) {
+      fresh.l1Bridge = true;
+      if ($('f-l1-lang') && Array.prototype.some.call($('f-l1-lang').options, function (o) { return o.value === result.l1Bridge.lang; })) {
+        $('f-l1-lang').value = result.l1Bridge.lang;
+        try { $('f-l1-lang').dispatchEvent(new window.Event('change')); } catch (_) {}
+      }
     }
     if (typeof result.phase === 'string' && result.phase.trim()) fresh.phase = result.phase.trim().slice(0, 60);
     if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
@@ -6095,8 +6407,12 @@
     if (state.directionsOnce) items.push('Spoken directions: first question only.');
     if (state.repeatMissed) items.push('The missed questions once more at the end, as practice.');
     if (state.helpMode && state.helpMode !== 'standard') {
-      var hmNames = { practice: 'Practice with help', dynamic: 'Dynamic check', check: 'Check mode (no help)', custom: 'Custom help' };
-      items.push('Help: ' + (hmNames[state.helpMode] || state.helpMode) + (state.helpShort && state.helpMode !== 'check' ? ' (short ladder)' : '') + '.');
+      var hmNames = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check (no help)', custom: 'Choose myself' };
+      var hmBits = [];
+      if (state.helpMode === 'dynamic') hmBits.push(state.dynamicFormat === 'sandwich' ? 'Test, teach, retest' : 'Help as they go');
+      if (state.helpShort && state.helpMode !== 'check' && !(state.helpMode === 'dynamic' && state.dynamicFormat === 'sandwich')) hmBits.push('shorter step-by-step help');
+      var hmDetail = hmBits.length ? ' (' + hmBits.join(', ') + ')' : '';
+      items.push('Help: ' + (hmNames[state.helpMode] || state.helpMode) + hmDetail + '.');
     }
     if (state.phase) items.push('Phase: ' + state.phase + '.');
     if (result.activities.length >= 2) items.push(state.questionOrder ? 'Question order: your own, as in the file.' : state.mix ? 'Question order: the activities mixed.' : 'Question order: one activity at a time.');
@@ -6222,6 +6538,45 @@
     }
     return 'data:image/' + m[1].toLowerCase() + ';base64,' + m[2];
   }
+  // 2026-12-07: a hand-off's help choices are kept: the help mode, the format of Dynamic practice, the parts of
+  // "Choose myself", and the sound the words are for (with the sound a student picked instead). Each is checked
+  // again here. Returns what was kept, for the note the teacher reads.
+  var HELP_MODE_NAMES = { practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check', custom: 'Choose myself' };
+  function applyDraftHelp(fresh, draft) {
+    var kept = { helpMode: '', format: '', sound: '', confused: '' };
+    var d = draft && typeof draft === 'object' ? draft : {};
+    var plan = d.helpPlan && typeof d.helpPlan === 'object' && !Array.isArray(d.helpPlan) ? d.helpPlan : null;
+    var wanted = String((typeof d.helpMode === 'string' && d.helpMode) || (plan && typeof plan.mode === 'string' && plan.mode) || '').trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(HELP_MODE_NAMES, wanted)) {
+      fresh.helpMode = wanted;
+      kept.helpMode = wanted;
+      if (wanted === 'dynamic') {
+        fresh.dynamicFormat = String(d.dynamicFormat || '').trim().toLowerCase() === 'sandwich' ? 'sandwich' : 'graduated';
+        kept.format = fresh.dynamicFormat;
+      }
+      if (plan && wanted === 'custom') {
+        if (typeof plan.before === 'boolean') fresh.helpBefore = plan.before;
+        if (typeof plan.afterMiss === 'boolean') fresh.helpAfterMiss = plan.afterMiss;
+        if (typeof plan.afterItem === 'boolean') fresh.helpAfterItem = plan.afterItem;
+      }
+      if (plan && plan.shortLadder === true && wanted !== 'check') fresh.helpShort = true;
+    }
+    var sound = knownSound(d.sound);
+    var confused = sound ? knownSound(d.confused) : '';
+    teachFocus = { sound: sound, confused: confused && confused !== sound ? confused : '', script: false };
+    kept.sound = teachFocus.sound;
+    kept.confused = teachFocus.confused;
+    return kept;
+  }
+  function draftHelpItems(kept) {
+    var items = [];
+    if (kept.helpMode) {
+      items.push('Help: ' + HELP_MODE_NAMES[kept.helpMode]
+        + (kept.helpMode === 'dynamic' ? ' (' + (kept.format === 'sandwich' ? 'Test, teach, retest' : 'Help as they go') + ')' : '') + '.');
+    }
+    if (kept.sound) items.push('Target sound: /' + kept.sound + '/' + (kept.confused ? ' (picked /' + kept.confused + '/ instead)' : '') + '.');
+    return items;
+  }
   function applyWordSoundsDraft(draft) {
     if (!draft || draft.kind !== 'word_sounds' || !Array.isArray(draft.words) || !draft.words.length) {
       showReopen('The draft is not here any more. Choose or type your words below.', [], null);
@@ -6249,6 +6604,7 @@
     clearBuilt();
     closePanels();
     var fresh = defaults();
+    var keptHelp = applyDraftHelp(fresh, draft);
     var matchedActs = normalizeActivityIds(Array.isArray(draft.activities) ? draft.activities : []);
     if (matchedActs.length) fresh.activities = matchedActs;
     fresh.mode = 'own';
@@ -6291,6 +6647,7 @@
     syncMode();
     drawOwn();
     if (typeof syncStationBilingualUi === 'function') syncStationBilingualUi();
+    syncHelpUi();
     remember();
     if (myWords) readMine();
     var wsCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
@@ -6305,6 +6662,7 @@
     if (wsCodes.length) items.push('Students (' + wsCodes.length + ' pre-filled in batch list): ' + wsCodes.join(', ') + '.');
     if (state.titleEdited) items.push('Title: ' + state.title + (/[.!?]$/.test(state.title) ? '' : '.'));
     if (state.activities.length) items.push(count(state.activities.length, 'activity', 'activities') + ': ' + listed(state.activities.map(core.activityLabel)) + '.');
+    items = items.concat(draftHelpItems(keptHelp));
     if (carriedPics) items.push('Included ' + count(carriedPics, 'picture') + ' from AlloFlow.');
     show('reopen', true);
     showReopen('Loaded ' + count(words.length, 'word') + ' from AlloFlow.', items, null);
@@ -6337,8 +6695,11 @@
     closePanels();
 
     var prevHomeLangs = state && Array.isArray(state.homeLanguages) ? cleanHomeLanguages(state.homeLanguages) : [];
+    var prevSpoken = state && directionBankNow() ? state.spokenDirections : '';
     var fresh = defaults();
+    var keptHelp = applyDraftHelp(fresh, draft);
     if (prevHomeLangs.length) fresh.homeLanguages = prevHomeLangs;
+    if (prevSpoken) fresh.spokenDirections = prevSpoken;
     var wantedActs = Array.isArray(draft.activities) ? draft.activities.slice() : [];
     if (wantedActs.indexOf('blending') < 0) wantedActs.push('blending');
     if (wantedActs.indexOf('mapping') < 0) wantedActs.push('mapping');
@@ -6371,6 +6732,7 @@
     syncMode();
     drawOwn();
     syncStationBilingualUi();
+    syncHelpUi();
     remember();
     if (myWords) readMine();
     goTo(2, true);
@@ -6391,6 +6753,7 @@
     if (studentCodes.length) items.push('Students: ' + studentCodes.join(', ') + '.');
     if (focusSummary) items.push('Focus: ' + focusSummary + (/[.!?]$/.test(focusSummary) ? '' : '.'));
     if (state.activities.length) items.push(count(state.activities.length, 'activity', 'activities') + ': ' + listed(state.activities.map(core.activityLabel)) + '.');
+    items = items.concat(draftHelpItems(keptHelp));
     items.push(seededStarter
       ? 'Starter CVC decoding words (' + count(words.length, 'word') + ') loaded in Type my own words. Edit or add words anytime.'
       : 'Loaded ' + count(words.length, 'word') + ' in Type my own words.');
@@ -6476,6 +6839,16 @@
         if (step === 3) makeSoon(0);
       });
     });
+    Array.prototype.forEach.call(doc.querySelectorAll('input[name="dynamic-format"]'), function (radio) {
+      radio.addEventListener('change', function () {
+        if (!radio.checked) return;
+        state.dynamicFormat = radio.value === 'sandwich' ? 'sandwich' : 'graduated';
+        syncHelpUi();
+        remember();
+        if (step === 3) makeSoon(0);
+      });
+    });
+    if ($('f-l1-bridge')) $('f-l1-bridge').addEventListener('change', function () { state.l1Bridge = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-before')) $('f-help-before').addEventListener('change', function () { state.helpBefore = this.checked; remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-after-miss')) $('f-help-after-miss').addEventListener('change', function () { state.helpAfterMiss = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-after-item')) $('f-help-after-item').addEventListener('change', function () { state.helpAfterItem = this.checked; remember(); if (step === 3) makeSoon(0); });
@@ -6579,7 +6952,7 @@
           chipsEl.appendChild(btn);
         });
       }
-      sel.addEventListener('change', drawL1Panel);
+      sel.addEventListener('change', function () { drawL1Panel(); if (step === 3 && state.l1Bridge) makeSoon(0); });
       drawL1Panel();
     })();
     if ($('f-shapes')) $('f-shapes').addEventListener('change', function () {
@@ -6749,11 +7122,22 @@
         core: core,
         tracing: state.tracing,
         mode: state.helpMode === 'check' ? 'probe' : 'practice',
+        helpMode: state.helpMode || 'standard',
+        dynamicFormat: state.dynamicFormat === 'sandwich' ? 'sandwich' : 'graduated',
+        // 2026-12-07: the sound these words are for, and the sound a student picked instead (from a results link or
+        // hand-off) while that is still the sound. The built lesson is "lesson" above: a second "lesson" key here
+        // used to replace it with null, so the Teacher script never saw the file's follow-up words.
+        sound: teachSoundNow(),
+        confused: teachFocus.confused && teachFocus.sound && teachFocus.sound === teachSoundNow() ? teachFocus.confused : '',
+        l1Lang: ($('f-l1-lang') && $('f-l1-lang').value) || '',
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
         bilingualGlossary: state.helpMode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null
       };
     };
     if (cards && typeof cards.wireWorksheet === 'function') cards.wireWorksheet($('print-worksheet'), wordSoundsWorksheetState);
+    if (cards && typeof cards.wireDirectInstructionScript === 'function') cards.wireDirectInstructionScript($('print-di-script'), wordSoundsWorksheetState);
+    // Wiring shows the button. In Check mode it is hidden again, and its one-line explanation follows it.
+    syncHelpUi();
     if (cards && typeof cards.wireWorksheetAudio === 'function') cards.wireWorksheetAudio($('worksheet-audio'), wordSoundsWorksheetState);
     var activeWordSoundsPrintOpts = function (wsStateArg) {
       var udl = { fontFamily: 'arial', pageSize: 'letter', bilingualLang: '' };
@@ -6848,6 +7232,15 @@
                   zip.add('08-Offline-Audio-Companion' + ext, audioHtml);
                   bundleFiles.push({ name: '08-Offline-Audio-Companion' + ext, role: 'Teacher audio tool', note: 'Offline read-aloud companion with live scoring' });
                 }
+              }
+            } catch (_) {}
+          }
+          if (!isWsCheckBundle && typeof cards.buildDirectInstructionScriptHtml === 'function') {
+            try {
+              var diHtml = cards.buildDirectInstructionScriptHtml(wsState, { pageSize: po.pageSize });
+              if (diHtml) {
+                zip.add('09-Teacher-Script' + ext, diHtml);
+                bundleFiles.push({ name: '09-Teacher-Script' + ext, role: 'Teacher script', note: 'What to say and do to teach these words before students open the file (a Direct Instruction script: I do, we do, you do)' });
               }
             } catch (_) {}
           }
@@ -7002,6 +7395,7 @@
       Object.keys(ownOpen).forEach(function (word) { ownOpen[word].destroy(); delete ownOpen[word]; });
       closeListPanel(false);
       state = defaults();
+      teachFocus = { sound: '', confused: '', script: false };
       picked = null;
       picturesChoice = '';
       picturesNote = '';
@@ -7026,6 +7420,8 @@
     $('forget-sounds').addEventListener('click', function () {
       var done = function () {
         sounds = null; soundsLoading = null; soundsSaved = false;
+        teachSounds = null; teachSoundsLoading = null;
+        nonwordSounds = null; nonwordSoundsLoading = null;
         wordStore = null; wordFiles = Object.create(null); wordClips = Object.create(null);
         if (wavs) wavs.clear();
         if (mp3s) mp3s.clear();
@@ -7179,7 +7575,9 @@
       if (eq <= 0) return;
       var key = part.slice(0, eq).trim().toLowerCase();
       var val = part.slice(eq + 1);
-      if (key === 'rehearse' || key === 'activities') out[key] = val;
+      // 2026-12-07: confused, activity and script are the newer parts of a link from Results. Any other part is ignored.
+      if (key === 'rehearse' || key === 'activities' || key === 'sound' || key === 'help' || key === 'format'
+        || key === 'confused' || key === 'activity' || key === 'script' || key === 'l1') out[key] = val;
     });
     return out;
   }
@@ -7210,6 +7608,23 @@
     return unique;
   }
 
+  // 2026-12-07 (round 3): the home language a Results link names. Chosen only when it is one of this page's own
+  // home languages (the options of #f-l1-lang); it also turns on the home-language sound bridge, which the file uses
+  // in teaching moments. Returns the language's name as the list shows it, or '' when nothing was set.
+  function applyHomeLanguage(code) {
+    var sel = $('f-l1-lang');
+    var want = String(code || '').trim().toLowerCase();
+    if (!sel || !want || ($('l1-sound-lens') && $('l1-sound-lens').hidden)) return '';
+    var hit = Array.prototype.filter.call(sel.options || [], function (o) { return o.value && String(o.value).toLowerCase() === want; })[0];
+    if (!hit) return '';
+    sel.value = hit.value;
+    try { sel.dispatchEvent(new window.Event('change')); } catch (_) {}
+    state.l1Bridge = true;
+    syncHelpUi();
+    remember();
+    return String(hit.textContent || hit.value);
+  }
+
   var preselectedSource = '';
   function applyActivitiesHash(rawHash, keepHash) {
     var segs = parseHashSegments(rawHash);
@@ -7233,6 +7648,108 @@
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     return matched;
+  }
+
+  function applySoundHelpHash(rawHash, keepHash) {
+    var segs = parseHashSegments(rawHash);
+    // 2026-12-07: confused (the sound picked instead), activities (ids to select) and script (open the Teacher script
+    // when the file is made) are read here too. Every part is checked against what this page knows; none of it is
+    // written into the page as HTML.
+    var res = { sound: '', help: '', format: '', confused: '', activities: [], script: false, l1Wanted: '', l1: '' };
+    // 2026-12-07 (round 3): l1 is the student's home language as a code (es, zh). It is only noted here: the list of
+    // home languages is filled later in start(), and applyHomeLanguage checks the code against that list.
+    if (segs.l1) {
+      var decodedL1 = '';
+      try { decodedL1 = decodeURIComponent(segs.l1); } catch (_) { decodedL1 = segs.l1; }
+      decodedL1 = String(decodedL1 || '').trim().toLowerCase();
+      if (/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(decodedL1)) res.l1Wanted = decodedL1;
+    }
+    if (!segs.sound && !segs.help && !segs.format && !segs.activity && !segs.script) return res;
+    var changed = false;
+    if (segs.sound && $('f-sound')) {
+      var decodedSound = '';
+      try { decodedSound = decodeURIComponent(segs.sound); } catch (_) { decodedSound = segs.sound; }
+      var cleanSound = String(decodedSound || '').trim().replace(/^\/+|\/+$/g, '').trim();
+      var opts = Array.prototype.slice.call($('f-sound').options || []);
+      var match = opts.filter(function (o) { return o.value && o.value === cleanSound; })[0]
+        || opts.filter(function (o) { return o.value && o.value.toLowerCase() === cleanSound.toLowerCase(); })[0];
+      if (match) {
+        state.mode = 'pick';
+        state.hand = '';
+        state.groups = [];
+        state.removed = [];
+        state.sound = match.value;
+        state.position = 'any';
+        res.sound = match.value;
+        changed = true;
+        // 2026-12-07: the grade level and pattern last used here may have no word with this sound (Kindergarten, first
+        // part, has none with /sh/), and the link then landed on "No words fit these choices". The pattern is cleared
+        // first, then the grade level, until a word fits. The note says what was changed.
+        var soundFits = function (change) { try { return pickFirst(change).pool > 0; } catch (_) { return true; } };
+        if (!soundFits()) {
+          if (activeShapes().length && soundFits({ shapes: [] })) {
+            setShapes([]);
+            res.loosened = 'pattern';
+          } else if (soundFits({ shapes: [], stages: [] })) {
+            res.loosened = activeShapes().length ? 'both' : 'level';
+            setShapes([]);
+            state.multiStage = false;
+            state.stages = [];
+            state.stage = '';
+          }
+        }
+      }
+    }
+    if (segs.help) {
+      var decodedHelp = '';
+      try { decodedHelp = decodeURIComponent(segs.help); } catch (_) { decodedHelp = segs.help; }
+      var hVal = String(decodedHelp || '').trim().toLowerCase();
+      if (hVal === 'standard' || hVal === 'check' || hVal === 'practice' || hVal === 'dynamic' || hVal === 'custom') {
+        state.helpMode = hVal;
+        res.help = hVal;
+        changed = true;
+      }
+    }
+    if (segs.format) {
+      var decodedFmt = '';
+      try { decodedFmt = decodeURIComponent(segs.format); } catch (_) { decodedFmt = segs.format; }
+      var fVal = String(decodedFmt || '').trim().toLowerCase();
+      if (fVal === 'sandwich' || fVal === 'graduated') {
+        state.dynamicFormat = fVal;
+        res.format = fVal;
+        changed = true;
+      }
+    }
+    if (segs.activity) {
+      // Activity ids this page offers, in the page's own order. They replace what was selected before.
+      var decodedActs = '';
+      try { decodedActs = decodeURIComponent(segs.activity); } catch (_) { decodedActs = segs.activity; }
+      var wantedActs = String(decodedActs || '').split(',').map(function (raw) { return String(raw || '').trim().toLowerCase(); });
+      var linkActs = order.filter(function (id) { return wantedActs.indexOf(id) >= 0; });
+      if (linkActs.length) {
+        state.activities = linkActs;
+        state.questionOrder = null;
+        res.activities = linkActs.slice();
+        changed = true;
+      }
+    }
+    // The sound picked instead counts only with a target sound, and only when it is another sound this page knows.
+    if (res.sound && segs.confused) {
+      var decodedConfused = '';
+      try { decodedConfused = decodeURIComponent(segs.confused); } catch (_) { decodedConfused = segs.confused; }
+      var confusedSound = knownSound(decodedConfused);
+      if (confusedSound && confusedSound !== res.sound) res.confused = confusedSound;
+    }
+    res.script = String(segs.script || '').trim() === '1';
+    if (res.sound || res.script) teachFocus = { sound: res.sound, confused: res.confused, script: res.script };
+    if (changed) {
+      if (res.sound) syncMode();
+      remember();
+    }
+    if (!keepHash) {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    }
+    return res;
   }
 
   function openPage(buildable, held) {
@@ -7260,13 +7777,14 @@
     var initialHash = String(window.location && window.location.hash ? window.location.hash : '');
     var rehearseWords = applyRehearseHash(initialHash, true);
     var preselectedActivities = applyActivitiesHash(initialHash, true);
-    if (rehearseWords.length || preselectedActivities.length) {
+    var soundHelp = applySoundHelpHash(initialHash, true);
+    if (rehearseWords.length || preselectedActivities.length || soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1Wanted) {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_work) setText('csv-label', loader.DEFAULT_LABELS.save_work);
     drawStrands();
     syncHelpUi();
-    if (preselectedActivities.length) { syncActivities(); openStrands(); }
+    if (preselectedActivities.length || soundHelp.activities.length) { syncActivities(); openStrands(); }
     listFiles();
     listSources();
     var autoQrAnchor = $('batch');
@@ -7283,11 +7801,47 @@
       if (typeof myWords.onChange === 'function') myWords.onChange(function () { readMine(); });
       readMine();
     }
+    // The home languages are in the list now (wire filled it): a Results link's home language is set here.
+    if (soundHelp.l1Wanted) soundHelp.l1 = applyHomeLanguage(soundHelp.l1Wanted);
     show('loading', false);
-    goTo(rehearseWords.length ? 2 : 1, true);
+    goTo(rehearseWords.length || soundHelp.sound ? 2 : 1, true);
+    // 2026-12-07: a link that asks for the Teacher script goes on to step 3 when the words are ready there (goTo
+    // stays on step 2, and says why, when they are not). The script opens when the file is made.
+    if (teachFocus.script && soundHelp.sound && !rehearseWords.length && state.helpMode !== 'check') goTo(3, true);
     if (rehearseWords.length) {
       var previewList = rehearseWords.slice(0, 8).join(', ') + (rehearseWords.length > 8 ? ', ...' : '');
-      showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.', [], null);
+      showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.',
+        soundHelp.l1 ? ['Home language: ' + soundHelp.l1 + '. The home-language sound bridge is used in teaching moments (Guided practice and Dynamic practice).'] : [], null);
+    } else if (soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1) {
+      // 2026-12-07: the note names each thing the link set, in the names step 1 uses. All of it is plain text.
+      var shParts = [];
+      if (soundHelp.sound) shParts.push('target sound /' + soundHelp.sound + '/' + (soundHelp.confused ? ' (picked /' + soundHelp.confused + '/ instead)' : ''));
+      var shHelpNames = { standard: 'Standard practice', practice: 'Guided practice', dynamic: 'Dynamic practice', check: 'Check', custom: 'Choose myself' };
+      if (soundHelp.help) {
+        shParts.push(shHelpNames[soundHelp.help]
+          + (soundHelp.help === 'dynamic' && soundHelp.format ? ' (' + (soundHelp.format === 'sandwich' ? 'Test, teach, retest' : 'Help as they go') + ')' : ''));
+      }
+      var shItems = [];
+      if (soundHelp.loosened) {
+        shItems.push((soundHelp.loosened === 'pattern' ? 'Sound pattern set to any' : soundHelp.loosened === 'both' ? 'Grade level and sound pattern set to any' : 'Grade level set to any')
+          + ', because the choices from last time had no words with /' + soundHelp.sound + '/. Change this in step 2.');
+      }
+      if (soundHelp.activities.length) shItems.push(count(soundHelp.activities.length, 'activity', 'activities') + ': ' + listed(soundHelp.activities.map(core.activityLabel)) + '.');
+      if (teachFocus.script) {
+        shItems.push(state.helpMode === 'check'
+          ? 'There is no Teacher script with Check. Choose another kind of help in step 1 to get one.'
+          : 'The Teacher script opens when the file is made (step 3).');
+      }
+      if (soundHelp.l1) {
+        var l1Teaches = state.helpMode === 'practice' || state.helpMode === 'dynamic' || (state.helpMode === 'custom' && state.helpAfterMiss !== false);
+        shItems.push('Home language: ' + soundHelp.l1 + '. ' + (l1Teaches
+          ? 'The home-language sound bridge is on for teaching moments. Change this in step 1.'
+          : 'The home-language sound bridge works with Guided practice and Dynamic practice.'));
+      }
+      // Only a link with a target sound, the script or a home language comes from Results. The hub and About links
+      // carry the help alone.
+      var shFrom = soundHelp.sound || soundHelp.script || soundHelp.l1 ? 'Pre-selected from Results' : 'Pre-selected';
+      showReopen(shParts.length ? shFrom + ': ' + shParts.join(' with ') + '.' : shFrom + '.', shItems, null);
     } else if (preselectedActivities.length) {
       var actNames = preselectedActivities.map(function (id) { return core.activityLabel(id); });
       showReopen((preselectedSource === 'cat' ? 'Pre-selected from Adaptive Word Reading Check: ' : 'Pre-selected from Sound Skills Check: ') + actNames.join(', ') + '.', [], null);

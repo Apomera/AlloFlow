@@ -126,10 +126,20 @@ function mount(overrides = {}) {
   }, overrides);
 
   let tree = null;
+  const fakePreviewWin = {};
+  function wireIframeRefs(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(wireIframeRefs); return; }
+    if (node.type === 'iframe' && node.props && node.props.ref && typeof node.props.ref === 'object') {
+      node.props.ref.current = { contentWindow: fakePreviewWin };
+    }
+    if (node.children) node.children.forEach(wireIframeRefs);
+  }
   function render() {
     rt.reset();
     const el = tool.render(ctx);
     tree = (el && typeof el.type === 'function') ? el.type(el.props) : el;
+    wireIframeRefs(tree);
     rt.flushEffects();
     return tree;
   }
@@ -137,7 +147,7 @@ function mount(overrides = {}) {
   render();
   const deliverSmoke = (payload) => {
     listeners.filter(([t]) => t === 'message').forEach(([, fn]) =>
-      fn({ data: Object.assign({ __forge: 1, type: 'smoke' }, payload), source: null }));
+      fn({ data: Object.assign({ __forge: 1, type: 'smoke' }, payload), source: fakePreviewWin, origin: 'null' }));
     render();
   };
   return { get tree() { return tree; }, render, updates, toasts, ctx, deliverSmoke };

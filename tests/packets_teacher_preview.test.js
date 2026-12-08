@@ -368,6 +368,7 @@ describe('teacher preview mode (T4)', () => {
     const contentWin = { marker: true };
     Object.defineProperty(iframe, 'contentWindow', { configurable: true, value: contentWin });
     tw.dispatchEvent(new tw.MessageEvent('message', {
+      origin: 'null',
       source: contentWin,
       data: {
         kind: 'alloflow-packet-store',

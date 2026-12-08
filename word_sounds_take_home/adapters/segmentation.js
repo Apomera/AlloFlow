@@ -326,6 +326,19 @@ module.exports = {
       });
       checkBtn.setAttribute('aria-disabled', locked() || !full ? 'true' : 'false');
       if (locked()) clearBtn.setAttribute('aria-disabled', 'true');
+      // 2026-12-07: once the answer is shown, the boxes stay green through any later redraw (the redraw after
+      // Check used to paint over them).
+      if (revealed) paintRevealed();
+    };
+    var revealed = false;
+    var paintRevealed = function () {
+      boxEls.forEach(function (btn) {
+        btn.removeAttribute('data-seg-c');
+        btn.style.borderColor = 'var(--ok)';
+        btn.style.background = 'var(--ok-bg)';
+        btn.style.color = 'var(--ok)';
+        btn.style.boxShadow = '';
+      });
     };
     var nextFocus = function () {
       if (boxes.indexOf(null) < 0) return checkBtn;
@@ -403,8 +416,9 @@ module.exports = {
         missedText: ctx.showLetters ? ctx.fmt(L.segmentation_missed, { sounds: item.sounds.map(said).join(' ') })
           : L.segmentation_missed_no_letters,
       });
-      // A first miss keeps the boxes and marks the wrong ones (:19348-19350).
+      // A first miss keeps the boxes and marks the wrong ones (:19348-19350); Check/done redraws cleanly so locked() disables every control.
       if (outcome === 'retry') { errors = bad; draw(); }
+      else { errors = []; picked = null; pickedFrom = -1; draw(); }
     };
 
     if (typeof ctx.keys === 'function') {
@@ -505,14 +519,8 @@ module.exports = {
             boxes[i] = hit;
           }
         }
+        revealed = true;
         draw();
-        boxEls.forEach(function (btn) {
-          btn.removeAttribute('data-seg-c');
-          btn.style.borderColor = 'var(--ok)';
-          btn.style.background = 'var(--ok-bg)';
-          btn.style.color = 'var(--ok)';
-          btn.style.boxShadow = '';
-        });
       },
     };
   },

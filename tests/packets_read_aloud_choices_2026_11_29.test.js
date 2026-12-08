@@ -199,7 +199,10 @@ describe('Read aloud reads the choices on screen: STEM Lab (packet_stem_lab_buil
     t.start();
     const said = t.read();
     expect(said).toContain(item.prompt);
-    item.choices.forEach((c, i) => expect(said).toContain('Choice ' + (i + 1) + ' of ' + item.choices.length + ': ' + c + '.'));
+    // 2026-12-07: STEM Lab shuffles the answer buttons since 2026-12-06 (wave 156), so the order read is the order on screen.
+    const shown = [...t.doc.querySelectorAll('.stem-mc-btn')].map((b) => b.textContent.replace(/^\d+\.\s+/, '').trim());
+    expect(shown.slice().sort()).toEqual(item.choices.slice().sort());
+    shown.forEach((c, i) => expect(said).toContain('Choice ' + (i + 1) + ' of ' + shown.length + ': ' + c + '.'));
     expect(said).not.toMatch(/: \d\. /);
     expect(said).not.toContain(item.hint);
     t.win.close();

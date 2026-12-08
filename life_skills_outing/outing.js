@@ -23,7 +23,7 @@
       if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiEnabled === 'function' && sp.isAiEnabled() === false) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false;
       var qm = window.__alloQrStudentMode;
       if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false;
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true) return false;
+      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloOfflineOnly === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
       if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text')) return false;
     } catch (_) { return false; }
     return true;
@@ -33,7 +33,13 @@
   var focusEl = function (el, opts) { if (el && typeof el.focus === 'function') { try { el.focus(opts); } catch (_) {} } };
   var text = function (id, value) { var el = byId(id); if (el) el.textContent = value || ''; };
   var storage;
-  try { storage = window.localStorage; } catch (_) { storage = null; }
+  try {
+    var _outQm = window.__alloQrStudentMode;
+    var _outQr = _outQm === true || (_outQm && typeof _outQm === 'object' && _outQm.active === true);
+    var _outParams = new URLSearchParams(window.location && window.location.search ? window.location.search : '');
+    var _outStudent = window.__alloStudentView === true || window.__alloLearnerRoleActive === true || _outQr || window.__alloIndependentMode === true || _outParams.get('student') === '1' || _outParams.get('qr') === '1' || _outParams.get('role') === 'student';
+    storage = _outStudent ? (window.sessionStorage || null) : (window.localStorage || null);
+  } catch (_) { storage = null; }
   if (!E) {
     text('feedback', 'The practice could not load. Reload this page to try again.');
     var sc = byId('sceneContainer'); if (sc) sc.hidden = true;
@@ -48,7 +54,7 @@
   var urlParams;
   try { urlParams = new URLSearchParams(window.location && window.location.search ? window.location.search : ''); }
   catch (_) { urlParams = { get: function () { return null; } }; }
-  var learnerScope = String(urlParams.get('learner') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+  var learnerScope = (function(_v){var _s=String(_v||'').trim();if(!_s)return '';var _o='';try{_o=_s.normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}_-]/gu,'').slice(0,48);}catch(_){_o=_s.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,48);}if(_o)return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return 'u_'+_h.toString(36);})(urlParams.get('learner'));
   var scopeTag = learnerScope ? ':' + learnerScope : '';
   var ACTIVE_KEY = 'alloflow-life-outing-active:v1' + scopeTag;
   var REFLECTION_PREFIX = 'alloflow-life-outing-reflection:v1' + scopeTag + ':';
@@ -695,16 +701,36 @@
     text('readReview',readUtterance && readScope === 'review' ? 'Stop reading this starting point' : 'Read this starting point aloud');
     text('readSavedPreview',readUtterance && readScope === 'saved' ? 'Stop reading this preview' : 'Read this preview aloud');
   }
+  function isTtsOff() {
+    try {
+      if (typeof window !== 'undefined') {
+        if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
+        if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
+        var raw = window.localStorage && window.localStorage.getItem('alloflow_ai_config');
+        if (raw) {
+          var cfg = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+          if (cfg && cfg.ttsProvider === 'off') return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
   function readAloud(scope) {
     if (!readService) return;
-    if (isGlobalMuted()) { stopReading('Audio is muted.'); return; }
+    if (isGlobalMuted() || isTtsOff()) { stopReading('Audio is muted or speech is turned off.'); return; }
     if (readUtterance && readScope === scope) { stopReading('Reading stopped.'); return; }
     stopReading(); var content = readingText(scope);
     if (!content) return;
     try {
       if (readService.speaking || readService.pending) { text('readAloudStatus','Another voice is reading. Try again when it finishes.'); return; }
       var utterance = new window.SpeechSynthesisUtterance(content), serial = ++readSerial;
-      utterance.lang = 'en'; utterance.rate = .95;
+      var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+      utterance.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(docLang) ? docLang : 'en';
+      var rateScale = (typeof window !== 'undefined' && typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) ? window.__alloPlaybackRate : 1;
+      utterance.rate = Math.max(0.5, Math.min(2, .95 * rateScale));
+      if (typeof window !== 'undefined' && typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) {
+        utterance.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+      }
       var voices = readService.getVoices ? readService.getVoices() : [], voice = Array.isArray(voices) ? voices.find(function (item) { return item && /^en(?:-|$)/i.test(item.lang) && item.localService; }) : null;
       if (voice) utterance.voice = voice;
       readUtterance = utterance; readScope = scope; readText = content; readButtonId = {guide:'readNextStep',activity:'readActivity',change:'readReceivedChange',outcome:'readOutcome',comparison:'readComparison',review:'readReview',saved:'readSavedPreview'}[scope];
@@ -2346,7 +2372,34 @@
   byId('resetDeparture').addEventListener('click',function(){exploredDeparture=null;var timing=renderTravelLab();text('travelLabStatus','Example reset to '+timing.preparationTime+'.');byId('departureTime').focus();});
   byId('returnToTravel').addEventListener('click',openRouteWorkbench);
   byId('rehearsalAction').addEventListener('change',function(){clearRehearsal(false);});
-  byId('prediction').addEventListener('input',function(){clearRehearsal(false);});
+  var _OUTING_CRISIS_SELF_RE=/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+  var _OUTING_CRISIS_ABUSE_RE=/\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var _OUTING_CRISIS_OTHERS_RE=/\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  var _OUTING_CRISIS_MSG='It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+  function screenOutingCrisis(raw,anchorId){
+    var s=String(raw==null?'':raw);
+    try{s=s.normalize('NFKC');}catch(_){}
+    s=s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'').trim();
+    var hit=!!s&&(_OUTING_CRISIS_SELF_RE.test(s)||_OUTING_CRISIS_ABUSE_RE.test(s)||_OUTING_CRISIS_OTHERS_RE.test(s));
+    var bannerId='alloOutingCrisisBanner';
+    var el=byId(bannerId);
+    if(hit){
+      if(!el){
+        el=document.createElement('div');
+        el.id=bannerId;
+        el.setAttribute('role','alert');
+        el.setAttribute('data-crisis-banner','true');
+        el.style.cssText='margin:8px 0;padding:10px 12px;border-radius:8px;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;font-size:13px;font-weight:700;line-height:1.5;';
+      }
+      el.textContent=_OUTING_CRISIS_MSG;
+      var anchor=byId(anchorId);
+      if(anchor&&anchor.parentNode&&el.parentNode!==anchor.parentNode)anchor.parentNode.insertBefore(el,anchor.nextSibling);
+      return true;
+    }
+    if(el&&el.parentNode)el.parentNode.removeChild(el);
+    return false;
+  }
+  byId('prediction').addEventListener('input',function(){clearRehearsal(false);screenOutingCrisis(this.value,'prediction');});
   byId('previewActionButton').addEventListener('click',function(){
     try {
       rehearsalPreview=E.previewAction(current,byId('rehearsalAction').value);
@@ -2408,7 +2461,9 @@
   byId('editPlanButton').addEventListener('click',function(){revealExtraTools();var p=byId('planner');if(p){p.open=true;focusEl(p.querySelector('summary'));}});
   byId('retryChoiceButton').addEventListener('click',function(){startReviewRetry(null);});
   function saveReflection() {
-    notes[current.runId]={reflection:byId('reflection').value.slice(0,600),comparison:comparison,plan:plan};
+    var val=byId('reflection').value.slice(0,600);
+    screenOutingCrisis(val,'reflection');
+    notes[current.runId]={reflection:val,comparison:comparison,plan:plan};
     try{if(!storage||!lastSaveOk)throw new Error('unavailable');storage.setItem(REFLECTION_PREFIX+current.runId,notes[current.runId].reflection);text('reflectionStatus','Your optional reflection is saved on this device.');}
     catch(_){text('reflectionStatus','Your reflection is kept in this page. Download your practice to keep a copy.');}
   }

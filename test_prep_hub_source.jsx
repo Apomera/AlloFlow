@@ -5704,7 +5704,6 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [catalogApSubject, setCatalogApSubject] = React.useState('all');
   const [catalogWorkforceTrack, setCatalogWorkforceTrack] = React.useState(() => (readTestPrepPinnedAudience() === 'healthcare-clinical' ? 'healthcare-clinical' : 'all'));
   const [catalogProfessionalTrack, setCatalogProfessionalTrack] = React.useState('all');
-  const [catalogInProgressOnly, setCatalogInProgressOnly] = React.useState(false);
   const [catalogStartedOnly, setCatalogStartedOnly] = React.useState(false);
   const [catalogUnstartedOnly, setCatalogUnstartedOnly] = React.useState(false);
   const [starredPacks, setStarredPacks] = React.useState(readTestPrepStarredPacks);
@@ -9371,7 +9370,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           <button type="button" onClick={onClose} aria-label={_alloE2T("test_prep.ui.close_test_prep_hub", "Close Test Prep Hub")} className="min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-lg font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white">{'\u2715'}</button>
         </header>
 
-        <nav className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2" role="tablist" aria-label={_alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections")}>
+        {/* shrink-0: a scrolling flex child may shrink to nothing, which squeezed these tabs to a 10px strip. */}
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2" role="tablist" aria-label={_alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections")}>
           {[
             ['explore', 'Explore packs'],
             ['practice', 'Practice'],
@@ -9572,7 +9572,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   if (activeApSubject !== 'all' && apSubjectGroupForCard(card) !== activeApSubject) return false;
                   if (activeWorkforceTrack !== 'all' && workforceTrackForCard(card) !== activeWorkforceTrack) return false;
                   if (activeProfessionalTrack !== 'all' && professionalTrackForCard(card) !== activeProfessionalTrack) return false;
-                  if ((catalogInProgressOnly || catalogStartedOnly) && !hasLocalPackProgress(card.id)) return false;
+                  if (catalogStartedOnly && !hasLocalPackProgress(card.id)) return false;
                   if (catalogUnstartedOnly && hasLocalPackProgress(card.id)) return false;
                   if (catalogStarredOnly && !starredPackSet.has(card.id)) return false;
                   if (!trimmedCatalogQuery) return true;
@@ -9616,10 +9616,10 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       }
                       return 0;
                     });
-                const catalogFiltered = Boolean(trimmedCatalogQuery || catalogCategory !== 'all' || catalogSort !== 'default' || catalogAudience !== 'all' || catalogApSubject !== 'all' || catalogWorkforceTrack !== 'all' || catalogProfessionalTrack !== 'all' || catalogInProgressOnly || catalogStartedOnly || catalogUnstartedOnly || catalogStarredOnly);
+                const catalogFiltered = Boolean(trimmedCatalogQuery || catalogCategory !== 'all' || catalogSort !== 'default' || catalogAudience !== 'all' || catalogApSubject !== 'all' || catalogWorkforceTrack !== 'all' || catalogProfessionalTrack !== 'all' || catalogStartedOnly || catalogUnstartedOnly || catalogStarredOnly);
                 const startedVisiblePackCount = sortedCatalogCards.filter((card) => hasLocalPackProgress(card.id)).length;
                 const totalVisibleQuestions = sortedCatalogCards.reduce((sum, card) => sum + Number(card.itemCount || (card.pack && Array.isArray(card.pack.items) ? card.pack.items.length : 0) || 0), 0);
-                const resetCatalogFilters = () => { setCatalogSearch(''); setCatalogCategory('all'); setCatalogSort('default'); setCatalogAudience('all'); setCatalogApSubject('all'); setCatalogWorkforceTrack('all'); setCatalogProfessionalTrack('all'); setCatalogInProgressOnly(false); setCatalogStartedOnly(false); setCatalogUnstartedOnly(false); setCatalogStarredOnly(false); announce('Explore filters reset.', 'info'); };
+                const resetCatalogFilters = () => { setCatalogSearch(''); setCatalogCategory('all'); setCatalogSort('default'); setCatalogAudience('all'); setCatalogApSubject('all'); setCatalogWorkforceTrack('all'); setCatalogProfessionalTrack('all'); setCatalogStartedOnly(false); setCatalogUnstartedOnly(false); setCatalogStarredOnly(false); announce('Explore filters reset.', 'info'); };
                 const populatedAudienceCount = audiencePathwayDefs.filter((aud) => catalogCards.some((c) => aud.matches(c))).length;
                 const canUseGroupedView = catalogCards.length > 12 && populatedAudienceCount >= 3 && catalogSort === 'default' && !catalogFiltered;
                 const showGroupedView = canUseGroupedView && exploreViewMode === 'grouped';
@@ -9885,7 +9885,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                   <span className="text-sm font-black">{aud.title}</span>
                                   <span className={'shrink-0 rounded-full px-2 py-0.5 text-xs font-black ' + (pressed ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-900')}>{count}</span>
                                 </div>
-                                <span className={'mt-1 text-xs leading-snug ' + (pressed ? 'text-indigo-100' : 'text-slate-600')}>{aud.subtitle}</span>
+                                <span className={'mt-1 w-full break-words text-xs leading-snug ' + (pressed ? 'text-indigo-100' : 'text-slate-600')}>{aud.subtitle}</span>
                               </button>
                             );
                           })}
@@ -10004,16 +10004,6 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               ))}
                             </div>
                           )}
-                          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-black text-slate-800 hover:bg-slate-100">
-                            <input
-                              type="checkbox"
-                              data-test-prep-catalog-in-progress="true"
-                              checked={catalogInProgressOnly}
-                              onChange={(event) => setCatalogInProgressOnly(event.target.checked)}
-                              className="h-4 w-4 rounded border-slate-400 text-indigo-700 focus:ring-indigo-600"
-                            />
-                            <span>In progress only{inProgressPackCount > 0 ? ' (' + inProgressPackCount + ')' : ''}</span>
-                          </label>
                           <button
                             type="button"
                             data-test-prep-explore-started-only="true"
@@ -10035,10 +10025,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             onClick={() => {
                               const next = !catalogUnstartedOnly;
                               setCatalogUnstartedOnly(next);
-                              if (next) {
-                                setCatalogStartedOnly(false);
-                                setCatalogInProgressOnly(false);
-                              }
+                              if (next) setCatalogStartedOnly(false);
                               announce(next ? 'Showing unstarted exam packs only.' : 'Showing all matching exam packs.', 'info');
                             }}
                             className={'min-h-11 rounded-lg border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-indigo-600 ' + (catalogUnstartedOnly ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100')}
@@ -10141,7 +10128,6 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             const prMeta = professionalTrackOptions.find(([id]) => id === activeProfessionalTrack);
                             activeChips.push({ key: 'professional-track', label: 'Track: ' + (prMeta ? prMeta[1] : activeProfessionalTrack), clear: () => { setCatalogProfessionalTrack('all'); announce('Cleared educator track filter.', 'info'); } });
                           }
-                          if (catalogInProgressOnly) activeChips.push({ key: 'in-progress', label: 'In progress only', clear: () => { setCatalogInProgressOnly(false); announce('Cleared in-progress filter.', 'info'); } });
                           if (catalogStartedOnly) activeChips.push({ key: 'started', label: 'Started only', clear: () => { setCatalogStartedOnly(false); announce('Cleared started-only filter.', 'info'); } });
                           if (catalogUnstartedOnly) activeChips.push({ key: 'unstarted', label: 'Not started only', clear: () => { setCatalogUnstartedOnly(false); announce('Cleared not-started filter.', 'info'); } });
                           if (catalogStarredOnly) activeChips.push({ key: 'pinned', label: '\u2605 Pinned only', clear: () => { setCatalogStarredOnly(false); announce('Cleared pinned-only filter.', 'info'); } });

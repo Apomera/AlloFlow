@@ -204,7 +204,8 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   let styles = _ODT_STYLES_XML.replace('<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt"/>', '<style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt" ' + parsedOdtLang.allAttrs + '/>');
   if (rtl) styles = styles.replace('<style:default-style style:family="paragraph">', '<style:default-style style:family="paragraph"><style:paragraph-properties style:writing-mode="rl-tb"/>');
   zip.file('styles.xml', styles);
-  zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:title>' + _expXmlEsc(safeTitle) + '</dc:title><dc:language>' + _expXmlEsc(lang) + '</dc:language></office:meta></office:document-meta>');
+  const odtCreator = (resolvedOdtBrand && resolvedOdtBrand.name) ? resolvedOdtBrand.name : 'AlloFlow';
+  zip.file('meta.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>AlloFlow</meta:generator><dc:creator>' + _expXmlEsc(odtCreator) + '</dc:creator><dc:title>' + _expXmlEsc(safeTitle) + '</dc:title><dc:language>' + _expXmlEsc(lang) + '</dc:language></office:meta></office:document-meta>');
   const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.text' });
   return {
     blob,
@@ -584,6 +585,7 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
       if(node.nodeType!==1){if(node.nodeType===3&&node.textContent.trim())add(el,node);continue;}
       const tag=node.tagName.toLowerCase(),txt=readable(node);
       if(/^h[1-6]$/.test(tag)){if(txt)add(node,say(node,'heading','Heading level '+tag[1],tag[1])+'. ',node,'.');continue;}
+      if(tag==='pre'){if(txt&&!node.closest('table'))add(node,say(node,'codeBlock','Code block')+'. ',node,'.');continue;}
       if(tag==='p'||tag==='blockquote'||tag==='figcaption'){if(txt&&!node.closest('table'))add(node,node);continue;}
       if(tag==='dt'||tag==='dd'||node.classList?.contains('alloflow-cs-strip')||node.classList?.contains('alloflow-tl-strip')){if(txt)add(node,node,'.');continue;}
       if(tag==='ul'||tag==='ol'){
@@ -982,7 +984,7 @@ function PdfDiagnosticsLog(props) {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 0);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
         downloaded = true;
       } catch (_) { downloaded = false; }
       const copied = await _copyText(bundleJson);

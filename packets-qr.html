@@ -69,7 +69,7 @@
   <div class="wrap proof-body">
     <ul>
       <li>With a QR password (the usual way): when you make a file, a lock-only key is made from your password and only that key goes into the student file. Here, the same password makes the unlocking key again, in this tab's memory only. The password and the unlocking key are never saved, in the file or in this browser, so they are gone when you close the tab, and a forgotten password cannot be recovered.</li>
-      <li>With a teacher key file (step 1, for older files): the key has two parts, a public part, which goes into student files and can only lock results, and a private part, which only you keep and which unlocks them.</li>
+      <li>With a teacher key file (section A under Advanced key-file unlock, for older files): the key has two parts, a public part, which goes into student files and can only lock results, and a private part, which only you keep and which unlocks them.</li>
       <li>A code is locked, not signed. Only your private key can read it, and a code that was changed or cut short is refused. It does not prove which student made it, any more than a results file does.</li>
       <li>For IT staff, the methods are standard ones: X25519, HKDF-SHA-256 and ChaCha20-Poly1305, and for a QR password PBKDF2-HMAC-SHA-256 with 600,000 rounds and a random 16-byte salt made when the QR password is set up.</li>
       <li>Each student QR code holds locked data that starts with <code>AFQR1:</code>. It is not a web link. A phone camera that reads it shows only scrambled letters; only your QR password (or, for an older file, your private key file) unlocks it.</li>
@@ -77,7 +77,7 @@
       <li>Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
       <li>Reading a QR code happens in this tab. Where the browser has no QR reader of its own (Chrome and Edge on Windows, Safari on an iPad or iPhone, Firefox), the page uses jsQR, an open-source QR reader (Apache-2.0) kept on this site.</li>
       <li>The camera is never turned on unless you press <strong>Start camera</strong>. Video stays in memory in this tab and stops as soon as you press <strong>Stop camera</strong> or leave this page.</li>
-      <li>Scanned student results stay in this tab only and are cleared when you close it. Your QR password is never kept. A teacher key you make or load in step 1 is kept in this browser's local storage (IndexedDB), both the public part and the private part, so this page can open codes from files made with it without the key file; press <strong>Forget key in this browser</strong> to remove it at any time. If you press <strong>Open in Add up results</strong>, the results pass through this site's storage in this browser and are removed when <strong>Add up results</strong> reads them. If that page never opens, the copy stays in this browser until the next time a file is handed over.</li>
+      <li>Scanned student results stay in this tab only (held in this tab's session storage so pressing Back does not lose them) and are cleared when you close it or press <strong>Clear list</strong>. Your QR password is never kept. A teacher key you make or load under Advanced key-file unlock is kept in this browser's local storage (IndexedDB), both the public part and the private part, so this page can open codes from files made with it without the key file; press <strong>Forget key in this browser</strong> to remove it at any time. If you press <strong>Open in Add up results</strong>, the results pass through this site's storage in this browser and are removed when <strong>Add up results</strong> reads them. If that page never opens, the copy stays in this browser until the next time a file is handed over.</li>
       <li>Use a school-managed computer or tablet when collecting student results, and store any saved private key file in your private school folder.</li>
       <li>This page runs without AI. There are no cookies and nothing to sign in to.</li>
       <li>This page loads eleven files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-qr.css</code>), seven scripts (<code>packets-page.js</code>, <code>packets_qr_crypto.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_zip.js</code>, <code>packets_handoff.js</code>, <code>vendor/jsqr-1.4.0.js</code>, <code>packets-qr.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
@@ -211,7 +211,7 @@
     </section>
 
     <details class="qr-fold qr-legacy-fold" id="qr-keyfile-fold">
-      <summary>Using a teacher key file instead of a QR password? (or attaching a key to existing files)</summary>
+      <summary>Advanced key-file unlock: using a teacher key file instead of a QR password? (or attaching a key to existing files)</summary>
       <div class="qr-fold-body">
         <section id="step-key" class="qr-step" aria-labelledby="step-key-title">
           <div class="qr-step-head">

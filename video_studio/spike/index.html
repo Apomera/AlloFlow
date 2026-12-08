@@ -96,7 +96,7 @@ async function run() {
     const url = URL.createObjectURL(res.blob);
     window.__spikeUrl = url;
     $('player').src = url; $('dl').href = url;
-    $('dlvtt').href = URL.createObjectURL(new Blob([res.vtt], { type: 'text/vtt' }));
+    $('dlvtt').href = URL.createObjectURL(new Blob([res.vtt], { type: 'text/vtt;charset=utf-8' }));
     $('stats').textContent = JSON.stringify(res.stats, null, 2);
     $('outsec').hidden = false;
     $('status').textContent = 'Done in ' + ((performance.now() - started) / 1000).toFixed(1) + ' s (' + (res.blob.size / 1e6).toFixed(2) + ' MB).';

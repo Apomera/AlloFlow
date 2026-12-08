@@ -164,7 +164,10 @@ describe('Wave 71 Task 1: Live Bilingual Directions Preview Across Makers', () =
     swCb.checked = true;
     swCb.dispatchEvent(new chk.w.Event('change', { bubbles: true }));
     expect(chkPreview.hidden).toBe(false);
-    expect(chkPreview.querySelector('[data-bi-preview-lang="sw"]')?.textContent).toContain(SB.LANGUAGES.sw.strings.intro);
+    // 2026-12-07: a check shows the check directions since 2026-12-06 (CHECK_INTROS: no "try again"), not the practice ones.
+    expect(SB.CHECK_INTROS.sw).not.toBe(SB.LANGUAGES.sw.strings.intro);
+    expect(chkPreview.querySelector('[data-bi-preview-lang="sw"]')?.textContent).toContain(SB.CHECK_INTROS.sw);
+    expect(chkPreview.querySelector('[data-bi-preview-lang="sw"]')?.textContent).not.toContain(SB.LANGUAGES.sw.strings.intro);
   });
 });
 
@@ -186,7 +189,8 @@ describe('Wave 71 Task 2: 1-Click Starter Pack Library to Unit Playlist Handoff'
     const btns = [...d.querySelectorAll('[data-pack-playlist]')];
     expect(btns.length).toBe(expectedDirectNonPlaylist.length);
     // 2026-12-02 Wave 84: 39 -> 43 direct-download non-playlist packs (plus 4 playlist packs).
-    expect(btns.length).toBe(43);
+    // 2026-12-07: 43 -> 47 as the catalog grew to 65 packs (pinned as 65 in waves 102-120).
+    expect(btns.length).toBe(47);
     expect(d.querySelector('[data-pack-playlist="oer_unit_playlist_sci_lit"]')).toBeNull();
     expect(d.querySelector('[data-pack-playlist="oer_playlist_civics_g68"]')).toBeNull();
     expect(d.querySelector('[data-pack-playlist="oer_phonics_cvc_k2"]')).toBeNull();

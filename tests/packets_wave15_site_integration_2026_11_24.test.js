@@ -60,16 +60,22 @@ describe('Wave 5C — Front Door (packets.html) & IT Guide (packets-it.html) Eco
     const dom = new JSDOM(html);
     const d = dom.window.document;
 
-    // 4 primary subject boxes untouched
-    expect(d.querySelectorAll('.door-subject')).toHaveLength(4);
+    // 2026-12-07: the 4 subject boxes were replaced by the goal picker on 2026-11-29 (packets_site_pages.test.js pins
+    // both: no .door-subject, 9 goals). The new pages must still be in #more, below.
+    expect(d.querySelectorAll('.door-subject')).toHaveLength(0);
+    expect(d.querySelector('#goal-picker-title').textContent).toBe('What should students do?');
+    expect(d.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
     const more = d.getElementById('more');
     expect(more).toBeTruthy();
     expect(more.hasAttribute('open')).toBe(false);
     expect(more.querySelector('#voice-door-title').textContent).toBe('With optional computer voice (AI, runs on this device)');
 
     const moreHrefs = [...more.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
+    // 2026-12-07: Maze Reading moved up into the goal picker on 2026-11-29 (a main button); the other nine stay in #more.
+    const goalHrefs = [...d.querySelectorAll('.goal-picker a.goal-btn')].map((a) => a.getAttribute('href'));
+    expect(goalHrefs).toContain('packets-maze.html');
     for (const slug of NEW_PAGES) {
-      expect(moreHrefs, slug).toContain(slug + '.html');
+      if (slug !== 'packets-maze') expect(moreHrefs, slug).toContain(slug + '.html');
       expect(fs.existsSync(path.join(ROOT, slug + '.html')), slug + '.html exists').toBe(true);
     }
     dom.window.close();

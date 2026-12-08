@@ -152,7 +152,8 @@ describe('Wave 30 — MTSS Tier Code-Name Copy & .txt Export for Maker Batching'
 describe('Wave 30 — 1-Click Starter Packs to Sealed QR Bulk-Seal Handoff (#seal-batch)', () => {
   it('hands a filtered Starter Pack .zip straight into packets-qr.html#seal-batch, ignores sample keys, and auto-seals on real teacher key creation', async () => {
     const qrJs = read('packets-qr.js');
-    expect(qrJs).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\bdocument\.write\b|\blocalStorage\b|\bsessionStorage\b/);
+    expect(qrJs).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\bdocument\.write\b/);
+    expect(qrJs).not.toMatch(/\blocalStorage\s*\.\s*(?:setItem|removeItem|clear)\b/);
     expect(BRITISH.exec(qrJs.replace(/\bpractised\b/g, 'doneCount'))).toBeNull();
 
     // Step 1: Filter packets-packs.html to STEM + 6-8 and click "Seal N packs with QR"

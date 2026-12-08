@@ -114,13 +114,20 @@
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1>Independent PDF/UA-1 validator <span class="muted">(veraPDF, in-browser)</span></h1>
+<h1>Independent PDF/UA validator <span class="muted">(veraPDF, in-browser)</span></h1>
 <p id="status" role="status" aria-live="polite" aria-atomic="true">Booting…</p>
-<label id="pickLabel" for="pick">Choose a PDF to validate</label>
-<input type="file" id="pick" accept="application/pdf,.pdf" disabled />
+<div id="pickerControls">
+  <label id="profileLabel" for="profileSelect">Standard</label>
+  <select id="profileSelect" aria-label="PDF/UA validation profile" disabled>
+    <option value="ua1" selected>PDF/UA-1 (ISO 14289-1)</option>
+    <option value="ua2">PDF/UA-2 (ISO 14289-2)</option>
+  </select>
+  <label id="pickLabel" for="pick">Choose a PDF to validate</label>
+  <input type="file" id="pick" accept="application/pdf,.pdf" disabled />
+</div>
 <div id="report"></div>
 <div id="ro" style="margin-top:10px"></div>
-<p class="muted">Runs entirely in your browser — nothing is uploaded. Independent check against ISO 14289-1; not a legal compliance certificate.</p>
+<p class="muted">Runs entirely in your browser — nothing is uploaded. Independent check against ISO 14289-1 / ISO 14289-2; not a legal compliance certificate.</p>
 </main>
 
 <script>
@@ -178,7 +185,16 @@
   // (a person opened the URL to check any PDF). When driven, the "Choose File" picker is irrelevant and
   // confusing, so we hide it and explain the window is part of AlloFlow's automatic accessibility check.
   const _driven = !!window.opener || (window.parent && window.parent !== window);
-  let foundry, ua1, FileInputStream, ready = false, _lib = null;
+  let foundry, ua1, ua2 = null, _PDFAFlavour = null, FileInputStream, ready = false, _lib = null;
+
+  async function resolveFlavour(profile) {
+    if (profile === 'ua2') {
+      if (!ua2 && _PDFAFlavour) ua2 = await _PDFAFlavour.fromString('ua2');
+      if (ua2) return ua2;
+      throw new Error('PDF/UA-2 (ua2) validation profile is unavailable in this veraPDF runtime.');
+    }
+    return ua1;
+  }
 
   // tiny throwaway PDF for warm-up (correct byte offsets via UTF-8 length)
   function warmPdf() {
@@ -193,12 +209,14 @@
     return enc.encode(pdf);
   }
 
-  async function validatePath(path) {
+  async function validatePath(path, profile) {
+    const normProfile = profile === 'ua2' ? 'ua2' : 'ua1';
     let fis = null, parser = null;
     try {
+      const flavour = await resolveFlavour(normProfile);
       fis = await new FileInputStream(path);
-      parser = await foundry.createParser(fis, ua1);
-      const validator = await foundry.createValidator(ua1, false); // logPassed=false → only failures listed
+      parser = await foundry.createParser(fis, flavour);
+      const validator = await foundry.createValidator(flavour, false); // logPassed=false → only failures listed
       const result = await validator.validate(parser);
       const compliant = await result.isCompliant();
       const failures = [];
@@ -218,17 +236,17 @@
         if (byRule.has(k)) byRule.get(k).count++;
         else byRule.set(k, { clause: f.clause, testNumber: f.testNumber, message: f.message, count: 1 });
       }
-      return { compliant: !!compliant, failedChecks: failures.length, failedRules: [...byRule.values()] };
+      return { compliant: !!compliant, profile: normProfile, failedChecks: failures.length, failedRules: [...byRule.values()] };
     } finally {
       if (parser) { try { await parser.close(); } catch (e) {} }
       if (fis) { try { await fis.close(); } catch (e) {} }
     }
   }
 
-  async function validateBytes(bytes) {
+  async function validateBytes(bytes, profile) {
     cheerpOSAddStringFile('/str/input.pdf', bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
     try {
-      return await validatePath('/str/input.pdf');
+      return await validatePath('/str/input.pdf', profile);
     } finally {
       try { cheerpOSAddStringFile('/str/input.pdf', new Uint8Array(0)); } catch (_) {}
     }
@@ -462,10 +480,13 @@
 
   const _roEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   function render(r) {
+    const isUa2 = r && r.profile === 'ua2';
+    const stdName = isUa2 ? 'PDF/UA-2' : 'PDF/UA-1';
+    const isoCode = isUa2 ? 'ISO 14289-2' : 'ISO 14289-1';
     $('report').innerHTML =
-      (r.compliant ? '<strong class="pass"><span aria-hidden="true">✅</span> PASSES PDF/UA-1</strong>' : '<strong class="fail"><span aria-hidden="true">❌</span> FAILS PDF/UA-1</strong>') +
+      (r.compliant ? '<strong class="pass"><span aria-hidden="true">✅</span> PASSES ' + stdName + '</strong>' : '<strong class="fail"><span aria-hidden="true">❌</span> FAILS ' + stdName + '</strong>') +
       ' — ' + _roEsc(r.failedRules.length) + ' distinct rule(s), ' + _roEsc(r.failedChecks) + ' check(s) failed' +
-      (r.failedRules.length ? '<ul>' + r.failedRules.map((f) => '<li>ISO 14289-1 §' + _roEsc(f.clause) + ' (test ' + _roEsc(f.testNumber) + '): ' + _roEsc(f.message) + (f.count > 1 ? ' <span class="muted">×' + _roEsc(f.count) + '</span>' : '') + '</li>').join('') + '</ul>' : '');
+      (r.failedRules.length ? '<ul>' + r.failedRules.map((f) => '<li>' + isoCode + ' §' + _roEsc(f.clause) + ' (test ' + _roEsc(f.testNumber) + '): ' + _roEsc(f.message) + (f.count > 1 ? ' <span class="muted">×' + _roEsc(f.count) + '</span>' : '') + '</li>').join('') + '</ul>' : '');
   }
 
   // ── Reading-order preview (2026-06-22) ── veraPDF/PDFBox validate the STRUCTURE; this previews the
@@ -669,6 +690,7 @@
       const Foundries = await lib.org.verapdf.pdfa.Foundries;
       foundry = await Foundries.defaultInstance();
       const PDFAFlavour = await lib.org.verapdf.pdfa.flavours.PDFAFlavour;
+      _PDFAFlavour = PDFAFlavour;
       ua1 = await PDFAFlavour.fromString('ua1');
       FileInputStream = await lib.java.io.FileInputStream;
       setStatus('Warming up validator…');
@@ -683,11 +705,13 @@
       if (_driven) {
         // Part of AlloFlow's pipeline: no manual file step — AlloFlow sends the remediated PDF's bytes.
         setStatus('✅ Connected to AlloFlow — this window is part of the automatic accessibility check. It validates your remediated PDF and sends the result back to AlloFlow. You can leave it open.' + pdfLibNote);
+        if ($('pickerControls')) $('pickerControls').style.display = 'none';
         $('pick').style.display = 'none';
         if ($('pickLabel')) $('pickLabel').style.display = 'none';
       } else {
         setStatus('✅ Validator ready. Pick a PDF (or it accepts bytes via postMessage).' + pdfLibNote);
         $('pick').disabled = false;
+        if ($('profileSelect')) $('profileSelect').disabled = false;
       }
       announceReady();
     } catch (e) {
@@ -706,11 +730,13 @@
       try {
         const t = performance.now();
         const _b = new Uint8Array(await f.arrayBuffer());
-        const r = await validateBytes(_b);
+        const selProfile = ($('profileSelect') && $('profileSelect').value === 'ua2') ? 'ua2' : 'ua1';
+        const stdLabel = selProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1';
+        const r = await validateBytes(_b, selProfile);
         render(r);
         _lastBytes = _b; _roOfferPreview();
         const ms = Math.round(performance.now() - t);
-        setStatus((r.compliant ? '✅ PASSES PDF/UA-1' : '❌ FAILS PDF/UA-1 (' + r.failedRules.length + ' rule(s))') + ' — done in ' + ms + 'ms.');
+        setStatus((r.compliant ? '✅ PASSES ' + stdLabel : '❌ FAILS ' + stdLabel + ' (' + r.failedRules.length + ' rule(s))') + ' — done in ' + ms + 'ms.');
         window.__lastResult = r; // for headless tests
       } catch (err) {
         setStatus('❌ Validation failed: ' + String(err && (err.message || err)));
@@ -806,13 +832,15 @@
     const bytesCopy = _clonePayloadBytes(d.bytes);
     _pendingOps += 1;
     if (isValidate) {
+      const reqProfile = d.profile === 'ua2' ? 'ua2' : 'ua1';
+      const stdLabel = reqProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1';
       _opQueue = _opQueue.then(async () => {
-        setStatus('⏳ Validating the PDF AlloFlow sent…');
+        setStatus('⏳ Validating the PDF AlloFlow sent (' + stdLabel + ')…');
         try {
-          const r = await validateBytes(bytesCopy);
+          const r = await validateBytes(bytesCopy, reqProfile);
           render(r); // show the verdict in this window too (useful when it's the visible popup fallback)
           if (!_isHiddenIframe) { _lastBytes = bytesCopy; _roOfferPreview(); }
-          setStatus(r.compliant ? '✅ PDF/UA-1: conformant — result sent back to AlloFlow.' : '❌ PDF/UA-1: ' + r.failedRules.length + ' rule(s) — result sent back to AlloFlow.');
+          setStatus(r.compliant ? '✅ ' + stdLabel + ': conformant — result sent back to AlloFlow.' : '❌ ' + stdLabel + ': ' + r.failedRules.length + ' rule(s) — result sent back to AlloFlow.');
           replyTarget.postMessage({ type: 'verapdf-result', result: r }, replyOrigin);
         } catch (e) {
           setStatus('❌ Validation error — reported back to AlloFlow.');

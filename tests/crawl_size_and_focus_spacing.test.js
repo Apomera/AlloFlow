@@ -245,7 +245,7 @@ describe('Main App: Focus Mode multi-word spacing & Cinematic Crawl text size', 
     act(() => themeSel.dispatchEvent(new Event('change', { bubbles: true })));
     expect(host.querySelector('[data-immersive-reader="true"]').getAttribute('data-immersive-theme-tone')).toBe('dark');
     const a11yCss = document.getElementById('allo-immersive-reader-a11y-css')?.textContent || '';
-    expect(a11yCss).toContain('[data-immersive-theme-tone="dark"] :focus-visible{outline:2px solid #facc15');
+    expect(a11yCss).toMatch(/\[data-immersive-theme-tone="dark"\] :focus-visible[^{]*\{outline:2px solid #facc15/);
 
     // 2. RTL Focus: dir="rtl" and ArrowLeft advances to chunk 2
     act(() => root.unmount()); root = null; host.remove(); host = null;
@@ -302,6 +302,132 @@ describe('Main App: Focus Mode multi-word spacing & Cinematic Crawl text size', 
     expect(stylesMod).toContain("font-family: 'Atkinson Hyperlegible'");
     expect(stylesMod).toContain("font-family: 'OpenDyslexic'");
     expect(stylesMod).toContain('font-display: swap');
+  });
+
+  it('PerspectiveCrawlOverlay tilts a viewport-sized plane (not the long slab), KaraokeReaderOverlay renders structured sentenceBlocks, ImmersiveToolbar syncs Dark/HC themes without dialog CSS clobbering, and Sentence Stepper shares clean TTS', () => {
+    // 1. Teleprompter 3D Tilt keeps text visible on long passages by tilting [data-crawl-plane] (viewport-sized) instead of [data-crawl-slab]
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addListener() {}, removeListener() {} })));
+    const longPassage = Array.from({ length: 40 }, (_, i) => `Paragraph ${i + 1}: Career clusters organize related jobs across logistics, aviation, and information technology.`).join('\n\n');
+    mount(Crawl, { text: longPassage, isOpen: true, onClose() {} });
+    const plane = host.querySelector('[data-crawl-plane]');
+    const slab = host.querySelector('[data-crawl-slab]');
+    expect(plane).toBeTruthy();
+    expect(slab).toBeTruthy();
+    expect(plane.style.transform).toContain('rotateX(16deg)');
+    expect(slab.style.top).toBe('68%');
+    expect(slab.style.transform).toContain('translateY(');
+    expect(slab.style.transform).not.toContain('rotateX');
+    const flatBtn = host.querySelector('[data-crawl-flat-toggle]');
+    act(() => flatBtn.click());
+    expect(plane.style.transform).toBe('none');
+    expect(slab.style.transform).not.toContain('rotateX');
+
+    // 2. Audio Read-Along (KaraokeReaderOverlay) preserves headings, paragraphs, bullet/numbered lists, and blockquotes via sentenceBlocks
+    act(() => root.unmount()); root = null; host.remove(); host = null;
+    mount(Karaoke, {
+      text: 'Main Title. Career Clusters. Explore how jobs fit together. Organize deliveries. Coordinate flights. First step. Second step. Teamwork matters.',
+      sentenceList: [
+        'Main Title',
+        'Career Clusters',
+        'Explore how jobs fit together.',
+        'Organize deliveries.',
+        'Coordinate flights.',
+        'First step.',
+        'Second step.',
+        'Teamwork matters.',
+      ],
+      sentenceBlocks: [
+        { id: 0, type: 'heading', level: 1 },
+        { id: 1, type: 'heading', level: 2 },
+        { id: 2, type: 'p' },
+        { id: 3, type: 'li', ordered: false },
+        { id: 4, type: 'li', ordered: false },
+        { id: 5, type: 'li', ordered: true },
+        { id: 6, type: 'li', ordered: true },
+        { id: 7, type: 'quote' },
+      ],
+      isOpen: true,
+      onClose() {},
+      getAudioUrl: null,
+      isTeacher: false,
+    });
+    const headings = host.querySelectorAll('[data-karaoke-block="heading"]');
+    expect(headings.length).toBe(2);
+    expect(headings[0].tagName).toBe('H2');
+    expect(headings[0].textContent).toContain('Main Title');
+    expect(headings[1].tagName).toBe('H3');
+    expect(headings[1].textContent).toContain('Career Clusters');
+    expect(host.querySelector('[data-karaoke-block="p"]')?.textContent).toContain('Explore how jobs fit together.');
+    const lists = host.querySelectorAll('[data-karaoke-block="list"]');
+    expect(lists.length).toBe(2);
+    expect(lists[0].tagName).toBe('UL');
+    expect(lists[0].querySelectorAll('li').length).toBe(2);
+    expect(lists[1].tagName).toBe('OL');
+    expect(lists[1].querySelectorAll('li').length).toBe(2);
+    expect(host.querySelector('[data-karaoke-block="quote"]')?.tagName).toBe('BLOCKQUOTE');
+    expect(host.querySelectorAll('[data-karaoke-sentence]').length).toBe(8);
+
+    // 3. ImmersiveToolbar Reading Theme updates themeKey + bgColor/fontColor and syncs window.__alloReadingSettings; app_styles_module.js does not clobber [data-immersive-reader="true"] or reading stages/words
+    act(() => root.unmount()); root = null; host.remove(); host = null;
+    const synced = [];
+    window.__alloReadingSettings = { set: (patch) => synced.push(patch) };
+    let latestSettings = { textSize: 18, fontFamily: '', bgColor: '#ffffff', fontColor: '#1e293b', themeKey: 'default' };
+    const Toolbar = window.AlloModules.ImmersiveToolbar;
+    mount(Toolbar, {
+      settings: latestSettings,
+      setSettings: (updater) => {
+        latestSettings = typeof updater === 'function' ? updater(latestSettings) : updater;
+      },
+      onClose() {},
+    });
+    const themeSel = host.querySelector('select[aria-label="Reading theme"]');
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(themeSel, 'dark');
+    act(() => themeSel.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(latestSettings.themeKey).toBe('dark');
+    expect(latestSettings.bgColor).toBe('#1a1a2e');
+    expect(latestSettings.fontColor).toBe('#e2e8f0');
+    expect(synced[synced.length - 1]).toEqual({ readingTheme: 'dark' });
+
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(themeSel, 'highContrast');
+    act(() => themeSel.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(latestSettings.themeKey).toBe('highContrast');
+    expect(latestSettings.bgColor).toBe('#000000');
+    expect(latestSettings.fontColor).toBe('#ffff00');
+    expect(synced[synced.length - 1]).toEqual({ readingTheme: 'highContrast' });
+    delete window.__alloReadingSettings;
+
+    const stylesMod = readFileSync(resolve(process.cwd(), 'app_styles_module.js'), 'utf8');
+    expect(stylesMod).toContain('[role="dialog"]:not([data-immersive-reader="true"])');
+    expect(stylesMod).toContain('[role="dialog"][aria-modal="true"]:not([data-immersive-reader="true"])');
+    expect(stylesMod).toContain(':where(button, [role="button"]):not([data-immersive-word]):not([data-karaoke-sentence]):not(#focus-reader-stage):not(#perspective-crawl-stage)');
+
+    // 4. Sentence Stepper strips markdown symbols, syncs highlighted sentences, resolves shared Read-Aloud audio, and captures generated TTS for reuse
+    for (const hostRel of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
+      const hostSrc = readFileSync(resolve(process.cwd(), hostRel), 'utf8');
+      expect(hostSrc).toContain('_cleanStepperSpoken');
+      expect(hostSrc).toContain('window.__alloImmersiveStepperSentences');
+      expect(hostSrc).toContain('window.__alloResolveReadAloudAudio(sentenceText, resolveOpts)');
+      expect(hostSrc).toContain('window.__alloCaptureKaraokeAudio');
+    }
+    const simplifiedSrc = readFileSync(resolve(process.cwd(), 'view_simplified_source.jsx'), 'utf8');
+    expect(simplifiedSrc).toContain('window.__alloImmersiveStepperSentences = {');
+    expect(simplifiedSrc).toContain("generatedContent.immersiveData.filter(w => w.pos !== 'markdown')");
+
+    // 5. ImmersiveToolbar shows a 1-click active "Picture on tap" pill when picturesOnTap is enabled and menu is closed
+    act(() => root.unmount()); root = null; host.remove(); host = null;
+    const onTogglePictures = vi.fn();
+    mount(Toolbar, {
+      settings: latestSettings,
+      setSettings() {},
+      onClose() {},
+      picturesOnTap: true,
+      onTogglePicturesOnTap: onTogglePictures,
+    });
+    const picPill = host.querySelector('[data-immersive-active-pictures-pill="true"]');
+    expect(picPill).toBeTruthy();
+    expect(picPill.textContent).toContain('Picture on tap');
+    act(() => picPill.click());
+    expect(onTogglePictures).toHaveBeenCalledTimes(1);
   });
 });
 

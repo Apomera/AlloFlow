@@ -63,11 +63,11 @@ module.exports = {
     var raw = board && Array.isArray(board.options) ? board.options.map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean) : [];
     // The player's gate (13137-13147).
     if (!story || !parts.some(function (p) { return p && !p.text; }) || raw.length < 2) return { missing: ['board'] };
-    var options = [], seen = {};
+    var options = [], seen = Object.create(null);
     // One choice for each key, the same key render() grades with (2026-11-13, answer audit): "ice  cream" beside
     // "ice cream" showed two choices that look the same, one of them graded wrong. The word's own spelling is kept.
     var keyOf = function (s) { var t = String(s == null ? '' : s); try { t = t.normalize('NFC'); } catch (_) {} return t.toLowerCase().trim().replace(/\s+/g, ' '); };
-    var at = {};
+    var at = Object.create(null);
     raw.forEach(function (o) {
       var k = keyOf(o);
       if (!seen[k]) { seen[k] = true; at[k] = options.length; options.push(o); }

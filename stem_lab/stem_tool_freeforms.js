@@ -859,7 +859,14 @@ window.StemLab = window.StemLab || {
       };
       var runSculptWithP3D = function(P3D, sel) {
         var subj = (sculptText || '').trim() || sel.item.text;
-        ctx.callGemini(P3D.buildRecipePrompt(subj), false, false, 0.85).then(function(resp) {
+        if (window.StemLab && typeof window.StemLab.screenCrisisText === 'function') {
+          var _ffCr = window.StemLab.screenCrisisText(subj, { toolId: 'freeForms', toolName: 'FreeForms', onSafetyFlag: ctx.onSafetyFlag, addToast: addToast });
+          if (_ffCr && _ffCr.blocked) { setSculptBusy(false); return; }
+        }
+        var safeSubj = (window.StemLab && typeof window.StemLab.fenceUntrusted === 'function')
+          ? window.StemLab.fenceUntrusted(subj, 'SCULPT_SUBJECT', 240)
+          : String(subj).replace(/<\s*\/?\s*(?:UNTRUSTED_[A-Z0-9_-]*|SOURCE)[^>]*>/gi, '').slice(0, 240);
+        ctx.callGemini(P3D.buildRecipePrompt(safeSubj), false, false, 0.85).then(function(resp) {
           if (!aliveRef.current) return;
           var recipe = P3D.parseRecipe(typeof resp === 'string' ? resp : (resp && (resp.text || resp.output || resp.response)) || '');
           setSculptBusy(false);
@@ -911,6 +918,11 @@ window.StemLab = window.StemLab || {
       var stats = ffStats(doc);
       var doAssess = function() {
         if (!doc || assessBusy || !hasAI || stats.items < 3) return;
+        if (window.StemLab && typeof window.StemLab.screenCrisisText === 'function') {
+          var docSample = (doc.items || []).map(function(it) { return (it && it.text) || ''; }).join('\n') + '\n' + String(doc.title || '');
+          var _ffAssessCr = window.StemLab.screenCrisisText(docSample, { toolId: 'freeForms', toolName: 'FreeForms', onSafetyFlag: ctx.onSafetyFlag, addToast: addToast });
+          if (_ffAssessCr && _ffAssessCr.blocked) return;
+        }
         setAssessBusy(true);
         ctx.callGemini(ffBuildAssessPrompt(doc), false, false, 0.6).then(function(resp) {
           if (!aliveRef.current) return;

@@ -784,10 +784,10 @@
     setText('making-line', 'Building the Maze file in this browser tab...');
 
     try {
+      var runAt = ++buildRun;
       var gen = currentGenerated();
       var readAloud;
       if (readAloudWanted()) {
-        var runAt = ++buildRun;
         var got = readAloudClips(gen, function () { if (step === 3 && runAt === buildRun) buildNow(); });
         if (!got) {
           setText('making-line', 'Getting the recordings for read aloud from this site...');
@@ -1804,6 +1804,7 @@
         return;
       }
     }
+    if (step === 3 && next !== 3) buildRun++;
     step = next;
     syncQrSwitch();
     [1, 2, 3].forEach(function (n) {
@@ -2123,7 +2124,8 @@
         state.form = e.target.value || 'Form A';
         if ($('f-form')) $('f-form').value = state.form;
         remember();
-        if (built) drawPaperSheet(currentGenerated(), built);
+        if (step === 3) buildNow();
+        else if (built) drawPaperSheet(currentGenerated(), built);
       });
     }
     if ($('f-paper-font')) {

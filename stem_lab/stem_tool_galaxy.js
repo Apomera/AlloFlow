@@ -4426,7 +4426,7 @@ if (!window._galaxyHasLoadedOnce) {
                 setBlackHoleNotebookStatus(__alloT('stem.galaxy.bh_lab_export_unavailable','Download is unavailable in this browser. Your saved experiments remain in this tool.'));
                 return;
               }
-              url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+              url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
               var link=document.createElement('a');link.href=url;link.download='galaxy-black-hole-experiments.json';link.rel='noopener noreferrer';document.body.appendChild(link);link.click();link.remove();
               setBlackHoleNotebookStatus(__alloT('stem.galaxy.bh_lab_exported','Exported saved releases, notes, and center-path predictions.'));
             }catch(err){
@@ -15776,7 +15776,7 @@ if (!window._galaxyHasLoadedOnce) {
                       onClick: reloadRealSkyAtlas,
                       className: "inline-flex min-h-[44px] items-center rounded-lg border border-cyan-200/40 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 " + (realSkyReloadPending ? "cursor-wait opacity-60" : "hover:bg-cyan-400/20")
                     }, __alloT('stem.galaxy.retry_atlas', 'Retry atlas')),
-                    React.createElement("a", { ref: realSkyExternalLinkRef, href: activeRealSkyExternalUrl, target: "_blank", rel: "noreferrer", "data-galaxy-real-sky-external-link": "header", className: "inline-flex min-h-[44px] items-center rounded-lg border px-3 py-2 text-xs font-bold text-cyan-100 hover:bg-cyan-400/10", style: { borderColor: 'rgba(103,232,249,0.35)' } }, __alloT('stem.galaxy.open_in_aladin', 'Open in Aladin')),
+                    React.createElement("a", { ref: realSkyExternalLinkRef, href: activeRealSkyExternalUrl, target: "_blank", rel: "noopener noreferrer", "data-galaxy-real-sky-external-link": "header", className: "inline-flex min-h-[44px] items-center rounded-lg border px-3 py-2 text-xs font-bold text-cyan-100 hover:bg-cyan-400/10", style: { borderColor: 'rgba(103,232,249,0.35)' } }, __alloT('stem.galaxy.open_in_aladin', 'Open in Aladin')),
                     React.createElement("button", {
                       type: "button",
                       "data-galaxy-real-sky-copy-view-link": "true",
@@ -15927,7 +15927,7 @@ if (!window._galaxyHasLoadedOnce) {
                         realSkyStatus === 'error' && React.createElement("p", { id: "galaxy-real-sky-recovery-hint", className: "mt-2 text-xs leading-relaxed text-cyan-100" }, __alloT('stem.galaxy.real_sky_recovery_hint', 'Your selected target and saved notes are safe. Retry here or open the same coordinates in the external atlas.')),
                         realSkyStatus === 'error' && React.createElement("div", { className: "mt-3 flex flex-wrap items-center justify-center gap-2" },
                           React.createElement("button", { type: "button", "data-galaxy-real-sky-retry": "true", "aria-controls": "galaxy-real-sky-aladin", "aria-describedby": "galaxy-real-sky-recovery-hint", onClick: reloadRealSkyAtlas, className: "inline-flex min-h-[44px] items-center rounded-lg border border-cyan-200/50 bg-cyan-400/15 px-3 py-2 text-xs font-bold text-cyan-50 hover:bg-cyan-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, __alloT('stem.galaxy.retry_atlas', 'Retry atlas')),
-                          React.createElement("a", { href: activeRealSkyExternalUrl, target: "_blank", rel: "noreferrer", "data-galaxy-real-sky-external-link": "recovery", "aria-controls": "galaxy-real-sky-aladin", "aria-describedby": "galaxy-real-sky-recovery-hint", className: "inline-flex min-h-[44px] items-center rounded-lg bg-cyan-700 px-3 py-2 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, __alloT('stem.galaxy.open_external_atlas', 'Open external atlas'))
+                          React.createElement("a", { href: activeRealSkyExternalUrl, target: "_blank", rel: "noopener noreferrer", "data-galaxy-real-sky-external-link": "recovery", "aria-controls": "galaxy-real-sky-aladin", "aria-describedby": "galaxy-real-sky-recovery-hint", className: "inline-flex min-h-[44px] items-center rounded-lg bg-cyan-700 px-3 py-2 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, __alloT('stem.galaxy.open_external_atlas', 'Open external atlas'))
                         )
                       )
                     )

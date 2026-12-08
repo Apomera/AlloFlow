@@ -156,12 +156,25 @@ describe('role-first launch pathways', () => {
     const onResumeWorkspace = vi.fn();
     const b = mount({ resumeWorkspace: { role: 'teacher', workspace: 'guided' }, onResumeWorkspace });
     const resume = b.query('.lp-resume');
-    expect(b.query('#launch-pad-resume-workspace').textContent).toBe('Teacher - Guided Mode');
+    // The guided door opens the Lesson Map unless the teacher switched the map off, so that is what Continue is named.
+    expect(b.query('#launch-pad-resume-workspace').textContent).toBe('Teacher - Lesson Map');
     expect(document.activeElement).toBe(resume);
     expect(onResumeWorkspace).not.toHaveBeenCalled();
     click(resume);
     expect(onResumeWorkspace).toHaveBeenCalledOnce();
     expect(b.props.onChooseRole).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['guided', 'off', 'Teacher - Guided Mode'],
+    ['guided', 'on', 'Teacher - Lesson Map'],
+    ['full', 'on', 'Teacher - Full AlloFlow'],
+  ])('names the resume workspace %s with the Lesson Map %s as "%s"', (workspace, lessonMap, label) => {
+    localStorage.setItem('alloflow_lesson_map_mode', lessonMap);
+    const b = mount({ resumeWorkspace: { role: 'teacher', workspace }, onResumeWorkspace: vi.fn() });
+    expect(b.query('#launch-pad-resume-workspace').textContent).toBe(label);
+    // Reading the preference to build a label must not change it.
+    expect(localStorage.getItem('alloflow_lesson_map_mode')).toBe(lessonMap);
   });
 
   it.each(['student', 'constructor'])('does not expose unsupported remembered role %s as a resume action', role => {

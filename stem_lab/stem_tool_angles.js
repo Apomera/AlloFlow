@@ -6874,6 +6874,7 @@ window.StemLab = window.StemLab || {
         function renderBtn(s, accent) {
           var active = expSection === s.id;
           return h('button', {
+            type: 'button',
             key: s.id,
             onClick: function() { setExp({ expSection: active ? null : s.id }); },
             className: 'px-2 py-1 rounded-md text-[0.6875rem] font-bold border transition-colors ' + (active ? 'bg-' + accent + '-600 text-white border-' + accent + '-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-' + accent + '-50 hover:border-' + accent + '-300')
@@ -7220,7 +7221,7 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-[0.6875rem] text-amber-800 mb-2' }, t('stem.angles.each_quiz_gives_you_partial_info_use_t', 'Each quiz gives you partial info. Use the relationships you discovered above to compute the missing value.')),
             h('div', { className: 'flex flex-wrap gap-1 mb-2' },
               QUIZ_QS.map(function(q, i) {
-                return h('button', { key: q.id, onClick: function() { startQuiz(q); },
+                return h('button', { type: 'button', key: q.id, onClick: function() { startQuiz(q); },
                   className: 'px-2 py-1 rounded text-[0.6875rem] font-bold border transition-colors focus:ring-2 focus:ring-amber-400 focus:outline-none ' + (state.quizQ === q.id ? 'bg-amber-200 text-amber-900 border-amber-400' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-100')
                 }, fill(t('stem.angles.lib_quiz_n', 'Quiz #{n}'), { n: i + 1 }));
               })
@@ -7230,7 +7231,7 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'text-[0.75rem] text-slate-700 mb-2' }, h('strong', null, t('stem.angles.lib_find', 'Find: ')), currentQuiz.ask),
               h('div', { className: 'flex items-center gap-2 flex-wrap' },
                 h('input', { type: 'number', step: 'any', value: state.quizAns, onChange: function(e) { setPC({ quizAns: e.target.value, quizRevealed: false }); }, placeholder: t('stem.angles.your_answer', 'your answer'), className: 'px-2 py-1 rounded border border-slate-300 text-[0.75rem] w-32 focus:ring-2 focus:ring-amber-400 focus:outline-none', 'aria-label': t('stem.angles.your_answer_2', 'Your answer') }),
-                h('button', { onClick: submitQuiz, disabled: state.quizAns === '', className: 'px-3 py-1 rounded text-[0.6875rem] font-bold bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-40 disabled:cursor-not-allowed focus:ring-2 focus:ring-amber-400 focus:outline-none' }, t('stem.angles.check_5', 'Check')),
+                h('button', { type: 'button', onClick: submitQuiz, disabled: state.quizAns === '', className: 'px-3 py-1 rounded text-[0.6875rem] font-bold bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-40 disabled:cursor-not-allowed focus:ring-2 focus:ring-amber-400 focus:outline-none' }, t('stem.angles.check_5', 'Check')),
                 state.quizRevealed && h('span', { className: 'text-[0.6875rem] font-bold ' + (correct ? 'text-green-700' : 'text-rose-700') }, correct ? '✓ Within tolerance' : '✗ Expected ≈ ' + currentQuiz.expected.toFixed(2))
               ),
               state.quizRevealed && h('p', { className: 'text-[0.6875rem] text-slate-700 mt-1 italic' }, t('stem.angles.tip_rearrange_tan_opp_adj_if_you_know_', 'Tip: rearrange tan(θ) = opp/adj — if you know θ and one side, you can solve for the other. If you know both sides, take arctan.'))

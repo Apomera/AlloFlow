@@ -273,6 +273,55 @@ describe('source analysis vocabulary extraction and display', () => {
     expect(studentEl.textContent).not.toContain('evaporation');
   });
 
+  it('switches Build Glossary to Open Glossary when a glossary exists, shows Rebuild only for missing terms, and marks In Vocabulary Focus', () => {
+    const onSendVocabToFocus = vi.fn(() => 0);
+    const onGenerateGlossaryFromVocab = vi.fn();
+    const onOpenExistingGlossary = vi.fn();
+    const coveredGlossary = {
+      id: 'gl-1',
+      type: 'glossary',
+      data: [{ term: 'evaporation', def: 'Liquid to vapor.' }, { term: 'condensation', def: 'Vapor to liquid.' }],
+    };
+    const coveredEl = render(AnalysisView, makeProps(
+      { concepts: ['Water Cycle'], vocabulary: ['evaporation', 'condensation'] },
+      {
+        sourceVocabulary: 'evaporation, condensation, runoff',
+        existingGlossary: coveredGlossary,
+        onSendVocabToFocus,
+        onGenerateGlossaryFromVocab,
+        onOpenExistingGlossary,
+      },
+    ));
+    const focusBtn = coveredEl.querySelector('[data-analysis-send-vocab]');
+    expect(focusBtn).not.toBeNull();
+    expect(focusBtn.getAttribute('data-analysis-vocab-in-focus')).toBe('true');
+    expect(focusBtn.textContent).toContain('In Vocabulary Focus');
+    const openBtn = coveredEl.querySelector('[data-analysis-open-glossary]');
+    expect(openBtn).not.toBeNull();
+    expect(openBtn.textContent).toBe('Open Glossary');
+    expect(coveredEl.querySelector('[data-analysis-build-glossary]')).toBeNull();
+    act(() => { openBtn.click(); });
+    expect(onOpenExistingGlossary).toHaveBeenCalledWith(coveredGlossary);
+    expect(onGenerateGlossaryFromVocab).not.toHaveBeenCalled();
+
+    // When the analyzed vocabulary adds a new term not in the existing glossary, show Open Glossary + Rebuild Glossary.
+    const partialEl = render(AnalysisView, makeProps(
+      { concepts: ['Water Cycle'], vocabulary: ['evaporation', 'condensation', 'transpiration'] },
+      {
+        sourceVocabulary: 'evaporation',
+        existingGlossary: coveredGlossary,
+        onSendVocabToFocus,
+        onGenerateGlossaryFromVocab,
+        onOpenExistingGlossary,
+      },
+    ));
+    expect(partialEl.querySelector('[data-analysis-send-vocab]').getAttribute('data-analysis-vocab-in-focus')).toBeNull();
+    expect(partialEl.querySelector('[data-analysis-open-glossary]')).not.toBeNull();
+    const rebuildBtn = partialEl.querySelector('[data-analysis-build-glossary]');
+    expect(rebuildBtn).not.toBeNull();
+    expect(rebuildBtn.textContent).toBe('Rebuild Glossary');
+  });
+
   it('auto-syncs glossary tier counts on analysis completion and uses the exact analyzed list when matched', () => {
     expect(DISPATCH_SOURCE).toContain('deps.setGlossaryTier2Count(aT2);');
     expect(DISPATCH_SOURCE).toContain('deps.setGlossaryTier3Count(aT3);');

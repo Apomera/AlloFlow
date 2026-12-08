@@ -61,8 +61,14 @@ function loadShardClips(dir = SHARD_STORE) {
 function loadBanks(options = {}) {
   const kokoroWords = json('word_audio_kokoro_bank.json').words;
   const shardClips = options.shards === false ? {} : loadShardClips(typeof options.shards === 'string' ? options.shards : SHARD_STORE);
+  const teachPath = path.join(ROOT, 'audio_bank_teach.json');
+  const teach = fs.existsSync(teachPath) ? json('audio_bank_teach.json') : null;
+  const nonwordsPath = path.join(ROOT, 'audio_bank_nonwords.json');
+  const nonwords = fs.existsSync(nonwordsPath) ? json('audio_bank_nonwords.json') : null;
   return { phonemes: json('audio_bank/phonemes.json'), isolation: json('audio_bank/isolation.json'), instructions: json('audio_bank/instructions.json'),
-    words: json('audio_bank/words.json'), kokoroWords: Object.assign({}, shardClips, kokoroWords), gapFill: json('audio_bank_kokoro.json') };
+    words: json('audio_bank/words.json'), kokoroWords: Object.assign({}, shardClips, kokoroWords), gapFill: json('audio_bank_kokoro.json'),
+    teach: teach && teach.clips ? teach.clips : {},
+    nonwords: nonwords && nonwords.clips ? nonwords : {} };
 }
 
 function ffmpegOnPath() {

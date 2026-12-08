@@ -3099,7 +3099,7 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
         const cleanTag = String(tag || 'CLINICAL_DATA').replace(/[^A-Z0-9_]/gi, '_').toUpperCase() || 'CLINICAL_DATA';
         const safeBody = String(text == null ? '' : text)
             .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-            .replace(/<\/?UNTRUSTED_[A-Z0-9_]+>/gi, '[TAG_REMOVED]');
+            .replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '[TAG_REMOVED]');
         return `<UNTRUSTED_${cleanTag}>\n${safeBody}\n</UNTRUSTED_${cleanTag}>`;
     };
     const _RW_CRISIS_FALLBACK_RE = /\b(?:suicid(?:e|al)|kill\s+myself|killing\s+myself|hurt(?:ing)?\s+myself|harm(?:ing)?\s+myself|cut(?:ting)?\s+myself|self[\s-]?harm|want\s+to\s+die|wanna\s+die|end\s+my\s+life|end\s+it\s+all|take\s+my\s+(?:own\s+)?life|overdos(?:e|ing)|hang\s+myself|slit\s+my\s+wrists|not\s+safe\s+at\s+home|(?:he|she|dad|mom|parent|stepdad|stepmom|brother|uncle)\s+(?:hits|beats|hurts|abuses|touches)\s+me|being\s+abused|molest(?:ed|ing)?|bring\s+a\s+gun|shoot\s+(?:up|myself|them|him|her))\b/i;
@@ -3408,13 +3408,31 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
     // and translation. Review changes only the outbound copy; the clinical
     // record, citation IDs, and transport options remain under their owners.
     const rwAiUsable = (fn) => {
-        if (typeof fn !== 'function') return false;
-        if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') {
-            try { return !!window.__alloAiUsable('text', fn); } catch (_) { return false; }
+        try {
+            if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+            if (typeof window !== 'undefined') {
+                if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+                const qr = window.__alloQrStudentMode;
+                if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+                const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+                if (sp && typeof sp === 'object') {
+                    if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return false;
+                    if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+                    if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return false;
+                    if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed('text') === false) return false;
+                }
+                const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+                if (mp != null) {
+                    if (typeof mp !== 'object' || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off' || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return false;
+                }
+                if (typeof window.__alloAiUsable === 'function') {
+                    return !!window.__alloAiUsable('text', fn);
+                }
+            }
+            return true;
+        } catch (_) {
+            return false;
         }
-        if (fn._alloQrBlocked) return false;
-        if (typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)) return false;
-        return true;
     };
     const rwCreateReviewedAiCaller = (rawCallGemini, { getGate, getOptions, isCurrent, getWorkspace, createOperation }) => {
         if (!rwAiUsable(rawCallGemini)) return null;
@@ -3979,6 +3997,21 @@ if (typeof window !== 'undefined') window.AlloReportWriterTesting = Object.assig
                 return false;
             }
         };
+        const allowReadableExportAsync = async kind => {
+            try {
+                rwAssertWorkspace(sensitiveWorkspace, renderEpoch);
+                if (typeof sensitiveWorkspace.confirmAndAssertCanExport === 'function') {
+                    await sensitiveWorkspace.confirmAndAssertCanExport(kind);
+                } else {
+                    sensitiveWorkspace.assertCanExport(kind);
+                }
+                rwAssertWorkspace(sensitiveWorkspace, renderEpoch);
+                return true;
+            } catch (error) {
+                if (!error || error.name !== 'AbortError') addToast(__alloT("report_writer.ui.the_protected_workspace_could_not_approve", "The protected workspace could not approve this export."), 'error');
+                return false;
+            }
+        };
 
 
         // ── Demo Data Generator ──
@@ -4271,8 +4304,8 @@ Return ONLY the adapted text, no commentary.`;
                 }
             }
         };
-        const copyTranslatedReport = () => {
-            if (!allowReadableExport('clipboard')) return;
+        const copyTranslatedReport = async () => {
+            if (!(await allowReadableExportAsync('clipboard'))) return;
             const translatedDraft = `UNREVIEWED AI-ASSISTED TRANSLATION — CLINICAL AND LANGUAGE REVIEW REQUIRED\nLanguage: ${translationLang}\n\n${translatedReport.replace(/\[Student\]/g, () => reportDisplayName)}`;
             const onTranslatedCopied = () => { if (addToast) addToast(t('toasts.translated_report_copied'), 'success'); };
             const onTranslatedCopyFail = () => { if (addToast) addToast(__alloT('report_writer.toast_could_not_copy_the_translated_draft', 'Could not copy the translated draft.'), 'error'); };
@@ -4320,21 +4353,30 @@ Return ONLY the adapted text, no commentary.`;
                 return true;
             } catch (_) { return false; }
         };
-        const downloadTranslatedReportHtml = () => {
-            if (!allowReadableExport('download')) return false;
-            const slug = String(translationLang || 'translated').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated';
+        const _rwUnicodeSlug = (raw, fallback = 'translated') => {
+            const s = String(raw || '').trim();
+            const fnv1a = (v) => { let h = 2166136261 >>> 0; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('00000000' + h.toString(16)).slice(-8); };
+            let out = '';
+            try { out = s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
+            catch (_) { out = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); }
+            if (!out && s) out = fallback + '-' + fnv1a(s);
+            return out || fallback;
+        };
+        const downloadTranslatedReportHtml = async () => {
+            if (!(await allowReadableExportAsync('download'))) return false;
+            const slug = _rwUnicodeSlug(translationLang, 'translated');
             const ok = downloadHtmlFile(buildTranslatedReportHtml(), 'translated-report-' + slug + '.html');
             if (addToast) addToast(ok ? __alloT('report_writer.toast_translated_html_downloaded', 'Translated HTML draft downloaded.') : __alloT('report_writer.toast_could_not_download_translated_draft', 'Could not download the translated draft.'), ok ? 'success' : 'error');
             return ok;
         };
-        const printTranslatedReport = () => {
-            if (!allowReadableExport('print')) return false;
+        const printTranslatedReport = async () => {
+            if (!(await allowReadableExportAsync('print'))) return false;
             const html = buildTranslatedReportHtml();
             let w = null;
             try {
                 w = window.open('', '_blank');
                 if (!w) {
-                    const slug = String(translationLang || 'translated').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated';
+                    const slug = _rwUnicodeSlug(translationLang, 'translated');
                     const ok = downloadHtmlFile(html, 'translated-report-' + slug + '.html');
                     if (addToast) addToast(ok ? __alloT('report_writer.toast_popup_blocked_downloaded_html', 'Pop-ups were blocked — downloaded printable HTML file instead.') : __alloT('report_writer.toast_the_print_window_was_blocked_allow', 'The print window was blocked. Allow pop-ups and try again.'), ok ? 'info' : 'error');
                     return ok;
@@ -4348,7 +4390,7 @@ Return ONLY the adapted text, no commentary.`;
                 return true;
             } catch (_) {
                 try { if (w && !w.closed) w.close(); } catch (_) {}
-                const slug = String(translationLang || 'translated').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated';
+                const slug = _rwUnicodeSlug(translationLang, 'translated');
                 const ok = downloadHtmlFile(html, 'translated-report-' + slug + '.html');
                 if (addToast) addToast(ok ? __alloT('report_writer.toast_print_fallback_html_downloaded', 'Print could not start — downloaded printable HTML file instead.') : __alloT('report_writer.toast_print_could_not_start', 'The report could not be printed. Your work remains open; try printing it again.'), ok ? 'info' : 'error');
                 return ok;
@@ -6653,8 +6695,8 @@ Return ONLY valid JSON:
             window.addEventListener('beforeunload', warn);
             return () => window.removeEventListener('beforeunload', warn);
         }, [unsavedWork]);
-        const exportJSON = () => {
-            if (!allowReadableExport('json')) return;
+        const exportJSON = async () => {
+            if (!(await allowReadableExportAsync('json'))) return;
             let a = null, url = null, started = false;
             try {
                 const data = { ...buildReportSnapshot(), exportedAt: new Date().toISOString() };
@@ -6723,9 +6765,9 @@ Return ONLY valid JSON:
             };
             reader.readAsText(file);
         };
-        const copyFullReport = () => {
+        const copyFullReport = async () => {
             if (!requireFormalExportReady()) return;
-            if (!allowReadableExport('clipboard')) return;
+            if (!(await allowReadableExportAsync('clipboard'))) return;
             const draftNotice = `${'═'.repeat(50)}\nCONFIDENTIAL DRAFT — AI-ASSISTED DOCUMENT\nThis report requires review and approval by the\nlicensed school psychologist before use in\neducational decision-making.\n${'═'.repeat(50)}\n\n`;
             const header = `${reportTitle}\nStudent: ${reportDisplayName}\nAge: ${studentAge || 'N/A'} | Grade: ${studentGrade || 'N/A'}\nDate: ${new Date().toLocaleDateString()}\n${'─'.repeat(50)}\n\n`;
             const body = Object.entries(exportSections).map(([k, v]) => `${k.toUpperCase()}\n\n${v.replace(/\[Student\]/g, () => reportDisplayName)}`).join('\n\n' + '─'.repeat(50) + '\n\n');
@@ -6835,12 +6877,12 @@ Return ONLY valid JSON:
             lines.push('Generated with AlloFlow Report Writer (AI-Assisted).');
             return lines.join('\n');
         };
-        const copyAuditSummary = () => {
+        const copyAuditSummary = async () => {
             if (!auditIsCurrent) {
                 if (addToast) addToast(__alloT('report_writer.toast_audit_findings_are_stale_for_the', 'Audit findings are stale for the current report. Rerun the accuracy audit before copying them.'), 'error');
                 return;
             }
-            if (!allowReadableExport('clipboard')) return;
+            if (!(await allowReadableExportAsync('clipboard'))) return;
             const summary = buildAuditSummary(true);
             if (!summary) {
                 if (addToast) addToast(__alloT('report_writer.toast_no_audit_findings_yet_run_the', 'No audit findings yet — run the accuracy check first.'), 'info');
@@ -6862,9 +6904,9 @@ Return ONLY valid JSON:
             }
         };
 
-        const printReport = () => {
+        const printReport = async () => {
             if (!requireFormalExportReady()) return;
-            if (!allowReadableExport('print')) return;
+            if (!(await allowReadableExportAsync('print'))) return;
             let w = null, started = false;
             const html = buildReportPrintHtml(printHtmlArgs());
             try {

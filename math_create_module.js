@@ -85,17 +85,21 @@ function _alloE2T(key, fallback, params) {
     try { return JSON.stringify(value); } catch (_) { return ''; }
   }
   function _isAiTextBlocked(callGemini) {
-    if (callGemini && callGemini._alloQrBlocked) return true;
-    if (window._alloQrBlocked === true || window.__alloQrStudentMode === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloOfflineOnly === true || window.hideStudentAiFeatures === true) return true;
-    if (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false) return true;
     try {
-      var sp = window.AlloModules && window.AlloModules.StudentPolicy;
-      if (sp && (sp.aiDisabled === true || sp.aiEnabled === false || (typeof sp.isStudentAiDisabled === 'function' && sp.isStudentAiDisabled()) || (typeof sp.hideStudentAiFeatures === 'function' && sp.hideStudentAiFeatures()))) return true;
-    } catch (_) { return true; }
-    if (typeof window.__alloAiUsable === 'function') {
-      try { if (!window.__alloAiUsable('text', callGemini)) return true; } catch (_) { return true; }
+      if (callGemini && callGemini._alloQrBlocked === true) return true;
+      if (typeof window === 'undefined') return true;
+      if (window._alloQrBlocked === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloOfflineOnly === true || window.hideStudentAiFeatures === true) return true;
+      var qm = window.__alloQrStudentMode;
+      if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return true;
+      var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return true;
+      var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+      if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || (typeof sp.isStudentAiDisabled === 'function' && sp.isStudentAiDisabled()) || (typeof sp.hideStudentAiFeatures === 'function' && sp.hideStudentAiFeatures()) || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return true;
+      if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', callGemini)) return true;
+      return false;
+    } catch (_) {
+      return true;
     }
-    return false;
   }
   function _safeBlockQty(block) {
     var n = Number(block && block.quantity);

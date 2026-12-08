@@ -127,6 +127,47 @@ module.exports = {
         : phase === 'type' ? (ctx.attempts() > 0 ? L.math_ccc_again : L.math_ccc_type) : '';
       input.setAttribute('aria-label', phase === 'copy' ? ctx.fmt(L.math_ccc_copy_label, { fact: fact, answer: answer }) : ctx.fmt(L.math_ccc_label, { fact: fact }));
     };
+    // 2026-12-07: every try is used and the answer shows. Teach this fact: the fact and its answer, one line
+    // counted from its own numbers, a dot picture when the numbers are small, and one fact that goes with it
+    // (only when the builder found it is not a card of this file). Practice only: a check has no
+    // ctx.teachFact. Nothing is scored here; the result notes that the card was shown (taughtFact).
+    var teachCard = function () {
+      var t = typeof ctx.teachFact === 'function' ? ctx.teachFact() : null;
+      if (!t || ctx.root.querySelector('[data-math-teach]')) return;
+      var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
+      var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
+      if (!whole(a) || !whole(b) || !whole(n)) return;
+      var title = L.math_teach_title || "Let's look at this one";
+      var line = op === 'add' ? (L.math_teach_add || '{a} and {b} more make {answer}.')
+        : op === 'sub' ? (L.math_teach_sub || 'Start with {a}. Take away {b}. That leaves {answer}.')
+        : op === 'mul' ? (L.math_teach_mul || 'Rows: {a}. In each row: {b}. In all: {answer}.')
+        : op === 'div' ? (L.math_teach_div || 'Put {a} in rows of {b}. Count the rows: {answer}.') : '';
+      line = line ? ctx.fmt(line, { a: a, b: b, answer: n }) : '';
+      // The picture: rows of dots. 'a' is a filled dot, 'b' an open dot, 'x' a dot that is taken away.
+      var rows = [];
+      var fill = function (count, kind) { for (var i = 0; i < count; i++) { if (!rows.length || rows[rows.length - 1].length >= 10) rows.push([]); rows[rows.length - 1].push(kind); } };
+      if (op === 'add' && a <= 20 && b <= 20 && a + b >= 1) { fill(a, 'a'); rows.push([]); fill(b, 'b'); }
+      else if (op === 'sub' && a >= 1 && a <= 20 && b <= a) { fill(a - b, 'a'); fill(b, 'x'); }
+      else if (op === 'mul' && a >= 1 && a <= 10 && b >= 1 && b <= 10) { for (var r = 0; r < a; r++) { rows.push([]); fill(b, 'a'); } }
+      else if (op === 'div' && a >= 1 && b >= 1 && b <= 10 && n >= 1 && n <= 10 && n * b === a) { for (var q = 0; q < n; q++) { rows.push([]); fill(b, 'a'); } }
+      rows = rows.filter(function (row) { return row.length > 0; });
+      var dot = function (kind) {
+        return ctx.el('span', { 'data-dot': kind, style: 'display:inline-block;box-sizing:border-box;width:16px;height:16px;margin:2px;border-radius:50%;border:2px solid var(--ink);'
+          + (kind === 'a' ? 'background:var(--ink)' : kind === 'b' ? 'background:transparent' : 'background:transparent;border-style:dashed;opacity:.6') });
+      };
+      var picture = rows.length ? ctx.el('div', { 'data-math-teach-model': '', 'aria-hidden': 'true', style: 'margin:8px 0;line-height:0' },
+        rows.map(function (row) { return ctx.el('div', { 'data-dot-row': '', style: 'white-space:nowrap' }, row.map(dot)); })) : null;
+      var also = t.also && t.also.word && t.also.answer != null ? ctx.fmt(L.math_teach_also || 'This goes with it: {fact} = {answer}.', { fact: String(t.also.word), answer: String(t.also.answer) }) : '';
+      ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', role: 'group', 'aria-label': title, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:left' }, [
+        ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
+        ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.6rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
+        picture,
+        line ? ctx.el('p', { 'data-math-teach-line': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: line }) : null,
+        also ? ctx.el('p', { 'data-math-teach-also': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: also }) : null,
+      ]));
+      if (typeof ctx.support === 'function') ctx.support('taughtFact');
+      if (typeof ctx.announce === 'function') ctx.announce(title + '. ' + fact + ' = ' + answer + '. ' + line + (also ? ' ' + also : ''));
+    };
     var submit = function () {
       if (ctx.isDone()) return;
       var v = String(input.value || '');
@@ -164,7 +205,7 @@ module.exports = {
         set('');
         draw();
         focusPad();
-      }
+      } else if (result === 'missed') teachCard();
     };
     set('');
     draw();

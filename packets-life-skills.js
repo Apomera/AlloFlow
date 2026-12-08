@@ -2063,7 +2063,7 @@
       return;
     }
     reopenPending = null;
-    if (res.allowReadAloudInCheck === undefined && verifyCore && typeof verifyCore.readParts === 'function') {
+    if ((res.allowReadAloudInCheck === undefined || res.readSignsAloudInCheck === undefined) && verifyCore && typeof verifyCore.readParts === 'function') {
       try {
         // The file wins over the default. A check made with Read aloud off opens with it off (a signs check is
         // off by default anyway, so that one tells nothing about the other activities). Signs are read aloud

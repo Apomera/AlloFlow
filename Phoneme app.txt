@@ -398,6 +398,395 @@ const ALLOFLOW_GAP_CLIP_PRESET = [
   }
 ];
 
+// Word Sounds spoken directions in Brazilian Portuguese (draft lines: docs/packets-word-sounds-directions-pt-br-draft.md).
+// itemMode gap_clips: each line is spoken exactly as written. lang: the request and the check both name the language.
+const ALLOFLOW_PT_BR_DIRECTIONS_PRESET = [
+  {
+    "key": "instructions_pt_br:inst_blending",
+    "category": "instructions_pt_br",
+    "text": "Junte estes sons!",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:which_word_did_you_hear",
+    "category": "instructions_pt_br",
+    "text": "Que palavra você ouviu?",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_segmentation",
+    "category": "instructions_pt_br",
+    "text": "Separe a palavra em seus sons.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_counting",
+    "category": "instructions_pt_br",
+    "text": "Quantos sons você ouve na palavra?",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:mapping",
+    "category": "instructions_pt_br",
+    "text": "Coloque as partes em ordem para formar a palavra.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_missing_letter",
+    "category": "instructions_pt_br",
+    "text": "Complete com a letra que falta.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_spelling_bee",
+    "category": "instructions_pt_br",
+    "text": "Ouça a palavra e depois escreva.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_word_scramble",
+    "category": "instructions_pt_br",
+    "text": "Desembaralhe as letras para formar a palavra.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_rhyming",
+    "category": "instructions_pt_br",
+    "text": "Que palavra rima com",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_word_families",
+    "category": "instructions_pt_br",
+    "text": "Encontre todas as palavras da família",
+    "hint": "Brazilian Portuguese, leading into a word ending, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:sound_match_start",
+    "category": "instructions_pt_br",
+    "text": "Encontre as palavras que começam com o som",
+    "hint": "Brazilian Portuguese, leading into a single sound, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:sound_match_end",
+    "category": "instructions_pt_br",
+    "text": "Encontre as palavras que terminam com o som",
+    "hint": "Brazilian Portuguese, leading into a single sound, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:as_in",
+    "category": "instructions_pt_br",
+    "text": "como em",
+    "hint": "Brazilian Portuguese, short connector phrase said between a sound and a word",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_syllable_blending",
+    "category": "instructions_pt_br",
+    "text": "Ouça as sílabas e junte todas.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_syllable_counting",
+    "category": "instructions_pt_br",
+    "text": "Quantas sílabas você ouve? Bata palmas para cada uma.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_letter_tracing",
+    "category": "instructions_pt_br",
+    "text": "Trace a letra com o dedo, uma caneta ou o mouse.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:trace_letter",
+    "category": "instructions_pt_br",
+    "text": "Trace a letra",
+    "hint": "Brazilian Portuguese, leading into a letter name, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:for",
+    "category": "instructions_pt_br",
+    "text": "de",
+    "hint": "Brazilian Portuguese, the single short word 'de' as in 'B de bola', said between a letter name and a word",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:now_try_lowercase",
+    "category": "instructions_pt_br",
+    "text": "Agora tente a letra minúscula.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:inst_decoding",
+    "category": "instructions_pt_br",
+    "text": "Leia a palavra e depois toque na figura certa!",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:1st",
+    "category": "isolation_pt_br",
+    "text": "Qual é o primeiro som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:2nd",
+    "category": "isolation_pt_br",
+    "text": "Qual é o segundo som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:3rd",
+    "category": "isolation_pt_br",
+    "text": "Qual é o terceiro som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:4th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o quarto som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:5th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o quinto som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:6th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o sexto som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:7th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o sétimo som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:8th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o oitavo som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:9th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o nono som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:10th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o décimo som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:11th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o décimo primeiro som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:12th",
+    "category": "isolation_pt_br",
+    "text": "Qual é o décimo segundo som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:middle",
+    "category": "isolation_pt_br",
+    "text": "Qual é o som do meio da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "isolation_pt_br:last",
+    "category": "isolation_pt_br",
+    "text": "Qual é o último som da palavra",
+    "hint": "Brazilian Portuguese, rising intonation leading into a word, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:fb_great_job",
+    "category": "instructions_pt_br",
+    "text": "Muito bem!",
+    "hint": "Brazilian Portuguese, warm praise",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:fb_nice",
+    "category": "instructions_pt_br",
+    "text": "Boa!",
+    "hint": "Brazilian Portuguese, warm praise, one short word",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:fb_correct",
+    "category": "instructions_pt_br",
+    "text": "Isso mesmo!",
+    "hint": "Brazilian Portuguese, warm praise",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:fb_try_again_listen",
+    "category": "instructions_pt_br",
+    "text": "Tente de novo. Ouça com atenção.",
+    "hint": "Brazilian Portuguese, kind and encouraging",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "teach_pt_br:learn_sound",
+    "category": "teach_lines_pt_br",
+    "text": "Vamos aprender este som.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "teach_pt_br:picked",
+    "category": "teach_lines_pt_br",
+    "text": "Você escolheu",
+    "hint": "Brazilian Portuguese, leading into a single sound, add no word after it",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "teach_pt_br:listen",
+    "category": "teach_lines_pt_br",
+    "text": "Ouça.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "teach_pt_br:like",
+    "category": "teach_lines_pt_br",
+    "text": "como em",
+    "hint": "Brazilian Portuguese, short connector phrase said between a sound and a word",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "teach_pt_br:say_with_me",
+    "category": "teach_lines_pt_br",
+    "text": "Diga comigo.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "teach_pt_br:your_turn",
+    "category": "teach_lines_pt_br",
+    "text": "Sua vez.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "teach_pt_br:show_me",
+    "category": "teach_lines_pt_br",
+    "text": "Agora mostre por conta própria.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:read_sentence",
+    "category": "instructions_pt_br",
+    "text": "Leia a frase. Que palavra completa a frase?",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:read_passage",
+    "category": "instructions_pt_br",
+    "text": "Leia a história. Que palavra completa a história?",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  },
+  {
+    "key": "instructions_pt_br:sentence_match",
+    "category": "instructions_pt_br",
+    "text": "Leia a frase. Escolha as figuras que combinam com ela.",
+    "hint": "Brazilian Portuguese",
+    "itemMode": "gap_clips",
+    "lang": "pt-BR"
+  }
+];
+
 const ALLOFLOW_TEACH_LINES_PRESET = [
   {
     "key": "teach:01_you_picked",
@@ -1760,6 +2149,9 @@ Return ONLY valid JSON (no markdown):
     } else if (mode === 'syllable_words') {
       items = ALLOFLOW_SYLLABLE_WORDS_PRESET;
       setBatchInput(items.map(it => `${it.key} | ${it.word} | ${it.parts}`).join('\n'));
+    } else if (mode === 'pt_br_directions') {
+      items = ALLOFLOW_PT_BR_DIRECTIONS_PRESET;
+      setBatchInput(items.map(it => `${it.key} | ${it.text}${it.hint ? ' | ' + it.hint : ''}`).join('\n'));
     }
     const meta = {};
     const keys = [];
@@ -1840,18 +2232,21 @@ Return ONLY valid JSON (no markdown):
     if (mode === 'gap_clips' || mode === 'teach_lines') {
       const spoken = meta?.text || word;
       const hintLine = meta?.hint ? ` (${meta.hint})` : '';
+      // A line in another language (meta.lang): the request names the language. English lines are asked for as before.
+      const langLine = meta?.lang === 'pt-BR' ? ' Speak in Brazilian Portuguese, as a native speaker from Brazil would.' : '';
+      const langSuffix = meta?.lang === 'pt-BR' ? ', in Brazilian Portuguese' : '';
       return [
         {
           voice: voices.primary,
-          prompt: `You are a warm, clear elementary reading teacher speaking to a child. Speak ONLY this exact text naturally with no extra words before or after${hintLine}: "${spoken}"`
+          prompt: `You are a warm, clear elementary reading teacher speaking to a child.${langLine} Speak ONLY this exact text naturally with no extra words before or after${hintLine}: "${spoken}"`
         },
         {
           voice: voices.secondary,
-          prompt: `Say this exact phrase warmly and clearly for a young student, adding no extra words: "${spoken}"`
+          prompt: `Say this exact phrase warmly and clearly for a young student, adding no extra words${langSuffix}: "${spoken}"`
         },
         {
           voice: voices.primary,
-          prompt: `Say clearly: "${spoken}"`
+          prompt: `Say clearly${langSuffix}: "${spoken}"`
         }
       ];
     }
@@ -2045,6 +2440,11 @@ Return ONLY valid JSON (no markdown):
   // === BATCH VALIDATION ===
   
   const validateWord = async (word, audioBase64) => {
+    // A preset line in another language is checked against its text, not its key. Everything else is checked as before.
+    const vMeta = batchItemsMeta[word];
+    const expected = vMeta?.lang && vMeta?.text ? vMeta.text : word;
+    const expectedKind = vMeta?.lang && vMeta?.text ? 'the phrase' : 'the word';
+    const expectedLang = vMeta?.lang === 'pt-BR' ? ' It should be spoken in Brazilian Portuguese, with nothing added after the phrase.' : '';
     try {
       // Convert raw PCM base64 to WAV base64 for validation
       const pcmBuffer = base64ToArrayBuffer(audioBase64);
@@ -2070,10 +2470,10 @@ Return ONLY valid JSON (no markdown):
                 {
                   text: `You are validating TTS audio for an educational reading app.
 
-This audio should say the word "${word}".
+This audio should say ${expectedKind} "${expected}".${expectedLang}
 
 Listen carefully and evaluate:
-1. Does the audio clearly say "${word}"?
+1. Does the audio clearly say "${expected}"?
 2. Is the pronunciation clear and natural?
 3. Is there any extra speech, noise, or unwanted content?
 
@@ -2610,6 +3010,15 @@ Return ONLY valid JSON (no markdown):
                     <div>🧱 Remaining Closed Syllables (42)</div>
                     <div className="text-[10px] font-normal text-slate-500">Grow 1,590 → ~3,180+ words</div>
                   </button>
+                  <button
+                    type="button"
+                    disabled={batchProgress.running}
+                    onClick={() => applyAlloFlowPreset('pt_br_directions')}
+                    className={`px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold border transition-all ${batchMode === 'pt_br_directions' ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}`}
+                  >
+                    <div>🌎 Portuguese Directions (48)</div>
+                    <div className="text-[10px] font-normal text-slate-500">Word Sounds directions, Brazilian Portuguese (draft)</div>
+                  </button>
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
                   <span className="text-slate-500 font-semibold">Prompt Mode:</span>
@@ -2625,6 +3034,7 @@ Return ONLY valid JSON (no markdown):
                     <option value="redo_failed">Redo Failed Clips (Mixed)</option>
                     <option value="syllable_clips">Isolated Mix-and-Match Syllables</option>
                     <option value="syllable_words">Syllable-Spaced Full Words</option>
+                    <option value="pt_br_directions">Portuguese Directions (Brazil)</option>
                   </select>
                 </div>
               </div>

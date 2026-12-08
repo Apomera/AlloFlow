@@ -382,7 +382,25 @@ const _loadHtml2Canvas = /* @__PURE__ */ (() => {
     return pending;
   };
 })();
-const _slugify = (s) => String(s || "anchor-chart").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "anchor-chart";
+const _slugify = (s) => {
+  const raw = String(s || "").trim();
+  const fnv1a = (v) => {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < v.length; i++) {
+      h ^= v.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return ("00000000" + h.toString(16)).slice(-8);
+  };
+  let out = "";
+  try {
+    out = raw.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "");
+  } catch (_) {
+    out = raw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "");
+  }
+  if (!out && raw) out = "anchor-chart-" + fnv1a(raw);
+  return out || "anchor-chart";
+};
 const _reorderSections = (sections, fromIdx, toIdx) => {
   if (!Array.isArray(sections)) return sections;
   if (fromIdx === toIdx) return sections;
@@ -2108,13 +2126,54 @@ ${bulletText}`;
       onClick: () => {
         const studio = window.AlloModules?.StudioResponse;
         const printable = !isTeacherMode && studio ? studio.projectForExport(props.referenceResource || generatedContent, studio.responseFromData("anchor-chart", generatedContent.data)) : generatedContent;
-        if (typeof props.onPrint === "function") props.onPrint(printable, { worksheet: false, teacherKey: isTeacherMode });
-        else {
+        if (typeof props.onPrint === "function") {
+          props.onPrint(printable, { worksheet: false, teacherKey: isTeacherMode });
+          return;
+        }
+        let printed = false;
+        const onBeforePrint = () => {
+          printed = true;
+        };
+        try {
+          window.addEventListener("beforeprint", onBeforePrint, { once: true });
+          window.print();
+        } catch (_) {
+        }
+        window.setTimeout(() => {
           try {
-            window.print();
+            window.removeEventListener("beforeprint", onBeforePrint);
           } catch (_) {
           }
-        }
+          if (printed) return;
+          try {
+            const node = paperRef && paperRef.current;
+            if (!node) return;
+            const clone = node.cloneNode(true);
+            clone.querySelectorAll("script, iframe, object, embed").forEach((el) => el.remove());
+            const rawLang = String(document.documentElement && document.documentElement.lang || "en").trim();
+            const safeLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(rawLang) ? rawLang : "en";
+            const safeDir = document.documentElement && document.documentElement.dir === "rtl" || /^(ar|he|iw|fa|prs|ur|ps|ku|ckb|sd|ug|yi|dv|arc|syr|ks)(?:$|[-_])/i.test(safeLang) ? "rtl" : "ltr";
+            const html = '<!doctype html><html lang="' + safeLang + '" dir="' + safeDir + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><title>` + String(title || "Anchor Chart").replace(/[<>&"]/g, "") + "</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-family:system-ui,-apple-system,sans-serif;color:#111;background:#fff;max-width:860px;margin:20px auto;padding:0 16px;line-height:1.5}</style></head><body><main>" + clone.innerHTML + "</main></body></html>";
+            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = _slugify(title) + ".html";
+            document.body.appendChild(a);
+            try {
+              a.click();
+            } finally {
+              a.remove();
+              setTimeout(() => {
+                try {
+                  URL.revokeObjectURL(url);
+                } catch (_) {
+                }
+              }, 1500);
+            }
+          } catch (_) {
+          }
+        }, 120);
       },
       className: "min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border bg-white text-slate-700 border-slate-300 hover:bg-slate-100",
       "aria-label": tx("a11y.print_or_save_pdf", "Print or save as PDF"),

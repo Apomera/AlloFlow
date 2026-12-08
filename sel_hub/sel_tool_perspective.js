@@ -1346,7 +1346,7 @@ window.SelHub = window.SelHub || {
       var a11yClick = ctx.a11yClick;
       var celebrate = ctx.celebrate;
       var callGemini = ctx.callGemini;
-      var _psAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn); } catch (_) {} return typeof fn === 'function' && !fn._alloQrBlocked && window.__alloStudentAiDisabled !== true && window.__alloAiSecretsLocked !== true; })(callGemini);
+      var _psAiOn = ctx.aiAvailable !== false && (function (fn) { try { if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false; if (typeof window !== 'undefined') { if (window.SelHub && typeof window.SelHub.isAiUsable === 'function') return !!window.SelHub.isAiUsable('text', fn); if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false; var qm = window.__alloQrStudentMode; if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false; var mp = window.ALLOFLOW_MANAGED_AI_POLICY; if (mp && (mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.mode === 'disabled' || mp.mode === 'off' || (Array.isArray(mp.connections) && mp.connections.length === 0))) return false; var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy); if (sp && (sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true || (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) || (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')))) return false; if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', fn)) return false; } return true; } catch (_) { return false; } })(callGemini);
       var band = ctx.gradeBand || 'elementary';
 
       // ── Tool-scoped state ──
@@ -1549,7 +1549,7 @@ window.SelHub = window.SelHub || {
         h('div', { role: 'tablist', 'aria-label': 'Perspective Taking tabs', style: { display: 'flex', gap: 2 } },
           tabs.map(function(tab, idx) {
           var isActive = activeTab === tab.id;
-          return h('button', { 'aria-label': tab.label,
+          return h('button', { type: 'button', 'aria-label': tab.label,
             key: tab.id,
             id: 'psp-tab-' + tab.id,
             role: 'tab', 'aria-selected': isActive, 'aria-controls': 'psp-tab-panel',
@@ -1578,11 +1578,11 @@ window.SelHub = window.SelHub || {
           }, tab.label);
           })
         ),
-        h('button', { 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
+        h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
           onClick: function() { upd('soundEnabled', !soundEnabled); },
           style: { marginLeft: 'auto', padding: '7px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'transparent', color: _pspFg('#94a3b8'), fontSize: 14, flexShrink: 0 }
         }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
-        h('button', { 'aria-label': Object.keys(earnedBadges).length + '/' + shownBadges.length + ' badges earned', 'aria-expanded': !!showBadgesPanel,
+        h('button', { type: 'button', 'aria-label': Object.keys(earnedBadges).length + '/' + shownBadges.length + ' badges earned', 'aria-expanded': !!showBadgesPanel,
           onClick: function() { upd('showBadgesPanel', !showBadgesPanel); },
           style: { padding: '7px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: showBadgesPanel ? ACCENT_DIM : 'transparent', color: _pspFg('#94a3b8'), fontSize: 14, flexShrink: 0 }
         }, '\uD83C\uDFC5 ' + Object.keys(earnedBadges).length + '/' + shownBadges.length)
@@ -1692,7 +1692,7 @@ window.SelHub = window.SelHub || {
                 );
               })
             ),
-            h('button', { 'aria-label': 'Close',
+            h('button', { type: 'button', 'aria-label': 'Close',
               onClick: function() { upd('showBadgesPanel', false); },
               style: { display: 'block', margin: '16px auto 0', padding: '8px 20px', borderRadius: 8, border: 'none', background: _pspBg('#334155'), color: _pspFg('#f1f5f9'), fontWeight: 600, cursor: 'pointer' }
             }, 'Close')
@@ -1841,6 +1841,7 @@ window.SelHub = window.SelHub || {
             // Reveal / show explanation
             !isRevealed ?
               h('button', {
+                type: 'button',
                 onClick: function() {
                   var newRevealed = Object.assign({}, scenRevealed);
                   newRevealed[revKey] = true;
@@ -1883,7 +1884,7 @@ window.SelHub = window.SelHub || {
           h('div', null, charCards),
           // Next scenario button
           h('div', { style: { display: 'flex', justifyContent: 'center', marginTop: 16 } },
-            h('button', { 'aria-label': 'Next Scenario',
+            h('button', { type: 'button', 'aria-label': 'Next Scenario',
               onClick: function() {
                 var doneIds = Object.assign({}, d.scenCompletedIds || {});
                 var isNew = !doneIds[current.id];
@@ -1936,7 +1937,7 @@ window.SelHub = window.SelHub || {
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 16 } },
             curSwap.perspectives.map(function(p, pi) {
               var isActive = swapViewIdx === pi;
-              return h('button', { 'aria-label': p.emoji + ' ' + p.name,
+              return h('button', { type: 'button', 'aria-label': p.emoji + ' ' + p.name,
                 key: pi,
                 onClick: function() { upd('swapViewIdx', pi); if (soundEnabled) sfxSwap(); },
                 style: {
@@ -1960,7 +1961,7 @@ window.SelHub = window.SelHub || {
           // Reveal insight
           !swapRevealed ?
             h('div', { style: { textAlign: 'center' } },
-              h('button', { 'aria-label': 'Reveal the Insight',
+              h('button', { type: 'button', 'aria-label': 'Reveal the Insight',
                 onClick: function() { upd('swapRevealed', true); if (soundEnabled) sfxReveal(); awardXP(10); },
                 style: { padding: '10px 24px', borderRadius: 10, border: ACCENT_BTN_BD, background: ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\uD83D\uDCA1 Reveal the Insight')
@@ -1972,7 +1973,7 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { fontSize: 13, color: _pspFg('#e2e8f0'), lineHeight: 1.7 } }, curSwap.insight)
               ),
               h('div', { style: { textAlign: 'center' } },
-                h('button', { 'aria-label': 'Next Swap',
+                h('button', { type: 'button', 'aria-label': 'Next Swap',
                   onClick: function() {
                     upd({
                       swapIdx: swapIdx + 1,
@@ -2041,6 +2042,7 @@ window.SelHub = window.SelHub || {
           // Save & next buttons
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center' } },
             h('button', {
+              type: 'button',
               onClick: function() {
                 if (!emThink && !emFeel && !emSay && !emDo) {
                   addToast('Fill in at least one quadrant first!', 'info');
@@ -2065,7 +2067,7 @@ window.SelHub = window.SelHub || {
               disabled: emSaved,
               style: { padding: '10px 24px', borderRadius: 10, border: emSaved ? 'none' : ACCENT_BTN_BD, background: emSaved ? _pspBg('#334155') : ACCENT_BTN_BG, color: emSaved ? _pspFg('#f1f5f9') : ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: emSaved ? 'default' : 'pointer', opacity: emSaved ? 0.5 : 1 }
             }, emSaved ? '\u2705 Saved' : '\uD83D\uDCBE Save Map'),
-            h('button', { 'aria-label': 'Next Person',
+            h('button', { type: 'button', 'aria-label': 'Next Person',
               onClick: function() {
                 upd({
                   emIdx: emIdx + 1,
@@ -2121,6 +2123,7 @@ window.SelHub = window.SelHub || {
               var bg = isCorrect ? '#22c55e33' : isWrong ? '#ef444433' : isChosen ? ACCENT_DIM : _pspBg('#1e293b');
               var bdr = isCorrect ? _pspFg('#22c55e') : isWrong ? _pspFg('#ef4444') : isChosen ? ACCENT : _pspBg('#334155');
               return h('button', {
+                type: 'button',
                 key: opt,
                 onClick: function() {
                   if (hfRevealed) return;
@@ -2159,7 +2162,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next
           hfRevealed && h('div', { style: { textAlign: 'center' } },
-            h('button', { 'aria-label': 'Next',
+            h('button', { type: 'button', 'aria-label': 'Next',
               onClick: function() {
                 upd({ hfIdx: hfIdx + 1, hfChoice: null, hfRevealed: false });
                 if (soundEnabled) sfxClick();
@@ -2192,7 +2195,7 @@ window.SelHub = window.SelHub || {
               rows: 4,
               style: { width: '100%', padding: 12, borderRadius: 10, border: '1px solid #334155', background: _pspBg('#1e293b'), color: _pspFg('#f1f5f9'), fontSize: 13, resize: 'vertical', boxSizing: 'border-box', fontFamily: 'inherit', marginBottom: 10 }
             }),
-            h('button', { 
+            h('button', { type: 'button', 
               onClick: function() {
                 if (!aiPrompt.trim()) { addToast('Describe a situation first!', 'info'); return; }
                 if (!_psAiOn) return;
@@ -2271,7 +2274,7 @@ window.SelHub = window.SelHub || {
             h('p', { style: { fontSize: 14, color: _pspFg('#e2e8f0'), lineHeight: 1.7, fontStyle: 'italic' } }, '\u201C' + curJournal.prompt + '\u201D'),
             // Skip button
             h('div', { style: { textAlign: 'right', marginTop: 8 } },
-              h('button', { 'aria-label': 'Skip to another prompt',
+              h('button', { type: 'button', 'aria-label': 'Skip to another prompt',
                 onClick: function() {
                   upd({ journalIdx: journalIdx + 1, journalText: '', journalAiResp: null, journalSaved: false });
                   if (soundEnabled) sfxClick();
@@ -2302,7 +2305,7 @@ window.SelHub = window.SelHub || {
           // Action buttons
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 } },
             // Get AI feedback
-            _psAiOn && h('button', { 'aria-label': 'Get AI feedback',
+            _psAiOn && h('button', { type: 'button', 'aria-label': 'Get AI feedback',
               onClick: function() {
                 var text = journalText.trim();
                 if (text.split(/\s+/).length < 10) { addToast('Write a bit more first — at least a few sentences!', 'info'); return; }
@@ -2348,7 +2351,7 @@ window.SelHub = window.SelHub || {
               style: { padding: '10px 20px', borderRadius: 10, border: journalAiLoad ? 'none' : ACCENT_BTN_BD, background: journalAiLoad ? _pspBg('#334155') : INDIGO_BTN_BG, color: journalAiLoad ? _pspFg('#f1f5f9') : ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: journalAiLoad ? 'default' : 'pointer' }
             }, journalAiLoad ? 'Reading...' : '\u2728 Get Feedback'),
             // Save & Next
-            h('button', { 'aria-label': 'Save journal entry',
+            h('button', { type: 'button', 'aria-label': 'Save journal entry',
               onClick: function() {
                 if (journalText.trim().split(/\s+/).length < 5) { addToast('Write at least a few words first!', 'info'); return; }
                 var jIds = Object.assign({}, d.journalCompletedIds || {});
@@ -2377,7 +2380,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next prompt (after saving)
           journalSaved && h('div', { style: { textAlign: 'center' } },
-            h('button', { 'aria-label': 'Next Prompt',
+            h('button', { type: 'button', 'aria-label': 'Next Prompt',
               onClick: function() {
                 upd({ journalIdx: journalIdx + 1, journalText: '', journalAiResp: null, journalSaved: false });
                 if (soundEnabled) sfxClick();
@@ -2416,7 +2419,7 @@ window.SelHub = window.SelHub || {
             ),
             // Skip
             h('div', { style: { textAlign: 'right', marginTop: 8 } },
-              h('button', { 'aria-label': 'Skip to another scenario',
+              h('button', { type: 'button', 'aria-label': 'Skip to another scenario',
                 onClick: function() {
                   upd({ respondIdx: respondIdx + 1, respondText: '', respondAiResp: null });
                   if (soundEnabled) sfxClick();
@@ -2446,7 +2449,7 @@ window.SelHub = window.SelHub || {
           ),
           // Submit for evaluation
           h('div', { style: { textAlign: 'center', marginBottom: 16 } },
-            h('button', { 'aria-label': 'Submit my response',
+            h('button', { type: 'button', 'aria-label': 'Submit my response',
               onClick: function() {
                 var text = respondText.trim();
                 if (text.split(/\s+/).length < 8) { addToast('Write a bit more about what you\'d do and why!', 'info'); return; }
@@ -2509,7 +2512,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next scenario
           respondAiResp && h('div', { style: { textAlign: 'center' } },
-            h('button', { 'aria-label': 'Next Scenario',
+            h('button', { type: 'button', 'aria-label': 'Next Scenario',
               onClick: function() {
                 upd({ respondIdx: respondIdx + 1, respondText: '', respondAiResp: null });
                 if (soundEnabled) sfxClick();
@@ -2553,7 +2556,7 @@ window.SelHub = window.SelHub || {
           h('div', { style: { display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 16, flexWrap: 'wrap' } },
             curStory.perspectives.map(function(p, pi) {
               var isActive = storyPerspIdx === pi;
-              return h('button', { 'aria-label': p.emoji + ' ' + p.name,
+              return h('button', { type: 'button', 'aria-label': p.emoji + ' ' + p.name,
                 key: pi,
                 onClick: function() { upd('storyPerspIdx', pi); if (soundEnabled) sfxSwap(); },
                 style: {
@@ -2577,7 +2580,7 @@ window.SelHub = window.SelHub || {
           // Reflection reveal
           !storyReflected ?
             h('div', { style: { textAlign: 'center' } },
-              h('button', { 'aria-label': 'Reveal Reflection',
+              h('button', { type: 'button', 'aria-label': 'Reveal Reflection',
                 onClick: function() {
                   upd('storyReflected', true);
                   if (soundEnabled) sfxReveal();
@@ -2593,7 +2596,7 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { fontSize: 13, color: _pspFg('#e2e8f0'), lineHeight: 1.7 } }, curStory.reflection)
               ),
               h('div', { style: { textAlign: 'center' } },
-                h('button', { 'aria-label': 'Next Story',
+                h('button', { type: 'button', 'aria-label': 'Next Story',
                   onClick: function() {
                     var newDone = storyDone + 1;
                     upd({
@@ -2629,7 +2632,7 @@ window.SelHub = window.SelHub || {
         var exModeBar = h('div', { style: { display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 16, flexWrap: 'wrap' } },
           exModes.map(function(m) {
             var isActive = exerciseMode === m.id;
-            return h('button', { 'aria-label': m.label,
+            return h('button', { type: 'button', 'aria-label': m.label,
               key: m.id,
               onClick: function() { upd('exerciseMode', m.id); if (soundEnabled) sfxClick(); },
               style: {
@@ -2666,8 +2669,34 @@ window.SelHub = window.SelHub || {
               (walkText.trim() ? walkText.trim().split(/\s+/).length : 0) + ' words'
             ),
             h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center' } },
-              h('button', { 'aria-label': 'Save reflection',
+              h('button', { type: 'button', 'aria-label': 'Save reflection',
                 onClick: function() {
+                  var _pspWalkChk = (function (raw) {
+                    var s = String(raw || ''); try { s = s.normalize('NFKC'); } catch (_) {}
+                    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+                    if (!s) return false;
+                    var onFlag = (ctx && typeof ctx.onSafetyFlag === 'function') ? ctx.onSafetyFlag : null;
+                    var hit = null;
+                    try {
+                      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+                        var sr = window.SelHub.safeRehearseCheck(s, { toolId: 'perspective_walk', onSafetyFlag: onFlag });
+                        if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+                      }
+                      if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+                        var sc = window.SelHub.scanForCrisis(s);
+                        if (sc && (sc.triggered || sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+                      }
+                    } catch (_) {}
+                    if (!hit && (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|hurt\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*)\b/i.test(s) || /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s) || /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them))\b/i.test(s))) hit = { category: 'self_harm', severity: 'critical' };
+                    if (hit) {
+                      if (onFlag) { try { onFlag({ tool: 'perspective', source: 'perspective_walk', category: hit.category || 'self_harm', severity: 'critical', context: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+                      if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') { try { window.SelHub.showCrisisModal({ toolName: 'Perspective-Taking Lab', contentSnippet: s.slice(0, 200) }); } catch (_) {} }
+                      if (addToast) addToast('Your safety matters right now. Please talk with a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency.', 'warning');
+                      return true;
+                    }
+                    return false;
+                  })(walkText);
+                  if (_pspWalkChk) return;
                   if (walkText.trim().split(/\s+/).length < 10) { addToast('Write a bit more \u2014 at least a few sentences!', 'info'); return; }
                   var wIds = Object.assign({}, d.walkCompletedIds || {});
                   var isNew = !wIds[curWalk.id];
@@ -2685,7 +2714,7 @@ window.SelHub = window.SelHub || {
                 disabled: walkSaved,
                 style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: walkSaved ? SAVED_BTN_BG : ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: walkSaved ? 'default' : 'pointer' }
               }, walkSaved ? '\u2705 Saved!' : '\uD83D\uDCBE Save'),
-              h('button', { 'aria-label': 'Next Person',
+              h('button', { type: 'button', 'aria-label': 'Next Person',
                 onClick: function() {
                   upd({ walkIdx: walkIdx + 1, walkText: '', walkSaved: false });
                   if (soundEnabled) sfxClick();
@@ -2736,7 +2765,7 @@ window.SelHub = window.SelHub || {
               (function() {
                 var seIds = d.sameEventCompletedIds || {};
                 var alreadySavedSE = !!seIds[curSE.id];
-                return h('button', { 'aria-label': 'Save All Perspectives',
+                return h('button', { type: 'button', 'aria-label': 'Save All Perspectives',
                   disabled: alreadySavedSE,
                   onClick: function() {
                     var filled = curSE.characters.filter(function(c, ci) {
@@ -2763,7 +2792,7 @@ window.SelHub = window.SelHub || {
                   style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: alreadySavedSE ? SAVED_BTN_BG : ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: alreadySavedSE ? 'default' : 'pointer', opacity: alreadySavedSE ? 0.75 : 1 }
                 }, alreadySavedSE ? '\u2705 Saved' : '\uD83D\uDCBE Save All Perspectives');
               })(),
-              h('button', { 'aria-label': 'Next Event',
+              h('button', { type: 'button', 'aria-label': 'Next Event',
                 onClick: function() {
                   upd({ sameEventIdx: sameEventIdx + 1 });
                   if (soundEnabled) sfxClick();
@@ -2789,7 +2818,7 @@ window.SelHub = window.SelHub || {
             ),
             !byjRevealed ?
               h('div', { style: { textAlign: 'center', marginBottom: 16 } },
-                h('button', { 'aria-label': 'Reveal the Full Story',
+                h('button', { type: 'button', 'aria-label': 'Reveal the Full Story',
                   onClick: function() {
                     upd('byjRevealed', true);
                     if (soundEnabled) sfxReveal();
@@ -2813,7 +2842,7 @@ window.SelHub = window.SelHub || {
                   h('p', { style: { fontSize: 13, color: _pspFg('#e2e8f0'), lineHeight: 1.7 } }, curBYJ.lesson)
                 ),
                 h('div', { style: { textAlign: 'center' } },
-                  h('button', { 'aria-label': 'Next Scenario',
+                  h('button', { type: 'button', 'aria-label': 'Next Scenario',
                     onClick: function() {
                       upd({ byjIdx: byjIdx + 1, byjRevealed: false });
                       if (soundEnabled) sfxClick();
@@ -2865,7 +2894,7 @@ window.SelHub = window.SelHub || {
             biasList.map(function(b, bi) {
               var explored = !!biasExplored[b.id];
               var isCur = (biasIdx % biasList.length) === bi;
-              return h('button', { 'aria-label': b.name + (explored ? ' (explored)' : ''),
+              return h('button', { type: 'button', 'aria-label': b.name + (explored ? ' (explored)' : ''),
                 key: bi,
                 onClick: function() { upd('biasIdx', bi); if (soundEnabled) sfxClick(); },
                 title: b.name,
@@ -2903,6 +2932,7 @@ window.SelHub = window.SelHub || {
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center' } },
             !isBiasExplored ?
               h('button', {
+                type: 'button',
                 onClick: function() {
                   var newExplored = Object.assign({}, biasExplored);
                   newExplored[biasExKey] = true;
@@ -2920,7 +2950,7 @@ window.SelHub = window.SelHub || {
               }, '\u2705 Mark as Explored')
             :
               h('span', { style: { padding: '10px 20px', borderRadius: 10, background: '#22c55e22', color: _pspFg('#22c55e'), fontWeight: 600, fontSize: 13, border: '1px solid #22c55e44' } }, '\u2713 Explored'),
-            h('button', { 'aria-label': 'Next Bias',
+            h('button', { type: 'button', 'aria-label': 'Next Bias',
               onClick: function() {
                 upd('biasIdx', biasIdx + 1);
                 if (soundEnabled) sfxClick();
@@ -2970,7 +3000,34 @@ window.SelHub = window.SelHub || {
           // Buttons
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 16, flexWrap: 'wrap' } },
             h('button', {
+              type: 'button',
               onClick: function() {
+                var _pspGjChk = (function (raw) {
+                  var s = String(raw || ''); try { s = s.normalize('NFKC'); } catch (_) {}
+                  s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+                  if (!s) return false;
+                  var onFlag = (ctx && typeof ctx.onSafetyFlag === 'function') ? ctx.onSafetyFlag : null;
+                  var hit = null;
+                  try {
+                    if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+                      var sr = window.SelHub.safeRehearseCheck(s, { toolId: 'perspective_guided_journal', onSafetyFlag: onFlag });
+                      if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+                    }
+                    if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+                      var sc = window.SelHub.scanForCrisis(s);
+                      if (sc && (sc.triggered || sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+                    }
+                  } catch (_) {}
+                  if (!hit && (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|hurt\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*)\b/i.test(s) || /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s) || /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them))\b/i.test(s))) hit = { category: 'self_harm', severity: 'critical' };
+                  if (hit) {
+                    if (onFlag) { try { onFlag({ tool: 'perspective', source: 'perspective_guided_journal', category: hit.category || 'self_harm', severity: 'critical', context: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+                    if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') { try { window.SelHub.showCrisisModal({ toolName: 'Perspective-Taking Lab', contentSnippet: s.slice(0, 200) }); } catch (_) {} }
+                    if (addToast) addToast('Your safety matters right now. Please talk with a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency.', 'warning');
+                    return true;
+                  }
+                  return false;
+                })(guidedJText);
+                if (_pspGjChk) return;
                 if (guidedJText.trim().split(/\s+/).length < 10) { addToast('Write at least a few sentences first!', 'info'); return; }
                 var timestamp = new Date().toISOString();
                 var entry = { prompt: curGJ.title, text: guidedJText.trim(), time: timestamp };
@@ -2998,7 +3055,7 @@ window.SelHub = window.SelHub || {
               style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: guidedJSaved ? SAVED_BTN_BG : INDIGO_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: guidedJSaved ? 'default' : 'pointer' }
             }, guidedJSaved ? '\u2705 Saved!' : '\uD83D\uDCBE Save Entry'),
             !guidedJShowFU && guidedJSaved ?
-              h('button', { 'aria-label': 'Show Follow-Up Question',
+              h('button', { type: 'button', 'aria-label': 'Show Follow-Up Question',
                 onClick: function() { upd('guidedJShowFU', true); if (soundEnabled) sfxReveal(); },
                 style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\uD83D\uDCA1 Show Follow-Up Question')
@@ -3011,7 +3068,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next prompt
           guidedJSaved && h('div', { style: { textAlign: 'center', marginBottom: 16 } },
-            h('button', { 'aria-label': 'Next Prompt',
+            h('button', { type: 'button', 'aria-label': 'Next Prompt',
               onClick: function() {
                 upd({ guidedJIdx: guidedJIdx + 1, guidedJText: '', guidedJSaved: false, guidedJShowFU: false });
                 if (soundEnabled) sfxClick();
@@ -3149,7 +3206,7 @@ window.SelHub = window.SelHub || {
         try { if (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMute || window.__ALLOFLOW_GLOBAL_MUTE__ || (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function' && window.AlloAudio.isMuted()))) { _pspToast('Audio is muted in top bar', 'info'); return; } } catch (_) {}
         if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _pspCopy = function() {
         var body = _pspBuildSummary();

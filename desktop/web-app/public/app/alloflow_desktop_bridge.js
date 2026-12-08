@@ -19,12 +19,27 @@
         || parsed.origin === window.location.origin) {
         return false;
       }
-      if (window.location.port !== '3000' && parsed.port !== window.location.port) return false;
+      if (parsed.port !== window.location.port) return false;
       if (lockedParentOrigin && parsed.origin !== lockedParentOrigin) return false;
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  function siblingLoopbackParentOrigin() {
+    try {
+      var app = new URL(window.location.origin);
+      if (app.protocol !== 'http:') return '';
+      var portSuffix = app.port ? ':' + app.port : '';
+      if (app.hostname === 'localhost') return 'http://127.0.0.1' + portSuffix;
+      if (app.hostname === '127.0.0.1') return 'http://localhost' + portSuffix;
+      return '';
+    } catch (_) { return ''; }
+  }
+
+  function _bridgeJsonReviver(k, v) {
+    return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
   }
 
   function isNativeImageParentOrigin(value) {
@@ -252,7 +267,7 @@
 
   function saveConfig(key, value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    var clone = JSON.parse(JSON.stringify(value));
+    var clone = JSON.parse(JSON.stringify(value), _bridgeJsonReviver);
     if (key === 'alloflow_ai_config') {
       // The shell's config push never carries a credential (its payload sends
       // apiKey '') — blanking unconditionally erased any key the user pasted
@@ -263,7 +278,7 @@
       var incomingKey = typeof clone.apiKey === 'string' ? clone.apiKey.trim() : '';
       if (!incomingKey) {
         var existingObj = null;
-        try { existingObj = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
+        try { existingObj = JSON.parse(localStorage.getItem(key) || 'null', _bridgeJsonReviver); } catch (_) {}
         var sameDest = !!(existingObj && typeof existingObj === 'object'
           && String(existingObj.backend || 'gemini') === String(clone.backend || 'gemini')
           && String(existingObj.baseUrl || '') === String(clone.baseUrl || ''));
@@ -362,7 +377,9 @@
   });
 
   function announceReady() {
-    post('*', { kind: 'ready', nativeImages: imageDocumentId ? 1 : 0, documentId: imageDocumentId });
+    var targetOrigin = lockedParentOrigin || siblingLoopbackParentOrigin();
+    if (!targetOrigin) return;
+    post(targetOrigin, { kind: 'ready', nativeImages: imageDocumentId ? 1 : 0, documentId: imageDocumentId });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', announceReady, { once: true });

@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src https://www.falstad.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AlloFlow Circuit Shelf</title>
+<script>(function(){try{var q=new URLSearchParams(window.location.search).get('lang');var lang=(q&&/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(q.trim()))?q.trim():(document.documentElement.lang||'en');document.documentElement.lang=lang;document.documentElement.dir=/^(?:ar|he|iw|fa|prs|ur|ps|ku|ckb|sd|ug|yi|dv|arc|syr|ks)(?:-|$)/i.test(lang)?'rtl':'ltr';}catch(_){}})();</script>
 <!--
   AlloFlow Circuit Shelf — CircuitJS1 + Predict-Explore-Explain coach
   (companion window).
@@ -346,6 +347,9 @@
     }
   });
   function askAi(challengeName, prediction, explanation) {
+    if (typeof window.__alloCompanionCheckCrisis === 'function' && window.__alloCompanionCheckCrisis(String(prediction || '') + ' ' + String(explanation || ''))) {
+      return Promise.resolve({ ok: false, error: 'crisis-paused', text: 'Help is available right now: talk to a trusted adult, call or text 988, text HOME to 741741, or call 911.' });
+    }
     var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     return new Promise(function (resolve) {
       pending[id] = { resolve: resolve, timer: setTimeout(function () { delete pending[id]; resolve(null); }, 25000) };
@@ -580,6 +584,58 @@
     Object.keys(pending).forEach(function (id) { clearTimeout(pending[id].timer); delete pending[id]; });
     toOpener({ type: 'alloccircuit-closed' });
   });
+})();
+</script>
+<script>
+(function () {
+  var SELF_HARM_RE = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i;
+  var ABUSE_RE = /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+  var HARM_OTHERS_RE = /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+  function scan(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/[\u2018\u2019\u02bc\uFF07]/g, "'").replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (SELF_HARM_RE.test(s)) return { flagged: true, category: 'self_harm' };
+    if (ABUSE_RE.test(s)) return { flagged: true, category: 'abuse_disclosure' };
+    if (HARM_OTHERS_RE.test(s)) return { flagged: true, category: 'harm_to_others' };
+    return null;
+  }
+  function showBanner(hit) {
+    var el = document.getElementById('allo-companion-crisis-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'allo-companion-crisis-banner';
+      el.setAttribute('role', 'alert');
+      el.setAttribute('aria-live', 'assertive');
+      el.setAttribute('data-allo-crisis-alert', 'true');
+      el.style.cssText = 'position:fixed;bottom:14px;inset-inline:14px;z-index:99999;max-width:720px;margin:0 auto;padding:12px 16px;border-radius:12px;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;font:700 13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:space-between;gap:12px;';
+      var msg = document.createElement('span');
+      msg.textContent = 'You matter and help is available right now. Talk to a trusted adult or school counselor, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 for immediate danger.';
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.textContent = 'Dismiss';
+      closeBtn.style.cssText = 'min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #991b1b;background:#ffffff;color:#7f1d1d;font-weight:700;cursor:pointer;flex:0 0 auto;';
+      closeBtn.addEventListener('click', function () { el.hidden = true; });
+      el.appendChild(msg);
+      el.appendChild(closeBtn);
+      (document.body || document.documentElement).appendChild(el);
+    }
+    el.setAttribute('data-crisis-category', hit.category || 'self_harm');
+    el.hidden = false;
+  }
+  window.__alloCompanionScanCrisis = scan;
+  window.__alloCompanionCheckCrisis = function (raw) {
+    var hit = scan(raw);
+    if (hit) showBanner(hit);
+    return hit;
+  };
+  document.addEventListener('input', function (ev) {
+    var t = ev && ev.target;
+    if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && (!t.type || /^(text|search)$/i.test(t.type))))) {
+      window.__alloCompanionCheckCrisis(t.value);
+    }
+  }, true);
 })();
 </script>
 </body>

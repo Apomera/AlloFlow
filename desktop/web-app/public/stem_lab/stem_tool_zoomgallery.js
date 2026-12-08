@@ -156,13 +156,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // may drive the bridge. Opaque origins (file://) report "null", which postMessage
   // rejects as a target, so those fall back to '*' and rely on the source check.
   var ZOOM_GALLERY_ORIGIN = (function () {
-    try { var o = new URL(ZOOM_GALLERY_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : '*'; } catch (_) { return '*'; }
+    try { var o = new URL(ZOOM_GALLERY_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : 'null'; } catch (_) { return 'null'; }
   })();
+  var ZOOM_GALLERY_POST_TARGET = ZOOM_GALLERY_ORIGIN !== 'null' ? ZOOM_GALLERY_ORIGIN : '*';
   var _zoomgalleryPopup = null; // module scope: a still-open pop-up keeps working after a remount
   function _zoomgalleryBridgeTrusted(ev, win) {
     var src = ev && ev.source;
     if (!src || (src !== win && src !== _zoomgalleryPopup)) return false;
-    return ZOOM_GALLERY_ORIGIN === '*' || ev.origin === ZOOM_GALLERY_ORIGIN;
+    return ev.origin === ZOOM_GALLERY_ORIGIN;
   }
 
   // ── Strings shared with the companion window (English fallbacks; the
@@ -1021,7 +1022,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       React.useEffect(function () {
         var popup = _win.current;
         if (!popup || popup.closed) return;
-        try { popup.postMessage({ type: 'alloflow-theme-change', theme: theme }, ZOOM_GALLERY_ORIGIN); } catch (_) {}
+        try { popup.postMessage({ type: 'alloflow-theme-change', theme: theme }, ZOOM_GALLERY_POST_TARGET); } catch (_) {}
       }, [theme]);
       React.useEffect(function () {
         function onMsg(ev) {
@@ -1033,7 +1034,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             var resolved = {};
             Object.keys(manifest).forEach(function (k) { resolved[k] = t('stem.zoomGallery.' + k, manifest[k]); });
             var notes = ((ctx.toolData && ctx.toolData._zoomGallery && ctx.toolData._zoomGallery.notes) || {});
-            try { if (ev.source) ev.source.postMessage({ type: 'alloczoom-ready', ai: aiOn, tts: typeof ctx.callTTS === 'function', strings: resolved, notes: notes }, ZOOM_GALLERY_ORIGIN); } catch (_) {}
+            try { if (ev.source) ev.source.postMessage({ type: 'alloczoom-ready', ai: aiOn, tts: typeof ctx.callTTS === 'function', strings: resolved, notes: notes }, ZOOM_GALLERY_POST_TARGET); } catch (_) {}
             setPopupState('open');
             return;
           }
@@ -1045,7 +1046,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (data.type === 'alloczoom-speak') {
             // The pop-out has no host of its own; it asks us to read aloud.
             var back = ev.source || _win.current;
-            var reply = function (ok) { try { if (back) back.postMessage({ type: 'alloczoom-speak-result', id: data.id, ok: !!ok }, ZOOM_GALLERY_ORIGIN); } catch (_) {} };
+            var reply = function (ok) { try { if (back) back.postMessage({ type: 'alloczoom-speak-result', id: data.id, ok: !!ok }, ZOOM_GALLERY_POST_TARGET); } catch (_) {} };
             if (typeof ctx.callTTS !== 'function' || !data.text) { reply(false); return; }
             Promise.resolve(ctx.callTTS(String(data.text).slice(0, 4000), null, null, { force: true }))
               .then(function (url) { reply(!!url); })
@@ -1055,7 +1056,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (data.type !== 'alloczoom-ai-request' || !data.id) return;
           var replyTo = ev.source || _win.current;
           var respond = function (payload) {
-            try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'alloczoom-ai-response', id: data.id }, payload), ZOOM_GALLERY_ORIGIN); } catch (_) {}
+            try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'alloczoom-ai-response', id: data.id }, payload), ZOOM_GALLERY_POST_TARGET); } catch (_) {}
           };
           if (!aiOn) { respond({ error: 'ai-disabled' }); return; }
           bumpSlice('coachCount');

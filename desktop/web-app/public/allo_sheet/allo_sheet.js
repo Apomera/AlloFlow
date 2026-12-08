@@ -3,6 +3,13 @@
 
   if (typeof window !== 'object' || !window || typeof document !== 'object' || !document) return;
 
+  try {
+    var _asLangQ = new URLSearchParams(window.location.search).get('lang');
+    var _asLang = (_asLangQ && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_asLangQ.trim())) ? _asLangQ.trim() : (document.documentElement.lang || 'en');
+    document.documentElement.lang = _asLang;
+    document.documentElement.dir = /^(?:ar|he|iw|fa|prs|ur|ps|ku|ckb|sd|ug|yi|dv|arc|syr|ks)(?:-|$)/i.test(_asLang) ? 'rtl' : 'ltr';
+  } catch (_) {}
+
   var Sheet = window.AlloSheetAdapter;
   var Analysis = window.AlloSheetAnalysis;
   var Workspace = window.AlloSheetWorkspace;
@@ -1785,6 +1792,7 @@
   }
 
   function sanitizeUnicodeFileStem(value, fallback) {
+    var rawStem = Sheet.safeText(value || '', 100).replace(/\.csv$/i, '').trim();
     var cleaned = Sheet.safeText(value || fallback || 'allosheet', 100)
       .replace(/\.csv$/i, '')
       .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '');
@@ -1793,7 +1801,13 @@
     } catch (_) {
       cleaned = cleaned.replace(/[^A-Za-z0-9._-]+/g, '_');
     }
-    cleaned = cleaned.replace(/^[_.-]+|[_.-]+$/g, '').slice(0, 100) || (fallback || 'allosheet');
+    cleaned = cleaned.replace(/^[_.-]+|[_.-]+$/g, '').slice(0, 100);
+    if (!cleaned && rawStem) {
+      var h = 2166136261 >>> 0;
+      for (var i = 0; i < rawStem.length; i++) { h ^= rawStem.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      cleaned = (fallback || 'allosheet') + '_' + ('00000000' + h.toString(16)).slice(-8);
+    }
+    cleaned = cleaned || (fallback || 'allosheet');
     if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(cleaned)) cleaned = '_' + cleaned;
     return cleaned;
   }
@@ -1861,12 +1875,10 @@
   }
 
   function safeWorkspaceFileName(value) {
-    var base = Sheet.safeText(value || 'allosheet_workspace', 100)
+    var stripped = Sheet.safeText(value || 'allosheet_workspace', 100)
       .replace(/\.allosheet\.json$/i, '')
-      .replace(/\.json$/i, '')
-      .replace(/[^A-Za-z0-9._-]+/g, '_')
-      .replace(/^\.+|\.+$/g, '')
-      .slice(0, 100) || 'allosheet_workspace';
+      .replace(/\.json$/i, '');
+    var base = sanitizeUnicodeFileStem(stripped, 'allosheet_workspace');
     return base + Workspace.fileExtension;
   }
 
@@ -2190,7 +2202,8 @@
       : String(currentTableId() || 'allosheet');
     var base = sanitizeUnicodeFileStem(original, 'allosheet');
     var csvText = canvasCsvText();
-    var blob = new Blob(['\uFEFF' + csvText], { type: 'text/csv;charset=utf-8' });
+    var bomCsv = csvText && csvText.charCodeAt(0) === 0xFEFF ? csvText : ('\uFEFF' + csvText);
+    var blob = new Blob([bomCsv], { type: 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');
     link.href = url;

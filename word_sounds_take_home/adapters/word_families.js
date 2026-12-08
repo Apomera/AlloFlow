@@ -126,7 +126,7 @@ module.exports = {
   // Shared find-all board (identical in sound_sort.js). The label prefix
   // comes from the item id the shell assigns ("<activity>-<n>").
   render: function (item, ctx) {
-    var P = String(item.id || '').replace(/-\d+(?:-again)?$/, '') + '_';
+    var P = item.mode === 'rime' ? 'word_families_' : 'sound_sort_';
     var T = function (key, params) { return ctx.fmt(ctx.L[P + key] || '', params); };
     var doc = ctx.root.ownerDocument;
     var win = doc.defaultView;

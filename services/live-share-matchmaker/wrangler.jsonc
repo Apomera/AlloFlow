@@ -28,6 +28,6 @@
     "MAX_ROOM_TTL_MS": "21600000",
     "MAX_PEERS_PER_ROOM": "60",
     "ALLOW_CANVAS_ORIGINS": "true",
-    "ALLOWED_ORIGINS": "https://alloflow.dev,https://alloflow-cdn.pages.dev,https://staging.alloflow-cdn.pages.dev,http://localhost:3000,http://127.0.0.1:3000"
+    "ALLOWED_ORIGINS": "https://alloflow.dev,https://alloflow-cdn.pages.dev,https://staging.alloflow-cdn.pages.dev,https://apomera.github.io,http://localhost:3000,http://127.0.0.1:3000"
   }
 }

@@ -1210,7 +1210,7 @@
     var includeAttribution = o.includeAttribution !== false;
 
     var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; script-src \'none\'; object-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + escHtml(meta.name + ' Form ' + resolved.form) + '</title>\n'
       + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
@@ -1249,7 +1249,7 @@
       + (includeAttribution ? '<footer class="af-credit" data-af-credit>Made free with AlloFlow &middot; make your own at alloflow.dev</footer>\n' : '')
       + '</body>\n</html>';
 
-    var gradeSlug = resolved.grade.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    var gradeSlug = (function(_v,_fb){var _s=String(_v||"").trim();if(!_s)return _fb;var _o="";try{_o=_s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,48);}catch(_){_o=_s.toLowerCase().replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);}if(_o&&!/^[_-]+$/.test(_o))return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return (_fb||"id")+"-"+_h.toString(36);})(resolved.grade,'grade');
     var filename = 'cbm-' + k.toLowerCase() + '-g' + gradeSlug + '-' + resolved.form + '-examiner-sheet.html';
     return {
       html: html,
@@ -1270,7 +1270,7 @@
   // CSV cell helper matching packets_results_reader.js so exported JSON verifies with integrity === 'ok'.
   function cbmCsvCell(value) {
     var cell = value == null ? '' : String(value);
-    if (typeof value === 'string' && /^[=+\-@\t\r]/.test(cell)) cell = "'" + cell;
+    if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell)) cell = "'" + cell;
     return '"' + cell.replace(/"/g, '""') + '"';
   }
 
@@ -1328,7 +1328,7 @@
       }
     }
 
-    var gradeSlug = resolved.grade.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    var gradeSlug = (function(_v,_fb){var _s=String(_v||"").trim();if(!_s)return _fb;var _o="";try{_o=_s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,48);}catch(_){_o=_s.toLowerCase().replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);}if(_o&&!/^[_-]+$/.test(_o))return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return (_fb||"id")+"-"+_h.toString(36);})(resolved.grade,'grade');
     var packetId = 'cbm-' + k.toLowerCase() + '-g' + gradeSlug;
     var packetVersion = 'cbm-1';
     var learner = codeName(o.learner || '') || 'Student';
@@ -1453,7 +1453,7 @@
     };
     if (!examiner) delete result.examiner;
 
-    var cleanWho = learner.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
+    var cleanWho = (function(_v,_fb){var _s=String(_v||"").trim();if(!_s)return _fb;var _o="";try{_o=_s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,32);}catch(_){_o=_s.toLowerCase().replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,32);}if(_o&&!/^[_-]+$/.test(_o))return _o;var _h=2166136261;for(var _i=0;_i<_s.length;_i++){_h^=_s.charCodeAt(_i);_h=((_h*16777619)>>>0);}return (_fb||"id")+"-"+_h.toString(36);})(learner,'student');
     var filename = packetId + '-' + resolved.form + '__' + cleanWho + '.json';
     return {
       json: JSON.stringify(result, null, 2),

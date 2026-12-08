@@ -593,7 +593,25 @@ function ProjectSettingsView(props) {
       } catch (_) {}
     }
     try {
-      window.alert(msg);
+      if (typeof document !== 'undefined' && document.body) {
+        var id = 'allo-project-settings-warning-toast';
+        var el = document.getElementById(id);
+        if (!el) {
+          el = document.createElement('div');
+          el.id = id;
+          el.setAttribute('role', 'alert');
+          el.setAttribute('aria-live', 'assertive');
+          el.style.cssText = 'position:fixed;bottom:20px;inset-inline-end:20px;z-index:99999;max-width:420px;background:#fef3c7;color:#78350f;border:2px solid #d97706;border-radius:10px;padding:12px 16px;font:600 13px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.2)';
+          document.body.appendChild(el);
+        }
+        el.textContent = String(msg || '');
+        if (el._hideTimer) clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(function () {
+          try {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          } catch (_) {}
+        }, 6000);
+      }
     } catch (_) {}
   };
   var onSaveRewardsPortalUrl = props.onSaveRewardsPortalUrl || function (value) {

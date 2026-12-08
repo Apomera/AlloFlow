@@ -568,7 +568,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
     const shown = project(resource, response);
     const download = () => {
       try {
-        const file = new Blob([serializeBackup(resource, response)], { type: 'application/json' });
+        const file = new Blob([serializeBackup(resource, response)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(file), link = document.createElement('a');
         link.href = url; link.download = 'alloflow-my-work.json'; link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);

@@ -183,11 +183,11 @@
       var attrs = el.attributes ? Array.prototype.slice.call(el.attributes) : [];
       attrs.forEach(function (a) {
         var an = String(a.name || '').toLowerCase();
-        var av = String(a.value || '').trim();
+        var av = String(a.value || '').replace(/[\x00-\x20]+/g, '');
         if (an.indexOf('on') === 0 || an === 'srcdoc') {
           el.removeAttribute(a.name);
         } else if ((an === 'href' || an === 'src' || an === 'xlink:href' || an === 'action' || an === 'formaction')
-          && (/^(?:javascript|vbscript):/i.test(av) || /^data:\s*text\/html/i.test(av))) {
+          && (/^(?:javascript|vbscript):/i.test(av) || /^data:text\/html/i.test(av))) {
           el.removeAttribute(a.name);
         }
       });
@@ -573,7 +573,7 @@
       setPresent(false);
       presentBtn.focus();
     };
-    doc.addEventListener('keydown', onEscape);
+    window.addEventListener('keydown', onEscape);
     var onFull = function () { if (presenting && wentFull && !fullNow()) setPresent(false); };
     doc.addEventListener('fullscreenchange', onFull);
     doc.addEventListener('webkitfullscreenchange', onFull);

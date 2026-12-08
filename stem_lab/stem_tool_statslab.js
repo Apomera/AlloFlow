@@ -3819,6 +3819,7 @@ window.StemLab = window.StemLab || {
           ].map(function(tab, tabIndex) {
             var sel = d.mode === tab.id;
             return h('button', {
+              type: 'button',
               key: tab.id,
               role: 'tab',
               id: 'statslab-tab-' + tab.id,
@@ -4237,6 +4238,7 @@ window.StemLab = window.StemLab || {
       },
         SAMPLE_DATASETS.map(function(s) {
           return h('button', {
+            type: 'button',
             key: s.id,
             onClick: function() { loadSample(s.id); },
             'data-sl-focusable': 'true',
@@ -4291,6 +4293,7 @@ window.StemLab = window.StemLab || {
     };
     var optBtn = function(label, onClick, key) {
       return h('button', {
+        type: 'button',
         key: key,
         onClick: onClick,
         'data-sl-focusable': 'true',
@@ -4316,7 +4319,7 @@ window.StemLab = window.StemLab || {
         h('div', null,
           optBtn('2 groups', function() { answer('q2', 2); }, 'q2-2'),
           optBtn('3 or more groups', function() { answer('q2', 3); }, 'q2-3'),
-          h('button', { onClick: reset, 'data-sl-focusable': 'true', style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Back')
+          h('button', { type: 'button', onClick: reset, 'data-sl-focusable': 'true', style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Back')
         )
       );
     }
@@ -4325,7 +4328,7 @@ window.StemLab = window.StemLab || {
         h('div', null,
           optBtn('Same subjects (e.g., before/after)', function() { recommend('ttest_paired'); }, 'qpaired'),
           optBtn('Different subjects (two independent groups)', function() { recommend('ttest_independent'); }, 'qindep'),
-          h('button', { onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
+          h('button', { type: 'button', onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
         )
       );
     }
@@ -4335,7 +4338,7 @@ window.StemLab = window.StemLab || {
           optBtn('Same subjects across all conditions', function() { recommend('anova_repeatedMeasures'); }, 'qrm'),
           optBtn('Different subjects per group (one factor)', function() { recommend('anova_oneWay'); }, 'qanova'),
           optBtn('Two factors crossed (e.g., drug × dose)', function() { recommend('anova_twoWay'); }, 'q2way'),
-          h('button', { onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
+          h('button', { type: 'button', onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
         )
       );
     }
@@ -4346,7 +4349,7 @@ window.StemLab = window.StemLab || {
           optBtn('Predict one variable from another', function() { recommend('linearRegression'); }, 'qreg'),
           optBtn('Predict from multiple predictors', function() { recommend('multipleRegression'); }, 'qmreg'),
           optBtn('Data is ranked or non-normal — use Spearman', function() { recommend('spearman'); }, 'qspear'),
-          h('button', { onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
+          h('button', { type: 'button', onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
         )
       );
     }
@@ -4355,11 +4358,11 @@ window.StemLab = window.StemLab || {
         h('div', null,
           optBtn('Compare counts to expected (one categorical variable)', function() { recommend('chiSquareGoodnessOfFit'); }, 'qgof'),
           optBtn('Two categorical variables — look for association', function() { recommend('chiSquareIndependence'); }, 'qindep'),
-          h('button', { onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
+          h('button', { type: 'button', onClick: reset, style: { marginTop: 12, padding: '6px 12px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, cursor: 'pointer' } }, '← Restart')
         )
       );
     }
-    return box('Wizard complete. Try the Test tab.', h('button', { onClick: reset, style: { padding: '8px 14px', background: 'rgba(99,102,241,0.18)', color: 'var(--sl-heading)', border: '1px solid rgba(99,102,241,0.55)', borderRadius: 8, cursor: 'pointer' } }, '← Restart wizard'));
+    return box('Wizard complete. Try the Test tab.', h('button', { type: 'button', onClick: reset, style: { padding: '8px 14px', background: 'rgba(99,102,241,0.18)', color: 'var(--sl-heading)', border: '1px solid rgba(99,102,241,0.55)', borderRadius: 8, cursor: 'pointer' } }, '← Restart wizard'));
   }
 
   // ──────────────────────────────────────────────────────────────────
@@ -4533,7 +4536,7 @@ window.StemLab = window.StemLab || {
           h('span', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Recipes adapt to the columns above.')
         ),
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 7, flexWrap: 'wrap' } },
-          h('button', { onClick: runKernelQuery, disabled: kernelBusy || !kernelRows.length, 'data-sl-focusable': 'true', style: { padding: '6px 12px', background: '#0369a1', color: '#fff', border: '1px solid #0284c7', borderRadius: 6, cursor: 'pointer', fontSize: 11, fontWeight: 800, opacity: kernelBusy || !kernelRows.length ? 0.45 : 1 } }, kernelBusy ? '⏳ Loading local engine…' : '▶ Run local query'),
+          h('button', { type: 'button', onClick: runKernelQuery, disabled: kernelBusy || !kernelRows.length, 'data-sl-focusable': 'true', style: { padding: '6px 12px', background: '#0369a1', color: '#fff', border: '1px solid #0284c7', borderRadius: 6, cursor: 'pointer', fontSize: 11, fontWeight: 800, opacity: kernelBusy || !kernelRows.length ? 0.45 : 1 } }, kernelBusy ? '⏳ Loading local engine…' : '▶ Run local query'),
           !kernelRows.length && h('span', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Enter numeric data above first.')
         ),
         kernelError && h('div', { role: 'alert', style: { marginTop: 7, padding: 7, background: 'rgba(127,29,29,0.28)', border: '1px solid rgba(248,113,113,0.45)', borderRadius: 6, color: 'var(--sl-danger)', fontSize: 11, whiteSpace: 'pre-wrap' } }, kernelError),
@@ -4662,6 +4665,7 @@ window.StemLab = window.StemLab || {
         ),
         h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
           h('button', {
+            type: 'button',
             onClick: function() {
               var nextGroups = t2.groups.concat([{ label: 'Group ' + (t2.groups.length + 1), values: [] }]);
               upd('multiColData', { groups: nextGroups });
@@ -4670,6 +4674,7 @@ window.StemLab = window.StemLab || {
             style: { padding: '6px 12px', background: 'rgba(99,102,241,0.18)', color: 'var(--sl-heading)', border: '1px solid rgba(99,102,241,0.45)', borderRadius: 6, cursor: 'pointer', fontSize: 11 }
           }, '+ Add group'),
           t2.groups.length > 2 && h('button', {
+            type: 'button',
             onClick: function() {
               var nextGroups = t2.groups.slice(0, -1);
               upd('multiColData', { groups: nextGroups });
@@ -4773,6 +4778,7 @@ window.StemLab = window.StemLab || {
               style: { width: '100%', minWidth: 0, padding: 6, background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--sl-warning)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 11, fontWeight: 700, boxSizing: 'border-box' }
             }),
             h('button', {
+              type: 'button',
               onClick: function() {
                 var obs = d.chiGofData.observed.slice(); obs.splice(i, 1);
                 var exp = d.chiGofData.expected.slice(); exp.splice(i, 1);
@@ -4786,6 +4792,7 @@ window.StemLab = window.StemLab || {
           );
         }),
         h('button', {
+          type: 'button',
           onClick: function() {
             var obs = d.chiGofData.observed.slice(); obs.push(0);
             var exp = d.chiGofData.expected.slice(); exp.push(0);
@@ -4845,6 +4852,7 @@ window.StemLab = window.StemLab || {
                 }),
                 h('th', { scope: 'col' },
                   h('button', {
+                    type: 'button',
                     onClick: function() {
                       var cols = d.chiIndepData.cols.slice(); cols.push('Col ' + (cols.length + 1));
                       var table = d.chiIndepData.table.map(function(row) { return row.concat([0]); });
@@ -4889,6 +4897,7 @@ window.StemLab = window.StemLab || {
                   }),
                   h('td', null,
                     d.chiIndepData.rows.length > 2 && h('button', {
+                      type: 'button',
                       onClick: function() {
                         var rows = d.chiIndepData.rows.slice(); rows.splice(ri, 1);
                         var table = d.chiIndepData.table.slice(); table.splice(ri, 1);
@@ -4903,6 +4912,7 @@ window.StemLab = window.StemLab || {
               h('tr', null,
                 h('td', { colSpan: d.chiIndepData.cols.length + 2, style: { padding: 4 } },
                   h('button', {
+                    type: 'button',
                     onClick: function() {
                       var rows = d.chiIndepData.rows.slice(); rows.push('Row ' + (rows.length + 1));
                       var newRow = []; for (var c = 0; c < d.chiIndepData.cols.length; c++) newRow.push(0);
@@ -4963,6 +4973,7 @@ window.StemLab = window.StemLab || {
             })
           ),
           h('button', {
+            type: 'button',
             onClick: function() {
               var k = (d.multiRegData.xLabels || ['X1']).length;
               var newRow = []; for (var c = 0; c < k; c++) newRow.push(0);
@@ -5037,6 +5048,7 @@ window.StemLab = window.StemLab || {
                   ),
                   h('td', { style: { padding: 2 } },
                     (d.multiRegData.x || []).length > 1 && h('button', {
+                      type: 'button',
                       onClick: function() {
                         var x = d.multiRegData.x.slice(); x.splice(ri, 1);
                         var y = (d.multiRegData.y || []).slice(); y.splice(ri, 1);
@@ -5413,6 +5425,7 @@ window.StemLab = window.StemLab || {
       // CTA
       h('div', { style: { marginTop: 14, padding: 12, borderRadius: 10, background: 'rgba(168,85,247,0.10)', border: '1px dashed rgba(168,85,247,0.50)' } },
         h('button', {
+          type: 'button',
           onClick: function () { upd({ mode: 'results', quizQuestions: null, quizAnswers: [], quizSubmitted: false }); },
           style: {
             padding: '10px 18px', width: '100%',
@@ -5740,6 +5753,7 @@ window.StemLab = window.StemLab || {
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 } },
           h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)' } }, '🔢 Numeric output'),
           h('button', {
+            type: 'button',
             onClick: function() { upd('showGlossary', !d.showGlossary); },
             'data-sl-focusable': 'true',
             'aria-expanded': !!d.showGlossary,
@@ -5853,6 +5867,7 @@ window.StemLab = window.StemLab || {
         }
       },
         h('button', {
+          type: 'button',
           onClick: function() { upd('showMath', !d.showMath); },
           'data-sl-focusable': 'true',
           'aria-expanded': !!d.showMath,
@@ -5976,6 +5991,7 @@ window.StemLab = window.StemLab || {
         ),
         h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
           h('button', {
+            type: 'button',
             onClick: function() {
               var perm = permutationTest(d, d.lastTestType, 1000);
               upd('permResult', perm);
@@ -5990,6 +6006,7 @@ window.StemLab = window.StemLab || {
             }
           }, '🎲 Permutation: 1000 shuffles'),
           h('button', {
+            type: 'button',
             onClick: function() {
               var boot = bootstrapCI(d, d.lastTestType, 0.95, 1000);
               upd('bootResult', boot);
@@ -7533,6 +7550,7 @@ window.StemLab = window.StemLab || {
           )
         ),
         h('button', {
+          type: 'button',
           onClick: runPower,
           'data-sl-focusable': 'true',
           style: {

@@ -88,10 +88,33 @@ function learnerPanelAnnotations(teacher, learner) {
 }
 
 // Host "Needs AI setup" doorway for teacher AI actions; null on old hosts.
+function _imageViewPolicyBlocked(kind) {
+  try {
+    if (typeof window === 'undefined') return true;
+    if (window.__alloOfflineOnly === true || window._alloQrBlocked === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.hideStudentAiFeatures === true) return true;
+    const qr = window.__alloQrStudentMode;
+    if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return true;
+    const sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+    if (sp && typeof sp === 'object') {
+      if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return true;
+      if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return true;
+      if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return true;
+      if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return true;
+    }
+    const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+    if (mp != null) {
+      if (typeof mp !== 'object' || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === 'disabled' || mp.mode === 'off' || mp.aiPolicy === 'off' || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return true;
+      if ((kind || 'text') !== 'text') return true;
+    }
+    return false;
+  } catch (_) {
+    return true;
+  }
+}
 function _imageViewAiDoor(kind, t) {
   try {
     if (typeof window !== 'undefined') {
-      if (window._alloQrBlocked === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) {
+      if (_imageViewPolicyBlocked(kind)) {
         return { disabled: true, title: (typeof t === 'function' && t('ai.setup_required')) || 'AI setup required' };
       }
       if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable(kind || 'text')) {
@@ -100,15 +123,19 @@ function _imageViewAiDoor(kind, t) {
       if (typeof window.__alloAiSetupDoorway === 'function') return window.__alloAiSetupDoorway(kind, t);
     }
     return null;
-  } catch (_) { return null; }
+  } catch (_) { return { disabled: true, title: (typeof t === 'function' && t('ai.setup_required')) || 'AI setup required' }; }
 }
 function _imageViewFnUsable(kind, fn) {
-  if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
+  if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
   try {
-    if (typeof window !== 'undefined' && (window._alloQrBlocked === true || window.__alloAiSecretsLocked === true || window.__alloStudentAiDisabled === true)) return false;
-    if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);
-  } catch (_) {}
-  return true;
+    if (typeof window !== 'undefined') {
+      if (_imageViewPolicyBlocked(kind)) return false;
+      if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind || 'text', fn);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 const IMAGE_VIEW_A11Y_CSS_ID = 'allo-image-view-a11y-css';
 function _ensureImageViewA11yCss() {
@@ -455,7 +482,7 @@ function ImageView(props) {
         u.onend = () => { if (imageViewMountedRef.current) setSpeakingDesc(false); };
         u.onerror = () => { if (imageViewMountedRef.current) setSpeakingDesc(false); };
         setSpeakingDesc(true);
-        window.speechSynthesis.speak(u);
+        (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(u);
       }
     } catch (_) {
       if (imageViewMountedRef.current) setSpeakingDesc(false);

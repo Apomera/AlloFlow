@@ -11799,7 +11799,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        setTimeout(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (_) {} }, 0);
+        setTimeout(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (_) {} }, 1500);
         return true;
       } catch (_) {
         return false;

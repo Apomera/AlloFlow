@@ -821,7 +821,7 @@ window.SelHub = window.SelHub || {
   }
   function _ceCrisisKey(profileId) { return 'allo_ce_crisis_v1:' + String(profileId || 'default'); }
   function _ceReadCrisisRecords(profileId) {
-    var raw = _ceSafeRead(function () { return window.localStorage.getItem(_ceCrisisKey(profileId)); }, null);
+    var raw = _ceSafeRead(function () { return window.sessionStorage.getItem(_ceCrisisKey(profileId)); }, null);
     if (typeof raw !== 'string' || !raw) return [];
     try {
       var arr = _ceSafeJsonParse(raw);
@@ -834,7 +834,7 @@ window.SelHub = window.SelHub || {
       var list = _ceReadCrisisRecords(profileId);
       for (var i = 0; i < list.length; i++) { if (list[i].h === hash) return; }
       list.push({ h: hash, layer: (screen && screen.layer) || 'L4', ts: new Date().toISOString() });
-      window.localStorage.setItem(_ceCrisisKey(profileId), JSON.stringify(list.slice(-20)));
+      window.sessionStorage.setItem(_ceCrisisKey(profileId), JSON.stringify(list.slice(-20)));
     } catch (_) {}
   }
   function _ceHasPersistedCrisis(profileId, raw) {
@@ -1922,6 +1922,14 @@ window.SelHub = window.SelHub || {
         var w = null;
         try { w = window.open('', '_blank'); if (w) w.opener = null; } catch (e) { w = null; }
         if (!w || !w.document) {
+          try {
+            var bUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+            var a = document.createElement('a'); a.href = bUrl; a.download = 'culture-explorer-interview.html';
+            document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
+            setTimeout(function() { try { URL.revokeObjectURL(bUrl); } catch (_) {} }, 1500);
+            addToast(__alloT('sel.cultureExplorer.research.print_downloaded', 'Pop-up blocked — downloaded printable interview sheet HTML instead.'), 'info');
+            return;
+          } catch (_) {}
           addToast(__alloT('sel.cultureExplorer.research.print_blocked', 'Printing is blocked here. The questions are on screen to copy.'), 'info');
           return;
         }
@@ -2562,7 +2570,7 @@ window.SelHub = window.SelHub || {
 
         // Header
         h('div', { className: 'flex items-center gap-3' },
-          h('button', Object.assign({ 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-cyan-900/60 text-cyan-300 transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })), h(ArrowLeft, { size: 20 })),
+          h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-cyan-900/60 text-cyan-300 transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })), h(ArrowLeft, { size: 20 })),
           h('div', { className: 'flex-1' },
             h('h2', { className: 'text-xl font-black text-slate-100' }, '\uD83C\uDF0D Culture Explorer'),
             h('p', { className: 'text-xs text-slate-300' }, 'Every culture holds wisdom. What will you discover?')
@@ -2592,7 +2600,7 @@ window.SelHub = window.SelHub || {
             if (_ceIsMuted()) { toast(__alloT('sel.cultureExplorer.audio_muted', 'Audio is muted in top bar'), 'info'); return; }
             if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) { return; } }
             try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) { return; }
-            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+            try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
           };
           var copy = function() {
             var body = buildTxt();
@@ -2641,6 +2649,7 @@ window.SelHub = window.SelHub || {
           return h('div', { role: 'tablist', 'aria-label': 'Culture Explorer tabs', className: 'flex flex-wrap gap-1 bg-cyan-50 rounded-xl p-1 border border-cyan-200' },
             ceTabs.map(function(t, idx) {
               return h('button', {
+                type: 'button',
                 key: t.id, id: 'ce-tab-' + t.id, role: 'tab', 'aria-label': t.label, 'aria-selected': tab === t.id, 'tabIndex': tab === t.id ? 0 : -1,
                 onClick: function() { upd('tab', t.id); if (announceToSR) announceToSR(t.label + ' tab selected'); },
                 onKeyDown: function(e) {
@@ -2763,7 +2772,7 @@ window.SelHub = window.SelHub || {
                 onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && customCulture.trim()) { exploreCulture(customCulture.trim(), 'traditions', true); } },
                 'aria-label': 'Search for a culture'
               }),
-              h('button', { onClick: function() { if (customCulture.trim()) { exploreCulture(customCulture.trim(), 'traditions', true); } },
+              h('button', { type: 'button', onClick: function() { if (customCulture.trim()) { exploreCulture(customCulture.trim(), 'traditions', true); } },
                 disabled: !customCulture.trim(),
                 className: 'px-4 py-2 bg-cyan-700 text-white rounded-lg text-xs font-bold hover:bg-cyan-700 disabled:opacity-40 transition-colors'
               }, 'Explore')
@@ -2779,7 +2788,7 @@ window.SelHub = window.SelHub || {
               h('div', {  className: 'p-3 flex flex-wrap gap-2' },
                 region.cultures.map(function(culture) {
                   var isExplored = exploredCultures.indexOf(culture) >= 0;
-                  return h('button', { key: culture, 'aria-label': (isExplored ? 'Explore again: ' : 'Explore: ') + culture, 'aria-pressed': isExplored,
+                  return h('button', { type: 'button', key: culture, 'aria-label': (isExplored ? 'Explore again: ' : 'Explore: ') + culture, 'aria-pressed': isExplored,
                     onClick: function() { updMulti({ culture: culture, tab: 'explore', aspect: 'traditions', cultureData: null, cultureImage: null }); exploreCulture(culture, 'traditions'); },
                     className: 'px-3 py-1.5 rounded-full text-xs font-bold border transition-all hover:scale-105 ' +
                       (isExplored ? 'bg-cyan-100 border-cyan-600 text-cyan-700' : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-600 hover:bg-cyan-50')
@@ -2921,7 +2930,7 @@ window.SelHub = window.SelHub || {
             Object.keys(WORLD_MAP_DATA).map(function(key) {
               var reg = WORLD_MAP_DATA[key];
               var visited = mapRegionsVisited.indexOf(key) >= 0;
-              return h('button', { key: key, 'aria-label': reg.label + (visited ? ', visited' : ''), 'aria-pressed': visited, onClick: function() {
+              return h('button', { type: 'button', key: key, 'aria-label': reg.label + (visited ? ', visited' : ''), 'aria-pressed': visited, onClick: function() {
                   var isNewRegion = mapRegionsVisited.indexOf(key) < 0;
                   var newVisited = isNewRegion ? mapRegionsVisited.concat([key]) : mapRegionsVisited;
                   updMulti({ mapRegion: key, mapRegionsVisited: newVisited });
@@ -2940,7 +2949,7 @@ window.SelHub = window.SelHub || {
 
           // Region detail view
           mapRegion && WORLD_MAP_DATA[mapRegion] && h('div', { role: 'region', 'aria-label': WORLD_MAP_DATA[mapRegion].label + ' cultural highlights', className: 'space-y-4' },
-            h('button', { 'aria-label': 'All Regions', onClick: function() { upd('mapRegion', null); }, className: 'text-xs text-cyan-300 hover:text-cyan-200 font-bold' }, '\u2190 All Regions'),
+            h('button', { type: 'button', 'aria-label': 'All Regions', onClick: function() { upd('mapRegion', null); }, className: 'text-xs text-cyan-300 hover:text-cyan-200 font-bold' }, '\u2190 All Regions'),
             h('div', { className: 'bg-gradient-to-r from-cyan-50 to-teal-50 rounded-2xl border border-cyan-200 p-4 text-center' },
               h('div', { className: 'text-3xl mb-1' }, WORLD_MAP_DATA[mapRegion].emoji),
               h('h3', { className: 'text-lg font-black text-slate-800' }, WORLD_MAP_DATA[mapRegion].label),
@@ -3021,7 +3030,7 @@ window.SelHub = window.SelHub || {
             var wantToTry = recipesWantToTry.indexOf(recipe.id) >= 0;
             return h('div', {  key: recipe.id, className: 'bg-white rounded-2xl border-2 overflow-hidden transition-all ' + (wantToTry ? 'border-amber-300' : 'border-slate-200') },
               // Header
-              h('button', { onClick: function() { upd('recipeExpanded', isExpanded ? null : recipe.id); },
+              h('button', { type: 'button', onClick: function() { upd('recipeExpanded', isExpanded ? null : recipe.id); },
                 className: 'w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50 transition-colors'
               },
                 h('span', { className: 'text-2xl' }, recipe.emoji),
@@ -3047,7 +3056,7 @@ window.SelHub = window.SelHub || {
                   h('p', { className: 'text-xs font-bold text-amber-700 uppercase mb-1' }, '\u2728 Fun Fact'),
                   h('p', { className: 'text-sm text-amber-800 leading-relaxed' }, recipe.funFact)
                 ),
-                h('button', { 'aria-pressed': wantToTry, onClick: function() { toggleRecipeTry(recipe.id); },
+                h('button', { type: 'button', 'aria-pressed': wantToTry, onClick: function() { toggleRecipeTry(recipe.id); },
                   className: 'w-full px-4 py-2.5 rounded-lg text-sm font-bold transition-all ' +
                     (wantToTry ? 'bg-amber-100 border-2 border-amber-600 text-amber-700 hover:bg-amber-200' : 'bg-amber-700 text-white hover:bg-amber-800')
                 }, wantToTry ? '\u2764\uFE0F On My List!' : '\uD83D\uDE0B I Want to Try This!')
@@ -3082,7 +3091,7 @@ window.SelHub = window.SelHub || {
             var explored = musicExplored.indexOf(trad.id) >= 0;
             return h('div', {  key: trad.id, className: 'bg-white rounded-2xl border-2 overflow-hidden transition-all ' + (explored ? 'border-indigo-300' : 'border-slate-200') },
               // Header
-              h('button', { onClick: function() {
+              h('button', { type: 'button', onClick: function() {
                   upd('musicExpanded', isExpanded ? null : trad.id);
                   if (!isExpanded) markMusicExplored(trad.id);
                 },
@@ -3129,7 +3138,7 @@ window.SelHub = window.SelHub || {
                       return h('div', {  key: i, className: 'w-5 h-5 rounded ' + (hit ? 'bg-purple-500' : 'bg-purple-200'), title: hit ? 'Hit' : 'Rest' });
                     })
                   ),
-                  h('button', { 'aria-label': 'Play rhythm', onClick: function() { playRhythm(trad.beatPattern, trad.id); },
+                  h('button', { type: 'button', 'aria-label': 'Play rhythm', onClick: function() { playRhythm(trad.beatPattern, trad.id); },
                     disabled: rhythmPlaying,
                     className: 'w-full px-4 py-2 rounded-lg text-sm font-bold transition-all ' +
                       (rhythmPlaying && rhythmId === trad.id ? 'bg-purple-300 text-purple-700' : 'bg-purple-600 text-white hover:bg-purple-700') +
@@ -3174,7 +3183,7 @@ window.SelHub = window.SelHub || {
               var isRead = storiesRead.indexOf(story.id) >= 0;
               return h('div', {  key: story.id, className: 'bg-white rounded-2xl border-2 overflow-hidden transition-all ' + (isRead ? 'border-emerald-300' : 'border-slate-200') },
                 // Header
-                h('button', { onClick: function() { upd('storyExpanded', isExpanded ? null : story.id); },
+                h('button', { type: 'button', onClick: function() { upd('storyExpanded', isExpanded ? null : story.id); },
                   className: 'w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50 transition-colors'
                 },
                   h('span', { className: 'text-2xl' }, story.emoji),
@@ -3224,7 +3233,7 @@ window.SelHub = window.SelHub || {
                   ),
 
                   // Mark as read
-                  !isRead && h('button', { 'aria-label': 'Mark as read', onClick: function() { markStoryRead(story.id); },
+                  !isRead && h('button', { type: 'button', 'aria-label': 'Mark as read', onClick: function() { markStoryRead(story.id); },
                     className: 'w-full px-4 py-2.5 bg-emerald-700 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition-colors'
                   }, '\u2713 Mark as Read'),
 
@@ -3483,7 +3492,7 @@ window.SelHub = window.SelHub || {
               var currentMonth = new Date().getMonth();
               var isCurrent = idx === currentMonth;
               var isViewed = calendarMonthsViewed.indexOf(m.month) >= 0;
-              return h('button', { key: idx, onClick: function() {
+              return h('button', { type: 'button', key: idx, onClick: function() {
                   upd('calendarMonth', idx);
                   upd('calendarEventExpanded', null);
                   markCalendarMonth(idx);
@@ -3502,7 +3511,7 @@ window.SelHub = window.SelHub || {
 
           // Month detail view
           (calendarMonth !== null && calendarMonth !== undefined && CULTURAL_CALENDAR[calendarMonth]) && h('div', {  className: 'space-y-3' },
-            h('button', { onClick: function() { upd('calendarMonth', null); upd('calendarEventExpanded', null); },
+            h('button', { type: 'button', onClick: function() { upd('calendarMonth', null); upd('calendarEventExpanded', null); },
               className: 'text-xs text-cyan-300 hover:text-cyan-200 font-bold' }, '\u2190 All Months'),
 
             h('div', {  className: 'bg-gradient-to-r from-rose-50 to-pink-50 rounded-2xl border border-rose-200 p-4 text-center' },
@@ -3513,7 +3522,7 @@ window.SelHub = window.SelHub || {
             CULTURAL_CALENDAR[calendarMonth].celebrations.map(function(event, ei) {
               var isEventExpanded = calendarEventExpanded === ei;
               return h('div', {  key: ei, className: 'bg-white rounded-xl border border-slate-400 overflow-hidden' },
-                h('button', { onClick: function() { upd('calendarEventExpanded', isEventExpanded ? null : ei); },
+                h('button', { type: 'button', onClick: function() { upd('calendarEventExpanded', isEventExpanded ? null : ei); },
                   className: 'w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50 transition-colors'
                 },
                   h('div', {  className: 'w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-sm font-bold text-rose-800 shrink-0' }, String(ei + 1)),
@@ -3586,7 +3595,7 @@ window.SelHub = window.SelHub || {
             h('h4', { className: 'text-sm font-bold text-indigo-700 mb-1' }, '\uD83C\uDFAE Language Matching Game'),
             h('p', { className: 'text-xs text-indigo-600 mb-3' }, 'Match each greeting to its language! Tap two cards to find pairs.'),
 
-            !langMatchActive && h('button', { 'aria-label': 'Start matching game', onClick: startLangMatch,
+            !langMatchActive && h('button', { type: 'button', 'aria-label': 'Start matching game', onClick: startLangMatch,
               className: 'w-full px-4 py-3 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition-colors'
             }, '\u25B6 Start Matching Game'),
 
@@ -3599,7 +3608,7 @@ window.SelHub = window.SelHub || {
                 langMatchPairs.map(function(card) {
                   var isMatched = langMatchMatched.indexOf(card.match + '_done') >= 0;
                   var isSelected = langMatchSelected && langMatchSelected.id === card.id;
-                  return h('button', { key: card.id,
+                  return h('button', { type: 'button', key: card.id,
                     onClick: function() { if (!isMatched && !langMatchWon) handleLangMatchSelect(card); },
                     disabled: isMatched,
                     className: 'p-2 rounded-lg text-xs font-bold border-2 transition-all min-h-[48px] ' +
@@ -3609,7 +3618,7 @@ window.SelHub = window.SelHub || {
                   }, isMatched ? '\u2713 ' + card.text : card.text);
                 })
               ),
-              (langMatchWon || langMatchMatched.length >= 6) && h('button', { 'aria-label': 'Start matching game', onClick: startLangMatch,
+              (langMatchWon || langMatchMatched.length >= 6) && h('button', { type: 'button', 'aria-label': 'Start matching game', onClick: startLangMatch,
                 className: 'w-full mt-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700'
               }, '\uD83D\uDD04 Play Again')
             )
@@ -3864,7 +3873,7 @@ window.SelHub = window.SelHub || {
               h('label', { className: 'text-xs font-bold text-slate-600 uppercase block mb-1' }, 'Topic'),
               h('div', {  className: 'flex flex-wrap gap-2' },
                 COMPARISON_TOPICS.map(function(topic) {
-                  return h('button', { key: topic.id, onClick: function() { upd('compTopic', topic.id); },
+                  return h('button', { type: 'button', key: topic.id, onClick: function() { upd('compTopic', topic.id); },
                     className: 'px-3 py-1.5 rounded-full text-xs font-bold border transition-all ' +
                       (compTopic === topic.id ? 'bg-cyan-700 text-white border-cyan-600' : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-600')
                   }, topic.emoji + ' ' + topic.label);
@@ -3873,7 +3882,7 @@ window.SelHub = window.SelHub || {
             ),
 
             // Compare button
-            h('button', { 'aria-label': 'Compare cultures', onClick: runComparison,
+            h('button', { type: 'button', 'aria-label': 'Compare cultures', onClick: runComparison,
               disabled: aiLoading || !compCulture1.trim() || !compCulture2.trim(),
               className: 'w-full px-4 py-3 bg-cyan-700 text-white rounded-lg text-sm font-bold hover:bg-cyan-700 disabled:opacity-40 transition-colors'
             }, aiLoading ? 'Comparing...' : '\uD83D\uDD0D Compare Cultures')
@@ -3956,14 +3965,14 @@ window.SelHub = window.SelHub || {
 
           // Culture header + back
           h('div', {  className: 'flex items-center gap-2' },
-            h('button', { 'aria-label': 'All Cultures', onClick: function() { upd('tab', 'choose'); }, className: 'text-xs text-cyan-300 hover:text-cyan-200 font-bold' }, '\u2190 All Cultures'),
+            h('button', { type: 'button', 'aria-label': 'All Cultures', onClick: function() { upd('tab', 'choose'); }, className: 'text-xs text-cyan-300 hover:text-cyan-200 font-bold' }, '\u2190 All Cultures'),
             h('h3', { id: 'culture-explore-title', className: 'text-lg font-black text-slate-100' }, selectedCulture || 'Select a culture')
           ),
 
           // Aspect selector
           h('div', {  className: 'flex flex-wrap gap-2' },
             EXPLORE_ASPECTS.map(function(aspect) {
-              return h('button', { key: aspect.id, 'aria-label': aspect.label, 'aria-pressed': selectedAspect === aspect.id,
+              return h('button', { type: 'button', key: aspect.id, 'aria-label': aspect.label, 'aria-pressed': selectedAspect === aspect.id,
                 onClick: function() { updMulti({ aspect: aspect.id, cultureData: null, cultureImage: null, followUpAnswer: null }); exploreCulture(selectedCulture, aspect.id); },
                 className: 'px-3 py-1.5 rounded-full text-xs font-bold border transition-all ' +
                   (selectedAspect === aspect.id ? 'bg-cyan-700 text-white border-cyan-600 shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:border-cyan-600')
@@ -4100,7 +4109,7 @@ window.SelHub = window.SelHub || {
             h('div', {  className: 'text-5xl' }, '\uD83C\uDF0D'),
             h('p', { className: 'text-sm text-slate-600' }, 'Test your knowledge of world cultures! Answer 10 multiple-choice questions.'),
             quizBestScore > 0 && h('p', { className: 'text-xs text-cyan-700 font-bold' }, '\uD83C\uDFC6 Best score: ' + quizBestScore + '/10'),
-            h('button', { 'aria-label': 'Start quiz', onClick: startQuiz,
+            h('button', { type: 'button', 'aria-label': 'Start quiz', onClick: startQuiz,
               className: 'px-6 py-3 bg-cyan-700 text-white rounded-lg text-sm font-bold hover:bg-cyan-700 transition-colors'
             }, '\u25B6 Start Quiz')
           ),
@@ -4138,7 +4147,7 @@ window.SelHub = window.SelHub || {
                   } else {
                     btnClass += 'bg-white border-slate-200 text-slate-700 hover:border-cyan-600 hover:bg-cyan-50';
                   }
-                  return h('button', { key: oi, 'aria-label': 'Choice ' + String.fromCharCode(65 + oi) + ': ' + opt, 'aria-describedby': 'culture-quiz-question', 'aria-pressed': isChosen, onClick: function() { handleQuizAnswer(oi); }, disabled: answered,
+                  return h('button', { type: 'button', key: oi, 'aria-label': 'Choice ' + String.fromCharCode(65 + oi) + ': ' + opt, 'aria-describedby': 'culture-quiz-question', 'aria-pressed': isChosen, onClick: function() { handleQuizAnswer(oi); }, disabled: answered,
                     className: btnClass
                   }, String.fromCharCode(65 + oi) + '. ' + opt);
                 })
@@ -4153,7 +4162,7 @@ window.SelHub = window.SelHub || {
               ),
 
               // Next button
-              quizAnswer !== undefined && h('button', { 'aria-label': 'Next question', onClick: nextQuizQuestion,
+              quizAnswer !== undefined && h('button', { type: 'button', 'aria-label': 'Next question', onClick: nextQuizQuestion,
                 className: 'w-full mt-4 px-4 py-2 bg-cyan-700 text-white rounded-lg text-xs font-bold hover:bg-cyan-700 transition-colors'
               }, quizIndex + 1 >= quizQuestions.length ? 'See Results' : 'Next Question \u2192')
             )
@@ -4171,10 +4180,10 @@ window.SelHub = window.SelHub || {
               'Keep exploring! Every culture has something to teach us.'
             ),
             h('div', {  className: 'flex gap-3 justify-center' },
-              h('button', { onClick: startQuiz,
+              h('button', { type: 'button', onClick: startQuiz,
                 className: 'px-4 py-2 bg-cyan-700 text-white rounded-lg text-xs font-bold hover:bg-cyan-700 transition-colors'
               }, '\uD83D\uDD04 Try Again'),
-              h('button', { onClick: function() { upd('tab', _ceAiOn ? 'choose' : 'research'); },
+              h('button', { type: 'button', onClick: function() { upd('tab', _ceAiOn ? 'choose' : 'research'); },
                 className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-700 transition-colors'
               }, '\uD83C\uDF0D Explore More Cultures')
             )
@@ -4260,7 +4269,7 @@ window.SelHub = window.SelHub || {
             h('h4', { className: 'text-xs font-bold text-slate-600 mb-2' }, 'Cultures You\'ve Explored:'),
             h('div', {  className: 'flex flex-wrap gap-2' },
               exploredCultures.map(function(c) {
-                return h('button', { key: c, onClick: function() { updMulti({ culture: c, tab: 'explore', aspect: 'traditions', cultureData: null, cultureImage: null }); exploreCulture(c, 'traditions'); },
+                return h('button', { type: 'button', key: c, onClick: function() { updMulti({ culture: c, tab: 'explore', aspect: 'traditions', cultureData: null, cultureImage: null }); exploreCulture(c, 'traditions'); },
                   className: 'px-3 py-1.5 bg-cyan-100 border border-cyan-600 rounded-full text-xs font-bold text-cyan-700 hover:bg-cyan-200 transition-colors'
                 }, '\u2713 ' + c);
               })

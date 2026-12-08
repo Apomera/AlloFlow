@@ -107,4 +107,69 @@ describe('Item 2.7 — Shared offline SymbolBank (Mulberry + OpenMoji + optional
     const studioSrc = readFileSync(path.join(ROOT, 'symbol_studio_module.js'), 'utf8');
     expect(studioSrc).toContain('window.__alloEnsureSymbolBank');
   });
+
+  it('falls back to alloflow-cdn.pages.dev when relative shard fetches 404 (e.g. Gemini Canvas sandbox) and guards ARASAAC against fuzzy mismatches', async () => {
+    const vm = require('node:vm');
+    const baseSrc = readFileSync(path.join(ROOT, 'word_sounds_symbols_en.js'), 'utf8');
+    const extSrc = readFileSync(path.join(ROOT, 'reading_symbols_ext_en.js'), 'utf8');
+    const bankSrc = readFileSync(path.join(ROOT, 'symbol_bank.js'), 'utf8');
+
+    const sandbox = {
+      location: { hostname: 'preview123.scf.usercontent.goog', origin: 'https://preview123.scf.usercontent.goog', protocol: 'https:' },
+      AlloModules: {},
+      console,
+      Promise,
+      Set,
+      Map,
+      Array,
+      Object,
+      String,
+      Number,
+      Boolean,
+      Math,
+      JSON,
+      encodeURIComponent,
+      decodeURIComponent,
+    };
+    sandbox.window = sandbox;
+    sandbox.globalThis = sandbox;
+    vm.runInNewContext(baseSrc, sandbox);
+    vm.runInNewContext(extSrc, sandbox);
+    vm.runInNewContext(bankSrc, sandbox);
+
+    const freshBank = sandbox.AlloModules.SymbolBank;
+    expect(freshBank).toBeTruthy();
+
+    const requestedUrls = [];
+    const cdnFetch = async (url) => {
+      requestedUrls.push(String(url));
+      if (String(url).startsWith('https://alloflow-cdn.pages.dev/')) {
+        const rel = String(url).slice('https://alloflow-cdn.pages.dev/'.length);
+        const abs = path.join(ROOT, rel);
+        const raw = readFileSync(abs, 'utf8');
+        return { ok: true, text: async () => raw, json: async () => JSON.parse(raw) };
+      }
+      return { ok: false, status: 404, text: async () => '', json: async () => null };
+    };
+
+    const hit = await freshBank.pictureForWordAsync('dog', { fetch: cdnFetch });
+    expect(hit).toBeTruthy();
+    expect(hit.dataUri).toMatch(/^data:image\/svg\+xml;charset=utf-8,/);
+    expect(requestedUrls.some((u) => u.startsWith('https://alloflow-cdn.pages.dev/word_sounds_symbols/'))).toBe(true);
+    // Extended reading symbols shard also resolves via CDN on sandboxed usercontent.goog origins
+    const extHit = await freshBank.pictureForWordAsync('happy', { fetch: cdnFetch });
+    expect(extHit).toBeTruthy();
+    expect(extHit.dataUri).toMatch(/^data:image\/svg\+xml;charset=utf-8,/);
+    expect(requestedUrls.some((u) => u.startsWith('https://alloflow-cdn.pages.dev/reading_symbols/'))).toBe(true);
+    // On sandboxed usercontent.goog origins, relative fetches are skipped in favor of CDN directly
+    expect(requestedUrls.some((u) => u.startsWith('word_sounds_symbols/') || u.startsWith('reading_symbols/'))).toBe(false);
+
+    // ARASAAC fuzzy mismatch guard: querying "duct" must NOT return a pictogram whose only keyword is "duck"
+    const fuzzyFetch = async () => ({
+      ok: true,
+      json: async () => [{ _id: 1234, violence: false, sex: false, keywords: [{ keyword: 'duck' }] }],
+    });
+    const ductHit = await bank.pictureForWordAsync('duct', { fetch: fuzzyFetch, allowNcSymbols: true });
+    expect(ductHit).toBeNull();
+  });
 });

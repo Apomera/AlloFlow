@@ -5056,10 +5056,10 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
               h('div', { className: 'min-w-0' },
                 h('div', { className: 'flex flex-wrap items-center gap-2' },
-                  !ctx.embedded && h('button', { onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-fuchsia-300', 'aria-label': __alloT('stem.inequality.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
+                  !ctx.embedded && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-fuchsia-300', 'aria-label': __alloT('stem.inequality.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
                   h('span', { className: 'rounded-full bg-fuchsia-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-fuchsia-100 ring-1 ring-fuchsia-200/30' }, __alloT('stem.inequality.solution_set_studio', 'Solution-set studio')),
-                  earnedCount > 0 && h('button', { onClick: function() { upd('showBadges', !showBadges); }, className: 'rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-amber-100' }, '\uD83C\uDFC5 ' + earnedCount + '/' + BADGES.length),
-                  h('button', { onClick: askAI, className: 'rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100' }, '\uD83E\uDDE0 AI')
+                  earnedCount > 0 && h('button', { type: 'button', onClick: function() { upd('showBadges', !showBadges); }, className: 'rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-amber-100' }, '\uD83C\uDFC5 ' + earnedCount + '/' + BADGES.length),
+                  h('button', { type: 'button', onClick: askAI, className: 'rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100' }, '\uD83E\uDDE0 AI')
                 ),
                 h('h3', { className: 'mt-3 text-xl font-black tracking-tight sm:text-2xl' }, '\uD83C\uDFA8 ' + __alloT('stem.inequality.inequality_grapher', 'Inequality Grapher')),
                 h('p', { className: 'mt-1 max-w-2xl text-sm leading-6 text-fuchsia-100' }, __alloT('stem.inequality.tool_intro_blurb', 'Test values, represent solution sets, and justify boundaries with algebraic and graphical evidence.')),
@@ -5107,7 +5107,7 @@ window.StemLab = window.StemLab || {
         showBadges && h('div', { className: (isContrast ? 'bg-black text-white border-2 border-yellow-300' : (isDark ? 'bg-slate-900 text-slate-100 border-2 border-amber-500' : 'bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-200')) + ' rounded-xl p-3 mb-3', style: isContrast ? { background: '#000000', color: '#ffffff', borderColor: '#fbbf24' } : undefined },
           h('div', { className: 'flex items-center justify-between mb-2' },
             h('p', { className: 'text-sm font-bold ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-amber-300' : 'text-amber-800')) }, '\uD83C\uDFC5 ' + __alloT('stem.inequality.badges', 'Badges') + ' (' + earnedCount + '/' + BADGES.length + ')'),
-            h('button', { onClick: function() { upd('showBadges', false); }, className: 'text-xs ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-200 hover:text-white' : 'text-slate-600 hover:text-slate-800')), 'aria-label': t('stem.inequality.close_badges', 'Close badges') }, '\u2715')
+            h('button', { type: 'button', onClick: function() { upd('showBadges', false); }, className: 'text-xs ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-200 hover:text-white' : 'text-slate-600 hover:text-slate-800')), 'aria-label': t('stem.inequality.close_badges', 'Close badges') }, '\u2715')
           ),
           h('div', { className: 'grid grid-cols-3 sm:grid-cols-5 gap-2' },
             BADGES.map(function(badge) {
@@ -5133,7 +5133,7 @@ window.StemLab = window.StemLab || {
         showAI && h('div', { className: (isContrast ? 'bg-black text-white border-2 border-yellow-300' : (isDark ? 'bg-slate-900 text-slate-100 border-2 border-purple-500' : 'bg-gradient-to-r from-purple-50 to-indigo-50 border-2 border-purple-200')) + ' rounded-xl p-3 mb-3', style: isContrast ? { background: '#000000', color: '#ffffff', borderColor: '#fbbf24' } : undefined, 'data-inequality-coach-panel': 'true' },
           h('div', { className: 'flex items-center justify-between mb-2' },
             h('p', { className: 'text-sm font-bold ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-purple-200' : 'text-purple-800')) }, '\uD83E\uDDE0 ' + (typeof callGemini === 'function' ? __alloT('stem.inequality.ai_inequality_tutor', 'AI Inequality Tutor') : t('stem.inequality.offline_coach_header', 'Offline Step-by-Step Coach'))),
-            h('button', { onClick: function() { upd('showAI', false); }, className: 'text-xs ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-200 hover:text-white' : 'text-slate-600 hover:text-slate-800')), 'aria-label': t('stem.inequality.close_coach', 'Close coach') }, '\u2715')
+            h('button', { type: 'button', onClick: function() { upd('showAI', false); }, className: 'text-xs ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-200 hover:text-white' : 'text-slate-600 hover:text-slate-800')), 'aria-label': t('stem.inequality.close_coach', 'Close coach') }, '\u2715')
           ),
           aiLoading && aiBusyRef.current
             ? h('div', { className: 'flex items-center gap-2' },
@@ -5174,7 +5174,7 @@ window.StemLab = window.StemLab || {
             })
           ),
           !(aiLoading && aiBusyRef.current) && h('div', { className: 'mt-2 flex flex-wrap items-center gap-2' },
-            h('button', { 'aria-label': __alloT('stem.inequality.ask_again', 'Ask Again'),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.ask_again', 'Ask Again'),
               onClick: function() { askAI(); },
               className: 'text-[0.6875rem] font-bold px-3 py-1 rounded-full transition-all ' + (isContrast ? 'bg-black text-yellow-300 border border-yellow-300' : (isDark ? 'bg-slate-800 text-purple-200 border border-purple-400 hover:bg-slate-700' : 'bg-purple-100 text-purple-700 hover:bg-purple-200 border border-purple-700'))
             }, '\uD83D\uDD04 ' + __alloT('stem.inequality.ask_again', 'Ask Again')),
@@ -5196,7 +5196,7 @@ window.StemLab = window.StemLab || {
         h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }, className: 'gap-1 mb-3', role: 'tablist', 'aria-label': __alloT('stem.inequality.graph_views', 'Inequality graph views'), },
           ['1d', '2d'].map(function(m, tabIndex) {
             var labels = { '1d': '\uD83D\uDCCF ' + __alloT('stem.inequality.mode_number_line', 'Number Line'), '2d': '\uD83D\uDCC8 ' + __alloT('stem.inequality.mode_coordinate_plane', 'Coordinate plane') };
-            return h('button', { key: m, role: 'tab', 'aria-selected': graphMode === m,
+            return h('button', { type: 'button', key: m, role: 'tab', 'aria-selected': graphMode === m,
               id: 'stem-inequality-tab-' + m,
               'aria-controls': 'stem-inequality-panel-' + m,
               tabIndex: graphMode === m ? 0 : -1,
@@ -5257,7 +5257,7 @@ window.StemLab = window.StemLab || {
         graphMode==='1d'&&exploring&&(!ineq||ineq.empty||reasonText)&&h('p',{'data-inequality-notice':true,role:'status',className:'text-sm rounded-lg p-3 mb-3',style: isContrast ? {background:'#000000',color:'#ffffff',border:'1px solid #fbbf24'} : (isDark ? {background:'#0f172a',color:'#f8fafc',border:'1px solid #64748b'} : {background:'var(--allo-stem-panel,#fff)',color:'var(--allo-stem-text,#0f172a)',border:'1px solid var(--allo-stem-text-soft,#475569)'})},reasonText||(ineq?__alloT('stem.inequality.empty_solution','No real number meets both conditions. The solution set is empty (∅).'):__alloT('stem.inequality.supported_expression_v2','Enter a complete supported form such as x > 3, 3 < x, -2 < x ≤ 5, |2x - 1| < 5, x < -2 or x > 4, or x ≠ 3. Use the step-by-step solver below for forms such as 2x + 1 > 5.'))),
         exploring && h('div', { className: 'flex flex-wrap gap-1.5 mb-3' },
           PRESETS.map(function(ex) {
-            return h('button', { key: ex.label,
+            return h('button', { type: 'button', key: ex.label,
               onClick: function() { setExpr(ex.expr); },
               className: isContrast
                 ? 'px-2 py-1 text-[0.6875rem] font-bold bg-black text-yellow-300 rounded border border-yellow-300 transition-all'
@@ -5287,13 +5287,13 @@ window.StemLab = window.StemLab || {
 
         // ── Range controls (number line) ──
         graphMode === '1d' && oneDMode === 'explore' && h('div', { className: 'flex flex-wrap items-center justify-center gap-2 mt-2' },
-          h('button', { onClick: function() { shiftRange(-5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.shift_range_left', 'Shift range left') }, '◀ -5'),
-          h('button', { onClick: function() { zoomRange(1.5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.zoom_out', 'Zoom out') }, '− ' + __alloT('stem.inequality.zoom', 'Zoom')),
+          h('button', { type: 'button', onClick: function() { shiftRange(-5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.shift_range_left', 'Shift range left') }, '◀ -5'),
+          h('button', { type: 'button', onClick: function() { zoomRange(1.5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.zoom_out', 'Zoom out') }, '− ' + __alloT('stem.inequality.zoom', 'Zoom')),
           h('span', { className: 'text-[0.6875rem] ' + 'text-slate-600' + ' font-mono' + (isContrast ? onHostInk : '') }, '[' + range.min + ', ' + range.max + ']'),
-          h('button', { onClick: function() { zoomRange(0.67); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.zoom_in', 'Zoom in') }, '+ ' + __alloT('stem.inequality.zoom', 'Zoom')),
-          h('button', { 'aria-label': '+5', onClick: function() { shiftRange(5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.shift_range_right', 'Shift range right') }, '+5 ▶'),
-          h('button', { 'aria-label': __alloT('stem.inequality.reset_range', 'Reset range'), onClick: function() { upd('range', { min: -10, max: 10 }); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-yellow-300 border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-fuchsia-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-fuchsia-50 text-fuchsia-700 rounded hover:bg-fuchsia-100 transition-all'), title: __alloT('stem.inequality.reset_range', 'Reset range') }, '↺'),
-          offscreen.length > 0 && h('button', { 'data-inequality-fit': 'true', onClick: function() { upd('range', iqFitRange(ineq, range)); }, className: 'px-2 py-0.5 text-[0.6875rem] font-bold bg-fuchsia-700 text-white rounded' }, '⤢ ' + __alloT('stem.inequality.fit_view', 'Fit view'))
+          h('button', { type: 'button', onClick: function() { zoomRange(0.67); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.zoom_in', 'Zoom in') }, '+ ' + __alloT('stem.inequality.zoom', 'Zoom')),
+          h('button', { type: 'button', 'aria-label': '+5', onClick: function() { shiftRange(5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.shift_range_right', 'Shift range right') }, '+5 ▶'),
+          h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.reset_range', 'Reset range'), onClick: function() { upd('range', { min: -10, max: 10 }); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-yellow-300 border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-fuchsia-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-fuchsia-50 text-fuchsia-700 rounded hover:bg-fuchsia-100 transition-all'), title: __alloT('stem.inequality.reset_range', 'Reset range') }, '↺'),
+          offscreen.length > 0 && h('button', { type: 'button', 'data-inequality-fit': 'true', onClick: function() { upd('range', iqFitRange(ineq, range)); }, className: 'px-2 py-0.5 text-[0.6875rem] font-bold bg-fuchsia-700 text-white rounded' }, '⤢ ' + __alloT('stem.inequality.fit_view', 'Fit view'))
         ),
 
         // === Flip Lab (H7b'' inquiry widget): predict, then check ===
@@ -5351,7 +5351,7 @@ window.StemLab = window.StemLab || {
 
         // ── Coach tips ──
         h('div', { className: 'mt-3' },
-          h('button', { 'aria-label': __alloT('stem.inequality.toggle_tips', 'Toggle tips (C)'),
+          h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.toggle_tips', 'Toggle tips (C)'),
             onClick: function() { upd('showCoach', !showCoach); },
             className: 'text-[0.6875rem] font-bold text-amber-800 hover:text-amber-900 transition-all' + (isContrast ? onHostInk : ''),
             title: __alloT('stem.inequality.toggle_tips', 'Toggle tips (C)')
@@ -5371,7 +5371,7 @@ window.StemLab = window.StemLab || {
             ['easy', 'medium', 'hard', 'all'].map(function(tier) {
               var labels = { easy: '\uD83D\uDFE2 ' + __alloT('stem.inequality.tier_easy', 'Easy'), medium: '\uD83D\uDFE1 ' + __alloT('stem.inequality.tier_medium', 'Medium'), hard: '\uD83D\uDD34 ' + __alloT('stem.inequality.tier_hard', 'Hard'), all: '\uD83C\uDF1F ' + __alloT('stem.inequality.tier_all', 'All') };
               var isActive = quizTier === tier;
-              return h('button', { key: tier,
+              return h('button', { type: 'button', key: tier,
                 'aria-pressed': isActive,
                 onClick: function() {
                   upd('quizTier', tier);
@@ -5406,7 +5406,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'grid grid-cols-2 gap-2' },
               (Array.isArray(quizObj.opts) ? quizObj.opts.filter(function(o) { return typeof o === 'string'; }) : []).map(function(opt) {
                 var dispOpt = opt.replace(/</g, '\u003c').replace(/>=/g, '\u2265').replace(/<=/g, '\u2264');
-                return h('button', { key: opt,
+                return h('button', { type: 'button', key: opt,
                   onClick: function() {
                     var norm = function(s) { return s.replace(/\s+/g, '').replace(/\u2264/g, '<=').replace(/\u2265/g, '>='); };
                     var correct = norm(opt) === norm(quizObj.a);
@@ -5511,7 +5511,7 @@ window.StemLab = window.StemLab || {
               : (isContrast ? 'text-yellow-300' : (isDark ? 'text-red-300' : 'text-red-700'))) },
               quizObj.correct ? '\u2705 ' + __alloT('stem.inequality.correct_excl', 'Correct!') : '\u274C ' + __alloT('stem.inequality.not_quite_answer_is', 'Not quite \u2014 the answer is ') + quizObj.a.replace(/</g, '\u003c').replace(/>=/g, '\u2265').replace(/<=/g, '\u2264'),
               quizObj.streak > 2 && quizObj.correct && h('span', { className: 'ml-2 text-xs ' + (isContrast ? 'text-white' : (isDark ? 'text-amber-300' : 'text-amber-800')) }, '\uD83D\uDD25 ' + quizObj.streak + __alloT('stem.inequality.in_a_row_suffix', ' in a row!')),
-              !quizObj.correct && h('button', { 'aria-label': __alloT('stem.inequality.explain', 'Explain'),
+              !quizObj.correct && h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.explain', 'Explain'),
                 onClick: function() { askAI('quiz'); },
                 className: 'ml-2 text-xs font-bold px-2 py-0.5 rounded ' + (isContrast ? 'bg-black text-yellow-300 border border-yellow-300' : (isDark ? 'bg-slate-800 text-purple-200 border border-purple-400 hover:bg-slate-700' : 'bg-purple-100 text-purple-700 hover:bg-purple-200'))
               }, '\uD83E\uDDE0 ' + __alloT('stem.inequality.explain', 'Explain')),
@@ -5561,7 +5561,7 @@ window.StemLab = window.StemLab || {
               'aria-label': __alloT('stem.inequality.aria_solver_input', 'Step-by-step solver inequality input'),
               className: 'px-3 py-1.5 border-2 border-teal-600 rounded-lg font-mono text-sm w-48 max-w-full text-center focus:ring-2 focus:ring-teal-400 outline-none'
             }),
-            h('button', { 'aria-label': __alloT('stem.inequality.solve', 'Solve'),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.solve', 'Solve'),
               onClick: function() {
                 var steps = solveInequality(solverExpr);
                 if (steps) {
@@ -5580,7 +5580,7 @@ window.StemLab = window.StemLab || {
               },
               className: 'px-3 py-1.5 text-xs font-bold bg-teal-700 text-white rounded-lg hover:bg-teal-800 transition-all'
             }, '🔍 ' + __alloT('stem.inequality.solve', 'Solve')),
-            solverSteps && solverSolution && h('button', { 'aria-label': __alloT('stem.inequality.graph_it', 'Graph It'),
+            solverSteps && solverSolution && h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.graph_it', 'Graph It'),
               onClick: function() {
                 setExpr(solverSolution, { graphMode: '1d', oneDMode: 'explore' });
                 addToHistory(solverSolution);
@@ -5596,7 +5596,7 @@ window.StemLab = window.StemLab || {
               onClick: function() { upd('quizMode', 'translator'); },
               className: 'px-2.5 py-1 text-[0.6875rem] font-bold rounded-lg transition-all ' + (isContrast ? 'bg-black text-white border border-yellow-300' : (isDark ? 'bg-slate-800 text-indigo-200 border border-indigo-500 hover:bg-slate-700' : 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200'))
             }, '\uD83D\uDCD0 ' + t('stem.inequality.solve_translator_btn', 'Word Problems (12)')),
-            solverSteps && h('button', { 'aria-label': __alloT('stem.inequality.reset', 'Reset'),
+            solverSteps && h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.reset', 'Reset'),
               onClick: function() { upd({ solverSteps: null, solverSolution: null, solverRevealIdx: 0, solverPick: null, _solvePredict: null }); },
               className: 'px-2 py-1 text-[0.6875rem] font-bold ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-teal-200 hover:text-teal-100' : 'text-teal-800 hover:text-teal-900'))
             }, '↺ ' + __alloT('stem.inequality.reset', 'Reset'))
@@ -5616,7 +5616,7 @@ window.StemLab = window.StemLab || {
             }),
             solvePredictPanel(),
             practicePanel(),
-            solverRevealIdx < solverSteps.length && !(solverPractice && solverSteps[solverRevealIdx] && solverSteps[solverRevealIdx].move && solverSteps[solverRevealIdx].move.alts) && h('button', { 'aria-label': __alloT('stem.inequality.aria_reveal_next_step', 'Reveal next solver step'),
+            solverRevealIdx < solverSteps.length && !(solverPractice && solverSteps[solverRevealIdx] && solverSteps[solverRevealIdx].move && solverSteps[solverRevealIdx].move.alts) && h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.aria_reveal_next_step', 'Reveal next solver step'),
               onClick: function() { revealTo(solverRevealIdx + 1); },
               className: 'px-3 py-1 text-[0.6875rem] font-bold transition-all mt-1 ' + (isContrast ? 'bg-black text-yellow-300 rounded border border-yellow-300' : (isDark ? 'bg-slate-800 text-teal-200 rounded border border-teal-500 hover:bg-slate-700' : 'bg-teal-100 text-teal-800 rounded hover:bg-teal-200'))
             }, '▶ ' + __alloT('stem.inequality.next_step', 'Next Step') + ' (' + solverRevealIdx + '/' + (solverSteps.length - 1) + ')'),
@@ -5628,11 +5628,11 @@ window.StemLab = window.StemLab || {
         exprHistory.length > 0 && h('div', { className: isContrast ? 'mt-3 bg-black rounded-lg p-3 border border-yellow-300' : (isDark ? 'mt-3 bg-slate-900 rounded-lg p-3 border border-slate-700' : 'mt-3 bg-slate-50 rounded-lg p-3 border border-slate-400') },
           h('div', { className: 'flex items-center justify-between mb-2' },
             h('p', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-slate-200' : 'text-slate-600')) }, '\uD83D\uDD53 ' + __alloT('stem.inequality.recent_expressions', 'Recent Expressions')),
-            h('button', { 'aria-label': __alloT('stem.inequality.clear', 'Clear'), onClick: function() { upd('exprHistory', []); }, className: 'text-[0.6875rem] ' + (isDark ? 'text-slate-200 hover:text-white' : 'text-slate-600 hover:text-slate-800') + (isContrast ? onHostInk : '') }, __alloT('stem.inequality.clear', 'Clear'))
+            h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.clear', 'Clear'), onClick: function() { upd('exprHistory', []); }, className: 'text-[0.6875rem] ' + (isDark ? 'text-slate-200 hover:text-white' : 'text-slate-600 hover:text-slate-800') + (isContrast ? onHostInk : '') }, __alloT('stem.inequality.clear', 'Clear'))
           ),
           h('div', { className: 'flex flex-wrap gap-1.5' },
             exprHistory.map(function(ex, i) {
-              return h('button', { key: i,
+              return h('button', { type: 'button', key: i,
                 onClick: function() { setExpr(ex); },
                 className: isContrast
                   ? 'px-2 py-1 text-[0.6875rem] font-mono font-bold bg-black text-white rounded border border-yellow-300 transition-all'
@@ -5653,7 +5653,7 @@ window.StemLab = window.StemLab || {
         ),
 
         // ── Snapshot button ──
-        h('button', { 'aria-label': __alloT('stem.inequality.snapshot', 'Snapshot'),
+        h('button', { type: 'button', 'aria-label': __alloT('stem.inequality.snapshot', 'Snapshot'),
           onClick: function() {
             setToolSnapshots(function(prev) {
               return prev.concat([{ id: 'iq-' + Date.now(), tool: 'inequality', label: d.expr || 'inequality', data: Object.assign({}, d), timestamp: Date.now() }]);

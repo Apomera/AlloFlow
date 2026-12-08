@@ -20146,7 +20146,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                     React.createElement("div", { className: "brainatlas-3d-structure-readout", "data-brainatlas-3d-structure-readout": "true", "data-brainatlas-preview-mode": "hint" }, t('stem.brainatlas.d3_identify_structure_hint', 'Point to a structure to identify it, or select one to explore.'))
                   ),
                   React.createElement("div", { className: "brainatlas-3d-credit" },
-                    React.createElement("a", { href: "https://3d.nih.gov/entries/3DPX-020960", target: "_blank", rel: "noreferrer", title: t('stem.brainatlas.d3_open_model_source_and_attribution', "Open model source and attribution") }, 'NIH 3D / Allen Human Reference Atlas · CC BY 4.0')
+                    React.createElement("a", { href: "https://3d.nih.gov/entries/3DPX-020960", target: "_blank", rel: "noopener noreferrer", title: t('stem.brainatlas.d3_open_model_source_and_attribution', "Open model source and attribution") }, 'NIH 3D / Allen Human Reference Atlas · CC BY 4.0')
                   )
                 ),
                 useBrain3D ? React.createElement("div", { id: "brainatlas-diagram-focus", className: "brainatlas-3d-stage brainatlas-diagram-focus", tabIndex: -1, role: "region", "aria-label": t('stem.brainatlas.d3_model_area', '3D brain model'), "data-brainatlas-3d-stage": "true" },

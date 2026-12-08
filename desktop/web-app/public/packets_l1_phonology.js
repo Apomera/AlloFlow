@@ -22,7 +22,7 @@
 
   var GUARDRAIL = 'Cross-linguistic transfer is an expected part of learning a new language, not a sign of a reading disability. Dialect and prior schooling vary widely across speakers. Use this as an instructional lens alongside other classroom evidence, never as a diagnosis.';
 
-  var WORD_SOUNDS_ACTS = {
+  var WORD_SOUNDS_ACTS = Object.assign(Object.create(null), {
     rhyming: true,
     syllable_counting: true,
     syllable_blending: true,
@@ -44,7 +44,7 @@
     read_passage: true,
     sound_check: true,
     phonemic_awareness: true,
-  };
+  });
 
   var LANGUAGES = [
     {
@@ -937,25 +937,25 @@
     return !!WORD_SOUNDS_ACTS[act];
   }
 
-  var CONSONANT_PHONEMES = {
+  var CONSONANT_PHONEMES = Object.assign(Object.create(null), {
     b: true, ch: true, d: true, dh: true, f: true, g: true, h: true, j: true,
     k: true, l: true, m: true, n: true, ng: true, p: true, r: true, s: true,
     sh: true, t: true, th: true, v: true, w: true, y: true, z: true, zh: true,
-  };
-  var PHONEME_LABELS = {
+  });
+  var PHONEME_LABELS = Object.assign(Object.create(null), {
     a: true, e: true, i: true, o: true, u: true, ay: true, ee: true, ie: true,
     oa: true, oo: true, oo_short: true, oy: true, ow: true, aw: true, ar: true,
     or: true, er: true, ir: true, ur: true, air: true, ear: true, schwa: true,
     b: true, ch: true, d: true, dh: true, f: true, g: true, h: true, j: true,
     k: true, l: true, m: true, n: true, ng: true, p: true, r: true, s: true,
     sh: true, t: true, th: true, v: true, w: true, y: true, z: true, zh: true,
-  };
-  var SINGLE_SOUND_ACTS = { isolation: true, sound_sort: true, sound_check: true };
-  var CLUSTER_TARGET_TOKENS = {
+  });
+  var SINGLE_SOUND_ACTS = Object.assign(Object.create(null), { isolation: true, sound_sort: true, sound_check: true });
+  var CLUSTER_TARGET_TOKENS = Object.assign(Object.create(null), {
     sp: true, st: true, sk: true, sm: true, sn: true, sl: true, sw: true,
     str: true, spr: true, spl: true, scr: true,
     nd: true, nt: true, mp: true, nk: true, ft: true, lt: true, lk: true, ld: true, pt: true, kt: true,
-  };
+  });
   var cachedGlobalLookup = null;
 
   function resolveLookupPhonemes(opts) {
@@ -1187,9 +1187,11 @@
       var entry = candidateWords[w];
       var word, rank;
       if (entry && typeof entry === 'object') {
-        if (entry.blocked || entry.nearBlocked || entry.dropBlocked || entry.british || entry.soft || entry.wider || entry.known === false) continue;
+        if (entry.blocked || entry.nearBlocked || entry.dropBlocked || entry.british || entry.soft || entry.wider) continue;
+        if (entry.known === false && !(Number(entry.books) >= 20 && Number(entry.rank) > 0)) continue;
         word = String(entry.word || '').trim().toLowerCase();
-        rank = isFinite(Number(entry.rank)) ? Number(entry.rank) : 50000 + w;
+        var rawRank = Number(entry.rank);
+        rank = ((isFinite(rawRank) && rawRank > 0) ? rawRank : (entry.known ? 4000 : 50000 + w)) + (entry.known === false ? 5000 : 0);
       } else {
         word = String(entry || '').trim().toLowerCase();
         rank = w;

@@ -46,7 +46,7 @@
   }
 
   function splitComma(text) {
-    return String(text || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    return String(text || '').split(/[,\r\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
   function formatChunkSteps(steps) {
@@ -1802,10 +1802,16 @@
 
   function applySelDraft(draft) {
     if (!draft || typeof draft !== 'object') return false;
-    var st = (draft.starterId && typeof builder.findStarter === 'function' ? builder.findStarter(draft.starterId) : null) || null;
+    var st = (draft.starterId && typeof builder.findStarter === 'function' ? builder.findStarter(draft.starterId) : null)
+      || (draft.starterId && typeof findQuickBoard === 'function' ? findQuickBoard(draft.starterId) : null)
+      || null;
+    state = applySharedUdlDefaults(defaultState());
+    if ($('f-batch-names')) $('f-batch-names').value = '';
+    if (st) {
+      applyStarter(st);
+    }
     if (draft.activity) state.activity = draft.activity;
     else if (st && st.activity) state.activity = st.activity;
-    if (st) state.starterId = st.id;
     if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.trim().slice(0, 80);
     else if (st && st.title) state.title = st.title;
     if (Array.isArray(draft.homeLanguages)) {

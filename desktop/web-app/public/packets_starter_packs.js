@@ -1,6 +1,6 @@
 // Remixable OER Starter Packet Library for offline student packets.
 // Plain UMD script for browser pages (window.AlloPacketStarterPacks) and Node (module.exports).
-// Curated catalog of 60 open-source, offline-first starter packets spanning every Packets domain.
+// Curated catalog of 65 open-source, offline-first starter packets spanning every Packets domain.
 // Zero network, zero cookies, zero markup strings, deterministic output.
 (function (root) {
   'use strict';
@@ -1051,6 +1051,38 @@
       },
     },
     {
+      // 2026-12-07: the one starter pack that opens Word Sounds with Dynamic practice (draft.helpMode).
+      id: 'oer_word_sounds_sh_ch_dynamic_k2',
+      title: 'sh and ch Sounds (Dynamic practice)',
+      subject: 'Literacy',
+      gradeBand: 'K-2',
+      standards: 'CCSS RF.1.2b, RF.1.2c \u00b7 Phonemic Awareness',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Ten short words with sh or ch at the start or end (ship, chop, fish, much and more) for Find Sounds and Blend Sounds, set to Dynamic practice: no help at first; on a miss the file gives step-by-step help, teaches the missed sound, then checks it with new words. Print the Teacher script in Word Sounds to teach the words first. Spanish and Arabic (RTL) directions and glossary. Not a standardized test.',
+      makerName: 'Word Sounds',
+      makerHref: 'packets-make.html',
+      directDownload: false,
+      handoffReason: 'Opens in Word Sounds with Find Sounds, Blend Sounds and Dynamic practice chosen, so you can print the Teacher script and make the student file.',
+      draft: {
+        kind: 'word_sounds',
+        title: 'sh and ch Sounds (Dynamic practice)',
+        lang: 'en',
+        pattern: 'sh and ch',
+        activities: ['isolation', 'blending'],
+        helpMode: 'dynamic',
+        words: ['ship', 'shop', 'shed', 'shut', 'fish', 'dish', 'chip', 'chop', 'chin', 'much'],
+        homeLanguages: ['es', 'ar'],
+        bilingualGlossary: {
+          Sound: { es: 'Sonido', ar: '\u0635\u0648\u062a' },
+          Word: { es: 'Palabra', ar: '\u0643\u0644\u0645\u0629' },
+          Blend: { es: 'Combinar sonidos', ar: '\u062f\u0645\u062c \u0627\u0644\u0623\u0635\u0648\u0627\u062a' },
+          Listen: { es: 'Escuchar', ar: '\u0627\u0633\u062a\u0645\u0639' },
+          Consonant: { es: 'Consonante', ar: '\u062d\u0631\u0641 \u0633\u0627\u0643\u0646' },
+          Together: { es: 'Juntos', ar: '\u0645\u0639\u064b\u0627' },
+        },
+      },
+    },
+    {
       id: 'oer_science_water_cycle_g35',
       title: 'Water Cycle Stages Sequence',
       subject: 'Science',
@@ -1739,7 +1771,7 @@
       label: 'Early Elementary (Typical K-2)',
       focus: 'Foundational phonics (CVC), Adaptive Sound Skills & Word Reading CAT checks, lowercase letter naming, Make-10 addition fluency, base-ten place value, interactive clock time, computation checks, First-Then visual checklists, and AAC communication supports.',
       standards: 'CCSS RF.K-1 · 1.OA.C.6 · 2.NBT.A.1 · 2.MD.C.7 · UDL Access',
-      packIds: ['oer_phonics_cvc_k2', 'oer_word_sounds_syllable_claps_k2', 'oer_word_sounds_compound_blend_k2', 'oer_word_sounds_read_match_cvc_k2', 'oer_sound_check_k2_a', 'oer_word_reading_cat_p01', 'oer_symbol_runner_letters_k2', 'oer_math_facts_make10_k2', 'oer_manip_base_ten_k2', 'oer_manip_clock_time_k2', 'oer_math_check_g2_a', 'oer_aac_core_16', 'oer_aac_core_first_words', 'oer_aac_classroom_board', 'oer_aac_feelings_sensory', 'oer_aac_home_daily', 'oer_sel_first_then', 'oer_sel_calm_reset', 'oer_sel_ef_toolkit'],
+      packIds: ['oer_phonics_cvc_k2', 'oer_word_sounds_syllable_claps_k2', 'oer_word_sounds_compound_blend_k2', 'oer_word_sounds_read_match_cvc_k2', 'oer_word_sounds_sh_ch_dynamic_k2', 'oer_sound_check_k2_a', 'oer_word_reading_cat_p01', 'oer_symbol_runner_letters_k2', 'oer_math_facts_make10_k2', 'oer_manip_base_ten_k2', 'oer_manip_clock_time_k2', 'oer_math_check_g2_a', 'oer_aac_core_16', 'oer_aac_core_first_words', 'oer_aac_classroom_board', 'oer_aac_feelings_sensory', 'oer_aac_home_daily', 'oer_sel_first_then', 'oer_sel_calm_reset', 'oer_sel_ef_toolkit'],
       benchmarkLink: { href: 'packets-check.html', label: 'Math Checks (Forms A-C)' },
     },
     {

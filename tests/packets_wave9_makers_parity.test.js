@@ -517,7 +517,7 @@ describe('Wave 9 P0-4: IT & Privacy disclosure sync across packets-it.html, pack
     expect(aboutBody).toContain('AlloFlow Curriculum Diagrams');
     expect(aboutBody).toContain('sealed QR');
     expect(aboutBody).toContain('Student Voice Practice');
-    expect(about.querySelector('time').getAttribute('datetime')).toBe('2026-11-22');
+    expect(about.querySelector('time').getAttribute('datetime')).toBe('2026-12-07');
 
     const front = parse('packets.html');
     const frontCheck = squash(front.getElementById('check').textContent);

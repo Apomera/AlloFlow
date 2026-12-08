@@ -12864,7 +12864,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   }
                   a.download = sculptureFileStem + '.sculpture.json';
                   document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                  if (objectUrl) setTimeout(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (e) {} }, 0);
+                  if (objectUrl) setTimeout(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (e) {} }, 1500);
                   if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_editable_sculpture_model_exported_as_json', 'Editable sculpture model exported as JSON.'));
                   if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_editable_sculpture_model_exported', 'Editable sculpture model exported.'), 'success');
                 } catch (e) {

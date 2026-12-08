@@ -9390,7 +9390,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 ),
                 React.createElement("p", { role: "note", className: "solar-compare-help", style: { fontSize: '13px', lineHeight: 1.6, color: 'var(--sc-muted)' } },
                   "Diameter circles use one shared linear scale for this pair. Bodies below 3 px use a visibility floor; rings are illustrative and not to scale. Diameters are twice the model's rounded mean radii, matching the portraits, bars and table. ",
-                  React.createElement("a", { href: SOLAR_SCIENCE_SOURCES[0].href, target: "_blank", rel: "noreferrer", style: { color: 'var(--sc-ink)', fontWeight: 750, textDecoration: 'underline' }, "aria-label": __alloT('stem.solarsystem.a11y_jpl_planetary_parameters_source_opens_in_a_new', 'JPL planetary parameters source (opens in a new tab)') }, "JPL reference values"),
+                  React.createElement("a", { href: SOLAR_SCIENCE_SOURCES[0].href, target: "_blank", rel: "noopener noreferrer", style: { color: 'var(--sc-ink)', fontWeight: 750, textDecoration: 'underline' }, "aria-label": __alloT('stem.solarsystem.a11y_jpl_planetary_parameters_source_opens_in_a_new', 'JPL planetary parameters source (opens in a new tab)') }, "JPL reference values"),
                   "; moon counts reviewed " + SOLAR_SCIENCE_REVIEWED + "."
                 )
               ),
@@ -9713,7 +9713,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 upd('scaleWalkSaved', signature);
               }, className: 'mt-2 w-full rounded-lg px-3 py-2 text-sm font-black disabled:opacity-50 ' + (isDark ? 'bg-orange-300 text-slate-950' : 'bg-orange-800 text-white'), style: { minHeight: 44 } }, saved ? 'Scale plan saved ✓' : 'Save scale plan to journal'),
               React.createElement('p', { role: 'note', className: 'mt-3 text-xs leading-relaxed ' + quiet }, 'Model boundary: positions use rounded orbital semimajor axes (orbit-size reference distances), measured from the Sun’s center. The straight-line layout is a placement guide, not today’s planet alignment. Numeric diameters and distances share one scale; chart markers do not. Neptune is the last of the eight planets, not the edge of the solar system. No animation clock is used.'),
-              React.createElement('a', { href: 'https://www.jpl.nasa.gov/edu/resources/lesson-plan/create-a-solar-system-scale-model-with-spreadsheets/', target: '_blank', rel: 'noreferrer', className: 'mt-2 inline-block text-xs font-bold underline', 'aria-label': __alloT('stem.solarsystem.a11y_nasa_jpl_scale_model_activity_opens_in_a_new_ta', 'NASA JPL scale-model activity (opens in a new tab)') }, 'Explore the NASA JPL scale-model activity ↗')
+              React.createElement('a', { href: 'https://www.jpl.nasa.gov/edu/resources/lesson-plan/create-a-solar-system-scale-model-with-spreadsheets/', target: '_blank', rel: 'noopener noreferrer', className: 'mt-2 inline-block text-xs font-bold underline', 'aria-label': __alloT('stem.solarsystem.a11y_nasa_jpl_scale_model_activity_opens_in_a_new_ta', 'NASA JPL scale-model activity (opens in a new tab)') }, 'Explore the NASA JPL scale-model activity ↗')
             );
           }
 
@@ -10287,7 +10287,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                     ),
                     React.createElement("p", { className: "mt-2 text-[0.625rem] leading-relaxed " + (isDark ? 'text-slate-300' : 'text-slate-600') }, world.context),
                     React.createElement("p", { className: "mt-1 text-[0.625rem] leading-relaxed " + (isDark ? 'text-amber-200' : 'text-amber-900') }, "Distance still matters: sunlight at perihelion is about " + fluxSwing.toFixed(1) + "% stronger than at aphelion. Tilt controls which hemisphere leans toward the Sun; distance modifies the incoming intensity."),
-                    React.createElement("a", { href: SOLAR_SEASONS_SOURCES[worldKey], target: "_blank", rel: "noreferrer", className: "mt-2 inline-flex text-[0.625rem] font-black underline decoration-dotted underline-offset-2", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_nasa_seasons_source_for_opens_in_a_new_tab', 'NASA seasons source for {value1} (opens in a new tab)'), { value1: planet.name })}, "Check the NASA source ↗")
+                    React.createElement("a", { href: SOLAR_SEASONS_SOURCES[worldKey], target: "_blank", rel: "noopener noreferrer", className: "mt-2 inline-flex text-[0.625rem] font-black underline decoration-dotted underline-offset-2", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_nasa_seasons_source_for_opens_in_a_new_tab', 'NASA seasons source for {value1} (opens in a new tab)'), { value1: planet.name })}, "Check the NASA source ↗")
                   ),
                   (function() {
                     var dayDiff = Math.abs(northMetrics.dayHours - southMetrics.dayHours);
@@ -10617,7 +10617,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                       { label: 'Target orbit size', value: target.semiMajorAU.toFixed(3) + ' AU' }, { label: 'Signal speed', value: '299,792.458 km/s' }
                     ].map(function(item) { return React.createElement("div", { key: item.label, className: "rounded-lg p-2 " + (isDark ? 'bg-slate-950/70' : 'bg-slate-50') }, React.createElement("div", { className: "text-[0.5625rem] font-black uppercase tracking-wide text-slate-500" }, item.label), React.createElement("div", { className: "mt-0.5 text-xs font-black" }, item.value)); })),
                     targetKey === 'Mars' ? React.createElement("p", { className: "mt-2 text-[0.625rem] leading-relaxed " + (isDark ? 'text-emerald-200' : 'text-emerald-900') }, "Reality check: NASA reports about 3 to 22.4 minutes one way for Earth–Mars. This circular mean-orbit model gives " + formatSignalDuration(minLightSeconds) + " to " + formatSignalDuration(maxLightSeconds) + "; actual positions and eccentricity explain the difference.") : null,
-                    React.createElement("div", { className: "mt-2 flex flex-wrap gap-x-3 gap-y-1" }, SOLAR_SIGNAL_SOURCES.map(function(source) { return React.createElement("a", { key: source.href, href: source.href, target: "_blank", rel: "noreferrer", className: "text-[0.625rem] font-black underline decoration-dotted underline-offset-2", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_source_opens_in_a_new_tab', '{label} source (opens in a new tab)'), { label: source.label }) }, source.label + " ↗"); }))
+                    React.createElement("div", { className: "mt-2 flex flex-wrap gap-x-3 gap-y-1" }, SOLAR_SIGNAL_SOURCES.map(function(source) { return React.createElement("a", { key: source.href, href: source.href, target: "_blank", rel: "noopener noreferrer", className: "text-[0.625rem] font-black underline decoration-dotted underline-offset-2", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_source_opens_in_a_new_tab', '{label} source (opens in a new tab)'), { label: source.label }) }, source.label + " ↗"); }))
                   ),
                   (function() {
                     var powerRatio = distanceAU >= 1
@@ -11044,7 +11044,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   React.createElement('p', { role: 'note', className: 'rounded-xl border border-dashed p-3 text-[0.625rem] leading-relaxed ' + (isDark ? 'border-slate-600 text-slate-400' : 'border-slate-300 text-slate-600') },
                     React.createElement('strong', { className: isDark ? 'text-slate-200' : 'text-slate-800' }, __alloT('stem.solarsystem.model_boundary_label', 'Model boundary: ')),
                     __alloT('stem.solarsystem.moon_model_boundary', 'The 12° phase and 1.5° latitude windows are illustrative teaching thresholds—not eclipse predictions. The model uses a 29.53059-day mean synodic month and 5.145° inclination, but omits changing distance and apparent size, orbital eccentricity, shadow-cone dimensions, node precession, observer location, and atmosphere. It cannot predict an eclipse date, type, path, or visibility.'),
-                    ' ', SOLAR_MOON_SOURCES.map(function(source, index) { return React.createElement(React.Fragment, { key: source.href }, index ? ' · ' : '', React.createElement('a', { href: source.href, target: '_blank', rel: 'noreferrer', className: 'font-black underline decoration-dotted underline-offset-2' }, source.label + ' ↗')); })
+                    ' ', SOLAR_MOON_SOURCES.map(function(source, index) { return React.createElement(React.Fragment, { key: source.href }, index ? ' · ' : '', React.createElement('a', { href: source.href, target: '_blank', rel: 'noopener noreferrer', className: 'font-black underline decoration-dotted underline-offset-2' }, source.label + ' ↗')); })
                   )
                 )
               )
@@ -15021,7 +15021,7 @@ var i = 0;
                 React.createElement("div", { className: "rounded-lg border p-2.5 " + (isDark ? 'border-slate-700 bg-slate-900/70' : 'border-cyan-100 bg-white') },
                   React.createElement("div", { className: "text-[0.625rem] font-black uppercase tracking-wide " + (isDark ? 'text-slate-300' : 'text-slate-600') }, "Primary references"),
                   SOLAR_SCIENCE_SOURCES.map(function(source) {
-                    return React.createElement("a", { key: source.href, href: source.href, target: "_blank", rel: "noreferrer", className: "mt-1.5 block rounded-md px-2 py-1.5 text-[0.6875rem] font-bold underline decoration-dotted underline-offset-2 " + (isDark ? 'text-cyan-200 hover:bg-slate-800' : 'text-cyan-900 hover:bg-cyan-50'), "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_opens_in_a_new_tab', '{label}: {note} (opens in a new tab)'), { label: source.label, note: source.note }) },
+                    return React.createElement("a", { key: source.href, href: source.href, target: "_blank", rel: "noopener noreferrer", className: "mt-1.5 block rounded-md px-2 py-1.5 text-[0.6875rem] font-bold underline decoration-dotted underline-offset-2 " + (isDark ? 'text-cyan-200 hover:bg-slate-800' : 'text-cyan-900 hover:bg-cyan-50'), "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_opens_in_a_new_tab', '{label}: {note} (opens in a new tab)'), { label: source.label, note: source.note }) },
                       source.label,
                       React.createElement("span", { className: "block font-normal no-underline " + (isDark ? 'text-slate-400' : 'text-slate-600') }, source.note)
                     );
@@ -15047,6 +15047,7 @@ var i = 0;
                 React.createElement("h4", { className: "text-lg font-bold text-red-400 mb-2" }, __alloT('stem.solarsystem.3d_mode_unresolved', "3D Mode Unresolved")),
                 React.createElement("p", { className: "text-xs text-slate-300 max-w-sm mb-6" }, __alloT('stem.solarsystem.webgl_failed_to_initialize_your_browse', "WebGL failed to initialize. Your browser or device might not support 3D hardware acceleration. You can still use the Orrery Lab mode or try again.")),
                 React.createElement("button", {
+                  type: 'button',
                   onClick: function() {
                     upd('webglError', false);
                   },
@@ -15109,6 +15110,7 @@ var i = 0;
 
               // WebXR "Enter VR" — overlay, shown only when a headset is present.
               (!d.webglError && xrSupported) && React.createElement("button", {
+                type: 'button',
                 onClick: function() { if (window._solarVR && window._solarVR.enterVR) window._solarVR.enterVR(); },
                 'aria-label': __alloT('vr.enter_title', 'Enter VR (needs a headset)'),
                 title: __alloT('vr.enter_title', 'Enter VR (needs a headset)'),
@@ -15360,6 +15362,7 @@ var i = 0;
                             portraitStyle.boxShadow = 'inset 0 0 0 1px ' + p.color + ', 0 10px 24px rgba(79,70,229,0.22)';
                           }
                           return React.createElement("button", {
+                            type: 'button',
                             key: 'orbit-' + p.name,
                             "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_select_from_mission_control', 'Select {value1} from mission control'), { value1: p.name }),
                             "aria-current": active ? "true" : undefined,
@@ -15461,6 +15464,7 @@ var i = 0;
                           var active = route.id === 'orrery' ? d.orreryMode : !d.orreryMode;
 
                           return React.createElement("button", {
+                            type: 'button',
                             key: route.id,
                             "aria-pressed": active,
                             onClick: function() {
@@ -15497,6 +15501,7 @@ var i = 0;
                         })
                       ),
                       nextWorld && React.createElement("button", {
+                        type: 'button',
                         onClick: function() {
                           upd('selectedPlanet', nextWorld.name);
                           playPlanetSelect(nextWorld.dist || 1);
@@ -16465,6 +16470,7 @@ var i = 0;
     var tabVisited = seenOrreryTabKeys.indexOf(String(i)) !== -1;
     var lawVisited = !!lawId && Array.isArray(d.orreryKeplerSeen) && d.orreryKeplerSeen.indexOf(lawId) !== -1;
     return h("button", {
+      type: 'button',
       key: "tab" + i, id: "orrery-tab-" + i, role: "tab", "aria-selected": isActive, "aria-controls": "orrery-tabpanel", tabIndex: isActive ? 0 : -1,
       "aria-label": TAB_ARIA_LABELS[i],
       "data-kepler-visited": lawVisited ? "true" : "false",
@@ -25146,7 +25152,7 @@ var i = 0;
                   )
                 ),
 
-                React.createElement("button", { 'data-solar-deploy': true, "aria-label": __alloT('stem.solarsystem.deploy_rover_or_probe_on_selected_plan', "Deploy rover or probe on selected planet"),
+                React.createElement("button", { type: 'button', 'data-solar-deploy': true, "aria-label": __alloT('stem.solarsystem.deploy_rover_or_probe_on_selected_plan', "Deploy rover or probe on selected planet"),
 
                   onClick: function () { upd('viewTab', 'drone'); addMissionEntry('\uD83D\uDE80 Deployed ' + (sel && (sel.terrainType === 'gasgiant' || sel.terrainType === 'icegiant') ? 'atmospheric probe' : sel.terrainType === 'earthlike' ? 'deep-sea submersible' : 'rover') + ' on ' + (sel ? sel.name : 'planet'), { kind: 'deployment', world: sel ? sel.key : '' }); },
 
@@ -25857,6 +25863,7 @@ var i = 0;
                     React.createElement("h4", { className: "text-lg font-bold text-red-400 mb-2" }, __alloT('stem.solarsystem.drone_3d_mode_unresolved', "Drone 3D Mode Unresolved")),
                     React.createElement("p", { className: "text-xs text-slate-300 max-w-sm mb-6" }, __alloT('stem.solarsystem.webgl_failed_to_initialize_for_the_sur', "WebGL failed to initialize for the surface simulator. Your device might lack 3D hardware acceleration.")),
                     React.createElement("button", {
+                      type: 'button',
                       onClick: function() {
                         upd('droneWebglError', false);
                       },
@@ -35647,7 +35654,7 @@ var i = 0;
               sel && NOTABLE_MOONS[sel.key] && activityElement('moons', "div", { className: "mt-4 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-indigo-50 border-indigo-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, "\uD83C\uDF19 Moons of " + sel.name + " (" + sel.moons + " total)"),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.toggle_moon_explorer_panel', "Toggle moon explorer panel"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.toggle_moon_explorer_panel', "Toggle moon explorer panel"),
                     onClick: function() { upd('showMoons', !d.showMoons); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-indigo-300 hover:text-indigo-200' : 'text-indigo-700 hover:text-indigo-900')
                   }, d.showMoons ? 'Hide' : 'Explore \u2192')
@@ -35729,7 +35736,7 @@ var i = 0;
                         React.createElement("span", null, "\uD83D\uDCCD " + moon.dist + " from " + sel.name)
                       ),
                       React.createElement("div", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-300' : 'text-slate-600') + " italic" }, moon.fact),
-                      React.createElement("button", { "aria-label": __alloT('stem.solarsystem.listen', "Listen"),
+                      React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.listen', "Listen"),
                         onClick: function() { solTouch('moons'); speakText(moon.name + '. ' + moon.fact); },
                         className: "transition-colors mt-1 text-[0.6875rem] " + (isDark ? 'text-indigo-300 hover:text-indigo-200' : 'text-indigo-700 hover:text-indigo-900')
                       }, __alloT('stem.solarsystem.listen_2', "\uD83D\uDD0A Listen"))
@@ -35742,7 +35749,7 @@ var i = 0;
               sel && SKY_VIEWS[sel.key] && activityElement('night-sky', "div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-slate-900') + " rounded-xl p-3 border border-slate-700" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold text-sky-300" }, "\uD83C\uDF03 Night Sky from " + sel.name),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.toggle_night_sky_view', "Toggle night sky view"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.toggle_night_sky_view', "Toggle night sky view"),
                     onClick: function() { upd('showSky', !d.showSky); },
                     className: "transition-colors text-[0.6875rem] text-sky-400 hover:text-sky-200"
                   }, d.showSky ? 'Hide' : 'View \u2192')
@@ -35880,7 +35887,7 @@ var i = 0;
               sel && DESCENT_LAYERS[sel.key] && activityElement('descent', "div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-gradient-to-b from-blue-50 to-orange-50 border-blue-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-blue-300' : 'text-blue-700') }, "\uD83E\uDE82 Atmosphere Descent \u2014 " + sel.name),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.toggle_atmosphere_descent_simulator', "Toggle atmosphere descent simulator"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.toggle_atmosphere_descent_simulator', "Toggle atmosphere descent simulator"),
                     onClick: function() { upd('showDescent', !d.showDescent); if (!d.descentAlt && d.descentAlt !== 0) upd('descentAlt', 100); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-blue-300 hover:text-blue-200' : 'text-blue-700 hover:text-blue-900')
                   }, d.showDescent ? 'Hide' : 'Descend \u2192')
@@ -35990,7 +35997,7 @@ var i = 0;
               React.createElement("div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-emerald-50 border-emerald-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-emerald-300' : 'text-emerald-700') }, __alloT('stem.solarsystem.planet_size_comparison', "\uD83D\uDCCF Planet Size Comparison")),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.toggle_planet_size_comparison', "Toggle planet size comparison"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.toggle_planet_size_comparison', "Toggle planet size comparison"),
                     onClick: function() { upd('showScale', !d.showScale); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-emerald-300 hover:text-emerald-200' : 'text-emerald-700 hover:text-emerald-900')
                   }, d.showScale ? 'Hide' : 'Show \u2192')
@@ -36050,7 +36057,7 @@ var i = 0;
               activityElement('orbital', "div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-purple-50 border-purple-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-purple-300' : 'text-purple-700') }, __alloT('stem.solarsystem.orbital_mechanics', "\uD83C\uDF0C Orbital Mechanics")),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.keplers_three_laws_of_planetary_motion', "Keplers Three Laws of Planetary Motion"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.keplers_three_laws_of_planetary_motion', "Keplers Three Laws of Planetary Motion"),
                     onClick: function() { upd('showOrbital', !d.showOrbital); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-purple-300 hover:text-purple-200' : 'text-purple-700 hover:text-purple-900')
                   }, d.showOrbital ? 'Hide' : 'Learn \u2192')
@@ -36073,6 +36080,7 @@ var i = 0;
                       [{ id: 'custom', emoji: '\u2699', name: __alloT('stem.solarsystem.custom', 'Custom') }].concat(PLANETS.map(function(p) { return { id: p.name, emoji: p.emoji, name: p.name }; })).concat([{ id: 'halley', emoji: '\u2604', name: __alloT('stem.solarsystem.halley_s_comet_3', "Halley's Comet") }]).map(function(body) {
                         var isActive = (d._keplerBody || 'custom') === body.id;
                         return React.createElement("button", {
+                          type: 'button',
                           key: body.id, 'aria-label': __alloFill(__alloT('stem.solarsystem.a11y_orbit', '{name} orbit'), { name: body.name }),
                           'aria-pressed': isActive,
                           onClick: function() {
@@ -36572,7 +36580,7 @@ var i = 0;
               activityElement('builder', "div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-gradient-to-r from-pink-50 to-rose-50 border-pink-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-pink-300' : 'text-pink-700') }, __alloT('stem.solarsystem.planet_builder', "\uD83C\uDFD7 Planet Builder")),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.design_your_own_hypothetical_planet', "Design your own hypothetical planet!"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.design_your_own_hypothetical_planet', "Design your own hypothetical planet!"),
                     onClick: function() { upd('showBuilder', !d.showBuilder); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-pink-300 hover:text-pink-200' : 'text-pink-700 hover:text-pink-900')
                   }, d.showBuilder ? 'Hide' : 'Build \u2192')
@@ -36739,7 +36747,7 @@ var i = 0;
               activityElement('exoplanets', "div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-teal-50 border-teal-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-teal-300' : 'text-teal-700') }, __alloT('stem.solarsystem.exoplanet_comparison', "\uD83C\uDF0C Exoplanet Comparison")),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.toggle_exoplanet_comparison_panel', "Toggle exoplanet comparison panel"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.toggle_exoplanet_comparison_panel', "Toggle exoplanet comparison panel"),
                     onClick: function() { upd('showExo', !d.showExo); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-teal-300 hover:text-teal-200' : 'text-teal-700 hover:text-teal-900')
                   }, d.showExo ? 'Hide' : 'Explore \u2192')
@@ -36897,7 +36905,7 @@ var i = 0;
               sel && WHAT_IF[sel.key] && activityElement('what-if', "div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-yellow-50 border-yellow-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-yellow-300' : 'text-yellow-700') }, "\uD83E\uDD14 What If? \u2014 " + sel.name),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.toggle_what_if_scenarios_panel', "Toggle What If scenarios panel"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.toggle_what_if_scenarios_panel', "Toggle What If scenarios panel"),
                     onClick: function() { upd('showWhatIf', !d.showWhatIf); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-yellow-300 hover:text-yellow-200' : 'text-yellow-700 hover:text-yellow-900')
                   }, d.showWhatIf ? 'Hide' : 'Think \u2192')
@@ -37019,7 +37027,7 @@ var i = 0;
               React.createElement("div", { className: "mt-3 " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200') + " rounded-xl p-3 border" },
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
                   React.createElement("span", { className: "text-xs font-bold " + (isDark ? 'text-slate-300' : 'text-slate-700') }, __alloT('stem.solarsystem.space_exploration_timeline', "\uD83D\uDCC5 Space Exploration Timeline")),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.toggle_space_exploration_timeline', "Toggle space exploration timeline"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.toggle_space_exploration_timeline', "Toggle space exploration timeline"),
                     onClick: function() { upd('showTimeline', !d.showTimeline); },
                     className: "transition-colors text-[0.6875rem] " + (isDark ? 'text-slate-300 hover:text-slate-200' : 'text-slate-700 hover:text-slate-900')
                   }, d.showTimeline ? 'Hide' : 'View \u2192')
@@ -37340,7 +37348,7 @@ var i = 0;
                       React.createElement("p", { className: "mt-1.5 text-[0.625rem] leading-relaxed " + (isDark ? 'text-slate-300' : 'text-slate-700') }, "Apollo 15 proof (1971): on the airless Moon (1.62 m/s²), a 1.32 kg falcon hammer and 0.03 kg feather hit the ground together—proving mass cancels out of vacuum free fall while real atmospheres add air drag.")
                     );
                   })(),
-                  React.createElement("p", { role: "note", className: "mt-2 text-[0.625rem] leading-relaxed " + (isDark ? 'text-slate-400' : 'text-slate-600') }, __alloT('stem.solarsystem.gravity_model_boundary', "Model boundary: W = mg and t = \u221a(2h/g). The drop ignores air drag, buoyancy, winds, terrain, altitude change, and rotation. Animation time is scaled for viewing; numeric times are the model results. "), React.createElement("a", { href: "https://spaceplace.nasa.gov/planets-weight/en/", target: "_blank", rel: "noreferrer", className: "font-black underline decoration-dotted underline-offset-2" }, __alloT('stem.solarsystem.nasa_mass_vs_weight', "NASA mass vs weight \u2197")), " \u00b7 ", React.createElement("a", { href: SOLAR_SCIENCE_SOURCES[0].href, target: "_blank", rel: "noreferrer", className: "font-black underline decoration-dotted underline-offset-2" }, __alloT('stem.solarsystem.jpl_gravity_values', "JPL gravity values \u2197")))
+                  React.createElement("p", { role: "note", className: "mt-2 text-[0.625rem] leading-relaxed " + (isDark ? 'text-slate-400' : 'text-slate-600') }, __alloT('stem.solarsystem.gravity_model_boundary', "Model boundary: W = mg and t = \u221a(2h/g). The drop ignores air drag, buoyancy, winds, terrain, altitude change, and rotation. Animation time is scaled for viewing; numeric times are the model results. "), React.createElement("a", { href: "https://spaceplace.nasa.gov/planets-weight/en/", target: "_blank", rel: "noopener noreferrer", className: "font-black underline decoration-dotted underline-offset-2" }, __alloT('stem.solarsystem.nasa_mass_vs_weight', "NASA mass vs weight \u2197")), " \u00b7 ", React.createElement("a", { href: SOLAR_SCIENCE_SOURCES[0].href, target: "_blank", rel: "noopener noreferrer", className: "font-black underline decoration-dotted underline-offset-2" }, __alloT('stem.solarsystem.jpl_gravity_values', "JPL gravity values \u2197")))
                 );
               })(),
 
@@ -37372,7 +37380,7 @@ var i = 0;
                     onKeyDown: function(e) { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') askSpaceTutor(d.aiQuestion); },
                     className: "orr-input flex-1 px-3 py-1.5 rounded-lg text-sm border " + (isDark ? 'bg-slate-800 border-violet-700/50 text-slate-200' : 'bg-white border-violet-600')
                   }),
-                  React.createElement("button", { "aria-label": __alloT('stem.solarsystem.ask_space_tutor', "Ask Space Tutor"),
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.ask_space_tutor', "Ask Space Tutor"),
                     onClick: function() { askSpaceTutor(d.aiQuestion); },
                     disabled: d.aiLoading,
                     className: "px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-all " + (d.aiLoading ? 'bg-gray-400' : 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 shadow-md shadow-violet-500/25')
@@ -37401,7 +37409,7 @@ var i = 0;
                         ? React.createElement("div", { role: "alert", "data-solar-crisis-banner": "solar_ai_tutor", style: { marginTop: '6px', padding: '10px', borderRadius: '8px', border: '1px solid #be123c', background: '#fff1f2', color: '#881337', fontSize: '12px', fontWeight: 700, lineHeight: 1.5 } }, aiAnswerStr)
                         : React.createElement("div", { className: "rounded-lg p-3 text-xs border relative " + (isDark ? 'bg-slate-800 border-violet-700/30 text-slate-300' : 'bg-white border-violet-100 text-slate-700') },
                             React.createElement("div", null, aiAnswerStr),
-                            React.createElement("button", { "aria-label": __alloT('stem.solarsystem.read_aloud_2', "Read aloud"),
+                            React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.read_aloud_2', "Read aloud"),
                               onClick: function() { speakText(aiAnswerStr); },
                               className: "transition-colors absolute top-1 right-1 text-violet-400 hover:text-violet-600",
                               title: __alloT('stem.solarsystem.read_aloud_3', "Read aloud")
@@ -37576,6 +37584,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.stellar_evolution_timeline', "⭐ Stellar Evolution Timeline")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showStellarEvo", !d.showStellarEvo); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showStellarEvo ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -37793,6 +37802,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.moon_phase_dial', "🌙 Moon Phase Dial")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showMoonPhase", !d.showMoonPhase); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showMoonPhase ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -37966,6 +37976,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.eclipse_theater', "☀ Eclipse Theater")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showEclipse", !d.showEclipse); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showEclipse ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200')
@@ -38164,6 +38175,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.aurora_tuner', "✨ Aurora Tuner")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showAurora", !d.showAurora); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showAurora ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800 hover:bg-green-200')
@@ -38303,6 +38315,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.black_hole_visualizer', "⚫ Black Hole Visualizer")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showBlackHole", !d.showBlackHole); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showBlackHole ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200')
@@ -38485,6 +38498,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.spacecraft_designer', "🚀 Spacecraft Designer")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDesigner", !d.showDesigner); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDesigner ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -38759,6 +38773,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.habitable_zone_calculator', "🌱 Habitable Zone Calculator")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showHZ", !d.showHZ); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showHZ ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800 hover:bg-green-200')
@@ -38890,7 +38905,7 @@ var i = 0;
                                         ),
                                         React.createElement('div', { className: 'mt-2 grid grid-cols-3 gap-1' },
                                           [['Sun + Earth', 1.0, 1.0], ['Sun + Mars', 1.0, 1.52], ['Proxima + b', 0.0017, 0.05], ['Kepler-186 + f', 0.05, 0.43], ['HD 40307 + g', 0.23, 0.6], ['TRAPPIST-1 + e', 0.0005, 0.029]].map(function(preset) {
-                                            return React.createElement('button', { key: preset[0], onClick: function() { upd('hzLum', preset[1]); upd('hzDist', preset[2]); }, className: 'p-1 rounded text-[0.625rem] font-bold ' + (isDark ? 'transition-colors bg-slate-700 text-slate-300 hover:bg-slate-600' : 'transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200') }, preset[0]);
+                                            return React.createElement('button', { type: 'button', key: preset[0], onClick: function() { upd('hzLum', preset[1]); upd('hzDist', preset[2]); }, className: 'p-1 rounded text-[0.625rem] font-bold ' + (isDark ? 'transition-colors bg-slate-700 text-slate-300 hover:bg-slate-600' : 'transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200') }, preset[0]);
                                           })
                                         ),
                                         (function() {
@@ -38948,6 +38963,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.constellation_hunter', "✨ Constellation Hunter")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showConst", !d.showConst); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showConst ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -39138,6 +39154,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.trajectory_designer', "🛰 Trajectory Designer")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showTraj", !d.showTraj); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showTraj ? 'bg-orange-700 text-white' : 'bg-orange-100 text-orange-800 hover:bg-orange-200')
@@ -39279,6 +39296,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.cosmic_distance_ladder', "📏 Cosmic Distance Ladder")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDistLadder", !d.showDistLadder); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDistLadder ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -39398,6 +39416,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.big_bang_stretch', "💥 Big Bang Stretch")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showBigBang", !d.showBigBang); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showBigBang ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -39562,6 +39581,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.asteroid_defender', "🎯 Asteroid Defender")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDefender", !d.showDefender); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDefender ? 'bg-red-600 text-white' : 'bg-red-100 text-red-800 hover:bg-red-200')
@@ -39722,6 +39742,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.galaxy_spiral_map', "🌌 Galaxy Spiral Map")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showGalaxy", !d.showGalaxy); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showGalaxy ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -39885,6 +39906,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.lunar_lander_mini_game', "🛬 Lunar Lander Mini-Game")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showLander", !d.showLander); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showLander ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -40023,6 +40045,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.light_year_walker', "⏱ Light-Year Walker")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showLY", !d.showLY); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showLY ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -40191,6 +40214,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.habitable_moons', "🌙 Habitable Moons")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showHabMoons", !d.showHabMoons); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showHabMoons ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -40320,6 +40344,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.mars_terraforming_lab', "🌱 Mars Terraforming Lab")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showTerraform", !d.showTerraform); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showTerraform ? 'bg-red-600 text-white' : 'bg-red-100 text-red-800 hover:bg-red-200')
@@ -40460,6 +40485,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.hubble_deep_field', "🔬 Hubble Deep Field")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showHDF", !d.showHDF); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showHDF ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -40620,6 +40646,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.crater_counter', "🌑 Crater Counter")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCrater", !d.showCrater); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCrater ? 'bg-stone-500 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200')
@@ -40742,8 +40769,8 @@ var i = 0;
                                         ),
                                         React.createElement('div', { className: 'mt-2 flex flex-wrap items-center gap-2' },
                                           React.createElement('div', { className: 'flex-1 text-[0.6875rem] font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, 'Found: ' + found + ' / ' + craters.length + ' • Density: ' + (found / curTerrain.area100).toFixed(0) + '/100 km² • Est. age: ' + (found === 0 ? '—' : '~' + estAgeStr)),
-                                          React.createElement('button', { disabled: found === craters.length, onClick: function() { var next = craters.filter(function(c) { return !c.found; })[0]; if (next) find(next.id); }, className: 'transition-colors px-3 py-1 rounded font-bold text-xs bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed' }, __alloT('stem.solarsystem.mark_next_crater', 'Mark next crater')),
-                                          React.createElement('button', { onClick: function() { reset(); }, className: 'transition-colors px-3 py-1 rounded font-bold text-xs bg-slate-500 text-white hover:bg-slate-600' }, __alloT('stem.solarsystem.reset_3', 'Reset'))
+                                          React.createElement('button', { type: 'button', disabled: found === craters.length, onClick: function() { var next = craters.filter(function(c) { return !c.found; })[0]; if (next) find(next.id); }, className: 'transition-colors px-3 py-1 rounded font-bold text-xs bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed' }, __alloT('stem.solarsystem.mark_next_crater', 'Mark next crater')),
+                                          React.createElement('button', { type: 'button', onClick: function() { reset(); }, className: 'transition-colors px-3 py-1 rounded font-bold text-xs bg-slate-500 text-white hover:bg-slate-600' }, __alloT('stem.solarsystem.reset_3', 'Reset'))
                                         ),
                                         React.createElement('div', { className: 'mt-2 grid grid-cols-3 gap-1 text-center text-[0.5625rem]' },
                                           [
@@ -40798,6 +40825,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.asteroid_composition', "🪨 Asteroid Composition")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showAstComp", !d.showAstComp); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showAstComp ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -40921,6 +40949,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.cosmic_microwave_background', "📡 Cosmic Microwave Background")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCMB", !d.showCMB); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCMB ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -41099,6 +41128,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.custom_planet_builder', "🪐 Custom Planet Builder")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCustomBuilder", !d.showCustomBuilder); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCustomBuilder ? 'bg-emerald-700 text-white' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200')
@@ -41227,7 +41257,7 @@ var i = 0;
                                             React.createElement('div', { className: 'text-[0.625rem] font-bold mb-1 capitalize ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, cat),
                                             React.createElement('div', { className: 'flex flex-wrap gap-1' },
                                               opts.map(function(o) {
-                                                return React.createElement('button', { key: o, 'aria-pressed': pl[cat] === o, onClick: function() { set(cat, o); }, className: 'px-2 py-1 rounded text-[0.625rem] font-bold capitalize ' + (pl[cat] === o ? 'bg-emerald-700 text-white' : (isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-700')) }, o);
+                                                return React.createElement('button', { type: 'button', key: o, 'aria-pressed': pl[cat] === o, onClick: function() { set(cat, o); }, className: 'px-2 py-1 rounded text-[0.625rem] font-bold capitalize ' + (pl[cat] === o ? 'bg-emerald-700 text-white' : (isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-700')) }, o);
                                               })
                                             )
                                           );
@@ -41286,6 +41316,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.voyager_position_tracker', "🚀 Voyager Position Tracker")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showVoy", !d.showVoy); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showVoy ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -41430,6 +41461,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.saturn_hexagon', "⬡ Saturn Hexagon")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showHex", !d.showHex); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showHex ? 'bg-yellow-700 text-white' : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200')
@@ -41558,6 +41590,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.local_group_map', "🌐 Local Group Map")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showLG", !d.showLG); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showLG ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -41714,6 +41747,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.asteroid_impact_outcomes', "☄ Asteroid Impact Outcomes")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showImpact", !d.showImpact); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showImpact ? 'bg-red-600 text-white' : 'bg-red-100 text-red-800 hover:bg-red-200')
@@ -41921,6 +41955,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.cepheid_variable_star', "💫 Cepheid Variable Star")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showPVar", !d.showPVar); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showPVar ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -42479,6 +42514,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.time_zone_visualizer', "🕐 Time Zone Visualizer")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showTZ", !d.showTZ); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showTZ ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200')
@@ -42673,6 +42709,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.mind_blowing_facts_gallery', "💡 Mind-Blowing Facts Gallery")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showFacts", !d.showFacts); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showFacts ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -42756,6 +42793,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.day_length_comparison', "⏰ Day Length Comparison")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDL", !d.showDL); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDL ? 'bg-orange-700 text-white' : 'bg-orange-100 text-orange-800 hover:bg-orange-200')
@@ -42854,6 +42892,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.eclipse_path_maker', "🗺 Eclipse Path Maker")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showEPath", !d.showEPath); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showEPath ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200')
@@ -43032,6 +43071,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.cosmic_calendar', "📅 Cosmic Calendar")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCal", !d.showCal); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCal ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -43187,6 +43227,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.drake_equation_calculator', "👽 Drake Equation Calculator")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDrake", !d.showDrake); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDrake ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800 hover:bg-green-200')
@@ -43364,6 +43405,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.world_telescopes_catalog', "🔭 World Telescopes Catalog")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showTelCat", !d.showTelCat); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showTelCat ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -43492,6 +43534,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.star_lifespan_calculator', "⏳ Star Lifespan Calculator")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showSLT", !d.showSLT); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showSLT ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -43629,6 +43672,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.your_cosmic_journey', "🎯 Your Cosmic Journey")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showSummary", !d.showSummary); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showSummary ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800 hover:bg-green-200')
@@ -43748,6 +43792,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.astronomy_hall_of_fame', "👨‍🚀 Astronomy Hall of Fame")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showAstr", !d.showAstr); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showAstr ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -43993,6 +44038,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.mars_vs_earth_atmosphere', "🌐 Mars vs Earth Atmosphere")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showMA", !d.showMA); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showMA ? 'bg-red-600 text-white' : 'bg-red-100 text-red-800 hover:bg-red-200')
@@ -44088,6 +44134,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.black_hole_vocabulary', "🕳 Black Hole Vocabulary")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showBHG", !d.showBHG); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showBHG ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -44237,6 +44284,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.auroras_across_solar_system', "🌈 Auroras Across Solar System")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showAuSS", !d.showAuSS); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showAuSS ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800 hover:bg-green-200')
@@ -44371,6 +44419,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.famous_space_missions', "🚀 Famous Space Missions")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showMP", !d.showMP); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showMP ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -44510,6 +44559,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.star_magnitude_scale', "✨ Star Magnitude Scale")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showSMag", !d.showSMag); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showSMag ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -44664,6 +44714,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.celestial_coordinate_systems', "🧭 Celestial Coordinate Systems")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCoords", !d.showCoords); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCoords ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200')
@@ -44834,6 +44885,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.big_numbers_in_astronomy', "🔢 Big Numbers in Astronomy")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showBN", !d.showBN); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showBN ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -44946,6 +44998,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.space_debris_tracker', "🛰 Space Debris Tracker")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showJunk", !d.showJunk); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showJunk ? 'bg-red-600 text-white' : 'bg-red-100 text-red-800 hover:bg-red-200')
@@ -45093,6 +45146,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.constellation_mythology', "📜 Constellation Mythology")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCM", !d.showCM); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCM ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -45259,6 +45313,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.exoplanet_detection_methods', "🔍 Exoplanet Detection Methods")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showExMth", !d.showExMth); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showExMth ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -45445,6 +45500,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.upcoming_eclipses', "🌙 Upcoming Eclipses")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showECat", !d.showECat); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showECat ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200')
@@ -45596,6 +45652,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.galaxy_types_gallery', "🌌 Galaxy Types Gallery")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showGT", !d.showGT); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showGT ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200')
@@ -45717,6 +45774,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.cosmic_speeds_chart', "⚡ Cosmic Speeds Chart")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCSp", !d.showCSp); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCSp ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -45867,6 +45925,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.star_forming_region', "✨ Star Forming Region")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showSFR", !d.showSFR); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showSFR ? 'bg-orange-700 text-white' : 'bg-orange-100 text-orange-800 hover:bg-orange-200')
@@ -45996,6 +46055,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.big_cosmic_questions', "❓ Big Cosmic Questions")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showCQ", !d.showCQ); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showCQ ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -46080,6 +46140,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.solar_system_side_by_side', "📊 Solar System Side-by-Side")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showSQC", !d.showSQC); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showSQC ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -46251,6 +46312,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.about_this_tool', "🌌 About This Tool")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showAbout", !d.showAbout); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showAbout ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -46291,6 +46353,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.meteor_shower_calendar', "☄ Meteor Shower Calendar")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showMS", !d.showMS); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showMS ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-100 text-fuchsia-700 hover:bg-fuchsia-200')
@@ -46432,6 +46495,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.famous_astronomy_quotes', "💬 Famous Astronomy Quotes")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showFQ", !d.showFQ); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showFQ ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -46508,6 +46572,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.tonight_sky_observing_guide', "🔭 Tonight Sky Observing Guide")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showTNT", !d.showTNT); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showTNT ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -46609,6 +46674,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.pale_blue_dot', "🌍 Pale Blue Dot")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showClose", !d.showClose); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showClose ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -46727,6 +46793,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.famous_nebulae', "☁ Famous Nebulae")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showNeb", !d.showNeb); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showNeb ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200')
@@ -46900,6 +46967,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.astronomy_toolkit_guide', "🛠 Astronomy Toolkit Guide")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showTools", !d.showTools); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showTools ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800 hover:bg-green-200')
@@ -47027,6 +47095,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.how_stars_die', "⚱ How Stars Die")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDeath", !d.showDeath); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDeath ? 'bg-red-600 text-white' : 'bg-red-100 text-red-800 hover:bg-red-200')
@@ -47192,6 +47261,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.cosmic_distance_reference', "📏 Cosmic Distance Reference")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDist", !d.showDist); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDist ? 'bg-sky-700 text-white' : 'bg-sky-100 text-sky-800 hover:bg-sky-200')
@@ -47344,6 +47414,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.maine_night_sky_by_season', "🌲 Maine Night Sky by Season")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showMS2", !d.showMS2); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showMS2 ? 'bg-green-700 text-white' : 'bg-green-100 text-green-800 hover:bg-green-200')
@@ -47460,6 +47531,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.space_news_timeline', "📰 Space News Timeline")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showWN", !d.showWN); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showWN ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -47574,6 +47646,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.solar_system_at_a_glance', "📊 Solar System At a Glance")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showSAG", !d.showSAG); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showSAG ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -47693,6 +47766,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.10_most_famous_moons', "🌑 10 Most Famous Moons")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showFM", !d.showFM); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showFM ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -47816,6 +47890,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.why_utc_matters', "🌐 Why UTC Matters")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showUTC", !d.showUTC); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showUTC ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200')
@@ -47946,6 +48021,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.final_inspiration', "✨ Final Inspiration")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showIns", !d.showIns); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showIns ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200')
@@ -47993,6 +48069,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.astronomy_bucket_list', "✅ Astronomy Bucket List")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showBL", !d.showBL); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showBL ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -48112,6 +48189,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.surprising_planet_facts', "💎 Surprising Planet Facts")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showTR", !d.showTR); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showTR ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -48232,6 +48310,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.messages_to_the_stars', "📜 Messages to the Stars")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showMsg", !d.showMsg); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showMsg ? 'bg-amber-700 text-white' : 'bg-amber-100 text-amber-800 hover:bg-amber-200')
@@ -48415,6 +48494,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.credits', "🎓 Credits")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showFin", !d.showFin); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showFin ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -48452,6 +48532,7 @@ var i = 0;
                 React.createElement('div', { className: 'flex items-center justify-between mb-2' },
                   React.createElement('span', { className: 'text-xs font-bold ' + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.keep_wondering', "🌠 Keep Wondering")),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd("showDn", !d.showDn); },
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg transition-colors ' +
                       (d.showDn ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200')
@@ -48666,6 +48747,7 @@ var i = 0;
               React.createElement("div", { className: "mt-3 border-t pt-3 " + (isDark ? 'border-slate-700' : 'border-slate-200') },
                 React.createElement("div", { className: "flex items-center gap-2" },
                   React.createElement("button", {
+                    type: 'button',
                     onClick: exportProgressCSV,
                     className: "px-3 py-1.5 text-xs font-bold rounded-lg border transition-all " + (isDark ? 'bg-slate-700 text-slate-300 border-slate-600 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200')
                   }, __alloT('stem.solarsystem.export_progress_csv', "\uD83D\uDCCA Export Progress (CSV)")),
@@ -48689,7 +48771,7 @@ var i = 0;
                 )
               ),
 
-              React.createElement("button", { "aria-label": __alloT('stem.solarsystem.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'ss-' + Date.now(), tool: 'solarSystem', label: sel ? sel.name : 'Solar System', data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "mt-3 ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all" }, __alloT('stem.solarsystem.snapshot_2', "\uD83D\uDCF8 Snapshot"))
+              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.solarsystem.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'ss-' + Date.now(), tool: 'solarSystem', label: sel ? sel.name : 'Solar System', data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "mt-3 ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all" }, __alloT('stem.solarsystem.snapshot_2', "\uD83D\uDCF8 Snapshot"))
 
             )
 

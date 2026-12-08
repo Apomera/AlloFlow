@@ -104,12 +104,19 @@ describe('Present: the Word Sounds maker hands over the title the teacher typed'
   const helperSafe = sliceBetween(source, '  function safeJsonParse(raw) {', '\n  }\n', { file: 'packets-present-export.js' });
   const helperRead = sliceBetween(source, '  function readLocalJson(key) {', '\n  }\n', { file: 'packets-present-export.js' });
   const body = sliceBetween(source, '  function readWordSoundsMakerSaved() {', '\n  }\n', { file: 'packets-present-export.js' });
+  // 2026-12-07: the reader now also uses isFn (2026-11-29) and cleanPresentGlossary / cleanPresentLangs (2026-12-03).
+  // Without them this harness threw inside readLocalJson and returned null for every input.
+  const helperGloss = sliceBetween(source, '  function cleanPresentGlossary(raw) {', '\n  }\n', { file: 'packets-present-export.js' });
+  const helperLangs = sliceBetween(source, '  function cleanPresentLangs(raw) {', '\n  }\n', { file: 'packets-present-export.js' });
+  const isFnLine = "  function isFn(f) { return typeof f === 'function'; }";
+  expect(source).toContain(isFnLine);
   // eslint-disable-next-line no-new-func
-  const reader = (saved) => new Function('root', helperSafe + '\n  }\n' + helperRead + '\n  }\n' + body + '\n  }\n  return readWordSoundsMakerSaved();')({ localStorage: { getItem: (key) => (key === 'alloflow-packets-maker/1' ? JSON.stringify(saved) : null) } });
+  const reader = (saved) => new Function('root', isFnLine + '\n' + helperSafe + '\n  }\n' + helperRead + '\n  }\n' + helperGloss + '\n  }\n' + helperLangs + '\n  }\n' + body + '\n  }\n  return readWordSoundsMakerSaved();')({ localStorage: { getItem: (key) => (key === 'alloflow-packets-maker/1' ? JSON.stringify(saved) : null) } });
 
   it('uses the saved title, and the stand-in only when there is none', () => {
     expect(reader({ v: 1, title: '  Room 12 short a words ', words: ['Cat', 'sun'] })).// 2026-11-23: the hand-over also carries the maker's activities and its Letter Trace choice (added 11-22); the title rule is unchanged.
-      toEqual({ title: 'Room 12 short a words', words: [{ word: 'cat' }, { word: 'sun' }], activities: null, tracing: 'both' });
+      // 2026-12-07: it also says practice or check (packetMode, 2026-12-03); glossary and languages are left out when empty.
+      toEqual({ title: 'Room 12 short a words', words: [{ word: 'cat' }, { word: 'sun' }], packetMode: 'practice', activities: null, tracing: 'both' });
     expect(reader({ v: 1, title: '', words: ['cat'] }).title).toBe('Word Sounds packet words');
     expect(reader({ v: 1, title: 7, words: ['cat'] }).title).toBe('Word Sounds packet words');
     expect(reader({ v: 1, title: 'x'.repeat(200), words: ['cat'] }).title).toHaveLength(80);

@@ -35,9 +35,58 @@
   'use strict';
 
   var HASH_KEY = 'allo_lesson_handoff';
+  var HASH_ORIGIN_KEY = 'allo_lesson_origin';
   var DEFAULT_TIMEOUT_MS = 60000;
   var DEFAULT_MAX_BYTES = 50 * 1024 * 1024;
   var NONCE_RE = /^[A-Za-z0-9_-]{8,128}$/;
+
+  function normalizeExpectedOrigin(raw) {
+    if (typeof raw !== 'string') return '';
+    var v = raw.trim();
+    if (!v) return '';
+    if (v === 'null') return 'null';
+    try {
+      var u = new URL(v);
+      var host = (u.hostname || '').toLowerCase();
+      if (u.protocol === 'https:') return u.origin;
+      if (u.protocol === 'http:' && (host === 'localhost' || host === '127.0.0.1')) return u.origin;
+    } catch (_) {}
+    return '';
+  }
+
+  function readExpectedOriginFromHash(hash) {
+    var raw = String(hash == null ? '' : hash).replace(/^#/, '');
+    if (!raw) return '';
+    var parts = raw.split('&');
+    for (var i = 0; i < parts.length; i += 1) {
+      var idx = parts[i].indexOf('=');
+      if (idx === -1) continue;
+      if (parts[i].slice(0, idx) !== HASH_ORIGIN_KEY) continue;
+      var value = parts[i].slice(idx + 1);
+      try { value = decodeURIComponent(value); } catch (_) {}
+      return normalizeExpectedOrigin(value);
+    }
+    return '';
+  }
+
+  function isAllowedOpenerOrigin(origin, expectedOrigin, win) {
+    if (expectedOrigin) {
+      return origin === expectedOrigin;
+    }
+    if (origin === undefined || origin === '') return true;
+    if (origin === 'null') return true;
+    try {
+      if (win && win.location && win.location.origin && win.location.origin !== 'null' && origin === win.location.origin) return true;
+      var u = new URL(String(origin));
+      var host = (u.hostname || '').toLowerCase();
+      if ((u.protocol === 'http:' || u.protocol === 'https:') && (host === 'localhost' || host === '127.0.0.1')) return true;
+      if (u.protocol !== 'https:') return false;
+      return host === 'alloflow.dev' || host === 'alloflow.org' || host === 'www.alloflow.org' || host === 'app.alloflow.org'
+        || host === 'alloflow-cdn.pages.dev' || /\.alloflow-cdn\.pages\.dev$/.test(host);
+    } catch (_) {
+      return false;
+    }
+  }
 
   function utf8ByteLength(str) {
     var s = String(str == null ? '' : str);
@@ -92,7 +141,7 @@
     var kept = raw.split('&').filter(function (part) {
       var idx = part.indexOf('=');
       var key = idx === -1 ? part : part.slice(0, idx);
-      return key !== HASH_KEY;
+      return key !== HASH_KEY && key !== HASH_ORIGIN_KEY;
     });
     return kept.length ? ('#' + kept.join('&')) : '';
   }
@@ -131,6 +180,8 @@
 
     var timeoutMs = typeof opts.timeoutMs === 'number' && opts.timeoutMs > 0 ? opts.timeoutMs : DEFAULT_TIMEOUT_MS;
     var maxBytes = typeof opts.maxBytes === 'number' && opts.maxBytes > 0 ? opts.maxBytes : DEFAULT_MAX_BYTES;
+    var expectedOrigin = normalizeExpectedOrigin(opts.expectedOrigin || '') || readExpectedOriginFromHash(win.location.hash);
+    var replyOrigin = (expectedOrigin && expectedOrigin !== 'null') ? expectedOrigin : '';
     var stopped = false;
     var handled = false;
     var settled = false;
@@ -146,7 +197,8 @@
 
     function postReply(payload) {
       try {
-        opener.postMessage(payload, '*');
+        var target = (replyOrigin && replyOrigin !== 'null') ? replyOrigin : '*';
+        opener.postMessage(payload, target);
       } catch (_) {}
     }
 
@@ -181,10 +233,14 @@
     function onMessage(event) {
       if (stopped || handled) return;
       if (!event || event.source !== opener) return;
+      if (!isAllowedOpenerOrigin(event.origin, expectedOrigin, win)) return;
       var data = event.data;
       if (!data || typeof data !== 'object') return;
       if (data.type !== 'alloflow-lesson' || data.v !== 1 || data.nonce !== nonce) return;
       if (typeof data.text !== 'string') return;
+      if (!replyOrigin && typeof event.origin === 'string' && event.origin && event.origin !== 'null') {
+        replyOrigin = event.origin;
+      }
 
       // Single-use: detach immediately before any async prompt or import runs.
       handled = true;
@@ -311,11 +367,14 @@
       notifySettled({ status: 'timeout' });
     }, timeoutMs);
 
-    postReply({
+    var readyPayload = {
       type: 'alloflow-lesson-ready',
-      v: 1,
-      nonce: nonce
-    });
+      v: 1
+    };
+    if (replyOrigin || opts.omitWildcardReadyNonce !== true) {
+      readyPayload.nonce = nonce;
+    }
+    postReply(readyPayload);
 
     return {
       active: true,

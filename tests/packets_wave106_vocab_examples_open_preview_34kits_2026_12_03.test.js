@@ -216,7 +216,7 @@ describe('Wave 106 Task 3: 34/64 Bilingual Family Kits (Still 64 Packs) Across W
   it('reaches 34/64 Bilingual Family Kits in place and hands off Word Sounds starter glossaries into packets-make.html', async () => {
     const spCtx = loadModules(['packets_starter_packs.js']);
     const SP = spCtx.AlloPacketStarterPacks;
-    expect(SP.PACKS).toHaveLength(64);
+    expect(SP.PACKS).toHaveLength(65);
     const kits = SP.PACKS.filter((p) => Array.isArray(p.features) && p.features.includes('Bilingual Family Kit'));
     expect(kits.length).toBeGreaterThanOrEqual(34);
 

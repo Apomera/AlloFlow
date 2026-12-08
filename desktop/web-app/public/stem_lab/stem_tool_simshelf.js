@@ -75,13 +75,14 @@
   // may drive the bridge. Opaque origins (file://) report "null", which postMessage
   // rejects as a target, so those fall back to '*' and rely on the source check.
   var SIM_SHELF_ORIGIN = (function () {
-    try { var o = new URL(SIM_SHELF_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : '*'; } catch (_) { return '*'; }
+    try { var o = new URL(SIM_SHELF_URL, (window.location && window.location.href) || undefined).origin; return (o && o !== 'null') ? o : 'null'; } catch (_) { return 'null'; }
   })();
+  var SIM_SHELF_POST_TARGET = SIM_SHELF_ORIGIN !== 'null' ? SIM_SHELF_ORIGIN : '*';
   var _simshelfPopup = null; // module scope: a still-open pop-up keeps working after a remount
   function _simshelfBridgeTrusted(ev, win) {
     var src = ev && ev.source;
     if (!src || (src !== win && src !== _simshelfPopup)) return false;
-    return SIM_SHELF_ORIGIN === '*' || ev.origin === SIM_SHELF_ORIGIN;
+    return ev.origin === SIM_SHELF_ORIGIN;
   }
 
   function buildDebriefPrompt(sim, prediction, explanation) {
@@ -165,7 +166,7 @@
         if (!popup || popup.closed) return;
         _win.current = popup;
         var activeTheme = (ctx.isContrast || ctx.theme === 'contrast') ? 'contrast' : (ctx.theme === 'light' ? 'light' : 'dark');
-        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, SIM_SHELF_ORIGIN); } catch (_) {}
+        try { popup.postMessage({ type: 'alloflow-theme-change', theme: activeTheme }, SIM_SHELF_POST_TARGET); } catch (_) {}
       }, [ctx.theme]);
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _sel = React.useState(''); var selectedSlug = _sel[0], setSelectedSlug = _sel[1];
@@ -196,7 +197,7 @@
         if (!data || typeof data.type !== 'string') return;
         if (!_simshelfBridgeTrusted(ev, _win.current)) return;
         if (data.type === 'allosimshelf-hello') {
-          try { if (ev.source) ev.source.postMessage({ type: 'allosimshelf-ready', ai: aiOn }, SIM_SHELF_ORIGIN); } catch (_) {}
+          try { if (ev.source) ev.source.postMessage({ type: 'allosimshelf-ready', ai: aiOn }, SIM_SHELF_POST_TARGET); } catch (_) {}
           setPopupState('open');
           return;
         }
@@ -205,7 +206,7 @@
         if (data.type !== 'allosimshelf-ai-request' || !data.id) return;
         var replyTo = ev.source || (_win.current && !_win.current.closed ? _win.current : ((_simshelfPopup && !_simshelfPopup.closed) ? _simshelfPopup : null));
         var respond = function (payload) {
-          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'allosimshelf-ai-response', id: data.id }, payload), SIM_SHELF_ORIGIN); } catch (_) {}
+          try { if (replyTo) replyTo.postMessage(Object.assign({ type: 'allosimshelf-ai-response', id: data.id }, payload), SIM_SHELF_POST_TARGET); } catch (_) {}
         };
         if (!aiOn) { respond({ error: 'ai-disabled' }); return; }
         var combinedInput = String(data.prediction || '') + '\n' + String(data.explanation || '');

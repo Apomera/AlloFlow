@@ -66,8 +66,8 @@ describe('Export Parity Wave 8 — CSV Safety, Sandboxed Print Fallbacks, STEM L
       expect(rw).toContain("const safeDir = (dir === 'rtl' || dir === 'ltr') ? dir : (/^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(safeLocale) ? 'rtl' : 'ltr');");
       expect(rw).toContain("object-src \\'none\\';");
       expect(rw).toContain('const buildTranslatedReportHtml = () => {');
-      expect(rw).toContain('const printTranslatedReport = () => {');
-      expect(rw).toContain('const downloadTranslatedReportHtml = () => {');
+      expect(rw).toMatch(/const printTranslatedReport = (?:async )?\(\) => \{/);
+      expect(rw).toMatch(/const downloadTranslatedReportHtml = (?:async )?\(\) => \{/);
       expect(rw).toContain("evaluation-report-printable.html'");
     });
 

@@ -258,7 +258,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
         var sec = label || SLE_TAB_LABELS[v] || v;
         if (sec) announceSL(sec + ' section shown');
       }
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },

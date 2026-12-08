@@ -3454,13 +3454,13 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     // error are raw strings that previously concatenated into the HTML report
     // (stored XSS) and the CSV (cell-break + spreadsheet formula injection).
     const _escRpt = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const _csvCell = (s) => { let v = String(s == null ? '' : s); if (/^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const _csvCell = (s) => { let v = String(s == null ? '' : s); if (/^(?:[\t\r\n\v\f\u00A0\uFEFF\u200B-\u200F ]*[=+\-@|]|[\t\r\n])/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     const csvRows = ['File,Before Score,After Score,Improvement,Fix Passes,Axe Violations,EA Fails,EA Potentials,EA Manual,EA Score,Time (s),Verification State,Fully Verified,Manual Review,Review Finding Count,AI Coverage,Axe Coverage,EA Coverage,Expert Review,Tagged PDF,Processing Status'];
     _zipQueue.forEach(f => {
       const r = f.result;
       const v = _zipVerificationFor(r);
       const vc = v.verificationCoverage || {};
-      csvRows.push(`${_csvCell(f.fileName)},${r?.beforeScore ?? ''},${r?.afterScore ?? ''},${r && r.afterScore != null && r.beforeScore != null ? (r.afterScore - r.beforeScore) : ''},${r?.autoFixPasses ?? ''},${r?.axeViolations ?? ''},${r?.secondEngineAudit?.failViolations ?? ''},${r?.secondEngineAudit?.potentialViolations ?? ''},${r?.secondEngineAudit?.manualViolations ?? ''},${r?.secondEngineAudit?.score ?? ''},${r?.elapsed ?? ''},${_csvCell(v.verificationState)},${v.afterScoreVerified ? 'Yes' : 'No'},${v.requiresManualReview ? 'Yes' : 'No'},${v.reviewCount},${_csvCell(vc.ai || '')},${_csvCell(vc.axe || '')},${_csvCell(vc.equalAccess || '')},${r?.needsExpertReview ? 'Yes' : 'No'},${_csvCell(_taggedNotes.get(f.id) || '')},${f.status}`);
+      csvRows.push(`${_csvCell(f.fileName)},${r?.beforeScore ?? ''},${r?.afterScore ?? ''},${r && r.afterScore != null && r.beforeScore != null ? (r.afterScore - r.beforeScore) : ''},${r?.autoFixPasses ?? ''},${r?.axeViolations ?? ''},${r?.secondEngineAudit?.failViolations ?? ''},${r?.secondEngineAudit?.potentialViolations ?? ''},${r?.secondEngineAudit?.manualViolations ?? ''},${r?.secondEngineAudit?.score ?? ''},${r?.elapsed ?? ''},${_csvCell(v.verificationState)},${v.afterScoreVerified ? 'Yes' : 'No'},${v.requiresManualReview ? 'Yes' : 'No'},${v.reviewCount},${_csvCell(vc.ai || '')},${_csvCell(vc.axe || '')},${_csvCell(vc.equalAccess || '')},${r?.needsExpertReview ? 'Yes' : 'No'},${_csvCell(_taggedNotes.get(f.id) || '')},${_csvCell(f.status || '')}`);
     });
     zip.file('batch_accessibility_report.csv', '\uFEFF' + csvRows.join('\n'));
 
@@ -3598,7 +3598,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const bMean = beforeScores.length > 0 ? beforeScores.reduce((a, b) => a + b, 0) / beforeScores.length : 0;
     const bSD = beforeScores.length > 1 ? Math.sqrt(beforeScores.reduce((s, x) => s + (x - bMean) ** 2, 0) / (beforeScores.length - 1)) : 0;
     const stats = { runs, n, pipeline: 'production (runPdfAccessibilityAudit + fixAndVerifyPdf — the shipped path)', afterMean: Math.round(mean * 10) / 10, afterSD: Math.round(sd * 10) / 10, afterSEM: Math.round(sem * 10) / 10, afterCV: cv, afterRange: range, beforeMean: Math.round(bMean * 10) / 10, beforeSD: Math.round(bSD * 10) / 10 };
-    const blob = new Blob([JSON.stringify(stats, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(stats, null, 2)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `experiment_${fileName.replace(/\.pdf$/i, '')}_${numRuns}runs.json`;
     try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); }

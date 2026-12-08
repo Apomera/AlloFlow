@@ -478,7 +478,7 @@ describe('playing a cover, copy, compare file', () => {
     expect(items.map((r) => [col(r, 'item_id'), col(r, 'activity'), col(r, 'activity_title'), col(r, 'mode'), col(r, 'scored'), col(r, 'word'), col(r, 'target'), col(r, 'responses'),
       col(r, 'correct'), col(r, 'first_try'), col(r, 'tries'), col(r, 'supports')])).toEqual([
       ['math_ccc-01', 'math_ccc', 'Cover, copy, compare', 'practice', '1', '7 ' + X + ' 8', '56', '54 | 56', '1', '0', '2', 'copied:1'],
-      ['math_ccc-02', 'math_ccc', 'Cover, copy, compare', 'practice', '1', '6 ' + X + ' 7', '42', '41 | 43 | 44', '0', '0', '3', 'copied:2'],
+      ['math_ccc-02', 'math_ccc', 'Cover, copy, compare', 'practice', '1', '6 ' + X + ' 7', '42', '41 | 43 | 44', '0', '0', '3', 'copied:2;taughtFact:1'], // 2026-12-07: all 3 tries missed shows the teaching card
       ['math_ccc-03', 'math_ccc', 'Cover, copy, compare', 'practice', '1', '9 ' + X + ' 3', '27', '27', '1', '1', '1', '']]);
     expect(rows[4].slice(0, 7)).toEqual(['#summary', col(items[0], 'session_id'), 'items_given=3', 'attempted=3', 'correct=2', 'first_try=1', 'accuracy_pct=67']);
     expect(rows[4][7]).toBe('title=My math facts: cover, copy, compare');

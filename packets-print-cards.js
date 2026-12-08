@@ -6117,6 +6117,1074 @@
     return lines;
   }
 
+  // ---------------------------------------------------------------------------
+  // Direct Instruction Teacher Lesson Script (offline, zero AI, English only)
+  // ---------------------------------------------------------------------------
+  var DI_CONTINUOUS = Object.assign(Object.create(null), {
+    a: 1, e: 1, i: 1, o: 1, u: 1, ay: 1, ee: 1, ie: 1, oa: 1, oo: 1, oo_short: 1, oy: 1, ow: 1, aw: 1,
+    ar: 1, or: 1, er: 1, ir: 1, ur: 1, air: 1, ear: 1, schwa: 1,
+    ou: 1, ai: 1, ea: 1, oi: 1, au: 1, ei: 1, ey: 1, ew: 1, oe: 1, ue: 1, igh: 1,
+    f: 1, l: 1, m: 1, n: 1, ng: 1, r: 1, s: 1, sh: 1, th: 1, dh: 1, v: 1, z: 1, zh: 1
+  });
+  var DI_VOWELS = Object.assign(Object.create(null), {
+    a: 1, e: 1, i: 1, o: 1, u: 1, ay: 1, ee: 1, ie: 1, oa: 1, oo: 1, oo_short: 1, oy: 1, ow: 1, aw: 1,
+    ar: 1, or: 1, er: 1, ir: 1, ur: 1, air: 1, ear: 1, schwa: 1,
+    ou: 1, ai: 1, ea: 1, oi: 1, au: 1, ei: 1, ey: 1, ew: 1, oe: 1, ue: 1, igh: 1
+  });
+  var DI_ACT_META = Object.assign(Object.create(null), {
+    isolation: { name: 'Find Sounds', strand: 'Phonemic awareness', prompt: 'Listen to the word. What sound do you hear?', watch: 'a student who names the letter instead of saying the sound.' },
+    blending: { name: 'Blend Sounds', strand: 'Phonemic awareness', prompt: 'Listen to the sounds, then say the whole word fast.', watch: 'a student who says the sounds back without joining them.' },
+    segmentation: { name: 'Break it Down', strand: 'Phonemic awareness', prompt: 'Say the word, then tap and say each sound in order.', watch: 'a sound left out where two consonants meet, or an extra "uh" after a quick sound.' },
+    counting: { name: 'Sound Counting', strand: 'Phonemic awareness', prompt: 'Say the word slowly and count how many sounds you hear.', watch: 'counting letters instead of sounds (sh, ch, th and ee are one sound each).' },
+    manipulation: { name: 'Sound Swap', strand: 'Phonemic awareness', prompt: 'Say the word. Now change one sound to make a new word.', watch: 'Ask the student to say the original word aloud first before swapping the sound.' },
+    mapping: { name: 'Sound Mapping', strand: 'Encoding (spelling)', prompt: 'Tap each sound in the word, then write the letters for each sound in its box.', watch: 'Digraphs and vowel teams share a single sound box.' },
+    decoding: { name: 'Read the Word', strand: 'Decoding (reading)', prompt: 'Sound it out quietly, then read the whole word smoothly.', watch: 'Prompt the student to blend from left to right without guessing from the first letter.' },
+    orthography: { name: 'Spell the Word', strand: 'Encoding (spelling)', prompt: 'Listen to the word, say each sound, and spell it.', watch: 'If a vowel spelling is missed, model the target sound-spelling pattern right away.' },
+    missing_letter: { name: 'Missing Letter', strand: 'Encoding (spelling)', prompt: 'Say the word and fill in the missing letter or spelling.', watch: 'Have the student read the completed word aloud to verify the sound.' },
+    word_scramble: { name: 'Word Scramble', strand: 'Encoding (spelling)', prompt: 'Say the sounds in order and put the letters together to build the word.', watch: 'Check left-to-right sound order before rearranging.' },
+    spelling_bee: { name: 'Spelling Check', strand: 'Encoding (spelling)', prompt: 'Say the word, stretch its sounds, and write the spelling.', watch: 'Praise accurate sound-to-letter mapping even on tricky vowel teams.' },
+    sound_sort: { name: 'Sound Sort', strand: 'Phonemic awareness', prompt: 'Say the word and listen closely to place it with the matching sound.', watch: 'Contrast easily confused pairs (such as /sh/ vs /ch/ or /f/ vs /v/) side by side.' },
+    rhyming: { name: 'Rhyming', strand: 'Word parts', prompt: 'Say both words and listen to the ending sounds. Do they rhyme?', watch: 'Separate ending rhyme from shared starting sound.' },
+    word_families: { name: 'Word Families', strand: 'Word parts', prompt: 'Read the ending pattern, then blend the beginning sound onto it.', watch: 'Keep the rime chunk intact rather than sounding out letter by letter.' },
+    syllable_blending: { name: 'Blend Syllables', strand: 'Word parts', prompt: 'Listen to the word parts and put them together into one smooth word.', watch: 'Keep natural stress on the whole word.' },
+    syllable_counting: { name: 'Count Syllables', strand: 'Word parts', prompt: 'Say the word and clap or tap each syllable (chin drops).', watch: 'Every syllable has one vowel sound.' },
+    letter_tracing: { name: 'Letter Tracing', strand: 'Handwriting & letter-sound', prompt: 'Say the sound as you trace each letter cleanly from top to bottom.', watch: 'Pair each stroke with the pure sound rather than only the letter name.' },
+    sentence_match: { name: 'Sentence Match', strand: 'Connected reading', prompt: 'Read the sentence and match it to the word or picture that fits.', watch: 'Check that the student reads the whole sentence rather than guessing from one word.' },
+    read_sentence: { name: 'Read the Sentence', strand: 'Connected reading', prompt: 'Read the sentence smoothly and pause at the end.', watch: 'Model phrasing if the student reads word by word.' },
+    read_passage: { name: 'Read the Passage', strand: 'Connected reading', prompt: 'Read aloud at a steady pace and listen for meaning.', watch: 'Note words that need decoding review before re-reading.' }
+  });
+
+  function diOwn(obj, key) { return !!(obj && Object.prototype.hasOwnProperty.call(obj, key)); }
+  function diPhonemeGuideTip(label) {
+    var k = String(label || '').trim().toLowerCase();
+    var teachLines = root && root.AlloSoundTeachLines && root.AlloSoundTeachLines.LINES;
+    var confusions = root && root.AlloSoundTeachLines && root.AlloSoundTeachLines.CONFUSIONS;
+    var contrast = (diOwn(confusions, k) && Array.isArray(confusions[k]) && confusions[k][0]) ? String(confusions[k][0]).toLowerCase() : '';
+    if (diOwn(teachLines, k) && teachLines[k]) {
+      return { say: teachLines[k].say || '', key: teachLines[k].key || '', contrast: contrast };
+    }
+    var guide = root && root.AlloPhonemeBankData && root.AlloPhonemeBankData.PHONEME_GUIDE;
+    var spellings = root && root.AlloPhonemeBankData && root.AlloPhonemeBankData.PHONEME_SPELLINGS;
+    var keyWord = (diOwn(spellings, k) && spellings[k] && spellings[k].keyWord) ? spellings[k].keyWord : '';
+    if (diOwn(guide, k) && guide[k]) {
+      var ex = Array.isArray(guide[k].examples) && guide[k].examples[0] ? guide[k].examples[0] : (guide[k].example || guide[k].key || '');
+      return { say: guide[k].tip || guide[k].say || '', key: keyWord || ex, contrast: contrast };
+    }
+    return { say: '', key: keyWord, contrast: contrast };
+  }
+
+  function diSoundsForWord(word, given) {
+    var lower = String(word || '').trim().toLowerCase();
+    var coreObj = (given && given.core) || (root && root.AlloWordSoundsCore) || null;
+    var dictObj = (given && given.dictionary) || (root && root.AlloModules && root.AlloModules.WordSoundsPhonemes) || (root && root.WordSoundsPhonemes) || null;
+    var raw = null;
+    var estimated = false;
+    // ownSounds: the teacher's own sounds by word, already read (buildDirectInstructionScriptModel); own: an object by word.
+    var ownSounds = (given && given.ownSounds) || null;
+    if (!ownSounds && given && given.own && typeof given.own === 'object') ownSounds = diResolveOwn(given.own, [lower]);
+    if (ownSounds && diOwn(ownSounds, lower) && Array.isArray(ownSounds[lower]) && ownSounds[lower].length) raw = ownSounds[lower].slice();
+    if ((!raw || !raw.length) && given) {
+      var blkSrc = Array.isArray(given.blocks) ? given.blocks : (given.lesson && Array.isArray(given.lesson.blocks) ? given.lesson.blocks : null);
+      if (blkSrc) {
+        blkSrc.some(function (b) {
+          return Array.isArray(b && b.items) && b.items.some(function (it) {
+            if (!it || String(it.word || '').trim().toLowerCase() !== lower) return false;
+            if (Array.isArray(it.phonemes) && it.phonemes.length) {
+              raw = it.phonemes.map(function (p) { return String(p || '').trim().toLowerCase(); }).filter(Boolean);
+              return raw.length > 0;
+            }
+            return false;
+          });
+        });
+      }
+    }
+    if ((!raw || !raw.length) && coreObj && typeof coreObj.dictionarySounds === 'function') {
+      try {
+        var res = coreObj.dictionarySounds(word);
+        if (res && Array.isArray(res.sounds) && res.sounds.length) {
+          raw = res.sounds.map(function (p) { return typeof coreObj.phonemeLabel === 'function' ? coreObj.phonemeLabel(p, true) : String(p || ''); }).filter(Boolean);
+        }
+      } catch (_) {}
+    }
+    if ((!raw || !raw.length) && dictObj && typeof dictObj.lookup === 'function') {
+      try {
+        var hit = dictObj.lookup(lower);
+        if (Array.isArray(hit) && hit.length && Array.isArray(hit[0])) {
+          raw = hit[0].map(function (p) { return String(p || '').trim().toLowerCase(); }).filter(Boolean);
+        }
+      } catch (_) {}
+    }
+    if (!raw || !raw.length) {
+      estimated = true;
+      raw = wsEstimatePhonemes(word);
+    }
+    return { sounds: raw, estimated: estimated };
+  }
+
+  function diCvShape(sounds) {
+    return (sounds || []).map(function (s) { return diOwn(DI_VOWELS, String(s || '').toLowerCase()) ? 'V' : 'C'; }).join('');
+  }
+
+  // 2026-12-07: everything the script prints is a fact about the word or about the built file, in words a teacher can
+  // read aloud. A sound is written /sh/; the two labels that are not their own spelling get a key word.
+  var DI_ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  var DI_NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  // /w/ and /y/ are glides: they cannot be held, and they are not stops either.
+  var DI_GLIDES = Object.assign(Object.create(null), { w: 1, y: 1 });
+  // What a miss is, by activity: one sound, a blend of the whole word, or saying each sound of the word.
+  var DI_FIX_KIND = Object.assign(Object.create(null), {
+    isolation: 'sound', sound_sort: 'sound',
+    blending: 'blend', decoding: 'blend', syllable_blending: 'blend',
+    segmentation: 'segment', counting: 'segment', mapping: 'segment', orthography: 'segment', spelling_bee: 'segment',
+    missing_letter: 'segment', word_scramble: 'segment'
+  });
+  var DI_TALLY_BOXES = '[ + ] [ \u2212 ]';
+  var DI_TALLY_KEY = 'Mark one box for each word: + right on the first try, \u2212 missed. Circle the \u2212 when the word is right after you go back to it.';
+  var DI_TAGLINE = 'A Direct Instruction script: I do, we do, you do. Teach it before students open the file.';
+  var DI_HOW_TO = 'Say the lines in quotes. My turn: you show it. Together: you and the student. Your turn: the student alone.';
+
+  function diSlash(label) { return DI_FOCUS.soundLabel(label); }
+  function diSoundRow(sounds) { return (sounds || []).map(diSlash).join(' '); }
+  // Sounds said one at a time, as speech: "/b/ ... /r/ ... /i/ ... /j/".
+  function diSpoken(sounds) { return (sounds || []).map(diSlash).join(' ... '); }
+  function diCap(text) { var t = String(text == null ? '' : text); return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  function diNumberWord(n) { return (n >= 0 && n < DI_NUMBER_WORDS.length) ? DI_NUMBER_WORDS[n] : String(n); }
+  function diOrdinal(index) { return index >= 0 && index < DI_ORDINALS.length ? DI_ORDINALS[index] : (index + 1) + 'th'; }
+  function diJoinNames(list) {
+    var l = (list || []).filter(Boolean);
+    if (l.length < 2) return l.join('');
+    return l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  }
+
+  // How to say one sound in a list of sounds. Owner decision 2026-12-07: the script holds short vowels.
+  function diArticulation(label) {
+    var k = String(label || '').toLowerCase();
+    if (diOwn(DI_GLIDES, k)) return 'Say it quickly and slide into the next sound.';
+    if (diOwn(DI_CONTINUOUS, k)) return 'Hold it.';
+    return 'Say it quickly. Do not add "uh".';
+  }
+  // The student tip for a sound, without advice that fights "Hold it" on the same line ("... and keep it short").
+  function diTipForScript(label, tip) {
+    var k = String(label || '').toLowerCase();
+    var t = String(tip || '').replace(/\s+/g, ' ').trim();
+    if (!t || !diOwn(DI_CONTINUOUS, k)) return t;
+    t = t.replace(/,?\s*(?:and\s+)?keep (?:it|this (?:sound|vowel))(?: crisp and)? short\b/i, '')
+      .replace(/\bshort,\s*/i, '')
+      .replace(/\s+([.,])/g, '$1').replace(/\s+/g, ' ').trim();
+    if (t && !/[.!?]$/.test(t)) t += '.';
+    // Anything left that still says short, quick or crisp would contradict "Hold it": leave the tip out.
+    if (/\b(?:short|quick|quickly|crisp|clip)\b/i.test(t)) return '';
+    return t === '.' ? '' : t;
+  }
+
+  // The sound most often said instead of this one (packets_sound_teach_lines_en.js CONFUSIONS): one that is in this
+  // list first, and for a short vowel another short vowel before a long one.
+  function diUsualMixUp(label, inLesson) {
+    var k = String(label || '').toLowerCase();
+    var confusions = root && root.AlloSoundTeachLines && root.AlloSoundTeachLines.CONFUSIONS;
+    var list = diOwn(confusions, k) && Array.isArray(confusions[k]) ? confusions[k].map(function (x) { return String(x || '').toLowerCase(); }).filter(Boolean) : [];
+    if (!list.length) return '';
+    var isShort = function (x) { return /^[aeiou]$/.test(x); };
+    var rank = function (x) { return (inLesson && inLesson[x] ? 0 : 2) + (isShort(k) && !isShort(x) ? 1 : 0); };
+    return list.map(function (x, i) { return { x: x, i: i }; })
+      .sort(function (a, b) { return (rank(a.x) - rank(b.x)) || (a.i - b.i); })[0].x;
+  }
+
+  // Where in the word the sound is, in words: from the file's own item when there is one (the file says "last" and
+  // "middle" only when it has those recordings, and an ordinal otherwise), else from the word's own sounds.
+  function diPositionWord(index, total) {
+    if (!(index >= 0)) return '';
+    if (index === 0) return 'first';
+    if (total > 1 && index === total - 1) return 'last';
+    if (total === 3 && index === 1) return 'middle';
+    return diOrdinal(index);
+  }
+  function diIsolationFact(w, blockItem, focusKey) {
+    var sounds = (w && w.sounds) || [], n = sounds.length;
+    var target = '', index = -1, word = '';
+    if (blockItem && blockItem.target) {
+      target = String(blockItem.target).trim().toLowerCase();
+      var named = String(blockItem.positionName || (typeof blockItem.position === 'string' ? blockItem.position : '') || '').trim().toLowerCase();
+      if (!/^(?:first|last|middle)$/.test(named)) named = '';
+      if (Number.isInteger(blockItem.position) && blockItem.position >= 0) index = blockItem.position;
+      else if (named === 'first') index = 0;
+      else if (named === 'last') index = n - 1;
+      else if (named === 'middle' && n === 3) index = 1;
+      else if (sounds.indexOf(target) >= 0 && sounds.indexOf(target) === sounds.lastIndexOf(target)) index = sounds.indexOf(target);
+      if (named) word = named;
+      else if (Number.isInteger(blockItem.position)) word = index === 0 ? 'first' : diOrdinal(index);
+      else word = diPositionWord(index, n);
+    } else {
+      index = focusKey ? sounds.indexOf(focusKey) : -1;
+      if (index < 0) index = n ? 0 : -1;
+      target = index >= 0 ? sounds[index] : '';
+      word = diPositionWord(index, n);
+    }
+    return { target: target, index: index, word: word };
+  }
+
+  // One word's lines for one activity: my (My turn), together (Together), prompt (Your turn) and the row's answer.
+  function diActLines(actId, w, bi, fact) {
+    var W = w.word, C = diCap(W), spoken = diSpoken(w.sounds), nWord = diNumberWord(w.soundCount);
+    var letters = String(W).toLowerCase().replace(/[^a-z]/g, '').split('').join(', ');
+    var out = { my: '', together: '', prompt: '', answer: '' };
+    if (actId === 'isolation') {
+      var f = fact || diIsolationFact(w, bi, '');
+      var T = diSlash(f.target), pos = f.word ? 'the ' + f.word + ' sound' : 'the sound';
+      out.my = 'My turn. Listen: ' + W + '. ' + diCap(pos) + ' in ' + W + ' is ' + T + '.';
+      out.together = 'Together. ' + C + '. What is ' + pos + '? ' + T + '.';
+      out.prompt = 'Listen: ' + W + '. What is ' + pos + '?';
+      out.answer = (f.word || 'sound') + ': ' + T;
+    } else if (actId === 'blending') {
+      out.my = 'My turn. Listen: ' + spoken + '. ' + C + '.';
+      out.together = 'Together. ' + spoken + '. What word? ' + C + '.';
+      out.prompt = 'Listen: ' + spoken + '. What word?';
+    } else if (actId === 'segmentation') {
+      out.my = 'My turn. ' + C + '. I say each sound: ' + spoken + '.';
+      out.together = 'Together. ' + C + '. Say each sound with me: ' + spoken + '.';
+      out.prompt = 'Say ' + W + '. Now say each sound in ' + W + '.';
+    } else if (actId === 'counting') {
+      var soundsWord = w.soundCount === 1 ? 'sound' : 'sounds';
+      out.my = 'My turn. ' + C + '. ' + spoken + '. ' + diCap(nWord) + ' ' + soundsWord + '.';
+      out.together = 'Together. ' + C + '. Count the sounds with me: ' + spoken + '. How many? ' + diCap(nWord) + '.';
+      out.prompt = 'Say ' + W + ' slowly. How many sounds?';
+      out.answer = count(w.soundCount, 'sound');
+    } else if (actId === 'manipulation') {
+      var swap = bi && (bi.answer || bi.newWord || bi.target);
+      swap = swap ? String(swap) : '';
+      out.my = swap ? 'My turn. ' + C + '. I change one sound. The new word is ' + swap + '.' : 'My turn. ' + C + '. I change one sound and say the new word.';
+      out.together = 'Together. ' + C + '. Change one sound with me.' + (swap ? ' The new word is ' + swap + '.' : '');
+      out.prompt = 'Say ' + W + '. Now change one sound to make a new word.';
+      out.answer = swap ? 'new word: ' + swap : '';
+    } else if (actId === 'mapping') {
+      out.my = 'My turn. ' + C + '. ' + spoken + '. I write the letters for each sound, one box for each sound.';
+      out.together = 'Together. ' + C + '. Say each sound with me: ' + spoken + '. Now we write the letters for each sound.';
+      out.prompt = 'Say ' + W + '. Tap each sound. Write the letters for each sound in its box.';
+    } else if (actId === 'decoding') {
+      out.my = 'My turn. I sound it out: ' + spoken + '. ' + C + '.';
+      out.together = 'Together. Sound it out with me: ' + spoken + '. What word? ' + C + '.';
+      out.prompt = 'Sound it out. What word?';
+    } else if (actId === 'orthography' || actId === 'spelling_bee') {
+      out.my = 'My turn. ' + C + '. I say each sound: ' + spoken + '. Then I spell it: ' + letters + '.';
+      out.together = 'Together. ' + C + '. Say each sound with me: ' + spoken + '. Now spell it with me: ' + letters + '.';
+      out.prompt = 'Say ' + W + '. Say each sound. Now spell it.';
+    } else if (actId === 'missing_letter') {
+      var gone = bi && bi.target ? String(bi.target) : '';
+      out.my = 'My turn. ' + C + '. I say each sound: ' + spoken + '. ' + (gone ? 'The missing letter is ' + gone + '.' : 'I find the missing letter and read the word again.');
+      out.together = 'Together. ' + C + '. Say each sound with me: ' + spoken + '. Which letter is missing?' + (gone ? ' ' + diCap(gone) + '.' : '');
+      out.prompt = 'Say ' + W + '. Which letter is missing?';
+      out.answer = gone ? 'missing letter: ' + gone : '';
+    } else if (actId === 'word_scramble') {
+      out.my = 'My turn. ' + C + '. I say each sound: ' + spoken + '. I put the letters in that order: ' + letters + '.';
+      out.together = 'Together. ' + C + '. Say each sound with me: ' + spoken + '. Now put the letters in order with me.';
+      out.prompt = 'Say ' + W + '. Put the letters in order to spell it.';
+    } else if (actId === 'rhyming') {
+      var rhyme = bi && bi.target ? String(bi.target) : '';
+      out.my = rhyme ? 'My turn. ' + C + ' and ' + rhyme + ' rhyme. They sound the same at the end.' : 'My turn. ' + C + '. Words that rhyme sound the same at the end.';
+      out.together = rhyme ? 'Together. ' + C + '. ' + diCap(rhyme) + '. Do they rhyme? Yes.' : 'Together. ' + C + '. Say a word that sounds the same at the end.';
+      out.prompt = 'Listen: ' + W + '. Which word rhymes with ' + W + '?';
+      out.answer = rhyme ? 'rhymes with ' + rhyme : '';
+    } else if (actId === 'syllable_counting') {
+      var parts = bi && Number(bi.count) > 0 ? Number(bi.count) : 0;
+      var partsWord = parts === 1 ? 'part' : 'parts';
+      out.my = parts ? 'My turn. ' + C + '. I clap each part. ' + diCap(diNumberWord(parts)) + ' ' + partsWord + '.' : 'My turn. ' + C + '. I clap each part and count.';
+      out.together = 'Together. ' + C + '. Clap each part with me. How many parts?' + (parts ? ' ' + diCap(diNumberWord(parts)) + '.' : '');
+      out.prompt = 'Say ' + W + '. Clap each part. How many parts?';
+      out.answer = parts ? count(parts, 'part') : '';
+    } else if (actId === 'syllable_blending') {
+      var syl = bi && Array.isArray(bi.syllables) && bi.syllables.length > 1 ? bi.syllables.map(String) : null;
+      var said = syl ? syl.join(' ... ') : '';
+      out.my = syl ? 'My turn. Listen: ' + said + '. ' + C + '.' : 'My turn. I say the parts, then the whole word: ' + W + '.';
+      out.together = syl ? 'Together. ' + diCap(said) + '. What word? ' + C + '.' : 'Together. Say the parts with me, then the whole word: ' + W + '.';
+      out.prompt = syl ? 'Listen: ' + said + '. What word?' : 'Listen to the parts. What word?';
+      out.answer = syl ? syl.join(' \u00b7 ') : '';
+    } else if (actId === 'word_families') {
+      var rime = bi && bi.rime ? String(bi.rime).replace(/^-/, '') : '';
+      var family = bi && bi.target ? String(bi.target) : '';
+      var kin = family ? family.split(',')[0].trim() : '';
+      out.my = rime && kin ? 'My turn. ' + C + ' ends with ' + rime + '. ' + diCap(kin) + ' ends with ' + rime + ' too.' : 'My turn. ' + C + '. I listen to how the word ends.';
+      out.together = 'Together. ' + C + '. Which words end the same way?' + (family ? ' ' + diCap(family) + '.' : '');
+      out.prompt = 'Listen: ' + W + '. Which words end the same way as ' + W + '?';
+      out.answer = family ? 'same ending: ' + family : '';
+    } else if (actId === 'sound_sort') {
+      var sortSound = bi && bi.sound ? diSlash(bi.sound) : diSlash(w.sounds[0] || '');
+      var where = bi && bi.mode === 'last' ? 'end' : 'start';
+      var members = bi && bi.target ? String(bi.target) : '';
+      out.my = 'My turn. ' + C + ' has ' + sortSound + ' at the ' + where + '.' + (members ? ' ' + diCap(members.split(',')[0].trim()) + ' has ' + sortSound + ' at the ' + where + ' too.' : '');
+      out.together = 'Together. Which words have ' + sortSound + ' at the ' + where + '?' + (members ? ' ' + diCap(members) + '.' : '');
+      out.prompt = 'Which words have ' + sortSound + ' at the ' + where + ', like ' + W + '?';
+      out.answer = members ? sortSound + ' at the ' + where + ': ' + members : '';
+    } else if (actId === 'letter_tracing') {
+      var letter = bi && bi.letter ? String(bi.letter) : '';
+      out.my = letter ? 'My turn. ' + C + ' starts with the letter ' + letter + '. I trace ' + letter + ' from the top.' : 'My turn. I trace the first letter of ' + W + ' from the top.';
+      out.together = letter ? 'Together. Trace ' + letter + ' with me, from the top.' : 'Together. Trace the first letter of ' + W + ' with me.';
+      out.prompt = letter ? 'Trace the letter ' + letter + '.' : 'Trace the first letter of ' + W + '.';
+      out.answer = letter ? 'letter: ' + letter : '';
+    } else if (actId === 'read_sentence' || actId === 'sentence_match' || actId === 'read_passage') {
+      var sentence = bi && bi.sentence ? String(bi.sentence).slice(0, 120) : '';
+      out.my = sentence ? 'My turn. I read the whole sentence: "' + sentence + '"' : 'My turn. I read the whole sentence, then I look for ' + W + '.';
+      out.together = sentence ? 'Together. Read it with me: "' + sentence + '"' : 'Together. Read the sentence with me.';
+      out.prompt = 'Read the sentence. Then choose what fits.';
+      out.answer = sentence ? '"' + sentence + '"' : '';
+    } else {
+      out.my = 'My turn. Watch me do this one: ' + W + '.';
+      out.together = 'Together. Do ' + W + ' with me.';
+      out.prompt = (diOwn(DI_ACT_META, actId) && DI_ACT_META[actId].prompt) || 'Your turn.';
+    }
+    return out;
+  }
+
+  // A teacher's own sounds for these words: an object by word (the bundle passes one), or a function. The maker's own
+  // function answers later (a Promise): the page view asks it itself and draws again (openDirectInstructionScript).
+  function diOwnSoundsOf(entry) {
+    if (!entry || typeof entry !== 'object') return null;
+    var list = entry.sounds && Array.isArray(entry.sounds.sounds) ? entry.sounds.sounds
+      : (Array.isArray(entry.sounds) ? entry.sounds : (Array.isArray(entry.phonemes) ? entry.phonemes : null));
+    if (!list) return null;
+    var clean = list.map(function (p) { return String(p == null ? '' : p).trim().toLowerCase(); }).filter(Boolean);
+    return clean.length ? clean : null;
+  }
+  function diResolveOwn(own, words) {
+    var out = Object.create(null), any = false;
+    var take = function (word, entry) {
+      var sounds = diOwnSoundsOf(entry);
+      if (sounds) { out[String(word).trim().toLowerCase()] = sounds; any = true; }
+    };
+    if (own && typeof own === 'object') {
+      Object.keys(own).forEach(function (word) { take(word, own[word]); });
+    } else if (typeof own === 'function') {
+      var all = null;
+      try { all = own(words.slice()); } catch (_) { all = null; }
+      if (all && typeof all.then === 'function') {
+        try { all.then(null, function () {}); } catch (_) {}
+      } else if (all && typeof all === 'object' && !Array.isArray(all)) {
+        Object.keys(all).forEach(function (word) { take(word, all[word]); });
+      } else {
+        words.forEach(function (word) {
+          var one = null;
+          try { one = own(word); } catch (_) { one = null; }
+          if (one && typeof one.then !== 'function') take(word, one);
+        });
+      }
+    }
+    return any ? out : null;
+  }
+
+  // BEGIN GENERATED WORD SOUNDS TEACHING FOCUS (edit word_sounds_teaching_focus.js, then run dev-tools/sync_word_sounds_teaching_focus.cjs)
+// What a Word Sounds lesson is about, which words to teach first, and how a sound is written for a teacher.
+// One rule for the main app's lesson script and the Packets Teacher script (word_sounds_teaching_focus.js).
+function createWordSoundsTeachingFocus() {
+  var own = function (obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); };
+  // Vowel sounds: the app's sound labels, plus the vowel-team spellings a spelling estimate gives.
+  var VOWEL_KEYS = Object.create(null);
+  'a e i o u ay ee ie oa oo oo_short oy ow aw ar or er ir ur air ear ure schwa ou ai ea oi au ei ey ew oe ue igh'
+    .split(' ').forEach(function (key) { VOWEL_KEYS[key] = true; });
+  // The three sound labels that are not their own spelling, in words a teacher can read aloud.
+  var SPOKEN = { oo_short: '/oo/ (as in book)', dh: '/th/ (as in this)', schwa: '/uh/' };
+  function soundLabel(sound) {
+    var key = String(sound == null ? '' : sound).trim().toLowerCase();
+    return own(SPOKEN, key) ? SPOKEN[key] : '/' + key + '/';
+  }
+  // Written label -> sound label, for a page that plays a sound when its written label is pressed.
+  function labelKeys() {
+    var out = {};
+    Object.keys(SPOKEN).forEach(function (key) { out[SPOKEN[key]] = key; });
+    return out;
+  }
+  function isVowelSound(sound) { return !!VOWEL_KEYS[String(sound == null ? '' : sound)]; }
+  // words: [{ sounds: [sound label], spellings: [letters] (optional, one for each sound, '' when not known),
+  //           pattern: [true|false] (optional, one for each sound) }]
+  // A sound carries a pattern in a word when it is a vowel, a two-letter sound (sh, ng) or spelled with more than one
+  // letter (ck, ll, kn). A caller that classifies its own notation says so in pattern.
+  // A focus sound carries a pattern in a third of the words, and in at least two. The sound decides: its spellings
+  // are listed, they do not split the count.
+  // options.chosenSound: the sound the words were picked for. When a word has it, it is the only focus.
+  // Returns focus sounds (most words first), and the word order to teach in: most focus sounds first, then fewest
+  // sounds, then list order. order holds positions in words.
+  function plan(words, options) {
+    var list = Array.isArray(words) ? words : [];
+    var opts = options || {};
+    var floor = Math.max(2, Math.ceil(list.length * 0.34));
+    var stats = Object.create(null), keys = [];
+    var soundsOf = function (w) { return (w && Array.isArray(w.sounds)) ? w.sounds : []; };
+    list.forEach(function (w) {
+      var seen = Object.create(null), seenPattern = Object.create(null), seenSpelling = Object.create(null);
+      soundsOf(w).forEach(function (sound, j) {
+        var key = String(sound == null ? '' : sound);
+        if (!key) return;
+        if (!stats[key]) { stats[key] = { sound: key, wordCount: 0, patternCount: 0, spellings: Object.create(null), spelled: [] }; keys.push(key); }
+        var st = stats[key];
+        if (!seen[key]) { seen[key] = true; st.wordCount++; }
+        var letters = (w.spellings && typeof w.spellings[j] === 'string') ? w.spellings[j] : '';
+        var carries = Array.isArray(w.pattern) ? !!w.pattern[j]
+          : (isVowelSound(key) || key.length > 1 || letters.replace(/_/g, '').length > 1);
+        if (!carries) return;
+        if (!seenPattern[key]) { seenPattern[key] = true; st.patternCount++; }
+        if (!letters || seenSpelling[key + ' ' + letters]) return;
+        seenSpelling[key + ' ' + letters] = true;
+        if (!st.spellings[letters]) { st.spellings[letters] = 0; st.spelled.push(letters); }
+        st.spellings[letters]++;
+      });
+    });
+    var chosen = String(opts.chosenSound == null ? '' : opts.chosenSound);
+    if (chosen && !stats[chosen]) chosen = '';
+    var focusKeys = chosen ? [chosen] : keys.filter(function (key) { return stats[key].patternCount >= floor; })
+      .sort(function (a, b) { return (stats[b].patternCount - stats[a].patternCount) || (a < b ? -1 : (a > b ? 1 : 0)); });
+    var isFocus = Object.create(null);
+    focusKeys.forEach(function (key) { isFocus[key] = true; });
+    var order = list.map(function (w, i) {
+      var sounds = soundsOf(w);
+      return { i: i, count: sounds.length, score: sounds.filter(function (sound) { return !!isFocus[String(sound == null ? '' : sound)]; }).length };
+    }).sort(function (a, b) { return (b.score - a.score) || (a.count - b.count) || (a.i - b.i); })
+      .map(function (row) { return row.i; });
+    var focus = focusKeys.map(function (key) {
+      var st = stats[key];
+      return {
+        sound: key,
+        wordCount: st.wordCount,
+        spellings: st.spelled.slice().sort(function (a, b) { return (st.spellings[b] - st.spellings[a]) || (a < b ? -1 : (a > b ? 1 : 0)); })
+          .map(function (letters) { return { letters: letters, wordCount: st.spellings[letters] }; })
+      };
+    });
+    return { floor: floor, focusKeys: focusKeys, focus: focus, order: order };
+  }
+  return { plan: plan, soundLabel: soundLabel, labelKeys: labelKeys, isVowelSound: isVowelSound };
+}
+// END GENERATED WORD SOUNDS TEACHING FOCUS
+  var DI_FOCUS = createWordSoundsTeachingFocus();
+
+  // The letters that spell each sound of a word, when the page's sound core can match them ('' where it cannot).
+  // A silent e belongs to its vowel: the a of cake is a_e, and its k is k.
+  function diSpellings(entry, coreObj) {
+    if (!coreObj || typeof coreObj.alignGraphemes !== 'function' || entry.estimated) return null;
+    var chunks = null;
+    try { chunks = coreObj.alignGraphemes(entry.word, entry.sounds); } catch (_) { chunks = null; }
+    if (!Array.isArray(chunks)) return null;
+    var out = entry.sounds.map(function () { return ''; });
+    chunks.forEach(function (chunk, at) {
+      if (!chunk || chunk.size !== 1 || !(chunk.start >= 0) || chunk.start >= out.length) return;
+      var letters = String(chunk.text || '');
+      if (chunk.silentE) letters = letters.slice(0, -1);
+      var after = chunks[at + 1];
+      if (letters.length === 1 && after && after.silentE && DI_FOCUS.isVowelSound(entry.sounds[chunk.start])) letters += '_e';
+      out[chunk.start] = letters;
+    });
+    return out;
+  }
+  // What the lesson is about and which words to teach first: the rule the main app's lesson script uses too
+  // (word_sounds_teaching_focus.js, embedded above). A sound the teacher picked the words for comes before any of it.
+  function diTeachingPlan(analyzed, chosenSound, given) {
+    var coreObj = (given && given.core) || (root && root.AlloWordSoundsCore) || null;
+    var plan = DI_FOCUS.plan(analyzed.map(function (entry) {
+      return { sounds: entry.sounds, spellings: diSpellings(entry, coreObj) };
+    }), { chosenSound: chosenSound });
+    return { focusKeys: plan.focusKeys.slice(0, 3), order: plan.order.map(function (i) { return analyzed[i].word; }), source: 'shared' };
+  }
+
+  function buildDirectInstructionScriptModel(given) {
+    var s = given || {};
+    var isCheckMode = s.helpMode === 'check' || s.mode === 'probe';
+    var words = cleanWords(s.words || []);
+    var rawActs = Array.isArray(s.activities) && s.activities.length
+      ? s.activities.filter(function (a) { return typeof a === 'string' && a.trim(); })
+      : ['isolation', 'blending'];
+    var title = String(s.title || 'Word Sounds Practice').trim();
+    var lowerOf = function (word) { return String(word == null ? '' : word).trim().toLowerCase(); };
+    if (!words.length) {
+      // No words: one honest line, not a script with holes in it.
+      return {
+        title: 'Teacher script', tagline: DI_TAGLINE, howTo: '', notice: WS_KEY_NOTICE,
+        packetTitle: title, subtitle: 'No words yet', objective: '', longNote: '',
+        empty: true, emptyMessage: TEXT.nothing,
+        estimatedMinutes: 0, helpMode: String(s.helpMode || 'standard'), dynamicFormat: String(s.dynamicFormat || 'graduated'),
+        isCheckMode: isCheckMode, focusSound: '', focusSounds: [], analysisSource: '', l1Note: null, followUp: null,
+        sections: [], wordList: [], caveats: []
+      };
+    }
+    // The built file's questions by activity, in the file's order. No file built: each activity lists every word.
+    var blkList = Array.isArray(s.blocks) ? s.blocks : (s.lesson && Array.isArray(s.lesson.blocks) ? s.lesson.blocks : []);
+    var blockItems = Object.create(null);
+    blkList.forEach(function (blk) {
+      if (!blk || typeof blk.activity !== 'string' || !Array.isArray(blk.items)) return;
+      if (!diOwn(blockItems, blk.activity)) blockItems[blk.activity] = [];
+      blk.items.forEach(function (it) { if (it && it.word) blockItems[blk.activity].push(it); });
+    });
+    var hasBuilt = Object.keys(blockItems).some(function (id) { return blockItems[id].length > 0; });
+    var soundSource = Object.assign({}, s, { ownSounds: diResolveOwn(s.own, words), own: null });
+    var analyzedByWord = Object.create(null);
+    var analyzeOne = function (w) {
+      var key = lowerOf(w);
+      if (diOwn(analyzedByWord, key)) return analyzedByWord[key];
+      var info = diSoundsForWord(w, soundSource);
+      var row = {
+        word: String(w).trim(),
+        sounds: info.sounds,
+        soundCount: info.sounds.length,
+        shape: diCvShape(info.sounds),
+        estimated: info.estimated
+      };
+      analyzedByWord[key] = row;
+      return row;
+    };
+    var analyzed = words.map(analyzeOne);
+    // The sound the words were picked for (the maker's choice, or a #sound= link). It only counts when a word has it.
+    var chosenSound = String(s.sound || '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+    if (chosenSound && !analyzed.some(function (entry) { return entry.sounds.indexOf(chosenSound) >= 0; })) chosenSound = '';
+    // Sound frequency map for warm-up and focus selection.
+    var soundMap = Object.create(null);
+    analyzed.forEach(function (entry) {
+      var seenInWord = Object.create(null);
+      entry.sounds.forEach(function (snd, idx) {
+        var k = String(snd || '').toLowerCase();
+        if (!k) return;
+        if (!soundMap[k]) soundMap[k] = { sound: k, wordCount: 0, positions: Object.create(null), words: [] };
+        var pos = idx === 0 ? 'start' : (idx === entry.sounds.length - 1 ? 'end' : 'middle');
+        soundMap[k].positions[pos] = true;
+        if (!seenInWord[k]) {
+          seenInWord[k] = true;
+          soundMap[k].wordCount++;
+          if (soundMap[k].words.length < 4) soundMap[k].words.push(entry.word);
+        }
+      });
+    });
+    var allSounds = Object.keys(soundMap).map(function (k) {
+      var row = soundMap[k];
+      var tip = diPhonemeGuideTip(k);
+      return {
+        sound: k,
+        wordCount: row.wordCount,
+        positions: Object.keys(row.positions),
+        words: row.words,
+        continuous: diOwn(DI_CONTINUOUS, k),
+        articulation: diArticulation(k),
+        tip: diTipForScript(k, tip.say),
+        keyWord: tip.key,
+        contrast: diUsualMixUp(k, soundMap)
+      };
+    });
+    // One analysis decides the focus sounds and the order words are taught in (see diTeachingPlan).
+    var plan = diTeachingPlan(analyzed, chosenSound, s);
+    var focusKeys = plan.focusKeys.slice();
+    var focusRank = function (sound) { var at = focusKeys.indexOf(sound); return at < 0 ? focusKeys.length : at; };
+    allSounds.sort(function (a, b) {
+      return (focusRank(a.sound) - focusRank(b.sound)) || (b.wordCount - a.wordCount) || (a.sound < b.sound ? -1 : 1);
+    });
+    var warmupSounds = allSounds.slice(0, 5);
+    var planIndex = Object.create(null);
+    plan.order.forEach(function (word, i) { var key = lowerOf(word); if (!diOwn(planIndex, key)) planIndex[key] = i; });
+    var estimatedWords = analyzed.filter(function (w) { return w.estimated; }).map(function (w) { return w.word; });
+
+    // Optional L1 transfer watch-outs (teacher lens only, zero deficit framing).
+    var l1Code = String(s.l1Lang || (Array.isArray(s.homeLanguages) && s.homeLanguages[0]) || '').trim().toLowerCase();
+    var l1Mod = root && root.AlloPacketL1Phonology;
+    var l1Note = null;
+    if (l1Code && l1Mod && typeof l1Mod.getLanguage === 'function') {
+      var prof = l1Mod.getLanguage(l1Code);
+      if (prof) {
+        var matchedPatterns = [];
+        var lessonSoundSet = Object.create(null);
+        allSounds.forEach(function (x) { lessonSoundSet[x.sound] = true; });
+        (prof.patterns || []).forEach(function (pat) {
+          // Only the pattern's own sounds count: a contrast partner (the /o/ of "cat / cot") is not in this list.
+          var patPool = Array.isArray(pat.sounds) ? pat.sounds : [];
+          var hits = patPool.filter(function (snd) { return !!lessonSoundSet[String(snd || '').toLowerCase()]; });
+          if (hits.length) {
+            matchedPatterns.push({
+              label: pat.label,
+              examplePair: pat.examplePair || '',
+              note: pat.note || ''
+            });
+          }
+        });
+        // No note at all when none of the list's sounds has one (a box saying "all shared" would be a guess).
+        if (matchedPatterns.length) l1Note = {
+          code: prof.code,
+          name: prof.name,
+          nativeName: prof.nativeName || '',
+          patterns: matchedPatterns.slice(0, 4),
+          guardrail: 'Transfer from the home language is expected and is not a sign of a disability.'
+        };
+      }
+    }
+
+    var sections = [];
+    sections.push({
+      id: 'warmup',
+      title: '1. Sound warm-up',
+      minutes: 2,
+      intent: 'Say each sound before the words. Say again any sound the student is slow on.',
+      teacherSays: [
+        'We are warming up our sounds. When I point, say the sound.',
+        'My turn first: ' + diSlash(warmupSounds[0].sound) + '.',
+        'Your turn.'
+      ],
+      items: warmupSounds.map(function (p) {
+        return {
+          primary: diSlash(p.sound),
+          secondary: p.articulation + (p.tip ? ' ' + p.tip : '') + (p.keyWord ? '  \u00b7  like ' + p.keyWord : '') + (p.contrast ? '  \u00b7  contrast with ' + diSlash(p.contrast) : '')
+        };
+      })
+    });
+
+    // 2026-12-07: one part for each activity in the file, each with its own My turn, Together and Your turn lines
+    // and only the words the file has for it.
+    var lessonObj = s.lesson && typeof s.lesson === 'object' ? s.lesson : null;
+    var transferPool = lessonObj && lessonObj.transferPool && typeof lessonObj.transferPool === 'object' ? lessonObj.transferPool
+      : (s.transferPool && typeof s.transferPool === 'object' ? s.transferPool : null);
+    // The file teaches on a miss only in these activities.
+    var teachableInFile = rawActs.some(function (a) { return a === 'isolation' || a === 'segmentation' || a === 'blending' || a === 'manipulation'; });
+    var actRuns = rawActs.map(function (actId) {
+      var meta = (diOwn(DI_ACT_META, actId) && DI_ACT_META[actId]) || { name: actId, strand: 'Phonemic awareness', prompt: 'Your turn.', watch: '' };
+      var fileItems = diOwn(blockItems, actId) && blockItems[actId].length ? blockItems[actId] : null;
+      var rows = fileItems
+        ? fileItems.map(function (it) { return { w: analyzeOne(it.word), bi: it }; })
+        : analyzed.map(function (w) { return { w: w, bi: null }; });
+      var inFile = Object.create(null);
+      rows.forEach(function (r) {
+        r.key = lowerOf(r.w.word);
+        inFile[r.key] = true;
+        r.fact = actId === 'isolation' ? diIsolationFact(r.w, r.bi, chosenSound) : null;
+        r.lines = diActLines(actId, r.w, r.bi, r.fact);
+        r.hasFocus = !!chosenSound && r.w.sounds.indexOf(chosenSound) >= 0;
+        r.asksFocus = r.hasFocus && (r.fact ? r.fact.target === chosenSound : true);
+      });
+      var leftOut = fileItems ? analyzed.filter(function (w) { return !inFile[lowerOf(w.word)]; }).map(function (w) { return w.word; }) : [];
+      // The words to show first: where the file asks for the picked sound, then words that have it, then the plan's order.
+      var seenWord = Object.create(null);
+      var teachRows = rows.filter(function (r) { if (seenWord[r.key]) return false; seenWord[r.key] = true; return true; })
+        .map(function (r, i) { return { r: r, i: i, score: (r.asksFocus ? 2 : 0) + (r.hasFocus ? 1 : 0), plan: diOwn(planIndex, r.key) ? planIndex[r.key] : 99999 }; })
+        .sort(function (a, b) { return (b.score - a.score) || (a.plan - b.plan) || (a.i - b.i); })
+        .map(function (x) { return x.r; });
+      var myRows = teachRows.slice(0, 2);
+      var withRows = teachRows.length >= 4 ? teachRows.slice(2, 4) : (teachRows.length === 3 ? [teachRows[2], teachRows[0]] : teachRows.slice(0, 2));
+      // With a picked sound, the line shown is about that sound, even where the file asks this word for another one.
+      var teachLine = function (r, which) {
+        if (actId === 'isolation' && r.hasFocus && !r.asksFocus) return diActLines(actId, r.w, null, diIsolationFact(r.w, null, chosenSound))[which];
+        return r.lines[which];
+      };
+      var promptLines = [];
+      if (actId === 'isolation') {
+        // One spoken question for each position the file asks for, so no question sits above rows it does not fit.
+        var groupKeys = [], firstOfGroup = Object.create(null);
+        rows.forEach(function (r) {
+          var gk = r.fact.word || 'sound';
+          if (!diOwn(firstOfGroup, gk)) { firstOfGroup[gk] = r; groupKeys.push(gk); }
+        });
+        var groupRank = function (gk) { return gk === 'first' ? 0 : (gk === 'middle' ? 50 : (gk === 'last' ? 99 : (DI_ORDINALS.indexOf(gk) >= 0 ? DI_ORDINALS.indexOf(gk) : 60))); };
+        groupKeys = groupKeys.map(function (gk, i) { return { gk: gk, i: i }; })
+          .sort(function (a, b) { return (groupRank(a.gk) - groupRank(b.gk)) || (a.i - b.i); })
+          .map(function (x) { return x.gk; });
+        groupKeys.forEach(function (gk) {
+          promptLines.push({ cue: groupKeys.length > 1 ? 'Rows labeled "' + gk + '"' : '', say: firstOfGroup[gk].lines.prompt });
+        });
+      } else if (rows.length) {
+        promptLines.push({ cue: '', say: rows[0].lines.prompt });
+      }
+      // A row is labeled My turn or Together only when its own question is the one that was shown. A word shown for the
+      // picked sound, where the file asks it for another sound, stays unmarked: that question is new to the student.
+      var shownAsAsked = function (r) { return !(actId === 'isolation' && r.hasFocus && !r.asksFocus); };
+      var mySet = Object.create(null), withSet = Object.create(null);
+      myRows.forEach(function (r) { if (shownAsAsked(r)) mySet[r.key] = true; });
+      withRows.forEach(function (r) { if (shownAsAsked(r)) withSet[r.key] = true; });
+      var minutes = 3 + Math.max(1, Math.ceil(rows.length * 0.5));
+      var intent = fileItems
+        ? 'The file has ' + count(rows.length, 'word') + ' for this activity.' + (leftOut.length ? ' Not in the file here: ' + leftOut.join(', ') + '.' : '')
+        : '';
+      return {
+        actId: actId, meta: meta, rows: rows, myRows: myRows, withRows: withRows, minutes: minutes,
+        section: {
+          id: 'test_' + actId,
+          kind: 'activity',
+          activity: actId,
+          name: meta.name,
+          minutes: minutes,
+          strand: meta.strand,
+          intent: intent,
+          turns: [
+            { label: 'My turn', note: 'The student listens. No answer yet.', lines: myRows.map(function (r) { return { cue: '', say: teachLine(r, 'my') }; }) },
+            { label: 'Together', note: 'Say it with the student. Then say it again with your voice quiet.', lines: withRows.map(function (r) { return { cue: '', say: teachLine(r, 'together') }; }) },
+            { label: 'Your turn', note: (actId === 'blending' || actId === 'syllable_blending' ? 'Say the parts on each row one at a time. Do not say the word first.' : 'One word at a time. Wait for the answer.'), lines: promptLines }
+          ],
+          teacherDoes: meta.watch ? ['Watch for: ' + meta.watch] : [],
+          showTally: true,
+          tallyKey: DI_TALLY_KEY,
+          items: rows.map(function (r) {
+            var bits = [diSoundRow(r.w.sounds)];
+            if (r.lines.answer) bits.push(r.lines.answer);
+            if (r.w.estimated) bits.push('sounds estimated');
+            var tag = mySet[r.key] ? 'My turn' : (withSet[r.key] ? 'Together' : '');
+            return { primary: r.w.word, secondary: bits.join('  \u00b7  ') + (tag ? ' [' + tag + ']' : ''), tag: tag };
+          })
+        }
+      };
+    });
+    actRuns.forEach(function (run, idx) {
+      run.section.title = (idx + 2) + '. ' + run.meta.name;
+      sections.push(run.section);
+    });
+
+    // What the file itself does on a miss, in the names the maker uses.
+    var helpMode = String(s.helpMode || 'standard');
+    var bridgeNotes = [];
+    var learnLine = 'a teaching moment ("Let\'s learn this sound.")';
+    if (isCheckMode) {
+      bridgeNotes.push('Check mode: the file gives no help and one try. Do not teach these exact words before the Check.');
+    } else if ((helpMode === 'dynamic' || helpMode === 'practice' || helpMode === 'custom') && !teachableInFile) {
+      bridgeNotes.push('What the file does: the teaching moment works with Find Sounds, Blend Sounds and Break it Down. None of them is in this file, so the file does not teach on a miss.');
+    } else if (helpMode === 'dynamic' && s.dynamicFormat === 'sandwich') {
+      bridgeNotes.push('What the file does (Dynamic practice: Test, teach, retest): first a short test, with one try and no help. Then it teaches the most-missed sounds with ' + learnLine + '. Then it tests again with new words.');
+    } else if (helpMode === 'dynamic') {
+      bridgeNotes.push('What the file does (Dynamic practice: Help as they go): no help at first. On a miss it gives step-by-step help, then ' + learnLine + ', then follow-up items with new words.');
+    } else if (helpMode === 'practice') {
+      bridgeNotes.push('What the file does (Guided practice): it shows how before each word. On a miss it gives step-by-step help and ' + learnLine + ', then follow-up items with new words.');
+    } else if (helpMode === 'custom') {
+      bridgeNotes.push('What the file does (Choose myself): the help you chose in the maker.' + (transferPool ? ' On a miss it can also give ' + learnLine + ' and follow-up items with new words.' : ''));
+    } else {
+      bridgeNotes.push('What the file does (Standard practice): two tries for each word, then it shows the answer.');
+    }
+    // 2026-12-07 (round 3): a miss in Blend Sounds or Break it Down is taught as a whole word and followed up in
+    // that activity. Said only when this file carries such follow-up questions (the pool says so).
+    if (transferPool && !isCheckMode && teachableInFile && (helpMode === 'dynamic' || helpMode === 'practice' || helpMode === 'custom')) {
+      var wholeWord = { blending: false, segmentation: false };
+      Object.keys(transferPool).forEach(function (k) {
+        (Array.isArray(transferPool[k]) ? transferPool[k] : []).forEach(function (c) {
+          if (c && Object.prototype.hasOwnProperty.call(wholeWord, c.forActivity)) wholeWord[c.forActivity] = true;
+        });
+      });
+      var wholeNames = (wholeWord.blending ? ['Blend Sounds'] : []).concat(wholeWord.segmentation ? ['Break it Down'] : []);
+      if (wholeNames.length) {
+        bridgeNotes.push('A miss in ' + wholeNames.join(' or ') + ' is taught with the whole word ('
+          + (wholeWord.blending ? 'each sound, then the word' : '') + (wholeWord.blending && wholeWord.segmentation ? '; ' : '')
+          + (wholeWord.segmentation ? 'the word, then each sound' : '') + '), and its follow-up items are in '
+          + (wholeNames.length > 1 ? 'the same activity' : wholeNames[0]) + ', with the follow-up words below.');
+      }
+    }
+
+    // Fixing a miss, filled in: the sound these words were picked for (or the list's main sound) and the sound most
+    // often said instead; for a word-level activity, the whole word is shown again, done together, then asked alone.
+    var fixGroups = [];
+    var fixByKind = Object.create(null);
+    var fixSound = chosenSound || focusKeys[0] || '';
+    var linkConfused = String(s.confused || '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+    if (!/^[a-z_]{1,10}$/.test(linkConfused)) linkConfused = '';
+    actRuns.forEach(function (run) {
+      var kind = diOwn(DI_FIX_KIND, run.actId) ? DI_FIX_KIND[run.actId] : 'other';
+      if (diOwn(fixByKind, kind)) { fixByKind[kind].names.push(run.meta.name); return; }
+      var ex = run.myRows[0] || run.rows[0] || null;
+      var group = { kind: kind, names: [run.meta.name], label: '', example: '', steps: [] };
+      if (kind === 'sound') {
+        var snd = fixSound || (ex && ex.fact && ex.fact.target) || (ex && ex.w.sounds[0]) || '';
+        var F = diSlash(snd);
+        var mix = linkConfused && linkConfused !== snd ? linkConfused : diUsualMixUp(snd, soundMap);
+        group.example = chosenSound
+          ? 'Shown with ' + F + ', the sound these words were picked for. For another sound, say that sound.'
+          : 'Shown with ' + F + '. Say the sound the student missed.';
+        group.steps.push({ step: 'My turn', say: 'My turn. That sound is ' + F + '. Listen: ' + F + '.', note: 'Say it right away, in a calm voice.' });
+        if (mix && mix !== snd) {
+          group.steps.push({ step: 'Both sounds', say: 'Listen to both: ' + F + ' ... ' + diSlash(mix) + '. This one is ' + F + '.',
+            note: linkConfused && linkConfused === mix ? 'The student picked ' + diSlash(mix) + ' last time.' : 'Use this when the student says ' + diSlash(mix) + '. That is the usual mix-up.' });
+        }
+        group.steps.push({ step: 'Together', say: 'Say it with me: ' + F + '.', note: 'Once or twice, until it is firm.' });
+        group.steps.push({ step: 'Your turn', say: 'Your turn. What sound?', note: 'The student says it alone.' });
+      } else if (kind === 'blend' && ex) {
+        var exSpoken = run.actId === 'syllable_blending' && ex.bi && Array.isArray(ex.bi.syllables) && ex.bi.syllables.length > 1
+          ? ex.bi.syllables.join(' ... ') : diSpoken(ex.w.sounds);
+        group.example = 'Shown with ' + ex.w.word + '. Use the word the student missed.';
+        group.steps.push({ step: 'My turn', say: 'My turn. Listen: ' + exSpoken + '. ' + diCap(ex.w.word) + '.', note: 'Say the parts, then the whole word, yourself.' });
+        group.steps.push({ step: 'Together', say: 'Say it with me: ' + exSpoken + '. ' + diCap(ex.w.word) + '.', note: 'Once or twice, until it is firm.' });
+        group.steps.push({ step: 'Your turn', say: 'Your turn. ' + diCap(exSpoken) + '. What word?', note: 'The student does it alone.' });
+      } else if (kind === 'segment' && ex) {
+        group.example = 'Shown with ' + ex.w.word + '. Use the word the student missed.';
+        group.steps.push({ step: 'My turn', say: 'My turn. ' + diCap(ex.w.word) + '. ' + diSpoken(ex.w.sounds) + '.', note: 'Say the word, then each sound, yourself.' });
+        group.steps.push({ step: 'Together', say: 'Say each sound with me: ' + diSpoken(ex.w.sounds) + '.', note: 'Once or twice, until it is firm.' });
+        group.steps.push({ step: 'Your turn', say: 'Your turn. Say each sound in ' + ex.w.word + '.', note: 'The student does it alone.' });
+      } else {
+        group.steps.push({ step: 'My turn', say: 'My turn. Watch me do this one.', note: 'Do the whole question yourself, out loud.' });
+        group.steps.push({ step: 'Together', say: 'Do it with me.', note: 'Once or twice, until it is firm.' });
+        group.steps.push({ step: 'Your turn', say: 'Your turn.', note: 'The student does it alone.' });
+      }
+      fixByKind[kind] = group;
+      fixGroups.push(group);
+    });
+    fixGroups.forEach(function (group) {
+      group.label = (group.kind === 'sound' ? 'A missed sound' : (group.kind === 'blend' ? 'A missed word' : (group.kind === 'segment' ? 'Missed sounds in a word' : 'A missed answer')))
+        + ' (' + diJoinNames(group.names) + ')';
+    });
+    sections.push({
+      id: 'correction',
+      title: (rawActs.length + 2) + '. Fix a miss right away',
+      minutes: 0,
+      intent: 'The same calm steps every time: you show it, you do it together, the student does it alone.',
+      groups: fixGroups,
+      teacherDoes: ['After every fix, go back two words and ask them again. This checks that the fix held.'],
+      notes: bridgeNotes
+    });
+
+    sections.push({
+      id: 'close',
+      title: (rawActs.length + 3) + '. Check and close',
+      minutes: 2,
+      intent: '',
+      teacherSays: [
+        'Let me hear these two one more time, on your own.',
+        'Nice work today.'
+      ],
+      teacherDoes: [
+        'Ask again 1 or 2 words the student missed.',
+        'Write down any sound missed twice. Start the next warm-up with it.'
+      ],
+      items: []
+    });
+
+    // The follow-up words the file uses after it teaches a sound: on the script so they are not taught first.
+    var followUp = null;
+    if (transferPool && !isCheckMode) {
+      var poolKeys = Object.keys(transferPool).filter(function (k) { return Array.isArray(transferPool[k]) && transferPool[k].length; });
+      poolKeys = poolKeys.map(function (k, i) { return { k: k, i: i }; })
+        .sort(function (a, b) { return (focusRank(a.k) - focusRank(b.k)) || (a.i - b.i); })
+        .map(function (x) { return x.k; });
+      var anyMadeUp = false;
+      var entries = poolKeys.map(function (k) {
+        var seenFollow = Object.create(null);
+        var listed = transferPool[k].map(function (c) {
+          var word = String((c && c.item && c.item.word) || (c && c.word) || '').trim();
+          var type = String((c && c.transferType) || (c && c.item && c.item.transferType) || '');
+          if (!word || seenFollow[word]) return '';
+          seenFollow[word] = true;
+          if (type === 'made-up') { anyMadeUp = true; return word + '*'; }
+          return word;
+        }).filter(Boolean);
+        return listed.length ? diSlash(k) + ': ' + listed.join(', ') : '';
+      }).filter(Boolean);
+      if (entries.length) {
+        followUp = {
+          title: 'Follow-up words. Do not pre-teach these: the file uses them to check.',
+          lead: 'After the file teaches a sound, it asks about that sound in new words. Keep these out of your lesson.',
+          entries: entries,
+          foot: anyMadeUp ? '* a made-up word.' : ''
+        };
+      }
+    }
+
+    var totalMinutes = sections.reduce(function (sum, sec) { return sum + (sec.minutes || 0); }, 0);
+    // A long script says so near the top, and each activity after the first starts on a new page so it can be taught
+    // on its own day.
+    var longNote = '';
+    if (totalMinutes > 25) {
+      var days = rawActs.length > 1 ? rawActs.length : Math.max(2, Math.ceil(totalMinutes / 15));
+      longNote = 'This is a long script: about ' + totalMinutes + ' minutes. Teach it over ' + days + ' days'
+        + (rawActs.length > 1 ? ', one activity a day, or pick fewer words. Each activity starts on its own page.' : ', or pick fewer words.');
+      if (rawActs.length > 1) actRuns.forEach(function (run, idx) { if (idx > 0) run.section.breakBefore = true; });
+    }
+    var caveats = [];
+    if (isCheckMode) {
+      caveats.push('Check mode: this file gives no help. Use this script after the Check, or with different words.');
+    }
+    if (estimatedWords.length) {
+      caveats.push('Sounds for ' + estimatedWords.join(', ') + ' were worked out from the spelling. Check them before you teach.');
+    }
+    if (!hasBuilt) {
+      caveats.push('The file was not made when this script was written, so each activity lists every word.');
+    }
+    caveats.push('Made from your word list. It is a starting point for your teaching, not a curriculum.');
+
+    var actNames = actRuns.map(function (run) { return run.meta.name; });
+    var objective = (chosenSound
+      ? 'The student can hear and say ' + diSlash(chosenSound) + ' in these ' + count(analyzed.length, 'word') + '.'
+      : 'The student can work with the sounds in these ' + count(analyzed.length, 'word') + '.'
+        + (focusKeys.length ? ' Sounds that come up most: ' + focusKeys.map(diSlash).join(', ') + '.' : ''))
+      + ' Activities: ' + actNames.join(', ') + '.'
+      + (isCheckMode ? '' : ' The file counts how many are right on the first try.');
+
+    return {
+      title: 'Teacher script',
+      tagline: DI_TAGLINE,
+      howTo: DI_HOW_TO,
+      notice: WS_KEY_NOTICE,
+      packetTitle: title,
+      subtitle: count(analyzed.length, 'word') + '  \u00b7  ' + count(rawActs.length, 'activity', 'activities') + '  \u00b7  About ' + totalMinutes + ' min',
+      objective: objective,
+      longNote: longNote,
+      empty: false,
+      emptyMessage: '',
+      estimatedMinutes: totalMinutes,
+      helpMode: helpMode,
+      dynamicFormat: String(s.dynamicFormat || 'graduated'),
+      isCheckMode: isCheckMode,
+      focusSound: chosenSound,
+      focusSounds: focusKeys,
+      analysisSource: plan.source,
+      l1Note: l1Note,
+      followUp: followUp,
+      sections: sections,
+      wordList: analyzed,
+      caveats: caveats
+    };
+  }
+
+  // The script as an ordered list of parts. The three views (the page, the printable file, plain text) all draw from
+  // this one list, so they carry the same content.
+  function diScriptParts(model) {
+    var parts = [];
+    parts.push({ kind: 'title', text: model.title });
+    parts.push({ kind: 'sub', text: model.packetTitle + '  \u00b7  ' + model.subtitle });
+    if (model.tagline) parts.push({ kind: 'tagline', text: model.tagline });
+    if (model.notice) parts.push({ kind: 'notice', text: model.notice });
+    if (model.empty || !(model.wordList && model.wordList.length)) {
+      parts.push({ kind: 'empty', text: model.emptyMessage || TEXT.nothing });
+      return parts;
+    }
+    if (model.objective) parts.push({ kind: 'objective', text: model.objective });
+    if (model.longNote) parts.push({ kind: 'long', text: model.longNote });
+    if (model.howTo) parts.push({ kind: 'howto', text: model.howTo });
+    if (model.followUp) {
+      parts.push({ kind: 'box', cls: 'follow', title: model.followUp.title, lead: model.followUp.lead,
+        lines: [model.followUp.entries.join('  \u00b7  ')].concat(model.followUp.foot ? [model.followUp.foot] : []) });
+    }
+    if (model.l1Note && model.l1Note.patterns && model.l1Note.patterns.length) {
+      parts.push({ kind: 'box', cls: 'l1', title: 'Home-language sound watch-outs (' + model.l1Note.name + ')', lead: model.l1Note.guardrail,
+        lines: model.l1Note.patterns.map(function (p) { return p.label + (p.examplePair ? ' (' + p.examplePair + ')' : '') + (p.note ? ': ' + p.note : ''); }) });
+    }
+    (model.sections || []).forEach(function (sec) {
+      var inner = [];
+      if (sec.intent) inner.push({ kind: 'intent', text: sec.intent });
+      (sec.turns || []).forEach(function (turn) {
+        if (turn.lines && turn.lines.length) inner.push({ kind: 'turn', label: turn.label, note: turn.note || '', lines: turn.lines });
+      });
+      if (sec.teacherSays && sec.teacherSays.length) {
+        inner.push({ kind: 'turn', label: 'Teacher says', note: '', lines: sec.teacherSays.map(function (l) { return { cue: '', say: l }; }) });
+      }
+      (sec.groups || []).forEach(function (group) {
+        inner.push({ kind: 'group', label: group.label, example: group.example || '', steps: group.steps || [] });
+      });
+      if (sec.teacherDoes && sec.teacherDoes.length) inner.push({ kind: 'does', lines: sec.teacherDoes });
+      if (sec.items && sec.items.length) {
+        if (sec.showTally && sec.tallyKey) inner.push({ kind: 'key', text: sec.tallyKey });
+        inner.push({ kind: 'items', items: sec.items, tally: !!sec.showTally });
+      }
+      if (sec.notes && sec.notes.length) inner.push({ kind: 'notes', lines: sec.notes });
+      parts.push({ kind: 'section', title: sec.title, minutes: sec.minutes || 0, breakBefore: !!sec.breakBefore, parts: inner });
+    });
+    if (model.caveats && model.caveats.length) parts.push({ kind: 'caveats', lines: model.caveats });
+    return parts;
+  }
+
+  function directInstructionScriptToText(model) {
+    if (!model) return '';
+    var out = [];
+    diScriptParts(model).forEach(function (part) {
+      if (part.kind === 'title') out.push(part.text.toUpperCase());
+      else if (part.kind === 'sub' || part.kind === 'tagline' || part.kind === 'notice') out.push(part.text);
+      else if (part.kind === 'empty') { out.push(''); out.push(part.text); }
+      else if (part.kind === 'objective') { out.push(''); out.push('OBJECTIVE'); out.push(part.text); }
+      else if (part.kind === 'long' || part.kind === 'howto') { out.push(''); out.push(part.text); }
+      else if (part.kind === 'box') {
+        out.push('');
+        out.push(part.title.toUpperCase());
+        if (part.lead) out.push('  ' + part.lead);
+        part.lines.forEach(function (l) { out.push('  - ' + l); });
+      } else if (part.kind === 'section') {
+        out.push('');
+        out.push('----------------------------------------');
+        out.push(part.title.toUpperCase() + (part.minutes ? ' (' + part.minutes + ' min)' : ''));
+        part.parts.forEach(function (p) {
+          if (p.kind === 'intent') out.push(p.text);
+          else if (p.kind === 'turn') {
+            out.push('  ' + p.label.toUpperCase() + (p.note ? ' (' + p.note + ')' : ''));
+            p.lines.forEach(function (l) { out.push('    SAY: ' + (l.cue ? l.cue + ': ' : '') + '"' + l.say + '"'); });
+          } else if (p.kind === 'group') {
+            out.push('  ' + p.label.toUpperCase());
+            if (p.example) out.push('    ' + p.example);
+            p.steps.forEach(function (st, si) { out.push('    ' + (si + 1) + '. ' + st.step + ': "' + st.say + '" ' + st.note); });
+          } else if (p.kind === 'does') {
+            p.lines.forEach(function (l) { out.push('  DO:  ' + l); });
+          } else if (p.kind === 'key') {
+            out.push('  ' + p.text);
+          } else if (p.kind === 'items') {
+            p.items.forEach(function (it) {
+              out.push('    - ' + it.primary + (it.secondary ? '   ' + it.secondary : '') + (p.tally ? '   ' + DI_TALLY_BOXES : ''));
+            });
+          } else if (p.kind === 'notes') {
+            p.lines.forEach(function (n) { out.push('  * ' + n); });
+          }
+        });
+      } else if (part.kind === 'caveats') {
+        out.push('');
+        out.push('----------------------------------------');
+        out.push('BEFORE YOU TEACH THIS');
+        part.lines.forEach(function (c) { out.push('  - ' + c); });
+      }
+    });
+    return out.join('\n');
+  }
+
+  function buildDirectInstructionScriptHtml(given, opts) {
+    var model = (given && given.sections && given.wordList) ? given : buildDirectInstructionScriptModel(given || {});
+    var o = opts || {};
+    var pageSize = String(o.pageSize || 'letter').toLowerCase() === 'a4' ? 'A4' : 'letter';
+    var headParts = [], bodyParts = [];
+    var sayLine = function (l) { return '<li>' + (l.cue ? '<span class="di-cue">' + wsEsc(l.cue) + ':</span> ' : '') + '&ldquo;' + wsEsc(l.say) + '&rdquo;</li>'; };
+    var innerHtml = function (p) {
+      if (p.kind === 'intent') return '<p class="di-intent">' + wsEsc(p.text) + '</p>';
+      if (p.kind === 'turn') return '<div class="di-say"><h3>' + wsEsc(p.label) + (p.note ? ' <span class="di-turn-note">' + wsEsc(p.note) + '</span>' : '') + '</h3><ul>' + p.lines.map(sayLine).join('') + '</ul></div>';
+      if (p.kind === 'group') {
+        return '<div class="di-group"><h3>' + wsEsc(p.label) + '</h3>' + (p.example ? '<p class="di-example">' + wsEsc(p.example) + '</p>' : '')
+          + '<ol class="di-steps">' + p.steps.map(function (st) {
+            return '<li><strong>' + wsEsc(st.step) + ':</strong> &ldquo;' + wsEsc(st.say) + '&rdquo; <span class="di-step-note">' + wsEsc(st.note) + '</span></li>';
+          }).join('') + '</ol></div>';
+      }
+      if (p.kind === 'does') return '<ul class="di-do">' + p.lines.map(function (l) { return '<li>' + wsEsc(l) + '</li>'; }).join('') + '</ul>';
+      if (p.kind === 'key') return '<p class="di-key">' + wsEsc(p.text) + '</p>';
+      if (p.kind === 'items') {
+        return '<ul class="di-items' + (p.tally ? ' di-rows' : '') + '">' + p.items.map(function (it) {
+          return '<li><strong class="di-item-main">' + wsEsc(it.primary) + '</strong> <span class="di-item-sub">' + wsEsc(it.secondary) + '</span>' + (p.tally ? '<span class="di-tally" aria-hidden="true">[&nbsp;+&nbsp;] [&nbsp;&minus;&nbsp;]</span>' : '') + '</li>';
+        }).join('') + '</ul>';
+      }
+      if (p.kind === 'notes') return p.lines.map(function (n) { return '<p class="di-bridge">' + wsEsc(n) + '</p>'; }).join('');
+      return '';
+    };
+    diScriptParts(model).forEach(function (part) {
+      if (part.kind === 'title') headParts.push('<h1>' + wsEsc(part.text) + '</h1>');
+      else if (part.kind === 'sub') headParts.push('<p class="di-sub"><strong>' + wsEsc(part.text) + '</strong></p>');
+      else if (part.kind === 'tagline') headParts.push('<p class="di-tag">' + wsEsc(part.text) + '</p>');
+      else if (part.kind === 'notice') headParts.push('<p class="di-note">' + wsEsc(part.text) + '</p>');
+      else if (part.kind === 'objective') headParts.push('<p class="di-obj"><strong>Objective:</strong> ' + wsEsc(part.text) + '</p>');
+      else if (part.kind === 'long') headParts.push('<p class="di-long">' + wsEsc(part.text) + '</p>');
+      else if (part.kind === 'howto') headParts.push('<p class="di-howto">' + wsEsc(part.text) + '</p>');
+      else if (part.kind === 'empty') bodyParts.push('<p class="di-empty">' + wsEsc(part.text) + '</p>');
+      else if (part.kind === 'box') {
+        bodyParts.push('<section class="di-box di-' + (part.cls === 'l1' ? 'l1' : 'follow') + '"><h2>' + wsEsc(part.title) + '</h2>' + (part.lead ? '<p class="di-guard">' + wsEsc(part.lead) + '</p>' : '')
+          + (part.cls === 'l1' ? '<ul>' + part.lines.map(function (l) { return '<li>' + wsEsc(l) + '</li>'; }).join('') + '</ul>'
+            : part.lines.map(function (l) { return '<p class="di-follow-line">' + wsEsc(l) + '</p>'; }).join('')) + '</section>');
+      } else if (part.kind === 'section') {
+        // The heading stays with what follows it (up to the first block of lines), so it is never alone at the foot of a page.
+        var keepTo = -1;
+        part.parts.some(function (p, i) { if (p.kind !== 'intent') { keepTo = i; return true; } return false; });
+        if (keepTo >= 0 && part.parts[keepTo].kind === 'items') keepTo -= 1;
+        var kept = part.parts.slice(0, keepTo + 1).map(innerHtml).join('');
+        var rest = part.parts.slice(keepTo + 1).map(innerHtml).join('');
+        bodyParts.push('<section class="di-sec' + (part.breakBefore ? ' di-break' : '') + '"><div class="di-keep"><h2>' + wsEsc(part.title) + (part.minutes ? ' <span class="di-min">(' + part.minutes + ' min)</span>' : '') + '</h2>' + kept + '</div>' + rest + '</section>');
+      } else if (part.kind === 'caveats') {
+        bodyParts.push('<footer class="di-foot"><ul>' + part.lines.map(function (c) { return '<li>' + wsEsc(c) + '</li>'; }).join('') + '</ul></footer>');
+      }
+    });
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">'
+      + '<title>' + wsEsc(model.title + ' - ' + model.packetTitle) + '</title><style>'
+      + '@page{size:' + pageSize + ';margin:12mm}body{font:10.5pt/1.38 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#111;background:#fff;max-width:740px;margin:0 auto;padding:16px}'
+      + '@media print{body{padding:0;max-width:none}}'
+      + '.di-head{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}.di-head h1{margin:0 0 2px;font-size:16pt}.di-sub,.di-obj,.di-note,.di-tag,.di-long,.di-howto{margin:3px 0}.di-note{font-size:9.5pt;font-weight:700}.di-long{font-weight:700;border:1px solid #111;padding:4px 7px}.di-howto{font-size:9.5pt}'
+      + '.di-box,.di-sec{border:1px solid #444;border-radius:8px;padding:7px 10px;margin:0 0 9px}.di-box{break-inside:avoid;page-break-inside:avoid}.di-follow-line{margin:3px 0}'
+      + '.di-keep,.di-group{break-inside:avoid;page-break-inside:avoid}.di-break{break-before:page;page-break-before:always}'
+      + '.di-sec h2,.di-box h2{margin:0 0 4px;font-size:12pt;break-after:avoid;page-break-after:avoid}.di-min{font-weight:400;font-size:10pt}.di-intent,.di-example{margin:0 0 4px;font-style:italic;break-after:avoid;page-break-after:avoid}'
+      + '.di-say{border-left:3px solid #111;padding-left:9px;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.di-say h3,.di-group h3{margin:0 0 2px;font-size:10pt;text-transform:uppercase;letter-spacing:.03em;break-after:avoid;page-break-after:avoid}.di-turn-note,.di-step-note{font-weight:400;text-transform:none;letter-spacing:0;font-style:italic}.di-cue{font-weight:700}'
+      + 'ul,ol{margin:3px 0 5px;padding-left:20px}li{margin:1px 0}.di-do{list-style:none;padding-left:0}.di-key{margin:5px 0 2px;font-size:9.5pt;break-after:avoid;page-break-after:avoid}'
+      + '.di-items{list-style:none;padding-left:0}.di-items li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:3px 0;border-bottom:1px dotted #999;break-inside:avoid;page-break-inside:avoid}'
+      + '.di-rows{columns:2;column-gap:22px}.di-item-main{display:inline-block;min-width:64px}.di-item-sub{flex:1 1 150px}.di-tally{margin-left:auto;font-size:9pt;white-space:nowrap;letter-spacing:.02em}.di-guard{font-weight:700;margin:0 0 4px}.di-bridge{margin:5px 0 0;padding:5px 8px;border:1px dashed #333;font-weight:600;break-inside:avoid;page-break-inside:avoid}'
+      + '.di-foot{font-size:9pt;margin-top:8px;border-top:1px solid #999;padding-top:6px;break-inside:avoid;page-break-inside:avoid}'
+      + '</style></head><body><header class="di-head">' + headParts.join('') + '</header>' + bodyParts.join('') + '</body></html>';
+  }
+
   function create(doc, win) {
     var view = null, nodes = {}, state = null, cardsOwn = null, pictures = Object.create(null), run = 0, opener = null, busy = false, note = '', syllableNote = '', docEscBound = false;
     var picFileInput = null, picUploadTarget = null;
@@ -6134,6 +7202,7 @@
     var customizerList = [];
     var docxWait = null;
     var audioView = null, audioNodes = {}, audioState = null, audioPlan = null, audioOpener = null;
+    var diView = null, diNodes = {}, diModel = null, diOpener = null, diRun = 0;
     var audioIdx = 0, audioRunId = 0, audioPlaying = false, audioEl = null, audioTimer = null, audioRaf = 0, audioPlayed = Object.create(null);
     var audioOpts = { autoSec: 0, gapMs: 700, dirMode: 'section', slow: false, showAns: false, mode: 'practice' };
     var audioScores = { studentName: '', examiner: '', items: Object.create(null), notes: '', startedAt: null };
@@ -6144,10 +7213,12 @@
       var vocabOpen = !!(vocabView && !vocabView.hidden);
       var raOpen = !!(raView && !raView.hidden);
       var audioOpen = !!(audioView && !audioView.hidden);
-      if (!cardsOpen && !wsOpen && !vocabOpen && !raOpen && !audioOpen) return;
+      var diOpen = !!(diView && !diView.hidden);
+      if (!cardsOpen && !wsOpen && !vocabOpen && !raOpen && !audioOpen && !diOpen) return;
       if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
-        if (audioOpen) closeWorksheetAudio();
+        if (diOpen) closeDirectInstructionScript();
+        else if (audioOpen) closeWorksheetAudio();
         else if (raOpen) closeReadAlongWorksheet();
         else if (vocabOpen) closeVocabWorksheet();
         else if (wsOpen) closeWorksheet();
@@ -6799,6 +7870,7 @@
       if (vocabView && !vocabView.hidden) { vocabRun++; vocabView.hidden = true; }
       if (raView && !raView.hidden) { raRun++; raView.hidden = true; }
       if (audioView && !audioView.hidden) { stopAudioPlayback(); audioView.hidden = true; }
+      if (diView && !diView.hidden) diView.hidden = true;
       var mine = ++run;
       var s = given || {};
       var defaultMatcher = root && (root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher)) || null;
@@ -9401,6 +10473,7 @@
       if (vocabView && !vocabView.hidden) { vocabRun++; vocabView.hidden = true; }
       if (raView && !raView.hidden) { raRun++; raView.hidden = true; }
       if (audioView && !audioView.hidden) { stopAudioPlayback(); audioView.hidden = true; }
+      if (diView && !diView.hidden) diView.hidden = true;
       var mine = ++wsRun;
       var s = given || {};
       var defaultMatcher = root && (root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher)) || null;
@@ -10342,6 +11415,7 @@
       if (wsView && !wsView.hidden) { wsRun++; wsView.hidden = true; }
       if (raView && !raView.hidden) { raRun++; raView.hidden = true; }
       if (audioView && !audioView.hidden) { stopAudioPlayback(); audioView.hidden = true; }
+      if (diView && !diView.hidden) diView.hidden = true;
       var mine = ++vocabRun;
       var s = Array.isArray(given) ? { entries: given } : (given || {});
       var o = opts && typeof opts === 'object' ? opts : {};
@@ -11123,6 +12197,7 @@
       if (wsView && !wsView.hidden) { wsRun++; wsView.hidden = true; }
       if (vocabView && !vocabView.hidden) { vocabRun++; vocabView.hidden = true; }
       if (audioView && !audioView.hidden) { stopAudioPlayback(); audioView.hidden = true; }
+      if (diView && !diView.hidden) diView.hidden = true;
       raRun++;
       var s = given && typeof given === 'object' ? given : {};
       var o = opts && typeof opts === 'object' ? opts : {};
@@ -11908,6 +12983,7 @@
       if (wsView && !wsView.hidden) { wsRun++; wsView.hidden = true; }
       if (vocabView && !vocabView.hidden) { vocabRun++; vocabView.hidden = true; }
       if (raView && !raView.hidden) { raRun++; raView.hidden = true; }
+      if (diView && !diView.hidden) diView.hidden = true;
       stopAudioPlayback();
       audioState = given || {};
       audioPlan = plan || { kind: 'word-sounds', title: 'Worksheet', sections: [], items: [], audio: {}, clipCount: 0, hasSoundGap: true, hasDirections: true };
@@ -12037,6 +13113,256 @@
       return true;
     }
 
+    function buildDiView() {
+      diView = el('section', 'pc');
+      diView.id = 'print-di-script-view';
+      diView.setAttribute('aria-labelledby', 'pc-di-heading');
+      diView.hidden = true;
+      var bar = el('div', 'pc-bar');
+      var heading = el('h1', '', 'Teacher script');
+      heading.id = 'pc-di-heading';
+      heading.tabIndex = -1;
+      var actions = el('div', 'pc-actions');
+      var printBtn = el('button', 'btn btn-primary', TEXT.print);
+      printBtn.type = 'button';
+      printBtn.addEventListener('click', function () { if (typeof win.print === 'function') win.print(); });
+      var copyBtn = el('button', 'btn', 'Copy plain text');
+      copyBtn.type = 'button';
+      var dlBtn = el('button', 'btn', 'Download HTML');
+      dlBtn.type = 'button';
+      var backBtn = el('button', 'btn btn-text', TEXT.back);
+      backBtn.type = 'button';
+      backBtn.addEventListener('click', closeDirectInstructionScript);
+      actions.appendChild(printBtn);
+      actions.appendChild(copyBtn);
+      actions.appendChild(dlBtn);
+      actions.appendChild(backBtn);
+      var status = el('p', 'pc-said', '');
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      bar.appendChild(heading);
+      bar.appendChild(actions);
+      bar.appendChild(status);
+      var host = el('div', 'pc-sheets');
+      diView.appendChild(bar);
+      diView.appendChild(host);
+      doc.body.appendChild(diView);
+      copyBtn.addEventListener('click', function () {
+        if (!diModel) return;
+        var plain = directInstructionScriptToText(diModel);
+        var done = function () { status.textContent = 'Copied the Teacher script.'; };
+        try {
+          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+            win.navigator.clipboard.writeText(plain).then(done, function () { status.textContent = 'Copy unavailable in this browser; use Print or Download HTML.'; });
+            return;
+          }
+        } catch (_) {}
+        status.textContent = 'Copy unavailable in this browser; use Print or Download HTML.';
+      });
+      dlBtn.addEventListener('click', function () {
+        if (!diModel) return;
+        try {
+          var activeSize = (wsCustom && wsCustom.pageSize) || (doc.documentElement && doc.documentElement.getAttribute('data-pc-page-size')) || 'letter';
+          var html = buildDirectInstructionScriptHtml(diModel, { pageSize: activeSize });
+          var blob = new win.Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = url;
+          var baseSlug = String(diModel.packetTitle || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'word-sounds';
+          a.download = baseSlug + '-teacher-script' + '.html';
+          a.hidden = true;
+          doc.body.appendChild(a);
+          a.click();
+          doc.body.removeChild(a);
+          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+          status.textContent = 'Downloaded the Teacher script (.html).';
+        } catch (_) {
+          status.textContent = 'Download unavailable in this browser; use Print.';
+        }
+      });
+      diNodes = { heading: heading, status: status, host: host };
+    }
+
+    // The script on the page, drawn from the same list of parts as the printable file and the plain text.
+    function drawDirectInstructionScript(given) {
+      diModel = buildDirectInstructionScriptModel(given || {});
+      diNodes.status.textContent = 'Teacher script for ' + diModel.packetTitle + '.';
+      diNodes.host.textContent = '';
+      var sheet = el('article', 'pc-sheet pc-ws-sheet pc-di-sheet');
+      var head = el('header', 'pc-di-head');
+      sheet.appendChild(head);
+      var innerNode = function (p) {
+        if (p.kind === 'intent') return el('p', 'pc-di-intent', p.text);
+        if (p.kind === 'turn') {
+          var sayBox = el('div', 'pc-di-say');
+          var label = el('p', 'pc-di-label', p.label);
+          if (p.note) {
+            label.appendChild(doc.createTextNode(' '));
+            label.appendChild(el('span', 'pc-di-turn-note', p.note));
+          }
+          sayBox.appendChild(label);
+          var ulS = el('ul', 'pc-di-list');
+          p.lines.forEach(function (l) {
+            var liS = el('li', '');
+            if (l.cue) {
+              liS.appendChild(el('strong', 'pc-di-cue', l.cue + ':'));
+              liS.appendChild(doc.createTextNode(' '));
+            }
+            liS.appendChild(doc.createTextNode('“' + l.say + '”'));
+            ulS.appendChild(liS);
+          });
+          sayBox.appendChild(ulS);
+          return sayBox;
+        }
+        if (p.kind === 'group') {
+          var groupBox = el('div', 'pc-di-group');
+          groupBox.appendChild(el('p', 'pc-di-label', p.label));
+          if (p.example) groupBox.appendChild(el('p', 'pc-di-intent', p.example));
+          var olG = el('ol', 'pc-di-steps');
+          p.steps.forEach(function (st) {
+            var liG = el('li', '');
+            liG.appendChild(el('strong', '', st.step + ':'));
+            liG.appendChild(doc.createTextNode(' “' + st.say + '” '));
+            liG.appendChild(el('span', 'pc-di-turn-note', st.note));
+            olG.appendChild(liG);
+          });
+          groupBox.appendChild(olG);
+          return groupBox;
+        }
+        if (p.kind === 'does') {
+          var ulD = el('ul', 'pc-di-do');
+          p.lines.forEach(function (l) { ulD.appendChild(el('li', '', l)); });
+          return ulD;
+        }
+        if (p.kind === 'key') return el('p', 'pc-di-key', p.text);
+        if (p.kind === 'items') {
+          var ulI = el('ul', 'pc-di-items' + (p.tally ? ' pc-di-rows' : ''));
+          p.items.forEach(function (it) {
+            var li = el('li', 'pc-di-item');
+            li.appendChild(el('strong', 'pc-di-item-main', it.primary));
+            li.appendChild(el('span', 'pc-di-item-sub', it.secondary));
+            if (p.tally) {
+              var tally = el('span', 'pc-di-tally', DI_TALLY_BOXES);
+              tally.setAttribute('aria-hidden', 'true');
+              li.appendChild(tally);
+            }
+            ulI.appendChild(li);
+          });
+          return ulI;
+        }
+        if (p.kind === 'notes') {
+          var notesBox = el('div', 'pc-di-notes');
+          p.lines.forEach(function (n) { notesBox.appendChild(el('p', 'pc-di-bridge', n)); });
+          return notesBox;
+        }
+        return null;
+      };
+      diScriptParts(diModel).forEach(function (part) {
+        if (part.kind === 'title') head.appendChild(el('h3', 'pc-di-title', part.text));
+        else if (part.kind === 'sub') head.appendChild(el('p', 'pc-di-sub', part.text));
+        else if (part.kind === 'tagline') head.appendChild(el('p', 'pc-di-tag', part.text));
+        else if (part.kind === 'notice') head.appendChild(el('p', 'pc-di-notice', part.text));
+        else if (part.kind === 'objective') head.appendChild(el('p', 'pc-di-obj', 'Objective: ' + part.text));
+        else if (part.kind === 'long') head.appendChild(el('p', 'pc-di-long', part.text));
+        else if (part.kind === 'howto') head.appendChild(el('p', 'pc-di-howto', part.text));
+        else if (part.kind === 'empty') sheet.appendChild(el('p', 'pc-di-empty', part.text));
+        else if (part.kind === 'box') {
+          var box = el('section', 'pc-di-sec pc-di-box ' + (part.cls === 'l1' ? 'pc-di-l1' : 'pc-di-follow'));
+          box.appendChild(el('h4', '', part.title));
+          if (part.lead) box.appendChild(el('p', 'pc-di-guard', part.lead));
+          if (part.cls === 'l1') {
+            var ulL1 = el('ul', 'pc-di-list');
+            part.lines.forEach(function (l) { ulL1.appendChild(el('li', '', l)); });
+            box.appendChild(ulL1);
+          } else {
+            part.lines.forEach(function (l) { box.appendChild(el('p', 'pc-di-follow-line', l)); });
+          }
+          sheet.appendChild(box);
+        } else if (part.kind === 'section') {
+          var sec = el('section', 'pc-di-sec' + (part.breakBefore ? ' pc-di-break' : ''));
+          // The heading stays with what follows it, so it is never alone at the foot of a printed page.
+          var keep = el('div', 'pc-di-keep');
+          keep.appendChild(el('h4', '', part.title + (part.minutes ? ' (' + part.minutes + ' min)' : '')));
+          sec.appendChild(keep);
+          var keepTo = -1;
+          part.parts.some(function (p, i) { if (p.kind !== 'intent') { keepTo = i; return true; } return false; });
+          if (keepTo >= 0 && part.parts[keepTo].kind === 'items') keepTo -= 1;
+          part.parts.forEach(function (p, i) {
+            var node = innerNode(p);
+            if (node) (i <= keepTo ? keep : sec).appendChild(node);
+          });
+          sheet.appendChild(sec);
+        } else if (part.kind === 'caveats') {
+          var foot = el('div', 'pc-di-foot');
+          part.lines.forEach(function (c) { foot.appendChild(el('p', '', c)); });
+          sheet.appendChild(foot);
+        }
+      });
+      diNodes.host.appendChild(sheet);
+    }
+
+    function openDirectInstructionScript(given) {
+      if (!diView) buildDiView();
+      if (view && !view.hidden) { run++; view.hidden = true; }
+      if (wsView && !wsView.hidden) { wsRun++; wsView.hidden = true; }
+      if (vocabView && !vocabView.hidden) { vocabRun++; vocabView.hidden = true; }
+      if (raView && !raView.hidden) { raRun++; raView.hidden = true; }
+      if (audioView && !audioView.hidden) { stopAudioPlayback(); audioView.hidden = true; }
+      // The maker hands "own" as a function that answers later. Draw now with the file's own sounds, then draw again
+      // when the teacher's sounds arrive (the built file already carries them for the words it uses).
+      var state = given || {};
+      var ownLater = null;
+      if (typeof state.own === 'function') {
+        var ownNow = null;
+        try { ownNow = state.own(cleanWords(state.words || [])); } catch (_) { ownNow = null; }
+        if (ownNow && typeof ownNow.then === 'function') {
+          ownLater = ownNow;
+          state = Object.assign({}, state, { own: null });
+        } else if (ownNow && typeof ownNow === 'object' && !Array.isArray(ownNow)) {
+          state = Object.assign({}, state, { own: ownNow });
+        }
+      }
+      var drawRun = ++diRun;
+      drawDirectInstructionScript(state);
+      if (ownLater) {
+        ownLater.then(function (found) {
+          if (drawRun !== diRun || !diView || diView.hidden || !found || typeof found !== 'object') return;
+          if (!diResolveOwn(found, [])) return;
+          drawDirectInstructionScript(Object.assign({}, state, { own: found }));
+        }, function () {});
+      }
+      if (doc.activeElement && doc.activeElement !== doc.body && !diView.contains(doc.activeElement)) {
+        diOpener = doc.activeElement;
+      }
+      diView.hidden = false;
+      if (!docEscBound && doc && typeof doc.addEventListener === 'function') {
+        doc.addEventListener('keydown', onDocKeyDown);
+        docEscBound = true;
+      }
+      doc.body.classList.add('pc-on');
+      if (typeof win.scrollTo === 'function') { try { win.scrollTo(0, 0); } catch (_) {} }
+      diNodes.heading.focus();
+    }
+
+    function closeDirectInstructionScript() {
+      if (!diView || diView.hidden) return;
+      diRun++;
+      diView.hidden = true;
+      if (docEscBound && doc && typeof doc.removeEventListener === 'function') {
+        doc.removeEventListener('keydown', onDocKeyDown);
+        docEscBound = false;
+      }
+      doc.body.classList.remove('pc-on');
+      if (diOpener && typeof diOpener.focus === 'function' && doc.contains(diOpener)) diOpener.focus();
+    }
+
+    function wireDirectInstructionScript(button, getState) {
+      if (!button || typeof getState !== 'function') return false;
+      button.hidden = false;
+      button.addEventListener('click', function () { diOpener = button; openDirectInstructionScript(getState()); });
+      return true;
+    }
+
     function getCustomizerOptions(kind) {
       var k = String(kind || 'ws').trim().toLowerCase();
       var cust = wsCustom;
@@ -12090,6 +13416,11 @@
       buildLetterTracingStripSvg: buildLetterTracingStripSvg,
       wsLetterStrokeCue: wsLetterStrokeCue,
       openWorksheetAudio: openWorksheetAudio, closeWorksheetAudio: closeWorksheetAudio, wireWorksheetAudio: wireWorksheetAudio,
+      openDirectInstructionScript: openDirectInstructionScript, closeDirectInstructionScript: closeDirectInstructionScript, wireDirectInstructionScript: wireDirectInstructionScript,
+      buildDirectInstructionScriptModel: buildDirectInstructionScriptModel,
+      directInstructionScriptToText: directInstructionScriptToText,
+      buildDirectInstructionScriptHtml: buildDirectInstructionScriptHtml,
+      diScriptView: function () { return diView; },
       openVocabAudio: openVocabAudio, wireVocabAudio: wireVocabAudio,
       openReadAlongAudio: openReadAlongAudio, wireReadAlongAudio: wireReadAlongAudio,
       worksheetAudioView: function () { return audioView; },
@@ -12132,6 +13463,9 @@
   api.extractWorksheetTemplate = extractWorksheetTemplate;
   api.buildWordSoundsWorksheetHtml = buildWordSoundsWorksheetHtml;
   api.buildWordSoundsTeacherKeyHtml = buildWordSoundsTeacherKeyHtml;
+  api.buildDirectInstructionScriptModel = buildDirectInstructionScriptModel;
+  api.directInstructionScriptToText = directInstructionScriptToText;
+  api.buildDirectInstructionScriptHtml = buildDirectInstructionScriptHtml;
   api.buildAudioCompanionHtml = buildAudioCompanionHtmlFromPlan;
   api.buildWordSoundsAudioPlan = buildWordSoundsAudioPlan;
   api.buildWordSoundsAudioCompanionHtml = buildWordSoundsAudioCompanionHtml;

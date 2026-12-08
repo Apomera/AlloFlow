@@ -4062,6 +4062,7 @@ function creditGeoXP(bucketKey, pts, reason) {
 
                 // Review badge — spaced-repetition pill. Clickable to toggle review-only mode.
                 geoMissed.length > 0 && React.createElement('button', {
+                  type: 'button',
                   onClick: function() {
                     var entering = !geoReviewMode;
                     upd('geoReviewMode', entering);
@@ -4207,6 +4208,7 @@ function creditGeoXP(bucketKey, pts, reason) {
               geoTabs.map(function(tab) {
 
                 return React.createElement('button', {
+type: 'button',
 
                   key: tab.id,
 
@@ -4325,6 +4327,7 @@ function creditGeoXP(bucketKey, pts, reason) {
 
                 // Keyboard-reachable escape hatch: the map itself is pointer-only.
                 React.createElement('button', {
+                  type: 'button',
                   onClick: revealTarget,
                   disabled: !!geoFeedback,
                   className: 'mt-1 px-3 py-1 rounded-full text-[0.6875rem] font-bold bg-white border border-slate-300 text-slate-700 hover:border-teal-600 hover:text-teal-800 disabled:opacity-50',
@@ -4334,6 +4337,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                 // Keyboard answering (WCAG 2.1.1): the map is otherwise pointer-only,
                 // so the whole tab was unreachable without a mouse.
                 React.createElement('button', {
+                  type: 'button',
                   onClick: function() {
                     var on = !geoCrosshair;
                     upd('geoCrosshair', on);
@@ -4404,6 +4408,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                   React.createElement('div', { className: 'text-xs px-3 py-2 rounded-lg bg-red-50 border border-red-300 text-red-800 flex items-center gap-2 shadow', role: 'alert' },
                     React.createElement('span', null, __alloT('stem.geo.outlines_failed', '\u26A0\uFE0F Country outlines could not be downloaded (offline?). The map cannot be clicked until they load.')),
                     React.createElement('button', {
+                      type: 'button',
                       onClick: function() { upd('_geoOutlinesErr', null); if (mapRef.current) attachOutlines(mapRef.current); },
                       className: 'px-2 py-0.5 rounded bg-red-700 text-white font-bold hover:bg-red-800 whitespace-nowrap'
                     }, __alloT('stem.geo.retry', 'Retry'))
@@ -4422,6 +4427,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                 React.createElement('span', null, 'Round ' + geoRound),
 
                 React.createElement('button', {
+type: 'button',
 
                   onClick: function() { upd('geoAnswered', []); upd('geoScore', 0); upd('geoStreak', 0); upd('geoRound', 0); pickTarget('findCountry'); },
 
@@ -4520,6 +4526,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                   }),
 
                   React.createElement('button', {
+type: 'button',
 
                     onClick: function() { if (!geoFeedback) { checkCapitalAnswer(d.geoCapitalInput || ''); upd('geoCapitalInput', ''); } },
 
@@ -4530,6 +4537,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                   }, __alloT('stem.geo.check', 'Check')),
 
                   React.createElement('button', {
+type: 'button',
 
                     onClick: revealCapital,
 
@@ -4578,6 +4586,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                       var isCorrect = answered && cap === geoTarget.capital;
                       var isWrongClicked = answered && !geoFeedback.correct && geoFeedback.picked === cap;
                       return React.createElement('button', {
+                        type: 'button',
                         key: cap,
                         disabled: answered,
                         onClick: function() { if (!answered) checkCapitalAnswer(cap); },
@@ -4673,6 +4682,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                     var isPickedWrong = answered && !geoFeedback.correct && geoFeedback.picked === cont;
 
                     return React.createElement('button', {
+type: 'button',
 
                       key: cont,
 
@@ -4762,6 +4772,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                 ['browse', 'quiz'].map(function(m) {
                   var isActive = geoLandmarkMode === m;
                   return React.createElement('button', {
+                    type: 'button',
                     key: m,
                     onClick: function() {
                       if (geoLandmarkMode === m) return;
@@ -4978,6 +4989,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                             ? 'bg-slate-50 border-slate-400 text-slate-700'
                             : 'bg-white border-slate-300 text-slate-700 hover:bg-teal-50 hover:border-teal-400';
                       return React.createElement('button', {
+                        type: 'button',
                         key: name,
                         disabled: revealed,
                         onClick: function() { answerLandmark(name); },
@@ -4986,12 +4998,14 @@ function creditGeoXP(bucketKey, pts, reason) {
                     })
                   )) : React.createElement('div', { className: 'flex justify-between' },
                     React.createElement('button', {
+                      type: 'button',
                       onClick: function() { upd('geoLandmarkIdx', Math.max(0, geoLandmarkIdx - 1)); },
                       className: 'px-3 py-1 bg-slate-100 rounded text-xs font-bold text-slate-600 hover:bg-slate-200',
                       disabled: geoLandmarkIdx === 0
                     }, __alloT('stem.geo.previous', '\u25C0 Previous')),
                     React.createElement('span', { className: 'text-[0.6875rem] text-slate-600 self-center' }, (lmSlot + 1) + '/' + lmCount), // wraps (used to show 21/20, 22/20 ...)
                     React.createElement('button', {
+                      type: 'button',
                       onClick: function() {
                         var nextIdx = geoLandmarkIdx + 1;
                         upd('geoLandmarkIdx', nextIdx);
@@ -5066,6 +5080,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                       var sidePx = Math.max(8, Math.round(84 * Math.sqrt(c.area / biggerArea)));
 
                       return React.createElement('button', {
+type: 'button',
 
                         key: c.iso,
 
@@ -5225,6 +5240,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                   }, __alloT('stem.geo.go', 'Go'))
                 ),
                 React.createElement('button', {
+                  type: 'button',
                   onClick: function() {
                     var night = !d.geoGlobeNight;
                     upd('geoGlobeNight', night);
@@ -5279,6 +5295,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                         )
                   ),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: function() { upd('geoGlobeInfo', null); },
                     'aria-label': __alloT('stem.geo.close_country_info', 'Close country info'),
                     className: 'text-slate-400 hover:text-white text-sm leading-none'
@@ -5457,6 +5474,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                   // Works with AI switched off: same 10-question shape, built from the
                   // 117-country dataset instead of a model.
                   React.createElement('button', {
+                    type: 'button',
                     'data-geo-practice-pack': 'true',
                     onClick: function() {
                       var pack = buildPracticePack(10, filteredCountries);
@@ -5599,6 +5617,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                       ),
                       React.createElement('div', { className: 'flex gap-2 justify-center' },
                         React.createElement('button', {
+                          type: 'button',
                           onClick: function() {
                             upd('geoQuizIdx', 0);
                             upd('geoQuizCorrectCount', 0);
@@ -5608,6 +5627,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                           className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-bold hover:bg-teal-800 shadow'
                         }, __alloT('stem.geo.retake', '\uD83D\uDD01 Retake')),
                         React.createElement('button', {
+                          type: 'button',
                           onClick: function() {
                             upd('geoQuizQuestions', null);
                             upd('geoQuizIdx', 0);
@@ -5736,12 +5756,14 @@ function creditGeoXP(bucketKey, pts, reason) {
                       }),
 
                       React.createElement('button', {
+                        type: 'button',
                         onClick: function() { submitAnswer(typeof d.geoQuizAnswer === 'string' ? d.geoQuizAnswer : ''); },
                         disabled: answered,
                         className: 'px-3 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 disabled:bg-slate-300'
                       }, __alloT('stem.geo.check_2', 'Check')),
 
                       React.createElement('button', {
+                        type: 'button',
                         onClick: function() {
                           if (answered) return;
                           upd('geoFeedback', { correct: false, msg: '\u27A1 Answer: ' + q.answer + '. ' + (q.fact || '') });
@@ -5904,6 +5926,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                     ['km', 'mi'].map(function(u) {
                       var on = geoDistUnit === u;
                       return React.createElement('button', {
+                        type: 'button',
                         key: u,
                         onClick: function() { upd('geoDistUnit', u); },
                         'aria-pressed': on,
@@ -5912,10 +5935,12 @@ function creditGeoXP(bucketKey, pts, reason) {
                     })
                   ),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: checkDistanceAnswer,
                     className: 'px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-bold hover:bg-teal-800 transition-colors'
                   }, __alloT('stem.geo.check_3', 'Check')),
                   React.createElement('button', {
+                    type: 'button',
                     onClick: pickDistancePair,
                     className: 'px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-300'
                   }, __alloT('stem.geo.skip_2', 'Skip'))
@@ -6108,6 +6133,7 @@ function creditGeoXP(bucketKey, pts, reason) {
               return React.createElement('div', { className: 'px-4 py-2 border-t border-slate-100 bg-slate-50' },
 
                 React.createElement('button', {
+                  type: 'button',
                   onClick: function() { upd('geoStatsOpen', !geoStatsOpen); },
                   className: 'w-full flex items-center justify-between text-[0.6875rem] text-slate-700 font-bold hover:text-teal-700 transition-colors',
                   'aria-expanded': geoStatsOpen
@@ -6154,6 +6180,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                     if (!regionId) return null;
                     var already = geoRegion === regionId;
                     return React.createElement('button', {
+                      type: 'button',
                       onClick: function() {
                         upd('geoRegionFilter', regionId);
                         upd('geoTarget', null);
@@ -6183,6 +6210,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                         var c = GEO_ENGINE.safeGet(countryByIso, iso, null);
                         if (!c) return null;
                         return React.createElement('button', {
+                          type: 'button',
                           key: iso,
                           onClick: function() {
                             upd('geoTarget', c);
@@ -6212,6 +6240,7 @@ function creditGeoXP(bucketKey, pts, reason) {
               React.createElement('span', null, '\u2705 ' + geoAnswered.length + ' answered'),
 
               React.createElement('button', {
+type: 'button',
 
                 onClick: function() {
                   // Score & streak (preserves _geoXpCredited & geoLandmarkXpMax so Reset All cannot farm XP)
@@ -6717,7 +6746,7 @@ function creditGeoXP(bucketKey, pts, reason) {
           const sr=gpSorter;
           if(!sr) return React.createElement('div',{className:'text-center p-4'},
             React.createElement('p',{className:'text-sm text-slate-600 mb-3'},'Drag each angle into the correct category bucket!'),
-            React.createElement('button',{onClick:startAngleSorter,className:'px-6 py-2 bg-violet-700 text-white font-bold rounded-lg text-sm hover:bg-violet-600 transition-all'},'🎯 Start Angle Sorter')
+            React.createElement('button',{type: 'button', onClick:startAngleSorter,className:'px-6 py-2 bg-violet-700 text-white font-bold rounded-lg text-sm hover:bg-violet-600 transition-all'},'🎯 Start Angle Sorter')
           );
           const validAngles = sr.angles.filter(a=>a&&typeof a.deg==='number'&&isFinite(a.deg)&&a.id!=null);
           const sorted=_gpPlainObj(sr.sorted)?sr.sorted:{}, unsorted=validAngles.filter(a=>!Object.prototype.hasOwnProperty.call(sorted, a.id));
@@ -6770,7 +6799,7 @@ function creditGeoXP(bucketKey, pts, reason) {
               })
             ),
             typeof sr.lastWhyNot==='string'&&sr.lastWhyNot&&React.createElement('div',{className:'p-2.5 bg-amber-50 rounded-xl border border-amber-300 text-xs text-amber-800 font-medium'},'💡 ',sr.lastWhyNot),
-            allDone&&React.createElement('div',{className:'p-3 bg-emerald-100 rounded-xl border border-emerald-300 text-center gp-sort-bounce'}, React.createElement('p',{className:'text-sm font-bold text-emerald-700'},'🎉 All angles sorted correctly!'), React.createElement('button',{onClick:startAngleSorter,className:'mt-2 px-4 py-1.5 bg-violet-700 text-white font-bold rounded-lg text-xs hover:bg-violet-600'},'🔄 New Round'))
+            allDone&&React.createElement('div',{className:'p-3 bg-emerald-100 rounded-xl border border-emerald-300 text-center gp-sort-bounce'}, React.createElement('p',{className:'text-sm font-bold text-emerald-700'},'🎉 All angles sorted correctly!'), React.createElement('button',{type: 'button', onClick:startAngleSorter,className:'mt-2 px-4 py-1.5 bg-violet-700 text-white font-bold rounded-lg text-xs hover:bg-violet-600'},'🔄 New Round'))
           );
         };
 
@@ -7014,7 +7043,7 @@ function creditGeoXP(bucketKey, pts, reason) {
             React.createElement('div',{className:'flex items-center gap-2 mb-2'}, React.createElement('span',{className:'text-base'},'🔍'), React.createElement('p',{className:'text-sm font-bold text-amber-700 flex-1'},`${theorems.length} relationship${theorems.length>1?'s':''} detected!`)),
             React.createElement('p',{className:'text-xs text-amber-600 mb-2'},'Investigate Mode ON — write your prediction before revealing!'),
             React.createElement('textarea',{rows:2,placeholder:__alloT('stem.geo.what_theorems_or_rules_do_you_think_apply_he','What theorems or rules do you think apply here?'),'aria-label':__alloT('stem.geo.theorem_prediction','Theorem prediction'),value:gpPrediction,onChange:e=>gpUpd('prediction',e.target.value),className:'w-full px-3 py-2 border-2 border-amber-600 rounded-lg text-sm mb-2 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-300 resize-none'}),
-            React.createElement('button',{onClick:()=>gpUpd('revealed',true),disabled:!gpPrediction.trim(),className:'w-full py-2 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 transition-all disabled:opacity-40'},'👁 Reveal Theorems')
+            React.createElement('button',{type: 'button', onClick:()=>gpUpd('revealed',true),disabled:!gpPrediction.trim(),className:'w-full py-2 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800 transition-all disabled:opacity-40'},'👁 Reveal Theorems')
           );
           return React.createElement('div',{className:'bg-gradient-to-r from-violet-50 to-purple-50 rounded-xl p-3 border border-violet-200'},
             React.createElement('div',{className:'flex items-center justify-between gap-2 mb-2'},
@@ -7026,7 +7055,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                   'aria-label':t('stem.geo.prover_read_theorems_aria','Read detected theorems aloud'),
                   className:'px-2 py-0.5 text-[0.6875rem] font-bold rounded-lg bg-violet-100 text-violet-800 hover:bg-violet-200 border border-violet-300'
                 },t('stem.geo.read_aloud','\uD83D\uDD0A Read aloud')),
-                gpInvestigate&&gpRevealed&&React.createElement('button',{onClick:()=>{gpUpd('revealed',false);gpUpd('prediction','');},className:'text-[0.6875rem] text-violet-500 underline hover:text-violet-700'},'Hide again')
+                gpInvestigate&&gpRevealed&&React.createElement('button',{type: 'button', onClick:()=>{gpUpd('revealed',false);gpUpd('prediction','');},className:'text-[0.6875rem] text-violet-500 underline hover:text-violet-700'},'Hide again')
               )
             ),
             React.createElement('div',{className:'space-y-2'},
@@ -7086,7 +7115,7 @@ function creditGeoXP(bucketKey, pts, reason) {
             ),
             React.createElement('div',{className:'w-full h-1.5 bg-emerald-200 rounded-full mb-3 overflow-hidden'}, React.createElement('div',{className:'h-full bg-gradient-to-r from-emerald-400 to-teal-400 rounded-full transition-all duration-500',style:{width:pct+'%'}})),
             // Proof selector
-            React.createElement('div',{className:'flex gap-1.5 mb-3 flex-wrap'}, GUIDED_PROOFS.map(p=>React.createElement('button',{key:p.id,onClick:()=>loadGuidedProof(p.id),className:`px-2 py-1 text-[0.6875rem] font-bold rounded-lg transition-all ${gpGuided.proofId===p.id?'bg-emerald-700 text-white':'bg-white text-emerald-700 hover:bg-emerald-100 border border-emerald-600'}`},p.title.split(' ').slice(0,3).join(' ')))),
+            React.createElement('div',{className:'flex gap-1.5 mb-3 flex-wrap'}, GUIDED_PROOFS.map(p=>React.createElement('button',{type: 'button', key:p.id,onClick:()=>loadGuidedProof(p.id),className:`px-2 py-1 text-[0.6875rem] font-bold rounded-lg transition-all ${gpGuided.proofId===p.id?'bg-emerald-700 text-white':'bg-white text-emerald-700 hover:bg-emerald-100 border border-emerald-600'}`},p.title.split(' ').slice(0,3).join(' ')))),
             // ── Reason Chip Bank (draggable) ──
             React.createElement('div',{className:'mb-3'},
               React.createElement('p',{className:'text-[0.6875rem] font-bold text-emerald-700 uppercase mb-1.5'},'🧩 Drag a reason to the correct row (or click to select, then click the row):'),
@@ -7484,7 +7513,7 @@ function creditGeoXP(bucketKey, pts, reason) {
           if (!gpMission) return React.createElement('div',{className:'space-y-3'},
             React.createElement('p',{className:'text-sm font-bold text-violet-800' + onHostInk,style:hostInkStyle},'🧭 Choose a Discovery Mission'),
             React.createElement('p',{className:'text-xs text-slate-600 mb-2' + onHostInk,style:hostInkStyle},'Each mission guides you to discover a theorem through measurement and prediction — no formulas given away!'),
-            React.createElement('div',{className:'space-y-2'}, MISSIONS.map(m=>React.createElement('button',{key:m.id,onClick:()=>startMission(m.id),className:'w-full flex items-center gap-3 p-3 bg-white border-2 border-violet-100 rounded-xl hover:border-violet-400 hover:bg-violet-50 text-left transition-all'},
+            React.createElement('div',{className:'space-y-2'}, MISSIONS.map(m=>React.createElement('button',{type: 'button', key:m.id,onClick:()=>startMission(m.id),className:'w-full flex items-center gap-3 p-3 bg-white border-2 border-violet-100 rounded-xl hover:border-violet-400 hover:bg-violet-50 text-left transition-all'},
               React.createElement('span',{className:'text-2xl w-10 text-center shrink-0'},m.icon),
               React.createElement('div',null, React.createElement('p',{className:'text-sm font-bold text-violet-800'},m.title), React.createElement('p',{className:'text-[0.6875rem] text-slate-600'},'Discover the rule yourself through measurement & prediction'))
             ))),
@@ -7512,7 +7541,7 @@ function creditGeoXP(bucketKey, pts, reason) {
             React.createElement('div',{className:'flex items-center gap-2'},
               React.createElement('span',{className:'text-xl'},'📐'),
               React.createElement('p',{className:'text-sm font-bold text-orange-700 flex-1'},'Angle Sorter'),
-              React.createElement('button',{onClick:function(){gpUpd('mission',null);gpUpd('sorter',null);},className:'text-[0.6875rem] text-slate-600 hover:text-slate-600 underline'},'Exit')
+              React.createElement('button',{type: 'button', onClick:function(){gpUpd('mission',null);gpUpd('sorter',null);},className:'text-[0.6875rem] text-slate-600 hover:text-slate-600 underline'},'Exit')
             ),
             renderAngleSorter()
           );
@@ -7522,7 +7551,7 @@ function creditGeoXP(bucketKey, pts, reason) {
           if (step>=mission.steps.length) return React.createElement('div',{className:'bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-4 border-2 border-emerald-300 text-center'},
             React.createElement('div',{className:'text-4xl mb-2'},'🎉'), React.createElement('h4',{className:'text-base font-bold text-emerald-800 mb-2'},'Mission Complete!'),
             React.createElement('div',{className:'bg-emerald-100 rounded-xl p-3 border border-emerald-300 mb-3 text-left'}, React.createElement('p',{className:'text-[0.6875rem] font-bold text-emerald-600 uppercase mb-1'},'💡 The Big Idea'), React.createElement('p',{className:'text-sm text-emerald-800'},mission.bigIdea)),
-            React.createElement('div',{className:'flex gap-2'}, React.createElement('button',{onClick:()=>gpUpd('mission',null),className:'flex-1 py-2 bg-violet-700 text-white font-bold rounded-lg text-sm hover:bg-violet-600 transition-all'},'🧭 Try Another'), React.createElement('button',{onClick:()=>gpUpd('mission',{...gpMission,step:0,data:{}}),className:'flex-1 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all'},'↺ Repeat'))
+            React.createElement('div',{className:'flex gap-2'}, React.createElement('button',{type: 'button', onClick:()=>gpUpd('mission',null),className:'flex-1 py-2 bg-violet-700 text-white font-bold rounded-lg text-sm hover:bg-violet-600 transition-all'},'🧭 Try Another'), React.createElement('button',{type: 'button', onClick:()=>gpUpd('mission',{...gpMission,step:0,data:{}}),className:'flex-1 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all'},'↺ Repeat'))
           );
           const cs=mission.steps[step], pct=Math.round(step/mission.steps.length*100);
           const stepSpeech = cs.text || cs.q || mission.bigIdea || '';
@@ -7537,14 +7566,14 @@ function creditGeoXP(bucketKey, pts, reason) {
                 className:'px-2 py-0.5 text-[0.6875rem] font-bold rounded-lg bg-violet-100 text-violet-800 hover:bg-violet-200 border border-violet-300'
               },t('stem.geo.read_aloud','\uD83D\uDD0A Read aloud')),
               React.createElement('span',{className:'text-[0.6875rem] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full'},`${step+1}/${mission.steps.length}`),
-              React.createElement('button',{onClick:()=>gpUpd('mission',null),className:'text-[0.6875rem] text-slate-600 hover:text-slate-600 underline'},'Exit')
+              React.createElement('button',{type: 'button', onClick:()=>gpUpd('mission',null),className:'text-[0.6875rem] text-slate-600 hover:text-slate-600 underline'},'Exit')
             ),
             React.createElement('div',{className:'bg-white rounded-xl p-3 border-2 border-violet-200'},
-              cs.type==='action'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-violet-500 uppercase mb-1'},'📋 Do This'), React.createElement('p',{className:'text-sm text-slate-700 mb-2'},cs.text), React.createElement('button',{onClick:()=>advanceMission(step+1),className:'px-4 py-1.5 bg-violet-700 text-white font-bold rounded-lg text-xs hover:bg-violet-600 transition-all'},'Done →')),
-              cs.type==='predict'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-amber-500 uppercase mb-1'},'🤔 Make a Prediction'), React.createElement('p',{className:'text-sm font-semibold text-slate-700 mb-2'},cs.q), React.createElement('input',{type:'text','aria-label':__alloT('stem.geo.mission_prediction','Mission prediction'),placeholder:cs.ph,value:typeof data[cs.field]==='string'?data[cs.field]:'',onChange:e=>gpUpd('mission',{...gpMission,data:{...data,[cs.field]:e.target.value}}),className:'w-full px-3 py-2 border-2 border-amber-300 rounded-lg text-sm mb-2 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-300 font-semibold'}), React.createElement('button',{disabled:!(typeof data[cs.field]==='string'?data[cs.field]:'').trim(),onClick:()=>advanceMission(step+1),className:'px-4 py-1.5 bg-amber-700 text-white font-bold rounded-lg text-xs hover:bg-amber-800 transition-all disabled:opacity-40'},'Commit Prediction →')),
-              cs.type==='check'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-blue-500 uppercase mb-1'},'🔬 Investigate'), React.createElement('p',{className:'text-sm text-slate-700 mb-2'},cs.text), React.createElement('button',{onClick:()=>advanceMission(step+1),className:'px-4 py-1.5 bg-blue-700 text-white font-bold rounded-lg text-xs hover:bg-blue-600 transition-all'},'I verified it →')),
-              cs.type==='reflect'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-purple-500 uppercase mb-1'},'💭 Reflect'), React.createElement('p',{className:'text-sm font-semibold text-slate-700 mb-2'},cs.q), React.createElement('div',{className:'flex flex-col gap-1.5'}, cs.opts.map(opt=>React.createElement('button',{key:opt,onClick:()=>{ gpUpd('mission',{...gpMission,data:{...data,[cs.field]:opt}}); if(opt===cs.correct) creditGpXP('missionRef:'+mission.id+':'+step,5,'discovery'); setTimeout(()=>{ advanceMission(step+1); },500); },className:`px-3 py-2 text-sm font-semibold rounded-lg border-2 text-left transition-all ${data[cs.field]===opt?'bg-purple-700 text-white border-purple-500':'bg-white text-slate-700 border-purple-200 hover:border-purple-400'}`},opt)))),
-              cs.type==='conclude'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-emerald-500 uppercase mb-1'},'🎯 Big Idea'), React.createElement('div',{className:'bg-emerald-50 rounded-xl p-3 border border-emerald-200 mb-2'}, React.createElement('p',{className:'text-sm text-emerald-800'},mission.bigIdea)), React.createElement('button',{onClick:()=>{ advanceMission(step+1); const credited = creditGpXP('missionDone:'+mission.id,20,mission.id+' complete'); safeToast(credited ? t('stem.geo.toast_discovery_complete_xp','🎉 Discovery complete! +20 XP') : t('stem.geo.toast_discovery_complete','🎉 Discovery complete!'),'success'); setExploreScore(prev=>({correct:(prev&&prev.correct||0)+1,total:(prev&&prev.total||0)+1})); },className:'w-full py-2 bg-emerald-700 text-white font-bold rounded-lg text-sm hover:bg-emerald-800 transition-all'},'✅ Got it! Complete Mission'))
+              cs.type==='action'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-violet-500 uppercase mb-1'},'📋 Do This'), React.createElement('p',{className:'text-sm text-slate-700 mb-2'},cs.text), React.createElement('button',{type: 'button', onClick:()=>advanceMission(step+1),className:'px-4 py-1.5 bg-violet-700 text-white font-bold rounded-lg text-xs hover:bg-violet-600 transition-all'},'Done →')),
+              cs.type==='predict'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-amber-500 uppercase mb-1'},'🤔 Make a Prediction'), React.createElement('p',{className:'text-sm font-semibold text-slate-700 mb-2'},cs.q), React.createElement('input',{type:'text','aria-label':__alloT('stem.geo.mission_prediction','Mission prediction'),placeholder:cs.ph,value:typeof data[cs.field]==='string'?data[cs.field]:'',onChange:e=>gpUpd('mission',{...gpMission,data:{...data,[cs.field]:e.target.value}}),className:'w-full px-3 py-2 border-2 border-amber-300 rounded-lg text-sm mb-2 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-300 font-semibold'}), React.createElement('button',{type: 'button', disabled:!(typeof data[cs.field]==='string'?data[cs.field]:'').trim(),onClick:()=>advanceMission(step+1),className:'px-4 py-1.5 bg-amber-700 text-white font-bold rounded-lg text-xs hover:bg-amber-800 transition-all disabled:opacity-40'},'Commit Prediction →')),
+              cs.type==='check'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-blue-500 uppercase mb-1'},'🔬 Investigate'), React.createElement('p',{className:'text-sm text-slate-700 mb-2'},cs.text), React.createElement('button',{type: 'button', onClick:()=>advanceMission(step+1),className:'px-4 py-1.5 bg-blue-700 text-white font-bold rounded-lg text-xs hover:bg-blue-600 transition-all'},'I verified it →')),
+              cs.type==='reflect'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-purple-500 uppercase mb-1'},'💭 Reflect'), React.createElement('p',{className:'text-sm font-semibold text-slate-700 mb-2'},cs.q), React.createElement('div',{className:'flex flex-col gap-1.5'}, cs.opts.map(opt=>React.createElement('button',{type: 'button', key:opt,onClick:()=>{ gpUpd('mission',{...gpMission,data:{...data,[cs.field]:opt}}); if(opt===cs.correct) creditGpXP('missionRef:'+mission.id+':'+step,5,'discovery'); setTimeout(()=>{ advanceMission(step+1); },500); },className:`px-3 py-2 text-sm font-semibold rounded-lg border-2 text-left transition-all ${data[cs.field]===opt?'bg-purple-700 text-white border-purple-500':'bg-white text-slate-700 border-purple-200 hover:border-purple-400'}`},opt)))),
+              cs.type==='conclude'&&React.createElement('div',null, React.createElement('p',{className:'text-[0.6875rem] font-bold text-emerald-500 uppercase mb-1'},'🎯 Big Idea'), React.createElement('div',{className:'bg-emerald-50 rounded-xl p-3 border border-emerald-200 mb-2'}, React.createElement('p',{className:'text-sm text-emerald-800'},mission.bigIdea)), React.createElement('button',{type: 'button', onClick:()=>{ advanceMission(step+1); const credited = creditGpXP('missionDone:'+mission.id,20,mission.id+' complete'); safeToast(credited ? t('stem.geo.toast_discovery_complete_xp','🎉 Discovery complete! +20 XP') : t('stem.geo.toast_discovery_complete','🎉 Discovery complete!'),'success'); setExploreScore(prev=>({correct:(prev&&prev.correct||0)+1,total:(prev&&prev.total||0)+1})); },className:'w-full py-2 bg-emerald-700 text-white font-bold rounded-lg text-sm hover:bg-emerald-800 transition-all'},'✅ Got it! Complete Mission'))
             )
           );
         };
@@ -7581,6 +7610,7 @@ function creditGeoXP(bucketKey, pts, reason) {
           },
             React.createElement('div',{className:'flex flex-wrap items-center gap-3'},
               !ctx.embedded && React.createElement('button',{
+                type: 'button',
                 onClick:()=>{ if (typeof setStemLabTool==='function') setStemLabTool(null); },
                 className:'p-2 rounded-xl transition-colors',
                 style:{
@@ -7657,6 +7687,7 @@ function creditGeoXP(bucketKey, pts, reason) {
                   style:{backgroundColor:isContrast?'#000000':'rgba(15,23,42,0.52)',color:isContrast?'#00ff00':'#fde68a',border:isContrast?'1px solid #00ff00':'1px solid rgba(251,191,36,0.45)'}
                 },theorems.length+(theorems.length===1?' theorem':' theorems')),
                 React.createElement('button',{
+                  type: 'button',
                   onClick:()=>{ const snap={id:'snap-'+Date.now(),tool:'geometryProver',label:`Proof: ${gpPoints.length} pts`,data:{points:[...gpPoints],segments:[...gpSegments],theorems:theorems.map(thm=>thm.label)},timestamp:Date.now()}; if (typeof setToolSnapshots==='function') setToolSnapshots(prev=>[...(Array.isArray(prev)?prev:[]),snap]); safeToast(t('stem.geo.toast_snapshot_saved','📸 Snapshot saved!'),'success'); },
                   className:'text-[0.6875rem] font-bold rounded-full px-2.5 py-1 transition-colors',
                   style:{backgroundColor:isContrast?'#000000':'rgba(255,255,255,0.18)',color:isContrast?'#ffff00':'#ffffff',border:isContrast?'1px solid #ffff00':'1px solid rgba(255,255,255,0.35)'}
@@ -7667,7 +7698,7 @@ function creditGeoXP(bucketKey, pts, reason) {
           // Tab bar
           React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))'},className:'gap-1 bg-slate-100 p-1 rounded-xl',role:'tablist','aria-label':__alloT('stem.geo.geometry_prover_sections','Geometry Prover sections')},
             gpTabs.map((tab,index)=>
-              React.createElement('button',{style:{minHeight:44,minWidth:0,whiteSpace:'normal',overflowWrap:'anywhere'},key:tab.id,id:'geometry-prover-tab-'+tab.id,role:'tab','aria-selected':gpTab===tab.id,'aria-controls':'geometry-prover-panel',tabIndex:gpTab===tab.id?0:-1,onClick:()=>gpUpd('tab',tab.id),onKeyDown:event=>moveGpTab(event,index),className:`flex-1 py-1.5 px-2 text-xs font-bold rounded-lg transition-all ${gpTab===tab.id?'bg-white text-violet-700 shadow-sm':'text-slate-600 hover:text-violet-600'}`},tab.label)
+              React.createElement('button',{type: 'button', style:{minHeight:44,minWidth:0,whiteSpace:'normal',overflowWrap:'anywhere'},key:tab.id,id:'geometry-prover-tab-'+tab.id,role:'tab','aria-selected':gpTab===tab.id,'aria-controls':'geometry-prover-panel',tabIndex:gpTab===tab.id?0:-1,onClick:()=>gpUpd('tab',tab.id),onKeyDown:event=>moveGpTab(event,index),className:`flex-1 py-1.5 px-2 text-xs font-bold rounded-lg transition-all ${gpTab===tab.id?'bg-white text-violet-700 shadow-sm':'text-slate-600 hover:text-violet-600'}`},tab.label)
             )
           ),
           // Canvas — always visible
@@ -7716,28 +7747,28 @@ function creditGeoXP(bucketKey, pts, reason) {
                {id:'parallel',label:'∥ Parallel',color:'teal',action:loadParallel},
                {id:'bisector',label:'∠ Bisector',color:'amber',action:loadBisector},
                {id:'guided',label:'📝 Guided Proof',color:'emerald',action:()=>loadGuidedProof('tri_angle_sum')}
-              ].map(m=>React.createElement('button',{'aria-pressed':gpMode===m.id,'data-prover-preset':m.id,key:m.id,onClick:m.action,className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${gpMode===m.id?'bg-'+m.color+'-600 text-white shadow-md':'bg-'+m.color+'-50 text-'+m.color+'-700 hover:bg-'+m.color+'-100 border border-'+m.color+'-600'}`},m.label))
+              ].map(m=>React.createElement('button',{type: 'button', 'aria-pressed':gpMode===m.id,'data-prover-preset':m.id,key:m.id,onClick:m.action,className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${gpMode===m.id?'bg-'+m.color+'-600 text-white shadow-md':'bg-'+m.color+'-50 text-'+m.color+'-700 hover:bg-'+m.color+'-100 border border-'+m.color+'-600'}`},m.label))
             ),
             React.createElement('fieldset',{'data-prover-controls':'edit',className:'gp-controls flex gap-2 flex-wrap',style:{minWidth:0,border:0,padding:0,margin:'0 0 12px'}},
               React.createElement('legend',{className:'text-sm font-bold mb-2'},gpT('stem.geo.prover_group_edit','Edit drawing')),
-              React.createElement('button',{onClick:()=>{if(gpPoints.length>=2){const last=gpPoints.length-1;if(!gpSegments.some(s=>(s.from===last-1&&s.to===last)||(s.from===last&&s.to===last-1)))gpUpd('segments',[...gpSegments,{from:last-1,to:last}]);}},disabled:gpPoints.length<2,className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-violet-100 text-violet-700 hover:bg-violet-200 border border-violet-600 transition-all disabled:opacity-40'},'🔗 Connect Last Two'),
-              React.createElement('button',{onClick:()=>{if(gpConnecting!=null)gpUpd('connecting',null);else if(gpPoints.length>0)gpUpd('connecting',gpPoints.length-1);},disabled:gpPoints.length<1,className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-indigo-300 focus:outline-none ${gpConnecting!=null?'bg-indigo-600 text-white':'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-600'} disabled:opacity-40`},gpConnecting!=null?'✔ Connecting from '+labelFor(gpConnecting):'↗️ Draw Segment'),
-              React.createElement('button',{'aria-pressed':gpShowLabels?'true':'false',onClick:()=>gpUpd('showLabels',!gpShowLabels),className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-slate-300 focus:outline-none ${gpShowLabels?'bg-emerald-700 text-white':'bg-slate-100 text-slate-600 border border-slate-400'}`},gpShowLabels?'📏 Labels ON':'📏 Labels'),
-              React.createElement('button',{onClick:()=>{if(gpPoints.length>0){const rm=gpPoints.length-1;gpUpd('points',gpPoints.slice(0,-1));gpUpd('segments',gpSegments.filter(s=>s.from!==rm&&s.to!==rm));gpUpd('connecting',null);}},disabled:gpPoints.length<1,className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-600 transition-all disabled:opacity-40'},gpT('stem.geo.prover_undo_point','Undo last point')),
-              React.createElement('button',{onClick:()=>{gpUpd('points',[]);gpUpd('segments',[]);gpUpd('connecting',null);gpUpd('feedback',null);gpUpd('challenge',null);gpUpd('challengeAnswer','');},className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all'},gpT('stem.geo.prover_clear_drawing','Clear drawing'))
+              React.createElement('button',{type: 'button', onClick:()=>{if(gpPoints.length>=2){const last=gpPoints.length-1;if(!gpSegments.some(s=>(s.from===last-1&&s.to===last)||(s.from===last&&s.to===last-1)))gpUpd('segments',[...gpSegments,{from:last-1,to:last}]);}},disabled:gpPoints.length<2,className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-violet-100 text-violet-700 hover:bg-violet-200 border border-violet-600 transition-all disabled:opacity-40'},'🔗 Connect Last Two'),
+              React.createElement('button',{type: 'button', onClick:()=>{if(gpConnecting!=null)gpUpd('connecting',null);else if(gpPoints.length>0)gpUpd('connecting',gpPoints.length-1);},disabled:gpPoints.length<1,className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-indigo-300 focus:outline-none ${gpConnecting!=null?'bg-indigo-600 text-white':'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-600'} disabled:opacity-40`},gpConnecting!=null?'✔ Connecting from '+labelFor(gpConnecting):'↗️ Draw Segment'),
+              React.createElement('button',{type: 'button', 'aria-pressed':gpShowLabels?'true':'false',onClick:()=>gpUpd('showLabels',!gpShowLabels),className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-slate-300 focus:outline-none ${gpShowLabels?'bg-emerald-700 text-white':'bg-slate-100 text-slate-600 border border-slate-400'}`},gpShowLabels?'📏 Labels ON':'📏 Labels'),
+              React.createElement('button',{type: 'button', onClick:()=>{if(gpPoints.length>0){const rm=gpPoints.length-1;gpUpd('points',gpPoints.slice(0,-1));gpUpd('segments',gpSegments.filter(s=>s.from!==rm&&s.to!==rm));gpUpd('connecting',null);}},disabled:gpPoints.length<1,className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-600 transition-all disabled:opacity-40'},gpT('stem.geo.prover_undo_point','Undo last point')),
+              React.createElement('button',{type: 'button', onClick:()=>{gpUpd('points',[]);gpUpd('segments',[]);gpUpd('connecting',null);gpUpd('feedback',null);gpUpd('challenge',null);gpUpd('challengeAnswer','');},className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all'},gpT('stem.geo.prover_clear_drawing','Clear drawing'))
             ),
             // WCAG 2.5.7: single-pointer alternative to dragging a vertex (click it, then these).
             gpPoints.length>0&&React.createElement('fieldset',{'data-prover-controls':'move',className:'gp-controls flex gap-2 flex-wrap items-center',style:{minWidth:0,border:0,padding:0,margin:'0 0 12px'}},
               React.createElement('legend',{className:'text-sm font-bold mb-2'},gpT('stem.geo.prover_group_move','Move a point')),
-              React.createElement('button',{'data-prover-select':'prev',onClick:()=>gpPick((gpSelected-1+gpPoints.length)%gpPoints.length),className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-500 transition-all'},gpT('stem.geo.prover_select_prev','Previous point')),
+              React.createElement('button',{type: 'button', 'data-prover-select':'prev',onClick:()=>gpPick((gpSelected-1+gpPoints.length)%gpPoints.length),className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-500 transition-all'},gpT('stem.geo.prover_select_prev','Previous point')),
               React.createElement('span',{'data-prover-selected':labelFor(gpSelected),'aria-live':'polite',className:'text-xs font-bold text-violet-800' + onHostInk,style:isContrast?{color:'#ffffff'}:(isDark?{color:'#f1f5f9'}:undefined)},gpT('stem.geo.prover_selected_point','Selected: {label}').replace('{label}',labelFor(gpSelected))),
-              React.createElement('button',{'data-prover-select':'next',onClick:()=>gpPick((gpSelected+1)%gpPoints.length),className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-500 transition-all'},gpT('stem.geo.prover_select_next','Next point')),
+              React.createElement('button',{type: 'button', 'data-prover-select':'next',onClick:()=>gpPick((gpSelected+1)%gpPoints.length),className:'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-500 transition-all'},gpT('stem.geo.prover_select_next','Next point')),
               [['left',-1,0,'←',gpT('stem.geo.prover_nudge_left','Move {label} left')],['up',0,-1,'↑',gpT('stem.geo.prover_nudge_up','Move {label} up')],['down',0,1,'↓',gpT('stem.geo.prover_nudge_down','Move {label} down')],['right',1,0,'→',gpT('stem.geo.prover_nudge_right','Move {label} right')]].map(n=>
-                React.createElement('button',{key:n[0],'data-prover-nudge':n[0],'aria-label':n[4].replace('{label}',labelFor(gpSelected)),title:n[4].replace('{label}',labelFor(gpSelected)),onClick:()=>gpNudge(n[1]*gridStep,n[2]*gridStep),style:{minWidth:32,minHeight:32},className:'px-2 py-1 text-sm font-bold rounded-lg bg-violet-100 text-violet-800 hover:bg-violet-200 border border-violet-600 transition-all'},n[3]))
+                React.createElement('button',{type: 'button', key:n[0],'data-prover-nudge':n[0],'aria-label':n[4].replace('{label}',labelFor(gpSelected)),title:n[4].replace('{label}',labelFor(gpSelected)),onClick:()=>gpNudge(n[1]*gridStep,n[2]*gridStep),style:{minWidth:32,minHeight:32},className:'px-2 py-1 text-sm font-bold rounded-lg bg-violet-100 text-violet-800 hover:bg-violet-200 border border-violet-600 transition-all'},n[3]))
             ),
             React.createElement('fieldset',{'data-prover-controls':'guidance',className:'gp-controls flex gap-2 flex-wrap',style:{minWidth:0,border:0,padding:0,margin:'0 0 12px'}},
               React.createElement('legend',{className:'text-sm font-bold mb-2'},gpT('stem.geo.prover_group_guidance','Proof guidance')),
-              React.createElement('button',{'aria-pressed':gpInvestigate?'true':'false',onClick:()=>{gpUpd('investigate',!gpInvestigate);gpUpd('revealed',false);gpUpd('prediction','');},className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-amber-400 focus:outline-none ${gpInvestigate?'bg-amber-700 text-white shadow':'bg-amber-50 text-amber-700 border border-amber-600 hover:bg-amber-100'}`},gpT('stem.geo.prover_predict_first','Predict before revealing theorems')),
+              React.createElement('button',{type: 'button', 'aria-pressed':gpInvestigate?'true':'false',onClick:()=>{gpUpd('investigate',!gpInvestigate);gpUpd('revealed',false);gpUpd('prediction','');},className:`px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:ring-2 focus:ring-amber-400 focus:outline-none ${gpInvestigate?'bg-amber-700 text-white shadow':'bg-amber-50 text-amber-700 border border-amber-600 hover:bg-amber-100'}`},gpT('stem.geo.prover_predict_first','Predict before revealing theorems')),
               React.createElement('span',{className:'text-[0.6875rem] text-slate-600 italic' + onHostInk,style:isContrast?{color:'#ffffff'}:(isDark?{color:'#f1f5f9'}:undefined)},gpInvestigate?'Theorems hidden — predict first!':'Auto-show theorems')
             ),
             renderPredictMeasurePanel(),
@@ -7755,9 +7786,9 @@ function creditGeoXP(bucketKey, pts, reason) {
           gpTab==='challenge'&&React.createElement('div',{id:'geometry-prover-panel',role:'tabpanel','aria-labelledby':'geometry-prover-tab-challenge',tabIndex:0,className:'space-y-3'},
             React.createElement('p',{className:'text-xs text-slate-600' + onHostInk,style:isContrast?{color:'#ffffff'}:(isDark?{color:'#f1f5f9'}:undefined)},'Answer without looking up the formula — use what you know from exploring!'),
             React.createElement('div',{className:'flex gap-2'},
-              React.createElement('button',{onClick:generateChallenge,className:'flex-1 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold rounded-lg text-sm hover:from-violet-600 hover:to-purple-600 transition-all shadow-md'},'🎯 New Challenge'),
-              React.createElement('button',{onClick:startMatchGame,className:'flex-1 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold rounded-lg text-sm hover:from-indigo-600 hover:to-blue-600 transition-all shadow-md'},'🧩 Theorem Match'),
-              React.createElement('button',{onClick:()=>{gpUpd('challenge',null);gpUpd('feedback',null);gpUpd('challengeAnswer','');gpUpd('matchGame',null);},disabled:!gpChallenge,className:'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all disabled:opacity-40'},'↺ Reset')
+              React.createElement('button',{type: 'button', onClick:generateChallenge,className:'flex-1 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold rounded-lg text-sm hover:from-violet-600 hover:to-purple-600 transition-all shadow-md'},'🎯 New Challenge'),
+              React.createElement('button',{type: 'button', onClick:startMatchGame,className:'flex-1 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold rounded-lg text-sm hover:from-indigo-600 hover:to-blue-600 transition-all shadow-md'},'🧩 Theorem Match'),
+              React.createElement('button',{type: 'button', onClick:()=>{gpUpd('challenge',null);gpUpd('feedback',null);gpUpd('challengeAnswer','');gpUpd('matchGame',null);},disabled:!gpChallenge,className:'px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all disabled:opacity-40'},'↺ Reset')
             ),
             gpChallenge&&gpChallenge.type==='theorem_match'&&renderMatchGame(),
             gpChallenge&&gpChallenge.type!=='theorem_match'&&React.createElement('div',{className:'bg-violet-50 rounded-xl p-4 border-2 border-violet-200'},
@@ -7773,7 +7804,7 @@ function creditGeoXP(bucketKey, pts, reason) {
               gpChallenge.type==='polygon_sum'&&React.createElement('p',{className:'text-[0.6875rem] text-violet-600 italic mb-2'},'💡 How many triangles fit inside the polygon?'),
               React.createElement('div',{className:'flex gap-2'},
                 React.createElement('input',{type:'text','aria-label':__alloT('stem.geo.challenge_answer_in_degrees','Challenge answer in degrees'),value:gpChallengeAnswer,disabled:!!(gpFeedback&&gpFeedback.correct),onChange:e=>gpUpd('challengeAnswer',e.target.value),onKeyDown:e=>{if(e.key==='Enter')checkChallenge();},placeholder:__alloT('stem.geo.your_answer',"Your answer (°)"),className:'flex-1 px-3 py-2 border-2 border-violet-600 rounded-lg text-sm font-bold text-center focus:border-violet-500 focus:ring-2 focus:ring-violet-300 outline-none disabled:opacity-60'}),
-                React.createElement('button',{onClick:checkChallenge,disabled:!!(gpFeedback&&gpFeedback.correct),className:'px-4 py-2 bg-violet-700 text-white font-bold rounded-lg text-sm hover:bg-violet-600 transition-all disabled:opacity-40'},'✔ Check')
+                React.createElement('button',{type: 'button', onClick:checkChallenge,disabled:!!(gpFeedback&&gpFeedback.correct),className:'px-4 py-2 bg-violet-700 text-white font-bold rounded-lg text-sm hover:bg-violet-600 transition-all disabled:opacity-40'},'✔ Check')
               ),
               gpFeedback&&React.createElement('div',{className:`mt-3 p-3 rounded-xl border ${gpFeedback.correct?'bg-emerald-50 border-emerald-200':'bg-red-50 border-red-200'}`},
                 React.createElement('p',{className:`text-sm font-bold ${gpFeedback.correct?'text-emerald-700':'text-red-600'}`},gpFeedback.msg),

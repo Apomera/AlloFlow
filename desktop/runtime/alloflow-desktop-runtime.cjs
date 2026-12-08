@@ -4,9 +4,11 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
+const https = require('https');
 const net = require('net');
 const os = require('os');
-const { SourceFetchError, assertPublicTarget, fetchPublicPage, isPublicIp } = require('./web-source-fetch.cjs');
+const { Readable } = require('stream');
+const { SourceFetchError, assertPublicTarget, fetchPublicPage, isPublicIp, makePinnedLookup } = require('./web-source-fetch.cjs');
 const { createAlloSheetGristBridge } = require('./allosheet-grist-bridge.cjs');
 const { createAlloSheetEngineManager } = require('./allosheet-engine-manager.cjs');
 const { createWindowsZipExtractor } = require('./allosheet-zip-extractor.cjs');
@@ -2991,21 +2993,26 @@ function serveLanJoinPage(req, res, code, origin, requestUrl, postPin = '') {
     (function () {
       try { if (location.search.indexOf('pin=') !== -1 && history && history.replaceState) history.replaceState(null, '', location.pathname); } catch (e) {}
       var KEY = 'alloflow_live_session_config', UID_KEY = 'alloflow_lan_participant_uid';
-      var cfg = JSON.parse(${configJson});
+      var _reviver = function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
+      var cfg = JSON.parse(${configJson}, _reviver);
       if (typeof location !== 'undefined' && location && location.origin && (location.protocol === 'http:' || location.protocol === 'https:')) cfg.lanApiBase = location.origin;
       // Reopening this page in the same tab keeps the device's server-assigned
-      // identity while its token is still valid for this share run.
+      // identity while its token is still valid for this share run. Student LAN
+      // bearer credentials live in tab-scoped sessionStorage so shared classroom
+      // devices never inherit an earlier student's 8-hour token across sessions.
       try {
-        var old = JSON.parse(localStorage.getItem(KEY) || 'null');
+        var oldRaw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || 'null';
+        var old = JSON.parse(oldRaw, _reviver);
         var tabUid = sessionStorage.getItem(UID_KEY) || '';
         if (cfg.lanToken && old && old.joinCode === cfg.joinCode && old.lanApiBase === cfg.lanApiBase
           && old.lanUid && old.lanUid === tabUid && typeof old.lanToken === 'string') {
-          var claims = JSON.parse(atob(old.lanToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          var claims = JSON.parse(atob(old.lanToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), _reviver);
           if (claims.uid === tabUid && claims.sid === cfg.joinCode && claims.iat >= ${Number(managedLanShare.tokenEpoch) || 0}
             && claims.exp > Date.now() + 600000) { cfg.lanToken = old.lanToken; cfg.lanUid = old.lanUid; }
         }
       } catch (e) {}
-      localStorage.setItem(KEY, JSON.stringify(cfg));
+      try { sessionStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+      try { if (localStorage && typeof localStorage.removeItem === 'function') localStorage.removeItem(KEY); } catch (e) {}
       if (cfg.lanUid) { try { sessionStorage.setItem(UID_KEY, cfg.lanUid); } catch (e) {} }
     })();
   </script>
@@ -3963,6 +3970,8 @@ function jsonResponse(res, statusCode, body) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'X-Frame-Options': 'DENY',
     ...BASE_RESPONSE_HEADERS,
   });
   res.end(text);
@@ -3974,6 +3983,8 @@ function textResponse(res, statusCode, body) {
   res.writeHead(statusCode, {
     'Content-Type': 'text/plain; charset=utf-8',
     'Cache-Control': 'no-store',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'X-Frame-Options': 'DENY',
     ...BASE_RESPONSE_HEADERS,
   });
   res.end(body);
@@ -4197,9 +4208,13 @@ function expectedDownloadSha256(url, configuredSha256) {
   return FIRST_PARTY_DOWNLOAD_SHA256.get(pinnedUrl) || '';
 }
 
-async function verifyDownloadIntegrity(filePath, expectedSha256, label) {
+async function verifyDownloadIntegrity(filePath, expectedSha256, label, options = {}) {
   const expected = String(expectedSha256 || '').trim().toLowerCase();
-  if (!expected) return;
+  if (!expected) {
+    if (options && options.allowUnhashed === true) return;
+    try { fs.unlinkSync(filePath); } catch (_) {}
+    throw new Error('The downloaded ' + label + ' has no verified SHA-256 hash. Refusing to install unverified remote files.');
+  }
   const actual = (await sha256File(filePath)).toLowerCase();
   if (actual !== expected) {
     try { fs.unlinkSync(filePath); } catch (_) {}
@@ -4226,13 +4241,62 @@ function sanitizeSpawnExtraArgs(extraArgs) {
     .slice(0, 32);
 }
 
+function pinnedHttpRequest(parsedUrl, addresses, options = {}) {
+  const transport = parsedUrl.protocol === 'https:' ? https : http;
+  const signal = options && options.signal;
+  const headers = (options && options.headers) || {};
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      if (signal && onAbort) { try { signal.removeEventListener('abort', onAbort); } catch (_) {} }
+      fn(value);
+    };
+    const req = transport.request(parsedUrl, {
+      method: (options && options.method) || 'GET',
+      agent: false,
+      lookup: makePinnedLookup(addresses),
+      headers,
+    }, (res) => {
+      const status = Number(res.statusCode) || 0;
+      const rawHeaders = res.headers || {};
+      const webBody = Readable.toWeb(res);
+      finish(resolve, {
+        ok: status >= 200 && status < 300,
+        status,
+        statusText: String(res.statusMessage || ''),
+        headers: {
+          get(name) {
+            const val = rawHeaders[String(name || '').toLowerCase()];
+            return Array.isArray(val) ? val.join(', ') : (val == null ? null : String(val));
+          },
+        },
+        body: webBody,
+      });
+    });
+    const onAbort = () => {
+      const err = new Error('Request aborted.');
+      err.name = 'AbortError';
+      try { req.destroy(err); } catch (_) {}
+      finish(reject, err);
+    };
+    if (signal) {
+      if (signal.aborted) { onAbort(); return; }
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+    req.on('error', (err) => finish(reject, err));
+    req.end();
+  });
+}
+
 async function fetchVerifiedHttpsDownload(initialUrl, label, signal) {
   let currentUrl = String(initialUrl || '');
   for (let hop = 0; hop <= 5; hop++) {
     assertSecureDownloadUrl(currentUrl, hop === 0 ? label : label + ' redirect target');
     const parsed = new URL(currentUrl);
-    await assertPublicTarget(parsed);
-    const response = await fetch(parsed.toString(), { redirect: 'manual', signal });
+    const { addresses } = await assertPublicTarget(parsed);
+    const response = await pinnedHttpRequest(parsed, addresses, { redirect: 'manual', signal });
     if (response.status >= 300 && response.status < 400) {
       try { if (response.body && typeof response.body.cancel === 'function') await response.body.cancel(); } catch (_) {}
       const location = response.headers.get('location');
@@ -5527,8 +5591,8 @@ function providerFromConfig(provider, config) {
   };
 }
 
-async function probeUrl(url, timeoutMs = 1200) {
-  if (typeof fetch !== 'function') {
+async function probeUrl(url, timeoutMs = 1200, pinnedAddresses = null) {
+  if (typeof fetch !== 'function' && !pinnedAddresses) {
     return { reachable: false, status: 'unsupported', error: 'This Node runtime does not expose fetch().' };
   }
   // Node's fetch resolves `localhost` IPv6-first (::1); our managed servers
@@ -5541,12 +5605,22 @@ async function probeUrl(url, timeoutMs = 1200) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, {
-      method: 'GET',
-      redirect: 'error',
-      signal: controller.signal,
-      headers: { Accept: 'application/json,text/html;q=0.8,*/*;q=0.1' },
-    });
+    const response = pinnedAddresses && pinnedAddresses.length
+      ? await pinnedHttpRequest(new URL(url), pinnedAddresses, {
+          method: 'GET',
+          signal: controller.signal,
+          headers: { Accept: 'application/json,text/html;q=0.8,*/*;q=0.1' },
+        })
+      : await fetch(url, {
+          method: 'GET',
+          redirect: 'error',
+          signal: controller.signal,
+          headers: { Accept: 'application/json,text/html;q=0.8,*/*;q=0.1' },
+        });
+    if (response.status >= 300 && response.status < 400) {
+      try { await response.body?.cancel(); } catch (_) {}
+      return { reachable: false, status: 'blocked', error: 'Redirects are not allowed while probing a provider.' };
+    }
     const result = {
       reachable: response.ok,
       status: response.status,
@@ -5583,12 +5657,15 @@ async function probeProvider(provider) {
   // Same localhost→127.0.0.1 normalization as probeUrl (IPv6-first fetch vs
   // IPv4-bound local servers) — the models list request must match the probe.
   const modelsUrl = String(provider.baseUrl + provider.modelsPath).replace(/^(https?:\/\/)localhost([:/])/i, '$1127.0.0.1$2');
+  let pinnedProviderAddresses = null;
+  let parsedModelsUrl = null;
   try {
-    const parsedModelsUrl = new URL(modelsUrl);
+    parsedModelsUrl = new URL(modelsUrl);
     const host = String(parsedModelsUrl.hostname || '').replace(/^\[|\]$/g, '').toLowerCase();
     const isLoopback = isLoopbackHostname(host) || host === '::ffff:127.0.0.1';
     if (!isLoopback) {
-      await assertPublicTarget(parsedModelsUrl);
+      const target = await assertPublicTarget(parsedModelsUrl);
+      pinnedProviderAddresses = target.addresses;
     }
   } catch (ssrfErr) {
     return {
@@ -5601,13 +5678,19 @@ async function probeProvider(provider) {
       models: [],
     };
   }
-  const probe = await probeUrl(modelsUrl);
+  const probe = await probeUrl(modelsUrl, 1200, pinnedProviderAddresses);
   let models = [];
-  if (probe.reachable && typeof fetch === 'function') {
+  if (probe.reachable && (pinnedProviderAddresses || typeof fetch === 'function')) {
     const listController = new AbortController();
     const listTimer = setTimeout(() => listController.abort(), 2500);
     try {
-      const response = await fetch(modelsUrl, { redirect: 'error', signal: listController.signal, headers: { Accept: 'application/json' } });
+      const response = pinnedProviderAddresses && pinnedProviderAddresses.length
+        ? await pinnedHttpRequest(parsedModelsUrl, pinnedProviderAddresses, { method: 'GET', signal: listController.signal, headers: { Accept: 'application/json' } })
+        : await fetch(modelsUrl, { redirect: 'error', signal: listController.signal, headers: { Accept: 'application/json' } });
+      if (response.status >= 300 && response.status < 400) {
+        try { await response.body?.cancel(); } catch (_) {}
+        throw new Error('Redirects are not allowed while listing provider models.');
+      }
       const reader = response.body && typeof response.body.getReader === 'function' ? response.body.getReader() : null;
       let text = '';
       if (reader) {
@@ -7103,7 +7186,7 @@ function createServer() {
         return;
       }
       if (url.pathname === '/app') {
-        res.writeHead(302, { Location: '/app/' });
+        res.writeHead(302, { Location: '/app/', ...BASE_RESPONSE_HEADERS });
         res.end();
         return;
       }
@@ -7152,7 +7235,7 @@ function createLanShareServer() {
         return;
       }
       if (url.pathname === '/' || url.pathname === '/app') {
-        res.writeHead(302, { Location: '/app/' });
+        res.writeHead(302, { Location: '/app/', ...BASE_RESPONSE_HEADERS });
         res.end();
         return;
       }

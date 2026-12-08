@@ -41276,7 +41276,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 lines.push('', '## Coaching Priority', topCat ? catLabels[topCat] + ' (' + byCategory[topCat] + ' events)' : 'No errors recorded');
                 lines.push('', '## Timeline');
                 rrList(pr.errors).forEach(function(e) { var mm = Math.floor(e.t/60); var ss = Math.floor(e.t%60); lines.push('- `' + (mm<10?'0':'') + mm + ':' + (ss<10?'0':'') + ss + '` ' + (catLabels[e.cat] || e.cat) + ' at ' + Math.round(e.speedMph) + ' mph'); });
-                var blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+                var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
                 a.href = url; a.download = 'roadready_parent_check_' + new Date().toISOString().slice(0,10) + '.md'; a.click();
@@ -41502,7 +41502,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               lines.push('---');
               lines.push(RR_SIM_SEEN_LINE);
               try {
-                var blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+                var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
                 a.href = url; a.download = 'roadready_logbook_' + localDayKey() + '.md'; a.click();
@@ -43553,7 +43553,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var lines = ['# Driver\'s Pledge', '', '**Signed by:** ' + (d.driverName || 'Driver'), '**Date:** ' + pledgeDate, ''];
                   pledgeItems.forEach(function(p) { lines.push('- ' + p.icon + ' ' + p.text); });
                   lines.push('', '---', '', 'Signature: _____________________', 'Date: _______________');
-                  var blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+                  var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                   var url = URL.createObjectURL(blob);
                   var a = document.createElement('a');
                   a.href = url; a.download = 'drivers_pledge_' + (d.driverName || 'signed').replace(/\s+/g,'_') + '.md'; a.click();
@@ -44577,7 +44577,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 lines.push('');
               });
               lines.push('---', '', '**911 · Police non-emergency: [add your local number]**', '', 'Insurance: ____________________  Policy #: ____________________', 'Vehicle VIN: ____________________  Plate: ____________________');
-              var blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+              var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
               var url = URL.createObjectURL(blob);
               var a = document.createElement('a');
               a.href = url; a.download = 'post_crash_protocol.md'; a.click();

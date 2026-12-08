@@ -453,8 +453,12 @@ module.exports = {
       });
       return map;
     };
+    var makeWordRe = function () {
+      try { return new RegExp("[\\p{L}\\p{M}\\u00b7]+(?:['\\u2019][\\p{L}\\p{M}\\u00b7]+)*", 'gu'); }
+      catch (_) { return /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g; }
+    };
     var wordWeights = function (sentence) {
-      var re = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, m, list = [];
+      var re = makeWordRe(), m, list = [];
       while ((m = re.exec(sentence))) {
         var clean = m[0].replace(/\u00b7/g, ''), tail = sentence.slice(m.index + m[0].length, m.index + m[0].length + 2);
         var bonus = /[.!?]/.test(tail) ? 6 : /[,;:]/.test(tail) ? 3 : /-/.test(tail) ? 2 : 0;
@@ -492,15 +496,15 @@ module.exports = {
       var sylTokens = null;
       if (tapMode === 'sounds' && row.syl) {
         sylTokens = [];
-        var sre = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, sm;
+        var sre = makeWordRe(), sm;
         while ((sm = sre.exec(row.syl))) sylTokens.push(sm[0]);
       }
       n.textContent = '';
-      var re = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, m, last = 0, wi = 0;
+      var re = makeWordRe(), m, last = 0, wi = 0;
       var lineTokens = null, phraseAt = null;
       if (showDef && gloss) {
         lineTokens = [];
-        var preRe = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g, pm;
+        var preRe = makeWordRe(), pm;
         while ((pm = preRe.exec(shown))) lineTokens.push(pm[0].replace(/\u00b7/g, '').toLowerCase());
         phraseAt = {};
         for (var pi = 0; pi < lineTokens.length; pi++) {
@@ -1084,9 +1088,10 @@ module.exports = {
       if (readWithSupports) use('readWithSupports');
     });
     boldButton.addEventListener('click', function () { showBold = !showBold; remember('bold', 'bold', showBold); press(boldButton, showBold); if (showBold) use('boldStart'); paint(); });
+    var boldObs = null;
     if (win.MutationObserver && top) {
-      var boldObs = new win.MutationObserver(function () {
-        if (!ctx.root.isConnected) { boldObs.disconnect(); return; }
+      boldObs = new win.MutationObserver(function () {
+        if (!ctx.root.isConnected) { boldObs.disconnect(); boldObs = null; return; }
         var extBold = top.getAttribute('data-lt-bold') === '1';
         if (extBold !== showBold) { showBold = extBold; press(boldButton, showBold); paint(); }
       });
@@ -1367,7 +1372,7 @@ module.exports = {
       var keepNote = typeof ctx.checkNote === 'function';
       var helpPlan = ctx.helpPlan && typeof ctx.helpPlan === 'object' ? ctx.helpPlan : null;
       var isCheckMode = !!(helpPlan && helpPlan.mode === 'check');
-      var useLadder = !!(helpPlan && !isCheckMode && helpPlan.afterMiss !== false);
+      var useLadder = !!(helpPlan && !isCheckMode && helpPlan.afterMiss !== false && helpPlan.ladder !== 'none');
       var lineOffset = Math.max(0, Math.floor(Number(item.lineOffset) || 0));
       var COMP_LEVELS = { again: 1, look_back: 2, fewer_choices: 3, show_me: 4 };
       var COMP_LABELS = { again: 'Listen again', look_back: 'Look back', fewer_choices: 'Fewer choices', show_me: 'Show me' };
@@ -1404,14 +1409,16 @@ module.exports = {
         if (localHits.length && nodes[localHits[0]] && typeof nodes[localHits[0]].scrollIntoView === 'function' && !reducedMotion()) {
           try { nodes[localHits[0]].scrollIntoView({ block: 'center' }); } catch (_) {}
         }
-        if (andPlay && localHits.length) {
+        if (andPlay && localHits.length && !guardMic()) {
+          halt(false);
+          var mineEv = run;
           var playEvAt = function (pos) {
-            if (pos >= localHits.length) return;
+            if (mineEv !== run || !ctx.root.isConnected || pos >= localHits.length) return;
             var li = localHits[pos];
             var row = item.lines[li];
             if (row && row.audio && typeof ctx.play === 'function') {
               var p = ctx.play(row.audio, 0, null, 0);
-              if (p && typeof p.then === 'function') p.then(function () { playEvAt(pos + 1); }, function () {});
+              if (p && typeof p.then === 'function') p.then(function (ok) { if (mineEv === run && ok !== false && ctx.root.isConnected) playEvAt(pos + 1); }, function () {});
             } else if (hasDevVoice && row && row.text) {
               devVoice.speak(row.text);
             }
@@ -1431,7 +1438,7 @@ module.exports = {
       };
       var ladderStepsFor = function (q) {
         if (!useLadder) return [];
-        if (helpPlan && helpPlan.shortLadder) return ['again', 'show_me'];
+        if (helpPlan && (helpPlan.shortLadder || helpPlan.ladder === 'short')) return ['again', 'show_me'];
         if (q.kind === 'tf') return ['again', 'look_back', 'show_me'];
         return ['again', 'look_back', 'fewer_choices', 'show_me'];
       };
@@ -1481,7 +1488,7 @@ module.exports = {
               if (!keep) b.setAttribute('data-dimmed', '1');
             });
           };
-          var runHelpStep = function (stepId) {
+          var runHelpStep = function (stepId, silent) {
             lastHelpStep = stepId;
             helpBox.hidden = false;
             helpBox.setAttribute('data-help-step', stepId);
@@ -1491,9 +1498,9 @@ module.exports = {
             var evTexts = [];
             if (stepId === 'again') {
               msg = L.read_along_checks_again || 'Listen again.';
-              speakPrompt(q);
+              if (!silent) speakPrompt(q);
             } else if (stepId === 'look_back') {
-              evTexts = highlightEvidence(q.evidence, true);
+              evTexts = highlightEvidence(q.evidence, !silent);
               msg = evTexts.length ? (L.read_along_checks_look_back || 'Look back at the highlighted sentence.') : 'Look back at the passage to check your answer.';
             } else if (stepId === 'fewer_choices') {
               applyFewerChoices();
@@ -1512,9 +1519,9 @@ module.exports = {
               helpBox.appendChild(ctx.el('p', { class: 'muted', style: 'margin:4px 0 0', 'data-evidence-quote': '', text: '"' + evTexts.join(' ') + '"' }));
             }
             var repBtn = B({ class: 'btn-small', style: 'margin-top:6px', 'data-check-repeat-help': qid, text: L.read_along_checks_repeat_help || 'Repeat help' });
-            repBtn.addEventListener('click', function () { runHelpStep(stepId); });
+            repBtn.addEventListener('click', function () { runHelpStep(stepId, false); });
             helpBox.appendChild(ctx.el('div', { class: 'row' }, [repBtn]));
-            if (typeof ctx.announce === 'function') ctx.announce(label + '. ' + msg);
+            if (!silent && typeof ctx.announce === 'function') ctx.announce(label + '. ' + msg);
           };
           var showPick = function (ci, fromClick) {
             optBtns.forEach(function (b, bi) { b.setAttribute('aria-pressed', String(bi === ci)); });
@@ -1566,8 +1573,8 @@ module.exports = {
           card.appendChild(fb);
           card.appendChild(helpBox);
           if (kept && typeof kept.c === 'number' && kept.c >= 0 && kept.c < optBtns.length) {
-            showPick(kept.c, false);
-            if (lastHelpStep && useLadder) runHelpStep(lastHelpStep);
+            var revRes = showPick(kept.c, false);
+            if (lastHelpStep && useLadder && (!revRes || !revRes.ok)) runHelpStep(lastHelpStep, true);
           }
         } else if (q.kind === 'order' && Array.isArray(q.events)) {
           var orderState = (kept && Array.isArray(kept.o) && kept.o.length === q.events.length) ? kept.o.slice() : initialOrderFor(q);
@@ -1644,7 +1651,8 @@ module.exports = {
           orderCheckBtn.addEventListener('click', function () {
             if (orderLocked) return;
             orderPicks++;
-            var ok = orderState.every(function (v, idx) { return v === idx; });
+            var submittedOrder = orderState.slice();
+            var ok = submittedOrder.every(function (v, idx) { return v === idx; });
             var hl = ok ? (orderStepsSeen.length ? (COMP_LEVELS[orderStepsSeen[orderStepsSeen.length - 1]] || 0) : 0) : 5;
             if (isCheckMode) {
               orderLocked = true;
@@ -1661,7 +1669,7 @@ module.exports = {
               orderFb.setAttribute('data-ok', ok ? '1' : '0');
             }
             if (keepNote) {
-              var payload = { o: orderState.slice(), n: orderPicks, ok: ok };
+              var payload = { o: submittedOrder, n: orderPicks, ok: ok };
               if (helpPlan) { payload.hl = hl; payload.ss = orderStepsSeen.slice(); payload.hm = helpPlan.mode; }
               ctx.checkNote(qid, payload);
             }
@@ -1675,7 +1683,7 @@ module.exports = {
           if (kept && Array.isArray(kept.o)) {
             if (isCheckMode) orderFb.textContent = L.read_along_checks_saved || 'Answer saved.';
             else {
-              var wasOk = kept.o.every(function (v, idx) { return v === idx; });
+              var wasOk = typeof kept.ok === 'boolean' ? kept.ok : kept.o.every(function (v, idx) { return v === idx; });
               orderFb.textContent = wasOk ? (L.read_along_checks_right || 'Nice work!') : (L.read_along_checks_retry || 'Try another order.');
               orderFb.setAttribute('data-ok', wasOk ? '1' : '0');
             }
@@ -2004,6 +2012,7 @@ module.exports = {
         drawStage();
       };
       var onKey = function (e) {
+        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
         if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
         if (e.target === rsvpProg) {
@@ -2361,6 +2370,7 @@ module.exports = {
         announceCrawl(flatView ? 'Flat view' : '3D tilt view');
       };
       var onKey = function (e) {
+        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
         if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
         if (e.target === crawlProg) {
@@ -2530,10 +2540,14 @@ module.exports = {
     var handle = {
       allowRevisit: true,
       reveal: function () { halt(false); },
-      stop: function () {
-        if (devVoice && typeof devVoice.unwatch === 'function') devVoice.unwatch();
-        halt(false, true);
-        if (printAll && win.removeEventListener) win.removeEventListener('beforeprint', renderPrintAll);
+      stop: function (unmount) {
+        var leave = unmount !== false || !ctx.root.isConnected;
+        halt(false, leave);
+        if (leave) {
+          if (devVoice && typeof devVoice.unwatch === 'function') devVoice.unwatch();
+          if (boldObs) { try { boldObs.disconnect(); } catch (_) {} boldObs = null; }
+          if (printAll && win.removeEventListener) win.removeEventListener('beforeprint', renderPrintAll);
+        }
       },
     };
     if (hasAudio) {

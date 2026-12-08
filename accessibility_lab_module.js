@@ -982,7 +982,7 @@
       var url = null;
       var link = null;
       try {
-        var blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+        var blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json;charset=utf-8' });
         url = URL.createObjectURL(blob);
         link = document.createElement('a');
         var safeId = String(scorecard.artifactId || selectedReviewKey || 'artifact')

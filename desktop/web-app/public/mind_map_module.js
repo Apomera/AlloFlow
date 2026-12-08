@@ -67,21 +67,28 @@
   }
   // Blocked host fns are truthy; ask the host (old-host fallback).
   function _mmAiUsable(fn) {
-    if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
-    if (typeof window !== 'undefined') {
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true) return false;
-      try {
+    try {
+      if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
+      if (typeof window !== 'undefined') {
+        if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return false;
+        var qm = window.__alloQrStudentMode;
+        if (qm === true || (qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false))) return false;
         var pol = window.ALLOFLOW_MANAGED_AI_POLICY;
-        if (pol && typeof pol === 'object' && (pol.enabled === false || pol.allowAI === false || pol.disabled === true || pol.aiEnabled === false || pol.textAllowed === false || pol.mode === 'disabled' || pol.mode === 'off')) return false;
+        if (pol && typeof pol === 'object' && (pol.enabled === false || pol.allowAI === false || pol.allowAi === false || pol.disabled === true || pol.aiEnabled === false || pol.textAllowed === false || pol.mode === 'disabled' || pol.mode === 'off' || (Array.isArray(pol.connections) && pol.connections.length === 0))) return false;
         var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
-        if (sp && typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
-        if (sp && typeof sp.aiAllowed === 'function' && !sp.aiAllowed()) return false;
-      } catch (_) { return false; }
-      try {
+        if (sp && typeof sp === 'object') {
+          if (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false) return false;
+          if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+          if (typeof sp.isAiHidden === 'function' && sp.isAiHidden()) return false;
+          if (typeof sp.aiAllowed === 'function' && !sp.aiAllowed()) return false;
+          if (typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed('text')) return false;
+        }
         if (typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable('text', fn);
-      } catch (_) { return false; }
+      }
+      return true;
+    } catch (_) {
+      return false;
     }
-    return true;
   }
   function _mmUnsafeKey(k) {
     return k === '__proto__' || k === 'constructor' || k === 'prototype';
@@ -471,10 +478,23 @@
     return u;
   }
 
-  // ── localStorage: persist the unitLayout ONLY (never the lesson payloads) ──
+  // ── storage: sessionStorage in Student/QR Mode (fail-closed), localStorage for educators ──
+  function _mmUnitStore() {
+    try {
+      if (typeof window !== 'undefined') {
+        var qm = window.__alloQrStudentMode;
+        var qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+        if (window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true) {
+          return (typeof sessionStorage !== 'undefined' && sessionStorage) ? sessionStorage : null;
+        }
+      }
+      return (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    } catch (_) { return null; }
+  }
   function loadUnitFromStorage() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var st = _mmUnitStore();
+      var raw = st ? st.getItem(STORAGE_KEY) : null;
       if (!raw) return emptyUnit();
       var parsed = _mmSafeJsonParse(raw);
       if (!parsed || parsed.schemaVersion !== SCHEMA_VERSION) return emptyUnit();
@@ -487,7 +507,9 @@
   // Returns true on success, false on failure (quota etc.) so the UI can nudge.
   function saveUnitToStorage(unit) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(unit));
+      var st = _mmUnitStore();
+      if (!st) return false;
+      st.setItem(STORAGE_KEY, JSON.stringify(unit));
       return true;
     } catch (e) {
       console.warn('[Throughline] storage save failed:', e.message);
@@ -2767,7 +2789,36 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
         })
       ),
       h('div', { style: { padding: 12, borderTop: '1px solid #e2e8f0', display: 'flex', gap: 8 } },
-        h('button', { type: 'button', onClick: function () { try { window.print(); } catch (e) {} },
+        h('button', { type: 'button', onClick: function () {
+          try {
+            var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+            var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+            var docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug)(?:-|$)/i.test(docLang) ? 'rtl' : 'ltr';
+            var rows = outline.order.map(function (nid, idx) {
+              var node = nodeById[nid]; if (!node) return '';
+              var item = resolveLesson(node.lessonId);
+              var label = item ? (item.title || typeLabel(item.type)) : (t('throughline.planned') || 'Planned lesson');
+              return '<li><strong>' + (idx + 1) + '.</strong> ' + esc(label) + '</li>';
+            }).filter(Boolean).join('');
+            var html = '<!doctype html><html lang="' + esc(docLang) + '" dir="' + docDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(unit.title || 'Unit Outline') + '</title><style>:root{color-scheme:light}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#0f172a;background:#fff;line-height:1.5}ol{padding-inline-start:20px}li{margin:6px 0}</style></head><body><main><h1>' + esc(unit.title || (t('throughline.outline') || 'Unit Outline')) + '</h1><ol>' + rows + '</ol></main></body></html>';
+            var popup = null;
+            try { popup = window.open('', '_blank', 'width=760,height=840'); } catch (_) { popup = null; }
+            if (popup && popup.document) {
+              try { popup.opener = null; } catch (_) {}
+              popup.document.open(); popup.document.write(html); popup.document.close();
+              try { popup.focus(); popup.print(); } catch (_) {}
+              return;
+            }
+            if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+              var u = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+              var a = document.createElement('a'); a.href = u; a.download = 'throughline-unit-outline.html';
+              document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
+              setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1500);
+              return;
+            }
+            window.print();
+          } catch (e) {}
+        },
           style: { flex: 1, padding: '7px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer', color: '#334155' } },
           '🖨 ' + (t('throughline.print') || 'Print')),
         h('button', { type: 'button', onClick: function () {

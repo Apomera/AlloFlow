@@ -317,12 +317,12 @@
             <div class="field">
               <label for="chk-help-mode">Help on comprehension questions</label>
               <select id="chk-help-mode" aria-describedby="chk-help-mode-hint">
-                <option value="standard">Standard (gentle retry)</option>
-                <option value="practice">Practice (4-step help ladder)</option>
-                <option value="dynamic">Dynamic check (record which help step worked)</option>
+                <option value="standard">Standard practice (a miss can be tried again)</option>
+                <option value="practice">Guided practice (step-by-step help on a miss)</option>
+                <option value="dynamic">Dynamic practice (step-by-step help on a miss)</option>
                 <option value="check">Check (no help, 1 answer, no right or wrong shown)</option>
               </select>
-              <span class="hint" id="chk-help-mode-hint">Runs without AI. No account. On a miss in Practice or Dynamic check, steps go: Listen again, Look back, Fewer choices, Show me.</span>
+              <span class="hint" id="chk-help-mode-hint">Runs without AI. No account. Step-by-step help on a miss goes: Listen again, Look back, Fewer choices, Show me. In Read Along, Guided practice and Dynamic practice give the student the same help. The saved results keep which one you chose and which step helped.</span>
             </div>
             <div class="field">
               <label for="chk-phase">Phase label (optional)</label>
@@ -431,12 +431,13 @@
         <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
       </div>
       <details class="more" id="ra-paper-exports">
-        <summary><span class="more-name">Paper, Word (.docx) &amp; audio backups</span><span class="more-now">Worksheet, Cornell notes, print &amp; audio player</span></summary>
+        <summary><span class="more-name">Paper, Word (.docx) &amp; audio backups</span><span class="more-now">Worksheet, Teacher script, Cornell notes, print &amp; audio player</span></summary>
         <div class="more-body">
           <div class="actions actions-file">
             <button type="button" class="btn btn-small" id="print" hidden>Print on paper</button>
             <button type="button" class="btn btn-small" id="preview-worksheet" hidden>Preview &amp; customize worksheet</button>
             <button type="button" class="btn btn-small" id="download-worksheet" hidden>Download worksheet</button>
+            <button type="button" class="btn btn-small" id="download-script" hidden>Download Teacher script (read-aloud)</button>
             <button type="button" class="btn btn-small" id="download-docx" hidden>Download editable Word worksheet (.docx)</button>
             <button type="button" class="btn btn-small" id="download-cornell" hidden>Cornell Notes &amp; Reading Response (.html)</button>
             <button type="button" class="btn btn-small" id="download-cornell-docx" hidden>Cornell Notes (.docx)</button>

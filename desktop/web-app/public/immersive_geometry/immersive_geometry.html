@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>AlloFlow — Immersive Stretch Lab</title>
+<script>(function(){try{var q=new URLSearchParams(window.location.search).get('lang');var lang=(q&&/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(q.trim()))?q.trim():(document.documentElement.lang||'en');document.documentElement.lang=lang;document.documentElement.dir=/^(?:ar|he|iw|fa|prs|ur|ps|ku|ckb|sd|ug|yi|dv|arc|syr|ks)(?:-|$)/i.test(lang)?'rtl':'ltr';}catch(_){}})();</script>
 <!--
   AlloFlow Immersive Geometry — "Stretch Lab" (WebXR companion window).
 
@@ -986,9 +987,19 @@ var SHOWCASE_STEPS = [
   { d: 3, L: 2.1, W: 1.6, H: 1.35, axis: 2, label: '3D | BOX', caption: 'Stretch upward. Volume is base area \u00d7 height.' }
 ];function normalizeChoice(value, choices, fallback) { return choices.indexOf(value) >= 0 ? value : fallback; }
 function normalizePrecision(value) { value = Number(value); return value === 1 || value === 2 || value === 3 ? value : 2; }
+function _igStorage() {
+  try {
+    var q = window.location && window.location.search ? new URLSearchParams(window.location.search) : null;
+    var isSharedStudent = window.__alloStudentView === true || window.__alloLearnerRoleActive === true || Boolean(window.__alloQrStudentMode)
+      || (q && (q.get('role') === 'student' || q.get('mode') === 'student' || q.get('qr') === '1'));
+    if (isSharedStudent) return (typeof sessionStorage !== 'undefined' ? sessionStorage : window.sessionStorage) || null;
+    return (typeof localStorage !== 'undefined' ? localStorage : window.localStorage) || null;
+  } catch (_) { return null; }
+}
 function loadSavedState() {
   try {
-    var raw = localStorage.getItem(STORAGE_KEY);
+    var st = _igStorage();
+    var raw = st ? st.getItem(STORAGE_KEY) : null;
     if (!raw) return null;
     var saved = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!saved || saved.v !== 1 || !Number.isInteger(saved.d) || saved.d < 0 || saved.d > 3) return null;
@@ -3239,8 +3250,63 @@ window.addEventListener('load', function () {
   function doUndo()     { leaveHistoryPreview(); var c = comp(); if (c) c.undo(); }
   function doRedo()     { leaveHistoryPreview(); var c = comp(); if (c) c.redo(); }
   function doAxis(sign) { leaveHistoryPreview(); var c = comp(); if (c) c.cycleAxis(sign || 1); }
+  function showStartOverDialog(onConfirm) {
+    var existing = document.getElementById('ig-startover-dialog');
+    if (existing) existing.remove();
+    var openerEl = document.activeElement;
+    var overlay = document.createElement('div');
+    overlay.id = 'ig-startover-dialog';
+    overlay.setAttribute('role', 'presentation');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+    var box = document.createElement('div');
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'ig-startover-title');
+    box.setAttribute('aria-describedby', 'ig-startover-desc');
+    box.style.cssText = 'background:#0f172a;color:#f8fafc;border:2px solid #475569;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.45);font-family:system-ui,-apple-system,sans-serif;';
+    var heading = document.createElement('h2');
+    heading.id = 'ig-startover-title';
+    heading.textContent = 'Start over?';
+    heading.style.cssText = 'margin:0 0 8px;font-size:18px;font-weight:700;';
+    var desc = document.createElement('p');
+    desc.id = 'ig-startover-desc';
+    desc.textContent = 'This clears the saved geometry, mission, preferences, and undo history.';
+    desc.style.cssText = 'margin:0 0 18px;font-size:14px;line-height:1.5;color:#cbd5e1;';
+    var actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;';
+    var cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.style.cssText = 'min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:600;cursor:pointer;';
+    var okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.textContent = 'Start over';
+    okBtn.style.cssText = 'min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #f43f5e;background:#be123c;color:#ffffff;font-weight:700;cursor:pointer;';
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      if (overlay.parentNode) overlay.remove();
+      try { if (openerEl && typeof openerEl.focus === 'function') openerEl.focus(); } catch (_) {}
+    }
+    function onKey(ev) {
+      if (ev.key === 'Escape') { ev.preventDefault(); close(); }
+    }
+    cancelBtn.addEventListener('click', close);
+    overlay.addEventListener('click', function (ev) { if (ev.target === overlay) close(); });
+    okBtn.addEventListener('click', function () { close(); onConfirm(); });
+    document.addEventListener('keydown', onKey);
+    actions.appendChild(cancelBtn);
+    actions.appendChild(okBtn);
+    box.appendChild(heading);
+    box.appendChild(desc);
+    box.appendChild(actions);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    cancelBtn.focus();
+  }
   function startOver() {
-    if (!window.confirm('Start over? This clears the saved geometry, mission, preferences, and undo history.')) return;
+    showStartOverDialog(performStartOver);
+  }
+  function performStartOver() {
     var activeShowcase = comp(); if (activeShowcase && activeShowcase.showcaseActive) activeShowcase.stopShowcase(false, 'Dimension story stopped.');
     missionIndex = 0; missionComplete = false; showTarget = true; showBoundary = false; completedMask = 0; viewScaleIndex = 1; focusMode = 'explore'; MATH_PRECISION = 2; stickMode = 'geometry'; renderQuality = 'auto'; instructorMode = false; workspaceMode = 'free'; backdrop = 'midnight'; showGroundGrid = true; showMeasureCard = false; presentation = normalizePresentation(); LAUNCH_STATE = null; SAVED_STATE = null;
     renderWorkspaceMode(); openWorkspacePanel('build'); applyScenePreferences(false);
@@ -3254,7 +3320,11 @@ window.addEventListener('load', function () {
     if (uiLessonUrl) uiLessonUrl.hidden = true;
     document.body.classList.remove('instructor-mode'); if (instructorHelp) instructorHelp.hidden = true;
     suppressNextSave = true;
-    try { localStorage.removeItem(STORAGE_KEY); } catch (ignore) { /* Storage may be unavailable. */ }
+    try {
+      var st = _igStorage();
+      if (st) st.removeItem(STORAGE_KEY);
+      if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(STORAGE_KEY);
+    } catch (ignore) { /* Storage may be unavailable. */ }
     var c = comp();
     if (c && c.setFocusMode) c.setFocusMode(focusMode);
     if (c && c.freshStart) c.freshStart();
@@ -3284,7 +3354,9 @@ window.addEventListener('load', function () {
     if (replayComponent && (replayComponent.replayActive || replayComponent.showcaseActive)) return;
     if (suppressNextSave) { suppressNextSave = false; return; }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      var st = _igStorage();
+      if (!st) throw new Error('unavailable');
+      st.setItem(STORAGE_KEY, JSON.stringify({
         v: 1, d: s.d, L: s.dimensions.L, W: s.dimensions.W, H: s.dimensions.H,
         axis: s.axis, missionIndex: missionIndex, showTarget: showTarget, showBoundary: showBoundary, completedMask: completedMask, viewScaleIndex: viewScaleIndex, focusMode: focusMode, precision: MATH_PRECISION, stickMode: stickMode, quality: renderQuality, instructorMode: instructorMode, workspaceMode: workspaceMode, backdrop: backdrop, showGroundGrid: showGroundGrid, showMeasureCard: showMeasureCard, panelDistance: presentation.panelDistance, panelSize: presentation.panelSize, panelHeight: presentation.panelHeight, customColor: presentation.customColor, glassOpacity: presentation.glassOpacity, shapeTint: presentation.shapeTint, surfaceStyle: presentation.surfaceStyle, lighting: presentation.lighting, showShapeEdges: presentation.showShapeEdges, viewAngle: presentation.viewAngle, resizeStep: presentation.resizeStep
       }));

@@ -556,7 +556,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if(named.length)lines.push('',t('stem.birdlab.w3d_named_from_three_choices', 'Named from three choices: ')+named.length+', '+named.filter(function(id){return idState[id].firstTry;}).length+t('stem.birdlab.w3d_on_the_first_try', ' on the first try'));
       lines.push('',t('stem.birdlab.w3d_ethogram', 'Ethogram (')+Object.keys(ethogram).length+t('stem.birdlab.w3d_of', ' of ')+ETHOGRAM.length+t('stem.birdlab.w3d_behaviors_2', ' behaviors)'));ETHOGRAM.forEach(function(entry){var seen=ethogram[entry.id];if(seen)lines.push('- '+entry.label+': '+seen.species+', '+seen.behavior);});
       var predicted=Object.keys(predictions);if(predicted.length){lines.push('',t('stem.birdlab.w3d_predictions', 'Predictions'));predicted.forEach(function(id){lines.push('- '+id+': '+predictions[id]);});}
-      try{var blob=new Blob([lines.join('\n')+'\n'],{type:'text/plain'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='birdlab-field-notes.txt';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}catch(ignore){}}
+      try{var blob=new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='birdlab-field-notes.txt';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}catch(ignore){}}
     function distanceLabel(value) { return isFinite(Number(value)) ? Number(value).toFixed(1)+t('stem.birdlab.w3d_m_away', ' m away') : t('stem.birdlab.w3d_distance_unavailable', 'Distance unavailable'); }
     function visitTime(value) { var seconds=Math.max(0,Math.floor(Number(value)||0)); return Math.floor(seconds/60)+':'+('0'+seconds%60).slice(-2); }
     var neighbor = (state.wildlife || []).filter(function(bird) { return bird.id === state.camera; })[0];
@@ -35707,7 +35707,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function downloadNotebookJSON() {
             if (!notebook.length) return;
             try {
-              var blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
+              var blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json;charset=utf-8' });
               var url = URL.createObjectURL(blob);
               var a = document.createElement('a');
               var stamp = new Date().toISOString().slice(0, 10);

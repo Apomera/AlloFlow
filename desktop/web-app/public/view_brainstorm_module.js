@@ -401,20 +401,50 @@ var _BS_FILLER_WORDS = {
   bad: 1
 };
 function _bsTokenize(str) {
-  return String(str || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+  var raw = String(str || '').trim();
+  if (!raw) return [];
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      var seg = new Intl.Segmenter(undefined, {
+        granularity: 'word'
+      });
+      var out = [];
+      var it = seg.segment(raw);
+      for (var item of it) {
+        if (item && item.isWordLike) {
+          var tok = String(item.segment || '').toLowerCase().replace(/^['’]+|['’]+$/g, '');
+          if (tok) out.push(tok);
+        }
+      }
+      if (out.length) return out;
+    }
+  } catch (_) {}
+  try {
+    return raw.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s'’]/gu, ' ').split(/\s+/).filter(Boolean);
+  } catch (_) {
+    return raw.toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+  }
 }
 function _bsIsNonEffort(response) {
   var raw = String(response || '').trim();
   if (!raw) return false;
   if (/(.)\1{5,}/.test(raw)) return true;
-  if (/^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|no\s+idea|not\s+sure|because\s+(?:idk|yes|no|why|nothing|stuff|it\s+is)|asdf+|qwerty+|\W)+[.!?]*$/i.test(raw)) return true;
+  if (/^(?:i\s+don'?t\s+know|idk|none|nothing|n\/?a|no\s+idea|not\s+sure|because\s+(?:idk|yes|no|why|nothing|stuff|it\s+is)|asdf+|qwerty+)[.!?]*$/i.test(raw)) return true;
+  try {
+    if (!/[\p{L}\p{N}]/u.test(raw)) return true;
+  } catch (_) {
+    if (/^\W+$/.test(raw)) return true;
+  }
   var tokens = _bsTokenize(raw);
-  if (tokens.length < 4) return true;
+  var hasNonLatin = /[^\u0000-\u024F\s\d.,!?;:'"()-]/.test(raw);
+  if (tokens.length < (hasNonLatin ? 2 : 4)) return true;
   var meaningful = {};
   var meaningfulCount = 0;
   tokens.forEach(function (w) {
-    var clean = w.replace(/'/g, '');
-    if (clean.length >= 3 && !_BS_FILLER_WORDS[clean] && !meaningful[clean]) {
+    var clean = w.replace(/['’]/g, '');
+    var tokenNonLatin = /[^\u0000-\u024F]/.test(clean);
+    var minLen = tokenNonLatin ? 1 : 3;
+    if (clean.length >= minLen && !_BS_FILLER_WORDS[clean] && !meaningful[clean]) {
       meaningful[clean] = true;
       meaningfulCount += 1;
     }
@@ -748,7 +778,7 @@ function activityBuildPortfolioHtml(opts) {
   };
   var _bsLang = _bsLangMap[_bsRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_bsRawLang) ? _bsRawLang : 'en');
   var _bsDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_bsLang) ? 'rtl' : 'ltr';
-  return '<!DOCTYPE html><html lang="' + esc(_bsLang) + '" dir="' + _bsDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Activity Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0 0 10px;color:' + pal.heading + ';border-left:4px solid ' + pal.accent + ';padding-left:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:' + pal.okBg + ';border:2px solid ' + pal.okBorder + ';color:' + pal.okFg + '}.override-card h2{color:' + pal.okFg + ';border-left-color:' + pal.okBorder + '}.qa-item{border-top:1px solid ' + pal.border + ';padding-top:12px;margin-top:12px}.qa-item:first-child{border-top:none;padding-top:0;margin-top:0}.qa-head{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.badge{display:inline-block;background:' + pal.badgeBg + ';color:' + pal.badgeFg + ';border:1px solid ' + pal.badgeBorder + ';font-size:10px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:999px}.badge.ok{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.okBorder + '}.q{margin:4px 0 6px;font-size:13px;color:' + pal.fg + '}.a{white-space:pre-wrap;font-family:Georgia,serif;background:' + pal.subBg + ';border-left:3px solid ' + pal.accent + ';color:' + pal.fg + ';padding:9px 12px;font-size:13px}.key{margin:6px 0 0;font-size:12px;color:' + pal.okFg + ';background:' + pal.okBg + ';border:1px solid ' + pal.okBorder + ';padding:6px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff;color:#0f172a}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2{color:#312e81}.card{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a}.override-card,.key{background:#ecfdf5;border-color:#059669;color:#065f46}.badge{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.badge.ok{background:#ecfdf5;color:#065f46;border-color:#059669}.q{color:#0f172a}.a{background:#f8fafc;color:#0f172a;border-left-color:#4f46e5}.meta,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128172; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalPrompts + ' (' + audit.completionPct + '%)</span>' + '<span><strong>Words:</strong> ' + audit.totalWords + '</span>' + '<span><strong>Evidence / Reasoning:</strong> ' + audit.reasoningCount + '/' + audit.totalPrompts + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Responses</h2>' + (rowsHtml || '<p>No open-ended activity prompts found.</p>') + '</section>' + '</main><footer>Generated by AlloFlow Interactive Activities &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  return '<!DOCTYPE html><html lang="' + esc(_bsLang) + '" dir="' + _bsDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Activity Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0 0 10px;color:' + pal.heading + ';border-inline-start:4px solid ' + pal.accent + ';padding-inline-start:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:' + pal.okBg + ';border:2px solid ' + pal.okBorder + ';color:' + pal.okFg + '}.override-card h2{color:' + pal.okFg + ';border-left-color:' + pal.okBorder + '}.qa-item{border-top:1px solid ' + pal.border + ';padding-top:12px;margin-top:12px}.qa-item:first-child{border-top:none;padding-top:0;margin-top:0}.qa-head{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.badge{display:inline-block;background:' + pal.badgeBg + ';color:' + pal.badgeFg + ';border:1px solid ' + pal.badgeBorder + ';font-size:10px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:999px}.badge.ok{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.okBorder + '}.q{margin:4px 0 6px;font-size:13px;color:' + pal.fg + '}.a{white-space:pre-wrap;font-family:Georgia,serif;background:' + pal.subBg + ';border-inline-start:3px solid ' + pal.accent + ';color:' + pal.fg + ';padding:9px 12px;font-size:13px}.key{margin:6px 0 0;font-size:12px;color:' + pal.okFg + ';background:' + pal.okBg + ';border:1px solid ' + pal.okBorder + ';padding:6px 10px;border-radius:6px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff;color:#0f172a}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2{color:#312e81}.card{background:#ffffff;border:1px solid #cbd5e1;color:#0f172a}.override-card,.key{background:#ecfdf5;border-color:#059669;color:#065f46}.badge{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}.badge.ok{background:#ecfdf5;color:#065f46;border-color:#059669}.q{color:#0f172a}.a{background:#f8fafc;color:#0f172a;border-left-color:#4f46e5}.meta,footer{color:#475569}}</style>' + '</head><body><header><h1>&#128172; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalPrompts + ' (' + audit.completionPct + '%)</span>' + '<span><strong>Words:</strong> ' + audit.totalWords + '</span>' + '<span><strong>Evidence / Reasoning:</strong> ' + audit.reasoningCount + '/' + audit.totalPrompts + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span>' + '</div></header><main>' + overrideHtml + '<section class="card"><h2>Student Responses</h2>' + (rowsHtml || '<p>No open-ended activity prompts found.</p>') + '</section>' + '</main><footer>Generated by AlloFlow Interactive Activities &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 function _bsOwn(obj, key) {
   return obj && typeof obj === 'object' && key != null && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
@@ -791,11 +821,121 @@ function _brainstormSpeakText(raw, onEnd) {
       var utt = new window.SpeechSynthesisUtterance(clean);
       utt.onend = finish;
       utt.onerror = finish;
-      window.speechSynthesis.speak(utt);
+      (function (_u) {
+        try {
+          if (typeof window !== "undefined") {
+            if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+              try {
+                if (_u && typeof _u.onend === "function") _u.onend();
+              } catch (_) {}
+              return;
+            }
+            try {
+              var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+              if (_rc) {
+                var _pc = JSON.parse(_rc, function (k, v) {
+                  return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
+                });
+                if (_pc && _pc.ttsProvider === "off") {
+                  try {
+                    if (_u && typeof _u.onend === "function") _u.onend();
+                  } catch (_) {}
+                  return;
+                }
+              }
+            } catch (_) {}
+            if (_u) {
+              if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+              }
+              if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+              if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+            }
+          }
+        } catch (_) {}
+        window.speechSynthesis.speak(_u);
+      })(utt);
       return true;
     }
   } catch (_) {}
   return false;
+}
+var _BS_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+var _BS_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+var _BS_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+var _BS_CRISIS_MSG = 'It sounds like you may be going through a difficult time. Please pause and talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+function _bsScreenCrisis(raw, onSafetyFlag) {
+  var s = String(raw == null ? '' : raw);
+  try {
+    s = s.normalize('NFKC');
+  } catch (_) {}
+  s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+  if (!s) return null;
+  var hit = null;
+  var flagFn = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
+  try {
+    if (typeof window !== 'undefined') {
+      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+        var sr = window.SelHub.safeRehearseCheck(s, {
+          toolId: 'view_brainstorm',
+          onSafetyFlag: flagFn
+        });
+        if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+      }
+      if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+        var sc = window.SelHub.scanForCrisis(s);
+        if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+      }
+      if (!hit) {
+        var checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && window.AlloModules.SafetyChecker || null;
+        if (checker && typeof checker.check === 'function') {
+          var res = checker.check(s);
+          hit = Array.isArray(res) ? res.find(function (f) {
+            return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others');
+          }) : res && (res.severity === 'critical' || res.action === 'block' || res.blocked === true || res.crisis === true) ? res : null;
+        }
+      }
+    }
+  } catch (_) {}
+  if (!hit) {
+    if (_BS_CRISIS_SELF_RE.test(s)) hit = {
+      category: 'self_harm',
+      severity: 'critical'
+    };else if (_BS_CRISIS_ABUSE_RE.test(s)) hit = {
+      category: 'abuse_disclosure',
+      severity: 'critical'
+    };else if (_BS_CRISIS_OTHERS_RE.test(s)) hit = {
+      category: 'harm_to_others',
+      severity: 'critical'
+    };
+  }
+  if (hit) {
+    if (flagFn) {
+      try {
+        flagFn({
+          tool: 'view_brainstorm',
+          source: 'view_brainstorm',
+          category: hit.category || 'self_harm',
+          severity: 'critical',
+          context: s.slice(0, 120),
+          timestamp: Date.now()
+        });
+      } catch (_) {}
+    }
+    try {
+      if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({
+        toolName: 'Activity Response',
+        contentSnippet: s.slice(0, 200)
+      });
+    } catch (_) {}
+    return {
+      blocked: true,
+      category: hit.category || 'self_harm',
+      message: _BS_CRISIS_MSG
+    };
+  }
+  return null;
 }
 
 // The value comes only from the learner's own record, never from the resource.
@@ -803,6 +943,20 @@ function ActivityResponseField(props) {
   var answers = props.answers || {};
   var rawVal = _bsOwn(answers, props.responseKey);
   var value = typeof rawVal === 'string' ? rawVal : '';
+  var crisisState = React.useState('');
+  var crisisMsg = crisisState[0];
+  var setCrisisMsg = crisisState[1];
+  var lastModalRef = React.useRef('');
+  var handleValue = function (nextVal) {
+    props.onAnswer(props.responseKey, nextVal);
+    var res = _bsScreenCrisis(nextVal, nextVal !== lastModalRef.current ? props.onSafetyFlag : null);
+    if (res) {
+      lastModalRef.current = nextVal;
+      setCrisisMsg(res.message);
+    } else if (crisisMsg) {
+      setCrisisMsg('');
+    }
+  };
   var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
   return /*#__PURE__*/React.createElement("div", {
     className: "mt-1 mb-2"
@@ -813,7 +967,7 @@ function ActivityResponseField(props) {
       if (typeof props.onFocusKey === 'function') props.onFocusKey(props.responseKey);
     },
     onChange: function (event) {
-      props.onAnswer(props.responseKey, event.target.value);
+      handleValue(event.target.value);
     },
     rows: 2,
     "aria-label": activityT(props.t, 'brainstorm.answer_aria', 'Your answer: {question}', {
@@ -821,14 +975,18 @@ function ActivityResponseField(props) {
     }),
     placeholder: activityT(props.t, 'brainstorm.answer_placeholder', 'Type your answer...'),
     className: "w-full min-h-11 rounded-lg border border-slate-400 bg-white p-2 text-sm text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }), DictationBtn ? /*#__PURE__*/React.createElement("div", {
+  }), crisisMsg ? /*#__PURE__*/React.createElement("div", {
+    role: "alert",
+    "data-bs-crisis-banner": "true",
+    className: "mt-2 rounded-lg border-2 border-rose-300 bg-rose-50 p-2.5 text-xs font-semibold leading-relaxed text-rose-950"
+  }, crisisMsg) : null, DictationBtn ? /*#__PURE__*/React.createElement("div", {
     className: "mt-1"
   }, /*#__PURE__*/React.createElement(DictationBtn, {
     t: props.t,
     label: activityT(props.t, 'common.dictate', 'Dictate'),
     onTranscript: function (spoken) {
       var prev = String(value || '').trimEnd();
-      props.onAnswer(props.responseKey, (prev ? prev + ' ' : '') + spoken);
+      handleValue((prev ? prev + ' ' : '') + spoken);
     }
   })) : null);
 }
@@ -1294,19 +1452,53 @@ function JigsawBody(props) {
   }))) : null) : null);
 }
 function _brainstormAiDoor(kind, t) {
+  var blockedTitle = typeof t === 'function' && t('ai.setup_required') || 'AI is currently unavailable';
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function') {
-      return window.__alloAiSetupDoorway(kind, t);
-    }
     if (typeof window !== 'undefined') {
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) {
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) {
         return {
           disabled: true,
           available: false,
-          title: typeof t === 'function' && t('ai.setup_required') || 'AI is currently unavailable'
+          title: blockedTitle
         };
       }
-      if (typeof window.__alloAiUsable === 'function' && window.__alloAiUsable(kind === 'images' ? 'images' : 'text') === false) {
+      var qm = window.__alloQrStudentMode;
+      if (qm === true || qm && typeof qm === 'object' && (qm.active === true || qm.aiDisabled === true || qm.aiPolicy === 'off' || qm.allowAi === false || qm.aiEnabled === false)) {
+        return {
+          disabled: true,
+          available: false,
+          title: blockedTitle
+        };
+      }
+      var mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp && typeof mp === 'object' && (mp.enabled === false || mp.disabled === true || mp.allowAi === false || mp.aiEnabled === false || mp.mode === 'disabled' || mp.mode === 'off' || Array.isArray(mp.connections) && mp.connections.length === 0)) {
+        return {
+          disabled: true,
+          available: false,
+          title: blockedTitle
+        };
+      }
+      var sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+      if (sp && typeof sp === 'object' && (sp.disabled === true || sp.aiDisabled === true || sp.allowAi === false || sp.aiEnabled === false || typeof sp.isAiHidden === 'function' && sp.isAiHidden() || typeof sp.isAiAllowed === 'function' && !sp.isAiAllowed(kind === 'images' ? 'images' : 'text'))) {
+        return {
+          disabled: true,
+          available: false,
+          title: blockedTitle
+        };
+      }
+      var fn = kind === 'images' ? window.callImagen : window.callGemini;
+      if (typeof fn === 'function' && fn._alloQrBlocked === true) {
+        return {
+          disabled: true,
+          available: false,
+          title: blockedTitle
+        };
+      }
+      if (typeof window.__alloAiSetupDoorway === 'function') {
+        var res = window.__alloAiSetupDoorway(kind, t);
+        if (res && (res.disabled || res.available === false)) return res;
+      }
+      if (typeof window.__alloAiUsable === 'function' && window.__alloAiUsable(kind === 'images' ? 'images' : 'text', fn) === false) {
         return {
           disabled: true,
           available: false,
@@ -1316,7 +1508,11 @@ function _brainstormAiDoor(kind, t) {
     }
     return null;
   } catch (_) {
-    return null;
+    return {
+      disabled: true,
+      available: false,
+      title: blockedTitle
+    };
   }
 }
 function BrainstormView(props) {

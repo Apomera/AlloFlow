@@ -1448,3 +1448,141 @@ describe('AlloBot speech ownership and cancellation', () => {
     }
   });
 });
+
+// 2026-12-07: below 768px the default corner sits on the header's buttons ("Switch to Full
+// Workspace", "More"), measured at 320, 390, 600 and 700px. There AlloBot rests just inside the
+// reading area. It is a render-time offset: the stored position does not change.
+describe('AlloBot phone resting spot', () => {
+  const realWidth = window.innerWidth;
+  const realHeight = window.innerHeight;
+  let areaTop;
+  const setViewport = (width, height = 640) => { window.innerWidth = width; window.innerHeight = height; };
+  const addReadingArea = (top, { width = 294, height = 325 } = {}) => {
+    areaTop = top;
+    const area = document.createElement('div');
+    area.id = 'allo-resource';
+    area.getBoundingClientRect = () => ({ top: areaTop, left: 13, width, height, right: 13 + width, bottom: areaTop + height });
+    document.body.appendChild(area);
+    return area;
+  };
+  const surfaceOf = (bot) => bot.container.querySelector('[data-allobot-control-surface="true"]');
+  const resize = async () => {
+    await dispatch(window, new Event('resize'));
+    await advance(40);
+  };
+  afterEach(() => { setViewport(realWidth, realHeight); });
+
+  it('rests just inside the reading area on a phone and leaves the stored position alone', async () => {
+    setViewport(320);
+    addReadingArea(223);
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('233px');
+    expect(surfaceOf(bot).style.right).toBe('24px');
+    expect(surfaceOf(bot).getAttribute('data-allobot-phone-rest')).toBe('true');
+    await advance(400);
+    expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual({ x: 24, y: 20 });
+  });
+
+  it.each([
+    [767, '233px'],
+    [768, '20px'],
+    [1024, '20px'],
+  ])('at %ipx wide the top is %s', async (width, top) => {
+    setViewport(width);
+    addReadingArea(223);
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe(top);
+    expect(surfaceOf(bot).hasAttribute('data-allobot-phone-rest')).toBe(top !== '20px');
+  });
+
+  it('keeps a spot the user chose', async () => {
+    setViewport(320);
+    addReadingArea(223);
+    localStorage.setItem('allo_bot_pos_v2', JSON.stringify({ x: 40, y: 60 }));
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('60px');
+    expect(surfaceOf(bot).style.right).toBe('40px');
+    expect(surfaceOf(bot).hasAttribute('data-allobot-phone-rest')).toBe(false);
+  });
+
+  it.each([
+    ['there is no reading area', () => {}],
+    ['the reading area is hidden', () => addReadingArea(223, { width: 0, height: 0 })],
+    ['the reading area starts below mid-screen', () => addReadingArea(400)],
+  ])('stays in the corner when %s', async (_label, arrange) => {
+    setViewport(320);
+    arrange();
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('20px');
+    expect(surfaceOf(bot).hasAttribute('data-allobot-phone-rest')).toBe(false);
+  });
+
+  it('follows the reading area when the chrome above it changes height', async () => {
+    setViewport(320);
+    addReadingArea(223);
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('233px');
+    areaTop = 241;
+    await resize();
+    expect(surfaceOf(bot).style.top).toBe('251px');
+    areaTop = 915; // header expanded: the reading area is off screen
+    await resize();
+    expect(surfaceOf(bot).style.top).toBe('20px');
+  });
+
+  it('measures again when the screen changes without a resize', async () => {
+    setViewport(320);
+    addReadingArea(162);
+    const bot = await mountBot({ activeView: 'input' });
+    expect(surfaceOf(bot).style.top).toBe('172px');
+    areaTop = 223;
+    await bot.rerender({ activeView: 'simplified' });
+    expect(surfaceOf(bot).style.top).toBe('233px');
+  });
+
+  it('returns to the corner when the window becomes wide', async () => {
+    setViewport(320);
+    addReadingArea(223);
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('233px');
+    setViewport(1024, 768);
+    await resize();
+    expect(surfaceOf(bot).style.top).toBe('20px');
+  });
+
+  it('arrow keys move it from where it is seen, not from the corner', async () => {
+    setViewport(320);
+    addReadingArea(223);
+    const bot = await mountBot();
+    await dispatch(surfaceOf(bot), new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(surfaceOf(bot).style.top).toBe('243px');
+    expect(surfaceOf(bot).hasAttribute('data-allobot-phone-rest')).toBe(false);
+    await dispatch(surfaceOf(bot), new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    expect(surfaceOf(bot).style.top).toBe('233px');
+    await advance(400);
+    expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual({ x: 24, y: 233 });
+  });
+
+  it('a drag starts from where it is seen', async () => {
+    setViewport(320);
+    addReadingArea(223);
+    const bot = await mountBot();
+    const surface = surfaceOf(bot);
+    surface.getBoundingClientRect = () => ({ left: 232, right: 296, top: 233, bottom: 297, width: 64, height: 64 });
+    await dispatch(surface, new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: 264, clientY: 265 }));
+    expect(surface.className).toContain('cursor-grabbing');
+    expect(surface.style.top).toBe('233px');
+    expect(surface.style.right).toBe('24px');
+  });
+
+  it('still makes room for the generation hologram, without adding the lift twice', async () => {
+    setViewport(320);
+    addReadingArea(223);
+    const bot = await mountBot({ mood: 'thinking', generationType: 'lesson', generationStage: 'build' });
+    expect(surfaceOf(bot).style.top).toBe('233px');
+    const surface = surfaceOf(bot);
+    surface.getBoundingClientRect = () => ({ left: 232, right: 296, top: 233, bottom: 297, width: 64, height: 64 });
+    await dispatch(surface, new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: 264, clientY: 265 }));
+    expect(surface.style.top).toBe('233px');
+  });
+});

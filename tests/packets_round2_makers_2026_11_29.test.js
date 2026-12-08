@@ -400,7 +400,7 @@ describe('Round 2: one Show QR code at end switch for every maker', () => {
 });
 
 describe('Round 2: Collect by sealed QR says what is really kept', () => {
-  const KEPT = 'This browser keeps this key, both the public part and the private part, until you press Forget key in this browser or clear this site\'s data. This page can open codes from files made with it right away. Press Save private key (.json) for a backup, or to scan on another computer. (Files made with a QR password do not use this key: type the password in step 3.)';
+  const KEPT = 'This browser keeps this key, both the public part and the private part, until you press Forget key in this browser or clear this site\'s data. This page can open codes from files made with it right away. Press Save private key (.json) for a backup, or to scan on another computer. (Files made with a QR password do not use this key: type the password in step 1 above.)';
   const NOT_KEPT = 'This browser could not keep this key, so it is only in this tab. Press Save private key (.json) and put the file in your private teacher folder before you close the tab. Without the private key, nobody can read the results.';
 
   it('no longer says both that the browser keeps the key and that closing the tab clears it', () => {
@@ -409,13 +409,13 @@ describe('Round 2: Collect by sealed QR says what is really kept', () => {
     expect(html.includes('Closing this tab clears the key from memory')).toBe(false);
     expect(js.includes('Closing this tab clears the key from memory')).toBe(false);
     const doc = new JSDOM(html).window.document;
-    expect(doc.querySelector('.qr-lead').textContent).toBe('Collect results without students handing in files. When you make a file, turn on Show QR code at end in the last step and pick a QR password. Then, on any computer or iPad, go to step 3, type the same password and scan each student. Steps 1 and 2 are only for files made with a teacher key file.');
+    expect(doc.querySelector('.qr-lead').textContent).toBe('Collect results without students handing in files. When you make a file, turn on Show QR code at end in the last step and pick a QR password. Then type the same password below and scan each student\'s QR code on any school computer or tablet.');
     expect(doc.getElementById('key-save-hint').textContent).toBe(NOT_KEPT);
     expect(doc.querySelector('.proof-line').textContent).toBe('This page runs without AI. No account. Your QR password stays in this tab only. Files and scanned QR codes stay in this tab.');
-    // The details say both: a QR password is never kept; a key made in step 1 is kept in this browser, both parts.
+    // The details say both: a QR password is never kept; a key made under Advanced key-file unlock is kept in this browser, both parts.
     const proof = doc.querySelector('.proof-body').textContent;
     expect(proof).toContain('The password and the unlocking key are never saved, in the file or in this browser');
-    expect(proof).toContain('A teacher key you make or load in step 1 is kept in this browser\'s local storage (IndexedDB), both the public part and the private part');
+    expect(proof).toContain('A teacher key you make or load under Advanced key-file unlock is kept in this browser\'s local storage (IndexedDB), both the public part and the private part');
     expect(proof).not.toContain('Forget browser class key');
   });
 
@@ -461,7 +461,10 @@ describe('Round 2: Math Check fold name', () => {
   it('is named Shared devices and still holds Station Mode only', () => {
     const doc = new JSDOM(read('packets-check.html')).window.document;
     const fold = doc.getElementById('station-mode-fold');
-    expect(fold.querySelector('summary').textContent).toBe('Shared devices');
+    // 2026-12-07: renamed 2026-12-02 when the home-language picker (#bilingual-langs) moved into this fold. As the page
+    // is written it still holds one input, Station Mode; the language boxes are added by the page's script.
+    expect(fold.querySelector('summary').textContent).toBe('Home language and shared devices');
+    expect(fold.querySelector('#bilingual-langs').children).toHaveLength(0);
     expect(fold.querySelectorAll('input')).toHaveLength(1);
     expect(fold.querySelector('#f-station-mode')).not.toBeNull();
     expect(fold.querySelector('label').textContent.trim()).toBe('Shared-Device Station Mode');

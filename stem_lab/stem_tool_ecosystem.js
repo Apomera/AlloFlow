@@ -9761,7 +9761,7 @@ function EcoPairMeasurement(props) {
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
-          setTimeout(function() { try { window.URL.revokeObjectURL(url); } catch (e) {} }, 0);
+          setTimeout(function() { try { window.URL.revokeObjectURL(url); } catch (e) {} }, 1500);
           return true;
         } catch (e) {
           if (addToast) addToast('This browser could not create the export.', 'warn');

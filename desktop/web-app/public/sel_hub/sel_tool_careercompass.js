@@ -226,7 +226,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
       var VALID_VIEWS = ['home', 'screener', 'results', 'careers', 'clusters', 'nextsteps', 'print', 'about'];
       var view = VALID_VIEWS.indexOf(d.view) !== -1 ? d.view : 'home';
       function goto(v) { setCC({ view: VALID_VIEWS.indexOf(v) !== -1 ? v : 'home' }); }
-      function printNow() { try { window.print(); } catch (e) {} }
+      function printNow() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }
 
       var scores = computeScores(d.ratings);
       var ranking = rankTypes(scores);

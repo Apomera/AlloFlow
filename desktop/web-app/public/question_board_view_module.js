@@ -277,6 +277,54 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
         ]);
     }
 
+    var _QB_CRISIS_SELF_RE = /\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+    var _QB_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+    var _QB_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
+    var _QB_CRISIS_MSG = 'It sounds like you may be going through a difficult time. This was not posted to the class board so your privacy is protected. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.';
+    function _qbScreenCrisis(raw, opts) {
+        opts = opts || {};
+        var s = String(raw == null ? '' : raw);
+        try { s = s.normalize('NFKC'); } catch (_) {}
+        s = s.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+        if (!s) return null;
+        var hit = null;
+        var flagFn = opts.emit && typeof opts.onSafetyFlag === 'function' ? opts.onSafetyFlag : null;
+        try {
+            if (typeof window !== 'undefined') {
+                if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+                    var sr = window.SelHub.safeRehearseCheck(s, { toolId: 'question_board', onSafetyFlag: flagFn });
+                    if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+                }
+                if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+                    var sc = window.SelHub.scanForCrisis(s);
+                    if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+                }
+                if (!hit) {
+                    var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || null;
+                    if (checker && typeof checker.check === 'function') {
+                        var res = checker.check(s);
+                        hit = Array.isArray(res)
+                            ? res.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); })
+                            : (res && (res.severity === 'critical' || res.action === 'block' || res.blocked === true || res.crisis === true) ? res : null);
+                    }
+                }
+            }
+        } catch (_) {}
+        if (!hit) {
+            if (_QB_CRISIS_SELF_RE.test(s)) hit = { category: 'self_harm', severity: 'critical' };
+            else if (_QB_CRISIS_ABUSE_RE.test(s)) hit = { category: 'abuse_disclosure', severity: 'critical' };
+            else if (_QB_CRISIS_OTHERS_RE.test(s)) hit = { category: 'harm_to_others', severity: 'critical' };
+        }
+        if (hit) {
+            if (opts.emit) {
+                if (flagFn) { try { flagFn({ tool: 'question_board', source: 'question_board', category: hit.category || 'self_harm', severity: 'critical', context: s.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+                try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Driving Questions Board', contentSnippet: s.slice(0, 200) }); } catch (_) {}
+            }
+            return { blocked: true, category: hit.category || 'self_harm', message: _QB_CRISIS_MSG };
+        }
+        return null;
+    }
+
     function QuestionBoardStudent(props) {
         const R = React();
         if (!R || !props || !props.contract) return null;
@@ -284,6 +332,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
         const tr = translator(props);
         const vm = buildBoardViewModel(contract, props.board, props.actor, { transport: props.transport, t: tr });
         const draft = _qbStr(props.draft);
+        const draftCrisis = _qbScreenCrisis(draft, { emit: false });
         const inputId = (typeof props.inputId === 'string' && props.inputId.trim()) ? props.inputId.trim() : 'allo-qb-input';
         const hintId = inputId + '-hint';
         const itemCharLimit = (contract && contract.LIMITS && Number.isFinite(_qbNum(contract.LIMITS.ITEM_CHARS)) && _qbNum(contract.LIMITS.ITEM_CHARS) > 0)
@@ -294,12 +343,24 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
             if (!vm.canPost) return;
             const text = draft.trim();
             if (!text) return;
+            const crisis = _qbScreenCrisis(text, { emit: true, onSafetyFlag: props.onSafetyFlag || props.handleAiSafetyFlag || null });
+            if (crisis) {
+                if (typeof props.addToast === 'function') props.addToast(crisis.message, 'warning');
+                return;
+            }
             if (typeof props.onPost === 'function') props.onPost(text);
         };
 
         _ensureQuestionBoardViewA11yCss();
         return h('section', { 'data-question-board-view': 'true', className: 'space-y-3', 'aria-label': tr('question_board.title', 'Driving questions board') }, [
             h('h2', { key: 'prompt', className: 'text-base font-bold' }, vm.prompt),
+
+            draftCrisis ? h('div', {
+                key: 'crisis-banner',
+                role: 'alert',
+                'data-qb-crisis-banner': 'true',
+                className: 'rounded-lg border-2 border-rose-300 bg-rose-50 p-2.5 text-xs font-semibold leading-relaxed text-rose-950'
+            }, draftCrisis.message) : null,
 
             vm.moderation ? h('p', {
                 key: 'moderation',

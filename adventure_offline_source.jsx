@@ -485,7 +485,7 @@ function buildOfflineStoryHtml(story, opts) {
   return '<!DOCTYPE html>\n'
     + '<html lang="' + _offlineEscapeHtml(langInfo.lang) + '" dir="' + langInfo.dir + '">\n<head>\n'
     + '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\';">\n'
+    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">\n'
     + '<meta name="referrer" content="no-referrer">\n'
     + '<title>' + _offlineEscapeHtml(title) + ' — Offline Adventure</title>\n<style>\n'
     + '@page{margin:14mm;}\n'

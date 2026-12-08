@@ -2007,7 +2007,7 @@ function _alloE2T(key, fallback, params) {
   function pdCsvCell(v) {
     var s = String(v == null ? '' : v);
     // Teacher-typed titles/providers must stay text in spreadsheet apps.
-    if (typeof v !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+    if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function exportPdHoursCsv(history, manifestEntries, manualEntries) {
@@ -4345,8 +4345,9 @@ function _alloE2T(key, fallback, params) {
                             .catch(function () {});
                           return;
                         }
-                        var sure = (typeof window !== 'undefined' && typeof window.confirm === 'function') ? window.confirm(msg) : true;
+                        var sure = (typeof window !== 'undefined' && !window._isCanvasEnv && typeof window.confirm === 'function') ? window.confirm(msg) : false;
                         if (sure) doDelete();
+                        else if (addToast) addToast('Open confirmation dialog could not run here — draft was kept safe.', 'info');
                       },
                       className: 'px-3 py-1.5 text-xs text-red-700 border border-red-300 rounded hover:bg-red-50 font-semibold',
                     }, 'Delete')

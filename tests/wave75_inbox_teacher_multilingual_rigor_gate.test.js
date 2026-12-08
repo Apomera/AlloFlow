@@ -398,7 +398,8 @@ describe('Wave 75C — Systematic TTS, Logical RTL CSS/CSP & Prototype-Pollution
     expect(mf).toContain('utt.volume = Math.max(0, Math.min(1, root.__alloVoiceVolume))');
 
     const ah = read('allohaven_module.js');
-    expect(ah).toContain("u.lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en-US'");
+    expect(ah).toContain("var rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en-US').trim();");
+    expect(ah).toContain("u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en-US';");
     expect(ah).not.toContain("rec.lang = 'en-US';");
 
     const sf = read('story_forge_module.js');

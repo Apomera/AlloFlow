@@ -57,25 +57,39 @@
     var t = String(input == null ? '' : input).normalize ? String(input == null ? '' : input).normalize('NFC') : String(input == null ? '' : input);
     t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
     t = t.replace(/\b(?:https?:\/\/|www\.)[^\s<>"]+/gi, put('link', '[link]'));
+    t = t.replace(/\b(?:facebook|instagram|tiktok|linkedin)\.com\/[A-Za-z0-9._/?&#=-]+/gi, put('link', '[link]'));
+    t = t.replace(/\b[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+\.[A-Za-z]{2,}(?:\/[^\s<>"]*)?[?#][^\s<>"]+/gi, put('link', '[link]'));
     t = t.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, put('email', '[email]'));
     t = t.replace(/(^|[^\w@])@[A-Za-z0-9_.]{2,}/g, function (m, lead) { counts.handle = (counts.handle || 0) + 1; return lead + '[handle]'; });
-    t = t.replace(/\b(student|district|state|case|medicaid|lunch|locker)(\s*(?:id|number|no\.?|#)?\s*[:#-]?\s*)([A-Z0-9][A-Z0-9\/.-]{2,})/gi, function (m, a, b, c) {
+    t = t.replace(/\b(student|district|state|case|medicaid|lunch|locker)(\s*(?:id|number|no\.?|#)?\s*(?:is|was|=|:|#|-)?\s*)([A-Z0-9][A-Z0-9\/.-]{2,})/gi, function (m, a, b, c) {
       if (!/\d/.test(c)) return m;
       counts.id = (counts.id || 0) + 1; return a + b + '[id]';
+    });
+    t = t.replace(/\b(id\s*(?:number|no\.?|#)\s*(?:is|was|=|:|#|-)?\s*)([A-Z0-9][A-Z0-9\/.-]{2,})/gi, function (m, a, c) {
+      if (!/\d/.test(c)) return m;
+      counts.id = (counts.id || 0) + 1; return a + '[id]';
     });
     t = t.replace(/\b\d{1,2}[\/.-]\d{1,2}[\/.-](?:\d{4}|\d{2})\b|\b\d{4}-\d{1,2}-\d{1,2}\b/g, put('date', '[date]'));
     t = t.replace(/\b\d{3}-\d{2}-\d{4}\b/g, put('number', '[number]'));
     t = t.replace(/(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b/g, put('phone', '[phone]'));
     t = t.replace(/\d[\d\s.-]{5,}\d/g, function (m) { if (m.replace(/\D/g, '').length < 7) return m; counts.number = (counts.number || 0) + 1; return '[number]'; });
     t = t.replace(/\b\d{1,5}\s+(?:[A-Za-z][A-Za-z0-9'.-]*\s+){1,4}(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd|Court|Ct|Way|Place|Pl|Terrace|Ter|Circle|Cir)\b\.?/gi, put('address', '[address]'));
-    t = t.replace(/\b(Mr|Mrs|Ms|Mx|Dr|Miss)\.?\s+[A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)?/g, function (m, title) { counts.name = (counts.name || 0) + 1; return title + '. [name]'; });
+    var titleNameRe, capRunRe;
+    try {
+      titleNameRe = new RegExp("(^|[^\\p{L}\\p{N}_])(Mr|Mrs|Ms|Mx|Dr|Miss)\\.?\\s+\\p{Lu}[\\p{L}\\p{M}'-]*(?:\\s+\\p{Lu}[\\p{L}\\p{M}'-]*)?", 'gu');
+      capRunRe = new RegExp("(^|[^\\p{L}\\p{N}_])(\\p{Lu}[\\p{L}\\p{M}'-]*(?:[ \\t]+\\p{Lu}[\\p{L}\\p{M}'-]*)*)", 'gu');
+    } catch (_) {
+      titleNameRe = /(^|[^A-Za-z0-9_\u00C0-\u024F])(Mr|Mrs|Ms|Mx|Dr|Miss)\.?\s+[A-Z\u00C0-\u00D6\u00D8-\u00DE][A-Za-z\u00C0-\u024F'-]*(?:\s+[A-Z\u00C0-\u00D6\u00D8-\u00DE][A-Za-z\u00C0-\u024F'-]*)?/g;
+      capRunRe = /(^|[^A-Za-z0-9_\u00C0-\u024F])([A-Z\u00C0-\u00D6\u00D8-\u00DE][A-Za-z\u00C0-\u024F'-]*(?:[ \t]+[A-Z\u00C0-\u00D6\u00D8-\u00DE][A-Za-z\u00C0-\u024F'-]*)*)/g;
+    }
+    t = t.replace(titleNameRe, function (m, lead, title) { counts.name = (counts.name || 0) + 1; return lead + title + '. [name]'; });
     t = t.replace(CONDITION_ANY, put('condition', '[condition]'));
     t = t.replace(CONDITION_UPPER, put('condition', '[condition]'));
     // Possible names: a capitalized (or all-capital) word that is not one of Packets' words, unless it starts a sentence and is an
-    // ordinary English word. "[name]" once for a run of them ("Jordan Lee" is one name).
-    t = t.replace(/\b[A-Z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*/g, function (run, offset, whole) {
+    // ordinary English word. "[name]" once for a run of them ("Jordan Lee" or "Ángel Álvarez" is one name).
+    t = t.replace(capRunRe, function (m, lead, run, offset, whole) {
       // The start of the message, of a line, or of a sentence (after . ! ? and maybe a closing quote or bracket).
-      var atStart = /(?:^|[.!?]["'”’)\]]?\s+|\n\s*)$/.test(whole.slice(0, offset));
+      var atStart = /(?:^|[.!?]["'”’)\]]?\s+|\n\s*)$/.test(whole.slice(0, offset + lead.length));
       var words = run.split(/[ \t]+/), out = [], masked = false;
       words.forEach(function (w, i) {
         var bare = w.replace(/['’]s$/, '');
@@ -83,7 +97,7 @@
         if (keep) { out.push(w); masked = false; return; }
         if (!masked) { out.push('[name]' + (bare !== w ? w.slice(bare.length) : '')); counts.name = (counts.name || 0) + 1; masked = true; }
       });
-      return out.join(' ');
+      return lead + out.join(' ');
     });
     return { text: t, counts: counts };
   }
@@ -145,8 +159,20 @@
       read.checked = false;
       said.textContent = '';
     };
-    var KIND_REFUSED = { email: 'an email address', 'phone (US)': 'a phone number', SSN: 'an ID number', 'social URL': 'a social media link', 'street address': 'a street address',
-      'titled name': 'a name', 'diagnostic acronym': 'a diagnosis or plan' };
+    var KIND_REFUSED = {
+      email: 'an email address',
+      'phone (US)': 'a phone number',
+      SSN: 'an ID number',
+      'social URL': 'a social media link',
+      'street address': 'a street address',
+      'titled name': 'a name',
+      'diagnostic acronym': 'a diagnosis or plan',
+      'link with query or fragment': 'a web link',
+      'long number': 'a long number',
+      date: 'a date',
+      'ID number': 'an ID number',
+      '@handle': 'an @ handle',
+    };
     send.addEventListener('click', function () {
       if (sending) return;
       if (!kind()) { said.textContent = 'Choose what kind of feedback it is.'; var firstKind = doc.querySelector('input[name="fb-kind"]'); if (firstKind) firstKind.focus(); return; }
@@ -173,7 +199,11 @@
           return;
         }
         if (r.status === 422 && r.data && r.data.error === 'personal_info') {
-          var what = (r.data.kinds || []).map(function (k) { return KIND_REFUSED[k] || k; });
+          var rawKinds = Array.isArray(r.data.kinds) ? r.data.kinds : [];
+          var what = rawKinds.map(function (k) {
+            var key = String(k || '');
+            return Object.prototype.hasOwnProperty.call(KIND_REFUSED, key) ? KIND_REFUSED[key] : key;
+          }).filter(Boolean);
           done('Not sent: the inbox found what looks like ' + (what.length ? what.join(' and ') : 'personal information') + '. Change that part of your message, then send again.');
           return;
         }

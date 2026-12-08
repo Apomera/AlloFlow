@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Privacy Policy &amp; Terms of Use | AlloFlow</title>
+    <meta name="description" content="Plain-language AlloFlow Privacy Policy and Terms of Use: zero student accounts, zero central student database, zero ads or tracking, children's privacy (under 13), exact retention limits, security safeguards, and user rights.">
+    <link rel="canonical" href="https://apomera.github.io/AlloFlow/privacy.html">
+    <link rel="icon" type="image/svg+xml" href="allobot.svg">
+    <link rel="apple-touch-icon" href="allobot.png">
+    <link rel="preload" as="font" type="font/woff2" href="vendor/fonts/Outfit-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="vendor/fonts/PlusJakartaSans-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="promotion-wave3.css">
+    <link rel="stylesheet" href="promotion-wave3-shell.css">
+    <link rel="stylesheet" href="promo-nav-breakpoint.css">
+    <script src="site.js" defer></script>
+    <script src="vendor/lucide-promo-subset.min.js" defer></script>
+    <style>
+        .pp-hero { background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%); border-bottom: 1px solid #cbd5e1; padding: 36px 20px 28px; }
+        .pp-hero-inner { max-width: 960px; margin: 0 auto; }
+        .pp-kicker { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #3730a3; margin: 0 0 8px; }
+        .pp-hero h1 { font-size: clamp(1.75rem, 3.2vw, 2.4rem); font-weight: 900; color: #0f172a; margin: 0 0 10px; line-height: 1.18; }
+        .pp-lede { color: #334155; font-size: 1rem; line-height: 1.58; margin: 0 0 12px; max-width: 780px; }
+        .pp-dates { font-size: 0.84rem; color: #334155; font-weight: 600; margin: 0 0 18px; }
+        .pp-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .pp-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; border: 1px solid #4f46e5; background: #4f46e5; color: #ffffff; }
+        .pp-btn:hover { background: #4338ca; }
+        .pp-btn--soft { background: #ffffff; color: #3730a3; border-color: #a5b4fc; }
+        .pp-btn--soft:hover { background: #eef2ff; }
+        .pp-wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+        .pp-toc { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px 18px; margin-bottom: 24px; }
+        .pp-toc-title { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #1e293b; margin: 0 0 8px; }
+        .pp-toc ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; }
+        .pp-toc a { color: #3730a3; font-weight: 600; text-decoration: underline; text-underline-offset: 0.16em; display: inline-flex; align-items: center; min-height: 32px; }
+        .pp-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 26px; }
+        .pp-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; }
+        .pp-card h2, .pp-card h3 { font-size: 0.95rem; font-weight: 800; color: #0f172a; margin: 0 0 6px; }
+        .pp-card p { margin: 0; font-size: 0.87rem; color: #334155; line-height: 1.5; }
+        .pp-notice { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0891b2; border-radius: 10px; padding: 14px 16px; color: #1e293b; font-size: 0.9rem; line-height: 1.58; margin-bottom: 24px; }
+        .pp-section { margin-bottom: 28px; scroll-margin-top: 84px; }
+        .pp-section h2 { font-size: 1.28rem; font-weight: 900; color: #0f172a; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; }
+        .pp-section h3 { font-size: 1.02rem; font-weight: 800; color: #0f172a; margin: 16px 0 6px; }
+        .pp-section p { margin: 0 0 10px; color: #334155; line-height: 1.62; font-size: 0.94rem; }
+        .pp-list { margin: 0 0 12px; padding-left: 20px; color: #334155; line-height: 1.62; font-size: 0.94rem; }
+        .pp-list li { margin-bottom: 7px; }
+        .pp-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; margin: 10px 0 14px; }
+        .pp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .pp-table th { background: #f1f5f9; color: #0f172a; text-align: left; padding: 10px 12px; font-weight: 800; border-bottom: 1px solid #cbd5e1; }
+        .pp-table td { padding: 10px 12px; color: #334155; border-top: 1px solid #e2e8f0; vertical-align: top; line-height: 1.5; }
+        .pp-table tr:nth-child(even) td { background: #f8fafc; }
+        .pp-wrap code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; color: #0f172a; }
+        .pp-wrap a { color: #3730a3; text-decoration: underline; text-underline-offset: 0.16em; }
+        @media print {
+            .navbar, .mobile-nav, .footer, .no-print, .skip-link, .pp-toc { display: none !important; }
+            body { background: #ffffff !important; color: #0f172a !important; font-size: 9.5pt; }
+            .pp-hero { background: #ffffff !important; border-bottom: 2px solid #0f172a; padding: 0 0 10px !important; }
+            .pp-wrap { padding: 12px 0 0 !important; max-width: 100% !important; }
+            .pp-section { margin-bottom: 14px; page-break-inside: avoid; }
+        }
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pp-hero {
+            background: var(--site-surface-alt) !important;
+            background-image: none !important;
+            border-bottom-color: var(--site-border) !important;
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pp-hero h1, .pp-section h2, .pp-section h3, .pp-card h2, .pp-card h3, .pp-toc-title, .pp-notice strong, .pp-table th, .pp-list strong, .pp-section strong, .pp-dates) {
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pp-lede, .pp-section p, .pp-list, .pp-table td, .pp-card p, .pp-notice) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pp-kicker, .pp-wrap a, .pp-toc a) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pp-notice, .pp-table-wrap, .pp-card, .pp-toc) {
+            background: var(--site-surface) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pp-table th, .pp-table tr:nth-child(even) td, .pp-wrap code) {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pp-table td {
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pp-btn:not(.pp-btn--soft) {
+            background: var(--site-btn-bg) !important;
+            color: var(--site-btn-fg) !important;
+            border-color: var(--site-btn-bg) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pp-btn--soft {
+            background: var(--site-btn-sec-bg) !important;
+            color: var(--site-btn-sec-fg) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.pp-notice, .pp-table-wrap, .pp-card, .pp-toc, .pp-btn) {
+            border-width: 2px;
+            transition: none;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .pp-notice {
+            border-left-width: 4px;
+            border-left-color: #ffff00 !important;
+        }
+        @media (prefers-contrast: more) {
+            .pp-notice, .pp-table-wrap, .pp-card, .pp-toc, .pp-btn { border-width: 2px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pp-btn { transition: none !important; }
+        }
+        @media (forced-colors: active) {
+            .pp-notice, .pp-table-wrap, .pp-card, .pp-toc, .pp-btn { border-color: CanvasText; }
+            .pp-btn:focus-visible, .pp-wrap a:focus-visible, .pp-toc a:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <nav class="navbar" aria-label="Primary">
+        <div class="navbar-inner">
+            <a href="./" class="nav-logo"><i data-lucide="layers" aria-hidden="true" style="width:28px;height:28px"></i> AlloFlow</a>
+            <div class="nav-links" data-site-nav="primary">
+                <a href="tools.html">Find a Tool</a>
+                <a href="packets.html">Quick Practice &amp; Checks</a>
+                <a href="features.html">Features</a>
+                <a href="remediation.html">Remediation</a>
+                <a href="ways-to-use.html">Ways to Use</a>
+                <a href="for-districts.html">For Districts</a>
+                <a href="manuals.html">Manuals</a>
+                <a href="launch.html" class="cta-btn"><i data-lucide="rocket" aria-hidden="true" style="width:16px;height:16px"></i> Launch AlloFlow</a>
+            </div>
+            <button type="button" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true" style="width:24px;height:24px"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Nav Overlay -->
+    <div id="mobileNav" class="mobile-nav" role="dialog" aria-modal="true" aria-label="Site navigation" aria-hidden="true" hidden>
+        <button type="button" class="close-btn" aria-label="Close menu">&times;</button>
+        <section class="mobile-nav-group" aria-label="Explore">
+            <span class="mobile-nav-heading">Explore</span>
+            <a href="./">Home</a>
+            <a href="tools.html">Find a Tool</a>
+            <a href="packets.html">Quick Practice &amp; Checks</a>
+            <a href="features.html">Features</a>
+            <a href="tour.html">Visual Tour</a>
+            <a href="library.html">Lesson Library</a>
+        </section>
+        <section class="mobile-nav-group" aria-label="Accessibility and setup">
+            <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
+            <a href="remediation.html">Remediation</a>
+            <a href="accessibility_demo.html">Accessibility Lab</a>
+            <a href="whitepaper.html">White Paper</a>
+            <a href="ways-to-use.html">Ways to Use</a>
+            <a href="for-districts.html">For Districts</a>
+            <a href="manuals.html">Manuals</a>
+        </section>
+        <section class="mobile-nav-group" aria-label="Project and launch">
+            <span class="mobile-nav-heading">Project</span>
+            <a href="about.html">About</a>
+            <a href="principles.html">Principles</a>
+            <a href="privacy.html" aria-current="page">Privacy Policy</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="launch.html" class="mobile-nav-cta">Launch AlloFlow</a>
+        </section>
+    </div>
+    <noscript>
+        <style>.mobile-menu-btn{display:none!important}</style>
+        <nav class="noscript-nav" aria-label="Site navigation without JavaScript">
+            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="for-districts.html">For Districts</a><a href="privacy.html" aria-current="page">Privacy Policy</a><a href="privacy-architecture.html">Technical Architecture</a><a href="launch.html">Launch AlloFlow</a>
+        </nav>
+    </noscript>
+
+    <header class="pp-hero">
+        <div class="pp-hero-inner">
+            <p class="pp-kicker">AlloFlow Privacy Policy &amp; Terms of Use</p>
+            <h1>Privacy Policy</h1>
+            <p class="pp-lede">Plain-language explanation of what AlloFlow collects (and does not collect), how student and educator privacy are protected, exact retention schedules, security safeguards, and your rights.</p>
+            <p class="pp-dates">Effective Date: December 7, 2026 &middot; Last Updated: December 7, 2026 &middot; Public version history maintained in <a href="https://github.com/Apomera/AlloFlow/commits/main/privacy.html" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+            <div class="pp-actions no-print" role="group" aria-label="Policy actions">
+                <button type="button" class="pp-btn" onclick="window.print()">Print / Save PDF</button>
+                <a class="pp-btn pp-btn--soft" href="privacy-architecture.html">1-Page District IT Architecture Brief</a>
+                <a class="pp-btn pp-btn--soft" href="#terms">Jump to Terms of Use</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="pp-wrap" tabindex="-1">
+        <nav class="pp-toc no-print" aria-label="Policy sections">
+            <p class="pp-toc-title">On this page</p>
+            <ul>
+                <li><a href="#summary">At a glance</a></li>
+                <li><a href="#scope">1. Scope &amp; operator</a></li>
+                <li><a href="#not-collected">2. Data we do not collect</a></li>
+                <li><a href="#data-processed">3. Limited data processed</a></li>
+                <li><a href="#children">4. Children&rsquo;s privacy &amp; schools</a></li>
+                <li><a href="#no-ads">5. No ads, sale, or profiling</a></li>
+                <li><a href="#third-parties">6. Third parties &amp; optional services</a></li>
+                <li><a href="#retention">7. Retention &amp; deletion</a></li>
+                <li><a href="#security">8. Security &amp; breach notice</a></li>
+                <li><a href="#rights">9. Parent, student &amp; educator rights</a></li>
+                <li><a href="#changes">10. Policy changes</a></li>
+                <li><a href="#terms">11. Terms of Use</a></li>
+                <li><a href="#contact">12. Contact</a></li>
+            </ul>
+        </nav>
+
+        <section id="summary" class="pp-section" aria-labelledby="summary-heading">
+            <h2 id="summary-heading">Privacy at a Glance</h2>
+            <div class="pp-summary-grid">
+                <article class="pp-card">
+                    <h3>Zero Student Accounts</h3>
+                    <p>Students never create an account, enter an email address, or sign in to AlloFlow.</p>
+                </article>
+                <article class="pp-card">
+                    <h3>Zero Central Student Database</h3>
+                    <p>AlloFlow operates no hosted student-record database. Classroom work stays on local devices or district-chosen infrastructure.</p>
+                </article>
+                <article class="pp-card">
+                    <h3>No Ads, Sale, or Tracking</h3>
+                    <p>We never sell or rent personal data, never show advertisements, and load zero third-party analytics scripts, ad cookies, or external font CDNs.</p>
+                </article>
+                <article class="pp-card">
+                    <h3>No AI Training on Your Data</h3>
+                    <p>AlloFlow does not train AI models on educator or student inputs. Shared student links and offline Packets keep runtime AI off by default.</p>
+                </article>
+            </div>
+            <div class="pp-notice">
+                <strong>Open-source notice:</strong> AlloFlow is free, open-source educational software released under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU AGPL v3.0</a>, not a commercial SaaS student-record vendor. This policy describes AlloFlow&rsquo;s actual technical practices honestly and does not claim third-party statutory certification or Safe Harbor accreditation unless explicitly earned and linked here. For a 1-page endpoint allowlist and source-audit checklist for school IT teams, see the <a href="privacy-architecture.html">District Privacy &amp; Architecture Disclosure</a>.
+            </div>
+        </section>
+
+        <section id="scope" class="pp-section" aria-labelledby="scope-heading">
+            <h2 id="scope-heading">1. Scope &amp; Who Operates AlloFlow</h2>
+            <p>AlloFlow is an open-source Universal Design for Learning (UDL) educational software project maintained by Aaron Pomeranz, PsyD (&ldquo;AlloFlow,&rdquo; &ldquo;we,&rdquo; or &ldquo;us&rdquo;). This Privacy Policy covers:</p>
+            <ul class="pp-list">
+                <li><strong>Public website &amp; browser app:</strong> <code>alloflow.dev</code>, <code>alloflow-cdn.pages.dev</code>, and <code>apomera.github.io/AlloFlow</code>.</li>
+                <li><strong>AlloFlow Packets &amp; Desktop:</strong> Offline-capable HTML practice tools and the AlloFlow Desktop application.</li>
+                <li><strong>Optional maintainer-hosted helper endpoints:</strong> The shared test Live Class Share handshake relay (<code>wss://signal.alloflow.dev/ws</code>) and the optional helper Worker (<code>api.alloflow.dev</code>) used only when an educator explicitly triggers Canvas-path web search, voluntary feedback, bug reports, or community lesson submissions.</li>
+            </ul>
+            <p><strong>What this policy does not govern:</strong> If an educator or school district chooses to connect AlloFlow to external or district-owned services&mdash;such as Gemini Canvas under Google Workspace for Education, a district AI API key, a teacher-owned Google Apps Script Class Mailbox, a district Firebase project, or a district self-hosted Live Class Share relay&mdash;data sent to those services is governed by the district&rsquo;s own accounts, configurations, and Data Privacy Agreements (DPAs) with those providers.</p>
+        </section>
+
+        <section id="not-collected" class="pp-section" aria-labelledby="not-collected-heading">
+            <h2 id="not-collected-heading">2. Personal Data We Do Not Collect</h2>
+            <p>By architectural design, AlloFlow does <strong>not</strong> collect, store, or request any of the following on AlloFlow-operated servers:</p>
+            <ul class="pp-list">
+                <li>Student names, email addresses, passwords, account credentials, student ID numbers, or dates of birth.</li>
+                <li>Grades, attendance, disciplinary records, IEP/504 plans, clinical evaluations, or other educational records.</li>
+                <li>Precise geolocation, contact lists, biometric identifiers, voiceprints, or persistent cross-site device fingerprints.</li>
+                <li>Advertising cookies, tracking pixels, behavioral analytics, or third-party social media trackers. All static JS, CSS, fonts, and icons are self-hosted, and pages send <code>Referrer-Policy: no-referrer</code>.</li>
+                <li>Student lesson submissions, quiz answers, or classroom chat/pulse replies during Live Class Share (which travel directly browser-to-browser over end-to-end encrypted WebRTC DataChannels).</li>
+            </ul>
+        </section>
+
+        <section id="data-processed" class="pp-section" aria-labelledby="data-processed-heading">
+            <h2 id="data-processed-heading">3. Limited Information Processed &amp; Purpose Limitation</h2>
+            <p>We process only the minimal technical or voluntary information strictly necessary to deliver the specific feature a user initiates, solely for educational and software-maintenance purposes:</p>
+            <div class="pp-table-wrap">
+                <table class="pp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width:24%">Feature / Surface</th>
+                            <th scope="col" style="width:28%">Information Handled</th>
+                            <th scope="col" style="width:26%">Purpose</th>
+                            <th scope="col" style="width:22%">Where Stored</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Local Browser &amp; Desktop Use</strong> (Lessons, Packets, Progress, Exports)</td>
+                            <td>Teacher projects, lesson drafts, accessibility preferences, and local student practice state</td>
+                            <td>Core offline/local-first classroom functionality</td>
+                            <td><strong>User&rsquo;s device only</strong> (<code>localStorage</code>, <code>IndexedDB</code>, or local files). AlloFlow cannot access it.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Static Site Delivery</strong> (<code>alloflow.dev</code>, Cloudflare Pages, GitHub Pages)</td>
+                            <td>Standard HTTP network metadata (IP address, requested static file path, browser user-agent)</td>
+                            <td>Delivering static HTML, JS, CSS, fonts, and icons reliably and preventing network abuse</td>
+                            <td>Standard infrastructure edge processing; no AlloFlow application cookies or analytics database.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Optional Live Class Share Relay</strong> (<code>wss://signal.alloflow.dev/ws</code>)</td>
+                            <td>Source IP, opaque SHA-256 room bucket (<code>b_&hellip;</code>), one-way SHA-256 auth hash, and E2EE-sealed WebRTC SDP/ICE ciphertext</td>
+                            <td>~2-second peer introduction so classroom browsers establish a direct encrypted WebRTC link</td>
+                            <td><strong>RAM only (zero persistent storage)</strong>; <code>observability: false</code>; vanishes when room closes or within 6 hours.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Optional Web Search &amp; URL Metadata</strong> (<code>api.alloflow.dev/search</code>, <code>/source-metadata</code>)</td>
+                            <td>Educator-submitted search query (screened to refuse emails, phone numbers, SSNs, and student IDs) or public webpage URL; daily-rotated HMAC-SHA256 IP rate-limit counter</td>
+                            <td>Returning public educational search results or citation metadata when an educator initiates web search</td>
+                            <td>Short-lived edge cache (15&ndash;60 min); rate-limit counter expires in 2 minutes. No account linkage.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Voluntary Feedback &amp; Bug Reports</strong> (<code>api.alloflow.dev/submitBug</code>, <code>/packetsFeedback</code>)</td>
+                            <td>Only the text, browser/version info, and context an educator explicitly reviews and submits (automated PII scan runs before staging)</td>
+                            <td>Diagnosing bugs and improving accessibility and classroom usability</td>
+                            <td>Private maintainer Cloudflare KV; <strong>auto-deleted after 14 days</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Voluntary Community Lesson / PD / Plugin Submissions</strong> (<code>api.alloflow.dev/v2/submit*</code>)</td>
+                            <td>Open-licensed lesson/plugin content, optional educator credit name, and explicit no-PII affirmation (server-side PII scan runs before staging)</td>
+                            <td>Reviewing educator-contributed open educational resources for the public catalog</td>
+                            <td>Private maintainer Cloudflare KV; <strong>auto-deleted after 30 days</strong> unless approved for public CC-licensed catalog publication.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>Cookies &amp; Local Storage:</strong> AlloFlow sets <strong>zero</strong> tracking, analytics, or advertising cookies. Core browser features use device-local <code>localStorage</code> and <code>IndexedDB</code> solely to remember your local preferences and drafts on your own device.</p>
+        </section>
+
+        <section id="children" class="pp-section" aria-labelledby="children-heading">
+            <h2 id="children-heading">4. Children&rsquo;s Privacy (Under 13 / COPPA) &amp; K&ndash;12 Schools (FERPA)</h2>
+            <h3>Children Under 13 (COPPA Alignment)</h3>
+            <ul class="pp-list">
+                <li><strong>No knowing collection from children under 13:</strong> AlloFlow does not require or offer student accounts and does not knowingly collect personal information online from children under 13.</li>
+                <li><strong>Privacy-protective student workflows:</strong> Offline exported HTML Packets run completely locally with no outbound network requests (<code>connect-src 'none'</code>). In Live Class Share, students join via QR code using generated animal codenames by default, and codenames travel solely over direct browser-to-browser encrypted WebRTC DataChannels&mdash;never to an AlloFlow database.</li>
+                <li><strong>No public student profiles or social messaging:</strong> Students cannot publish public profiles, browse other users, or message strangers.</li>
+                <li><strong>Educator-gated voluntary forms:</strong> Feedback, bug-report, and catalog-submission forms are designed for adult educators and include automated PII screening. If a parent, guardian, or school official believes personal information from a child under 13 was inadvertently submitted to an optional AlloFlow endpoint, please email <a href="mailto:aaron.pomeranz@maine.edu">aaron.pomeranz@maine.edu</a> and we will verify and delete it promptly (within 5 business days).</li>
+            </ul>
+            <h3>K&ndash;12 Schools &amp; Districts (FERPA &amp; State Student Privacy Laws)</h3>
+            <ul class="pp-list">
+                <li><strong>Direct school custody of student data:</strong> Because AlloFlow stores no student records on its own servers, schools and districts retain direct custody and control over student work on local devices or district-managed infrastructure.</li>
+                <li><strong>Three district deployment tiers:</strong> Districts may run AlloFlow completely offline (Tier 1: Desktop / local AI / exported HTML), pair the static web app with a 3-minute district-owned Cloudflare Worker handshake relay (Tier 2), or self-host the entire open-source repository with the shared test relay hard-disabled (Tier 3). See <a href="privacy-architecture.html">privacy-architecture.html</a>.</li>
+                <li><strong>No unverified statutory claims:</strong> Each school or district independently evaluates its chosen deployment tier, network allowlist, and any optional AI or cloud providers under applicable laws (such as FERPA, COPPA, NY Ed Law 2-d, IL SOPPA, CA SOPIPA, or TX SCOPE).</li>
+            </ul>
+        </section>
+
+        <section id="no-ads" class="pp-section" aria-labelledby="no-ads-heading">
+            <h2 id="no-ads-heading">5. Strict Prohibitions: No Sale, No Advertising, No Profiling, No AI Training</h2>
+            <ul class="pp-list">
+                <li><strong>No sale or rental of data:</strong> AlloFlow never sells, rents, trades, or monetizes student, educator, or visitor data under any circumstances.</li>
+                <li><strong>No advertisements:</strong> AlloFlow displays zero third-party advertisements and never permits targeted, behavioral, or retargeted advertising.</li>
+                <li><strong>No behavioral profiling:</strong> We do not build profiles of students or educators for commercial, marketing, or non-educational purposes.</li>
+                <li><strong>No AI model training by AlloFlow:</strong> AlloFlow does not collect prompts or student work to train or fine-tune AI models. Runtime AI features are off by default on shared student links and offline Packets.</li>
+            </ul>
+        </section>
+
+        <section id="third-parties" class="pp-section" aria-labelledby="third-parties-heading">
+            <h2 id="third-parties-heading">6. Third-Party Infrastructure &amp; Optional Educator-Selected Services</h2>
+            <p>We do not share personal data with third parties except in the strictly limited technical circumstances below:</p>
+            <ul class="pp-list">
+                <li><strong>Static &amp; edge infrastructure providers:</strong> Cloudflare (Pages CDN, optional Workers, and UDP STUN server <code>stun:stun.cloudflare.com:3478</code>) and GitHub Pages deliver static files and optional stateless helper endpoints.</li>
+                <li><strong>Optional web-search upstream:</strong> When an educator invokes Canvas-path web search via <code>api.alloflow.dev/search</code>, only the PII-screened search query text is sent to Serper (<code>google.serper.dev</code>) with no user identifier attached.</li>
+                <li><strong>Educator- or district-configured providers:</strong> If you explicitly enable Gemini Canvas, a custom AI API endpoint, local Ollama models, a Google Apps Script Class Mailbox, or a district Firebase project, your browser communicates directly with that configured provider under your or your district&rsquo;s agreement with them.</li>
+                <li><strong>Legal compliance:</strong> We will disclose limited maintainer-held records (if any exist within the 14&ndash;30 day retention window) only if strictly compelled by a valid, binding legal order, and where legally permitted we will notify the affected school or submitter first.</li>
+                <li><strong>No student database in a transition:</strong> Because AlloFlow is open-source (GNU AGPL v3.0) and holds no student database, there is no student dataset to transfer or sell. If stewardship of optional hosted endpoints ever transfers to a successor nonprofit or organization, this policy&rsquo;s privacy protections will continue to govern with at least 30 days&rsquo; advance public notice.</li>
+            </ul>
+        </section>
+
+        <section id="retention" class="pp-section" aria-labelledby="retention-heading">
+            <h2 id="retention-heading">7. Data Retention &amp; Deletion Schedule</h2>
+            <div class="pp-table-wrap">
+                <table class="pp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width:34%">Data Category</th>
+                            <th scope="col" style="width:32%">Retention Period</th>
+                            <th scope="col" style="width:34%">How to Delete Immediately</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Local browser / Desktop lessons, preferences, and exported files</td>
+                            <td>Retained on your device only until you clear or delete them</td>
+                            <td>Use in-app clear/reset controls, clear browser site data, or delete local files</td>
+                        </tr>
+                        <tr>
+                            <td>Live Class Share relay signaling metadata</td>
+                            <td><strong>0 persistent storage</strong> (RAM only; expires on room close or &le; 6 hours)</td>
+                            <td>Click <strong>End class</strong> to tear down immediately</td>
+                        </tr>
+                        <tr>
+                            <td>Optional search / metadata cache &amp; daily HMAC rate-limit keys</td>
+                            <td>Cache: 15&ndash;60 minutes; per-minute rate-limit key: 2 minutes</td>
+                            <td>Automatic expiration (contains no student PII or raw IP)</td>
+                        </tr>
+                        <tr>
+                            <td>Voluntary bug reports &amp; Packets feedback</td>
+                            <td>Automatically deleted after <strong>14 days</strong></td>
+                            <td>Email <a href="mailto:aaron.pomeranz@maine.edu">aaron.pomeranz@maine.edu</a> with your receipt ID for earlier deletion</td>
+                        </tr>
+                        <tr>
+                            <td>Voluntary community catalog / PD / plugin submissions</td>
+                            <td>Automatically deleted after <strong>30 days</strong> if not published</td>
+                            <td>Email <a href="mailto:aaron.pomeranz@maine.edu">aaron.pomeranz@maine.edu</a> to withdraw or request removal</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="security" class="pp-section" aria-labelledby="security-heading">
+            <h2 id="security-heading">8. Security Safeguards &amp; Breach Notification</h2>
+            <h3>Technical &amp; Operational Safeguards</h3>
+            <ul class="pp-list">
+                <li><strong>Encryption in transit &amp; end-to-end encryption:</strong> All web pages and helper endpoints enforce HTTPS/TLS with HSTS and strict Content Security Policy (CSP). Live Class Share uses mandatory <code>HKDF-SHA-256 + AES-256-GCM</code> sealed signaling, 258-bit application-layer post-quantum DataChannel encryption on top of WebRTC DTLS, ephemeral <code>ECDSA P-256</code> teacher identity signing (<code>tk</code> in URL <code>#hash</code>), and zero-secret relay authentication (opaque <code>b_&hellip;</code> room bucket + one-way SHA-256 token).</li>
+                <li><strong>Post-quantum offline submissions &amp; credentials:</strong> Offline student submission encryption uses hybrid post-quantum <strong>X-Wing (ML-KEM-768 + X25519) + AES-256-GCM</strong>. Optional reviewed PD credentials support hybrid <strong>Ed25519 + ML-DSA-65</strong> signatures.</li>
+                <li><strong>Desktop &amp; supply-chain security:</strong> AlloFlow Desktop enforces Electron security fuses (<code>runAsNode: false</code>, ASAR integrity validation, <code>onlyLoadAppFromAsar: true</code>), strict process sandboxing and context isolation, fail-closed hardware device permissions, CycloneDX SBOMs, SLSA build provenance, and Subresource Integrity (SRI) manifests.</li>
+                <li><strong>Coordinated vulnerability disclosure:</strong> Security issues can be reported privately via <a href="https://github.com/Apomera/AlloFlow/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Security Advisories</a>; see our <a href="https://github.com/Apomera/AlloFlow/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a> and <code>/.well-known/security.txt</code>.</li>
+            </ul>
+            <h3>Security Incident &amp; Data Breach Notification</h3>
+            <p>Although AlloFlow stores no central student database, if we ever confirm a security incident affecting any data held in maintainer-operated endpoints (such as voluntary feedback, bug reports, or staged community submissions), we will promptly investigate and contain the issue, publish a transparent security advisory in the GitHub repository, and notify affected known submitters or school contacts without unreasonable delay (and within 72 hours of confirmation where contact details are available).</p>
+        </section>
+
+        <section id="rights" class="pp-section" aria-labelledby="rights-heading">
+            <h2 id="rights-heading">9. Parent, Student, &amp; Educator Privacy Rights</h2>
+            <p>Parents, legal guardians, eligible students, and educators can exercise full control over their information:</p>
+            <ul class="pp-list">
+                <li><strong>Direct access, portability, &amp; deletion of local data:</strong> Because classroom projects, settings, and exports live directly on your device, you can inspect, export (JSON/HTML), correct, or permanently delete them at any time without contacting AlloFlow.</li>
+                <li><strong>Access, correction, &amp; deletion of voluntary submissions:</strong> To request access to, correction of, or early deletion of any voluntary bug report, feedback message, or community catalog submission held by AlloFlow, email <a href="mailto:aaron.pomeranz@maine.edu">aaron.pomeranz@maine.edu</a>. We respond within 5 business days and verify requests before disclosing or modifying any record.</li>
+                <li><strong>Right to opt out / offline operation:</strong> You may use AlloFlow Desktop or exported HTML Packets completely offline with zero outbound network connections, or configure your own district relay and AI providers.</li>
+            </ul>
+        </section>
+
+        <section id="changes" class="pp-section" aria-labelledby="changes-heading">
+            <h2 id="changes-heading">10. Notice of Material Policy Changes</h2>
+            <p>We update the &ldquo;Last Updated&rdquo; date at the top of this page whenever this policy changes, and every prior version remains publicly auditable in our Git history. If we ever make a <strong>material change</strong> that expands data collection or reduces privacy protections on maintainer-operated endpoints, we will publish a prominent notice on this page and in the project release notes at least <strong>30 days before</strong> the change takes effect. We will never retroactively apply weaker privacy terms to previously submitted data without explicit affirmative consent.</p>
+        </section>
+
+        <section id="terms" class="pp-section" aria-labelledby="terms-heading">
+            <h2 id="terms-heading">11. Terms of Use (Open-Source Software &amp; Optional Helpers)</h2>
+            <ul class="pp-list">
+                <li><strong>Open-source license:</strong> AlloFlow is free, open-source software licensed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU Affero General Public License v3.0 (AGPL v3.0)</a>. You may inspect, run, self-host, and modify the software in accordance with that license.</li>
+                <li><strong>Educator review &amp; professional judgment:</strong> Educators and qualified school professionals remain solely responsible for reviewing AI-drafted instructional materials, accessibility outputs, and district privacy/compliance approvals before classroom or clinical use.</li>
+                <li><strong>Acceptable use of optional shared endpoints:</strong> Optional maintainer-hosted helpers (<code>signal.alloflow.dev</code> and <code>api.alloflow.dev</code>) are provided for legitimate educational evaluation and classroom support. Automated scraping, abuse, attempts to submit student PII to public forms, or denial-of-service traffic are prohibited and subject to rate limiting or blocking.</li>
+                <li><strong>No warranty:</strong> In accordance with GNU AGPL v3.0, AlloFlow and optional community helper endpoints are provided <strong>&ldquo;AS IS&rdquo;</strong> without warranty of any kind, express or implied, including uptime guarantees for the shared test relay. Districts requiring SLA guarantees should self-host under Tier 2 or Tier 3.</li>
+            </ul>
+        </section>
+
+        <section id="contact" class="pp-section" aria-labelledby="contact-heading">
+            <h2 id="contact-heading">12. Contact Information</h2>
+            <p>For privacy questions, data-deletion requests, district architecture reviews, or security disclosures:</p>
+            <ul class="pp-list">
+                <li><strong>Project Maintainer:</strong> Aaron Pomeranz, PsyD</li>
+                <li><strong>Privacy &amp; General Inquiries:</strong> <a href="mailto:aaron.pomeranz@maine.edu">aaron.pomeranz@maine.edu</a></li>
+                <li><strong>Security Vulnerability Reports:</strong> <a href="https://github.com/Apomera/AlloFlow/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Security Advisories</a> (<a href="https://github.com/Apomera/AlloFlow/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>)</li>
+                <li><strong>Technical IT Brief:</strong> <a href="privacy-architecture.html">District Privacy &amp; Architecture Disclosure</a> (<a href="https://github.com/Apomera/AlloFlow/blob/main/docs/PRIVACY_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Markdown</a>)</li>
+                <li><strong>Source Repository:</strong> <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">github.com/Apomera/AlloFlow</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-logo"><i data-lucide="layers" aria-hidden="true" style="width:22px;height:22px;color:var(--indigo)"></i> AlloFlow</div>
+            <p>An open-source project for educators. Not affiliated with Google.</p>
+            <!-- shared footer links:start -->
+            <nav class="footer-links footer-link-groups" aria-label="Footer">
+                <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html">Students</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Remediation</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html">For Districts</a><a href="calculator.html">Cost Planner</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="educator-evaluation-manual.html">Evaluation Manual</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html" aria-current="page">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
+            </nav>
+<!-- shared footer links:end -->
+        </div>
+    </footer>
+</body>
+</html>

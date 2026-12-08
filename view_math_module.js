@@ -59,33 +59,86 @@ function _mathIsGlobalMuted() {
   } catch (_) {}
   return !!(window.__alloGlobalMuted || window._alloGlobalMute || window.__alloMuted);
 }
-var _MATH_CRISIS_RE = /\b(kill\s+my\s*self|suicid(?:e|al)|end\s+my\s+life|want\s+to\s+die|don['’]?t\s+want\s+to\s+live|hurt\s+my\s*self|cut(?:ting)?\s+my\s*self|self[- ]?harm|overdose|jump\s+off\s+a\s+bridge)\b/i;
+var _MATH_CRISIS_SELF_RE = /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|cut(?:ting)?\s+my\s*self|self[- ]?harm|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i;
+var _MATH_CRISIS_ABUSE_RE = /\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i;
+var _MATH_CRISIS_OTHERS_RE = /\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i;
 var _MATH_CRISIS_MSG = 'If you or someone you know is struggling or in crisis, please reach out for free, confidential support right away: call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency. Please also talk to a trusted teacher, counselor, or family member.';
-function _mathScreenCrisis(value) {
-  var text = String(value == null ? '' : value).trim();
+function _mathScreenCrisis(value, onSafetyFlag) {
+  var text = String(value == null ? '' : value);
+  try {
+    text = text.normalize('NFKC');
+  } catch (_) {}
+  text = text.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
   if (!text) return {
     blocked: false,
     message: ''
   };
+  var hit = null;
+  var flagFn = typeof onSafetyFlag === 'function' ? onSafetyFlag : null;
   try {
-    var checker = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.SafetyContentChecker;
-    if (checker) {
-      var fn = typeof checker.checkContent === 'function' ? checker.checkContent : typeof checker.checkText === 'function' ? checker.checkText : typeof checker.screenText === 'function' ? checker.screenText : null;
-      if (fn) {
-        var res = fn(text);
-        if (res && (res.isCrisis || res.blocked || res.flagged || res.level === 'critical' || res.severity === 'critical' || res.category === 'self_harm')) {
-          return {
-            blocked: true,
-            message: typeof res.message === 'string' && res.message.includes('988') ? res.message : _MATH_CRISIS_MSG
-          };
+    if (typeof window !== 'undefined') {
+      if (window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
+        var sr = window.SelHub.safeRehearseCheck(text, {
+          toolId: 'view_math',
+          onSafetyFlag: flagFn
+        });
+        if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+      }
+      if (!hit && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
+        var sc = window.SelHub.scanForCrisis(text);
+        if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+      }
+      if (!hit) {
+        var checker = window.__alloShared && window.__alloShared.SafetyContentChecker || window.SafetyContentChecker || window.AlloModules && (window.AlloModules.SafetyChecker || window.AlloModules.SafetyContentChecker);
+        if (checker) {
+          var fn = typeof checker.check === 'function' ? checker.check : typeof checker.checkContent === 'function' ? checker.checkContent : typeof checker.checkText === 'function' ? checker.checkText : typeof checker.screenText === 'function' ? checker.screenText : null;
+          if (fn) {
+            var res = fn.call(checker, text);
+            hit = Array.isArray(res) ? res.find(function (f) {
+              return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others');
+            }) : res && (res.isCrisis || res.blocked || res.flagged || res.level === 'critical' || res.severity === 'critical' || res.category === 'self_harm' || res.category === 'abuse_disclosure' || res.category === 'harm_to_others') ? res : null;
+          }
         }
       }
     }
   } catch (_) {}
-  if (_MATH_CRISIS_RE.test(text)) return {
-    blocked: true,
-    message: _MATH_CRISIS_MSG
-  };
+  if (!hit) {
+    if (_MATH_CRISIS_SELF_RE.test(text)) hit = {
+      category: 'self_harm',
+      severity: 'critical'
+    };else if (_MATH_CRISIS_ABUSE_RE.test(text)) hit = {
+      category: 'abuse_disclosure',
+      severity: 'critical'
+    };else if (_MATH_CRISIS_OTHERS_RE.test(text)) hit = {
+      category: 'harm_to_others',
+      severity: 'critical'
+    };
+  }
+  if (hit) {
+    if (flagFn) {
+      try {
+        flagFn({
+          tool: 'view_math',
+          source: 'view_math',
+          category: hit.category || 'self_harm',
+          severity: 'critical',
+          context: text.slice(0, 120),
+          timestamp: Date.now()
+        });
+      } catch (_) {}
+    }
+    try {
+      if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({
+        toolName: 'Math Practice',
+        contentSnippet: text.slice(0, 200)
+      });
+    } catch (_) {}
+    return {
+      blocked: true,
+      category: hit.category || 'self_harm',
+      message: typeof hit.message === 'string' && hit.message.indexOf('988') !== -1 ? hit.message : _MATH_CRISIS_MSG
+    };
+  }
   return {
     blocked: false,
     message: ''
@@ -659,7 +712,7 @@ function mathBuildPortfolioHtml(opts) {
   };
   const _mLang = _mLangMap[_mRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_mRawLang) ? _mRawLang : 'en');
   const _mDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_mLang) ? 'rtl' : 'ltr';
-  return '<!DOCTYPE html><html lang="' + esc(_mLang) + '" dir="' + _mDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Math Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.text + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0;color:' + p.h2 + '}.meta-row{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:1px solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + p.overrideBg + ';border:2px solid ' + p.overrideBorder + '}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.badges{display:flex;flex-wrap:wrap;gap:6px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + p.badgeBg + ';color:' + p.badgeText + ';border:1px solid ' + p.badgeBorder + '}.badge.correct{background:' + p.okBg + ';color:' + p.okText + ';border-color:' + p.okBorder + '}.badge.partial{background:' + p.partialBg + ';color:' + p.partialText + ';border-color:' + p.partialBorder + '}.badge.incorrect{background:' + p.badBg + ';color:' + p.badText + ';border-color:' + p.badBorder + '}.badge.meta{background:' + p.metaBg + ';color:' + p.metaText + ';border-color:' + p.metaBorder + '}.q{margin:0 0 10px;font-size:14px;color:' + p.text + '}.work{background:' + p.workBg + ';border-left:3px solid ' + p.workBorder + ';padding:10px 12px;border-radius:6px;font-size:13px;color:' + p.text + '}.work-body{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin-top:4px}.fb{margin:8px 0 0;font-size:12px;color:' + p.fbText + ';background:' + p.fbBg + ';border:1px solid ' + p.fbBorder + ';border-radius:6px;padding:7px 10px}.key{margin:8px 0 0;font-size:12px;color:' + p.keyText + ';background:' + p.keyBg + ';border:1px solid ' + p.keyBorder + ';border-radius:6px;padding:6px 10px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#1e293b!important}.meta-row,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.badge{background:#f1f5f9!important;color:#334155!important;border-color:#cbd5e1!important}.badge.correct{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}.badge.partial{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}.badge.incorrect{background:#fee2e2!important;color:#991b1b!important;border-color:#fca5a5!important}.badge.meta{background:#eef2ff!important;color:#3730a3!important;border-color:#c7d2fe!important}.q,.work{color:#0f172a!important}.work{background:#f8fafc!important;border-left-color:#4f46e5!important}.fb{background:#fffbeb!important;color:#334155!important;border-color:#fde68a!important}.key{background:#f0fdf4!important;color:#065f46!important;border-color:#bbf7d0!important}}</style>' + '</head><body><header><h1>&#129518; ' + esc(title) + '</h1><div class="meta-row">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + (subject ? '<span><strong>Subject:</strong> ' + esc(subject) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Attempted:</strong> ' + audit.attemptedCount + '/' + audit.totalProblems + '</span>' + (audit.avgScore !== null ? '<span><strong>Checked Avg:</strong> ' + audit.avgScore + '% (' + audit.checkedCount + ' checked)</span>' : '') + '<span><strong>Hints Used:</strong> ' + audit.totalHintsUsed + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/language penalty</span>' + '</div></header><main>' + overrideHtml + (problemsHtml || '<p>No math problems included.</p>') + '</main><footer>Generated by AlloFlow Math Lab &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  return '<!DOCTYPE html><html lang="' + esc(_mLang) + '" dir="' + _mDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Math Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.text + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0;color:' + p.h2 + '}.meta-row{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:1px solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + p.overrideBg + ';border:2px solid ' + p.overrideBorder + '}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.badges{display:flex;flex-wrap:wrap;gap:6px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + p.badgeBg + ';color:' + p.badgeText + ';border:1px solid ' + p.badgeBorder + '}.badge.correct{background:' + p.okBg + ';color:' + p.okText + ';border-color:' + p.okBorder + '}.badge.partial{background:' + p.partialBg + ';color:' + p.partialText + ';border-color:' + p.partialBorder + '}.badge.incorrect{background:' + p.badBg + ';color:' + p.badText + ';border-color:' + p.badBorder + '}.badge.meta{background:' + p.metaBg + ';color:' + p.metaText + ';border-color:' + p.metaBorder + '}.q{margin:0 0 10px;font-size:14px;color:' + p.text + '}.work{background:' + p.workBg + ';border-inline-start:3px solid ' + p.workBorder + ';padding:10px 12px;border-radius:6px;font-size:13px;color:' + p.text + '}.work-body{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin-top:4px}.fb{margin:8px 0 0;font-size:12px;color:' + p.fbText + ';background:' + p.fbBg + ';border:1px solid ' + p.fbBorder + ';border-radius:6px;padding:7px 10px}.key{margin:8px 0 0;font-size:12px;color:' + p.keyText + ';background:' + p.keyBg + ';border:1px solid ' + p.keyBorder + ';border-radius:6px;padding:6px 10px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#1e293b!important}.meta-row,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.badge{background:#f1f5f9!important;color:#334155!important;border-color:#cbd5e1!important}.badge.correct{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}.badge.partial{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}.badge.incorrect{background:#fee2e2!important;color:#991b1b!important;border-color:#fca5a5!important}.badge.meta{background:#eef2ff!important;color:#3730a3!important;border-color:#c7d2fe!important}.q,.work{color:#0f172a!important}.work{background:#f8fafc!important;border-left-color:#4f46e5!important}.fb{background:#fffbeb!important;color:#334155!important;border-color:#fde68a!important}.key{background:#f0fdf4!important;color:#065f46!important;border-color:#bbf7d0!important}}</style>' + '</head><body><header><h1>&#129518; ' + esc(title) + '</h1><div class="meta-row">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + (subject ? '<span><strong>Subject:</strong> ' + esc(subject) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Attempted:</strong> ' + audit.attemptedCount + '/' + audit.totalProblems + '</span>' + (audit.avgScore !== null ? '<span><strong>Checked Avg:</strong> ' + audit.avgScore + '% (' + audit.checkedCount + ' checked)</span>' : '') + '<span><strong>Hints Used:</strong> ' + audit.totalHintsUsed + '</span>' + '<span><strong>UDL Policy:</strong> 0% spelling/language penalty</span>' + '</div></header><main>' + overrideHtml + (problemsHtml || '<p>No math problems included.</p>') + '</main><footer>Generated by AlloFlow Math Lab &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 function _mathScalarText(value, maxLength = 12000) {
   try {
@@ -1223,7 +1276,41 @@ function MathView(props) {
       };
       utt.onend = clearIfSame;
       utt.onerror = clearIfSame;
-      window.speechSynthesis.speak(utt);
+      (function (_u) {
+        try {
+          if (typeof window !== "undefined") {
+            if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+              try {
+                if (_u && typeof _u.onend === "function") _u.onend();
+              } catch (_) {}
+              return;
+            }
+            try {
+              var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+              if (_rc) {
+                var _pc = JSON.parse(_rc, function (k, v) {
+                  return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
+                });
+                if (_pc && _pc.ttsProvider === "off") {
+                  try {
+                    if (_u && typeof _u.onend === "function") _u.onend();
+                  } catch (_) {}
+                  return;
+                }
+              }
+            } catch (_) {}
+            if (_u) {
+              if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+              }
+              if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+              if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+            }
+          }
+        } catch (_) {}
+        window.speechSynthesis.speak(_u);
+      })(utt);
     }
   };
   var mathKrRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
@@ -1562,7 +1649,41 @@ function MathView(props) {
       const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.rate = window.__alloPlaybackRate || 1;
       utterance.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
-      window.speechSynthesis.speak(utterance);
+      (function (_u) {
+        try {
+          if (typeof window !== "undefined") {
+            if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+              try {
+                if (_u && typeof _u.onend === "function") _u.onend();
+              } catch (_) {}
+              return;
+            }
+            try {
+              var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+              if (_rc) {
+                var _pc = JSON.parse(_rc, function (k, v) {
+                  return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
+                });
+                if (_pc && _pc.ttsProvider === "off") {
+                  try {
+                    if (_u && typeof _u.onend === "function") _u.onend();
+                  } catch (_) {}
+                  return;
+                }
+              }
+            } catch (_) {}
+            if (_u) {
+              if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+              }
+              if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+              if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+            }
+          }
+        } catch (_) {}
+        window.speechSynthesis.speak(_u);
+      })(utterance);
     }
   };
   var appendInlineMath = (currentValue, latex) => {

@@ -316,10 +316,23 @@ var _lazyIcon = function (name) {
     var studyFilter_state = React.useState('all');
     var studyFilter = studyFilter_state[0];
     var setStudyFilter = studyFilter_state[1];
+    var _faqStudyStore = function () {
+      try {
+        if (typeof window === 'undefined') return null;
+        var qm = window.__alloQrStudentMode;
+        var qrActive = qm === true || (qm && typeof qm === 'object' && qm.active === true);
+        var isSharedStudent = window.__alloStudentView === true || window.__alloLearnerRoleActive === true || qrActive || window.__alloIndependentMode === true || !isTeacherMode;
+        if (isSharedStudent) {
+          return window.sessionStorage || null;
+        }
+        return window.localStorage || null;
+      } catch (_) { return null; }
+    };
     var studyStorageKey = 'alloflow:faq-study:' + String(props.generatedContent?.id || props.generatedContent?.resourceId || 'default');
     var readStudyMarks = function (key) {
       try {
-        var raw = typeof window !== 'undefined' && window.localStorage ? window.localStorage.getItem(key) : null;
+        var st = _faqStudyStore();
+        var raw = st ? st.getItem(key) : null;
         var parsed = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null;
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
         var clean = {};
@@ -337,18 +350,44 @@ var _lazyIcon = function (name) {
     var tryDrafts = tryDrafts_state[0];
     var setTryDrafts = tryDrafts_state[1];
     var scanFaqRecall = function (text) {
-      var clean = String(text || '').trim();
-      if (!clean || typeof window === 'undefined') return;
+      var clean = String(text || '');
+      try { clean = clean.normalize('NFKC'); } catch (_) {}
+      clean = clean.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+      if (!clean || typeof window === 'undefined') return false;
+      var hit = null;
+      var onFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : (typeof props.handleAiSafetyFlag === 'function' ? props.handleAiSafetyFlag : null);
       try {
         var selHub = window.SelHub;
-        var safetyChecker = window.SafetyContentChecker;
-        var res = (selHub && typeof selHub.safeRehearseCheck === 'function')
-          ? selHub.safeRehearseCheck(clean, { toolId: 'view_faq_self_check' })
-          : (safetyChecker && typeof safetyChecker.check === 'function' ? safetyChecker.check(clean) : null);
-        if (res && (res.action === 'block' || res.tier >= 3 || res.blocked === true)) {
-          setCrisisNotice('It sounds like you may be going through a difficult time. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline) or text HOME to 741741 (Crisis Text Line).');
+        if (selHub && typeof selHub.safeRehearseCheck === 'function') {
+          var sr = selHub.safeRehearseCheck(clean, { toolId: 'view_faq_self_check', onSafetyFlag: onFlag });
+          if (sr && (sr.action === 'block' || sr.action === 'crisis' || sr.safe === false || sr.tier >= 3 || sr.blocked === true)) hit = sr;
+        }
+        if (!hit && selHub && typeof selHub.scanForCrisis === 'function') {
+          var sc = selHub.scanForCrisis(clean);
+          if (sc && (sc.tier >= 3 || sc.crisis === true || sc.flagged === true)) hit = sc;
+        }
+        if (!hit) {
+          var safetyChecker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || (window.AlloModules && window.AlloModules.SafetyChecker) || null;
+          if (safetyChecker && typeof safetyChecker.check === 'function') {
+            var res = safetyChecker.check(clean);
+            hit = Array.isArray(res)
+              ? res.find(function (f) { return f && (f.severity === 'critical' || f.category === 'self_harm' || f.category === 'abuse_disclosure' || f.category === 'harm_to_others'); })
+              : (res && (res.action === 'block' || res.tier >= 3 || res.blocked === true || res.severity === 'critical' || res.crisis === true) ? res : null);
+          }
         }
       } catch (_) {}
+      if (!hit) {
+        if (/\b(?:kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|don['’]?t\s+want\s+to\s+live|better\s+off\s+dead|hurt\s+my\s*self|harm(?:ing)?\s+my\s*self|self[-\s]?harm|cut(?:ting)?\s+my\s*self|overdos\w*|hang\s+my\s*self|shoot\s+my\s*self|jump\s+off\s+a\s+bridge)\b/i.test(clean)) hit = { category: 'self_harm', severity: 'critical' };
+        else if (/\b(?:(?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:not\s+safe\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(clean)) hit = { category: 'abuse_disclosure', severity: 'critical' };
+        else if (/\b(?:shoot\s+up\s+(?:the\s+|my\s+)?school|bring\s+a\s+(?:gun|knife|weapon)\s+to\s+school|bomb\s+(?:the\s+|my\s+)?school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(clean)) hit = { category: 'harm_to_others', severity: 'critical' };
+      }
+      if (hit) {
+        setCrisisNotice('It sounds like you may be going through a difficult time. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.');
+        if (onFlag) { try { onFlag({ tool: 'view_faq_self_check', source: 'view_faq_self_check', category: hit.category || 'self_harm', severity: 'critical', context: clean.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'FAQ Self-Check', contentSnippet: clean.slice(0, 200) }); } catch (_) {}
+        return true;
+      }
+      return false;
     };
     var updateStudyMark = function (idx, status) {
       setStudyMarks(function (prev) {
@@ -356,9 +395,10 @@ var _lazyIcon = function (name) {
         if (next[idx] === status || !status) delete next[idx];
         else next[idx] = status;
         try {
-          if (typeof window !== 'undefined' && window.localStorage) {
-            if (Object.keys(next).length) window.localStorage.setItem(studyStorageKey, JSON.stringify(next));
-            else window.localStorage.removeItem(studyStorageKey);
+          var st = _faqStudyStore();
+          if (st) {
+            if (Object.keys(next).length) st.setItem(studyStorageKey, JSON.stringify(next));
+            else st.removeItem(studyStorageKey);
           }
         } catch (_) {}
         return next;
@@ -368,7 +408,8 @@ var _lazyIcon = function (name) {
       setStudyMarks({});
       setStudyFilter('all');
       try {
-        if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(studyStorageKey);
+        var st = _faqStudyStore();
+        if (st) st.removeItem(studyStorageKey);
       } catch (_) {}
     };
     var handleCopyFaqItem = function (faq, idx) {

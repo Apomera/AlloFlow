@@ -32,14 +32,13 @@ function mtssVaultBackend() {
     const sw = typeof window !== "undefined" && window.AlloModules && window.AlloModules.SensitiveWorkspace;
     if (!sw || typeof sw.getStatus !== "function") return { mode: "local", storage: localStorage };
     const phase = sw.getStatus()?.phase;
-    if (phase === "new") return { mode: "local", storage: localStorage };
     if (phase === "ready") {
       const sess = typeof sw.getSession === "function" ? sw.getSession("mtss-triage") : null;
-      if (sess && sess.storage) return { mode: "vault", storage: sess.storage };
+      if (sess && sess.storage) return { mode: "vault", storage: sess.storage, session: sess, phase: "ready", sw };
     }
-    return { mode: "locked", storage: null };
+    return { mode: "locked", storage: null, phase: phase || "locked", setupRequired: phase === "new", sw };
   } catch (_) {
-    return { mode: "locked", storage: null };
+    return { mode: "locked", storage: null, phase: "locked", setupRequired: false, sw: null };
   }
 }
 function mtssLoad(key, fallback) {
@@ -47,10 +46,26 @@ function mtssLoad(key, fallback) {
     const b = mtssVaultBackend();
     if (b.mode === "locked") return fallback;
     let raw = b.mode === "vault" ? b.storage.getItem(key) : localStorage.getItem(key);
-    if (!raw && b.mode === "vault") {
-      try {
-        raw = localStorage.getItem(key);
-      } catch (_) {
+    if (b.mode === "vault") {
+      if (!raw) {
+        let legacyRaw = null;
+        try {
+          legacyRaw = localStorage.getItem(key);
+        } catch (_) {
+        }
+        if (legacyRaw) {
+          raw = legacyRaw;
+          try {
+            b.storage.setItem(key, legacyRaw);
+            localStorage.removeItem(key);
+          } catch (_) {
+          }
+        }
+      } else {
+        try {
+          localStorage.removeItem(key);
+        } catch (_) {
+        }
       }
     }
     if (!raw) return fallback;
@@ -273,11 +288,12 @@ function mtssSiblingCounts(storage, options) {
       return 0;
     }
   };
-  const spedStorage = sw && swPhase === "ready" && typeof sw.getSession === "function" ? (sw.getSession("sped-timelines") || {}).storage || null : storage;
+  const spedStorage = sw && swPhase === "ready" && typeof sw.getSession === "function" ? (sw.getSession("sped-timelines") || {}).storage || null : sw ? null : storage;
+  const meetStorage = sw && swPhase === "ready" && typeof sw.getSession === "function" ? (sw.getSession("meeting-docs") || {}).storage || null : sw ? null : storage;
   return {
     walkthroughVisits: read("allo_udlwalk_sessions_v1"),
     disproAnalyses: read("allo_dispro_analyses_v1"),
-    meetings: read("allo_meetdocs_meetings_v1"),
+    meetings: meetStorage ? read("allo_meetdocs_meetings_v1", meetStorage) : 0,
     spedOpen: (() => {
       try {
         const raw = spedStorage && typeof spedStorage.getItem === "function" ? spedStorage.getItem("allo_sped_cases_v1") : null;
@@ -323,7 +339,7 @@ function mtssHtml(dataset) {
     const rows = list.map((r) => "<tr><td><strong>" + esc(r.code) + "</strong></td><td>" + esc(String(r.score)) + "</td></tr>").join("");
     return '<section class="tier"><h2>' + esc(tierLabels[tier]) + " (" + list.length + ")</h2><table><thead><tr><th>Student Code</th><th>Score</th></tr></thead><tbody>" + (rows || '<tr><td colspan="2">None in this band</td></tr>') + "</tbody></table></section>";
   }).join("");
-  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>MTSS Screening Triage — ` + esc(dataset && dataset.label || "Report") + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 6px}h2{font-size:1rem;margin:16px 0 6px;color:#1e293b}.meta{font-size:12px;color:#475569;margin-bottom:12px}.tier{break-inside:avoid;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9;font-weight:700}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>MTSS Screening Triage Report</h1><p class="meta">Measure: <strong>' + esc(dataset && dataset.label || "—") + "</strong> · Window: <strong>" + esc(dataset && dataset.window || "—") + "</strong> · Cutpoints: T2=" + esc(cp.tier2Cut ?? "") + ", T3=" + esc(cp.tier3Cut ?? "") + " (" + (cp.higherBetter ? "higher is better" : "lower is better") + ") · Total: " + board.total + "</p>" + sections + "</main><footer>Suggested tiers are risk bands from ONE screener against locally entered cut scores — the MTSS team places students using multiple data sources. Computed locally in AlloFlow.</footer></body></html>";
+  return '<!DOCTYPE html><html lang="' + esc(safeLang) + '"' + (isRtl ? ' dir="rtl"' : "") + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none';"><meta name="referrer" content="no-referrer"><title>MTSS Screening Triage — ` + esc(dataset && dataset.label || "Report") + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:20px auto;padding:0 16px;color:#1e293b;background:#ffffff;line-height:1.45}h1{font-size:1.35rem;border-bottom:2px solid #4f46e5;padding-bottom:6px;margin:0 0 6px}h2{font-size:1rem;margin:16px 0 6px;color:#1e293b}.meta{font-size:12px;color:#475569;margin-bottom:12px}.tier{break-inside:avoid;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start}th{background:#f1f5f9;font-weight:700}footer{margin-top:20px;border-top:1px solid #cbd5e1;padding-top:8px;font-size:11px;color:#475569}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>MTSS Screening Triage Report</h1><p class="meta">Measure: <strong>' + esc(dataset && dataset.label || "—") + "</strong> · Window: <strong>" + esc(dataset && dataset.window || "—") + "</strong> · Cutpoints: T2=" + esc(cp.tier2Cut ?? "") + ", T3=" + esc(cp.tier3Cut ?? "") + " (" + (cp.higherBetter ? "higher is better" : "lower is better") + ") · Total: " + board.total + "</p>" + sections + "</main><footer>Suggested tiers are risk bands from ONE screener against locally entered cut scores — the MTSS team places students using multiple data sources. Computed locally in AlloFlow.</footer></body></html>";
 }
 function mtssDownload(filename, mime, content, addToast, okMsg, failMsg) {
   try {
@@ -448,7 +464,25 @@ function MtssTriagePanel(props) {
   const [progFilter, setProgFilter] = React.useState("all");
   const [boardQuery, setBoardQuery] = React.useState("");
   const [armDelete, setArmDelete] = React.useState(null);
+  const [vaultTick, setVaultTick] = React.useState(0);
   const dialogRef = React.useRef(null);
+  React.useEffect(() => {
+    if (typeof window === "undefined") return void 0;
+    const onVaultStatus = () => {
+      setVaultTick((n) => n + 1);
+      const b = mtssVaultBackend();
+      if (b.mode === "vault") {
+        const nextDatasets = mtssLoad(MTSS_DATASETS_KEY, []);
+        const nextGroups = mtssLoad(MTSS_GROUPS_KEY, []);
+        datasetsDirtyRef.current = false;
+        groupsDirtyRef.current = false;
+        setDatasets(Array.isArray(nextDatasets) ? nextDatasets.filter((d) => d && typeof d === "object") : []);
+        setGroups(Array.isArray(nextGroups) ? nextGroups.filter((g) => g && typeof g === "object") : []);
+      }
+    };
+    window.addEventListener("alloflow:sensitive-workspace-status", onVaultStatus);
+    return () => window.removeEventListener("alloflow:sensitive-workspace-status", onVaultStatus);
+  }, []);
   React.useEffect(() => {
     if (datasetsDirtyRef.current) mtssStore(MTSS_DATASETS_KEY, datasets);
   }, [datasets]);
@@ -601,10 +635,28 @@ function MtssTriagePanel(props) {
     };
   }, []);
   const isCheckedCode = (map, code) => Object.prototype.hasOwnProperty.call(map, code) && !!map[code];
-  const vaultLocked = mtssVaultBackend().mode === "locked";
+  const vaultBackend = React.useMemo(() => mtssVaultBackend(), [vaultTick]);
+  const vaultLocked = vaultBackend.mode === "locked";
+  const runProtectedExport = (format, doExport) => {
+    const b = mtssVaultBackend();
+    if (b.mode === "locked") {
+      addToast(tt("mtss.vault_locked_export", "Unlock or set up Protected Workspace before exporting MTSS screening records."), "warning");
+      return;
+    }
+    if (b.mode === "vault" && b.session && typeof b.session.confirmAndAssertCanExport === "function") {
+      Promise.resolve().then(() => b.session.confirmAndAssertCanExport({ format, feature: "mtss-triage" })).then((res) => {
+        if (res === false || res && res.allowed === false) return;
+        doExport();
+      }).catch(() => {
+        addToast(tt("mtss.export_blocked", "Export cancelled or blocked by Protected Workspace policy."), "warning");
+      });
+      return;
+    }
+    doExport();
+  };
   const active = activeId ? datasets.find((d) => d.id === activeId) : null;
   const board = React.useMemo(() => active ? mtssBoard(active) : null, [active]);
-  const context = React.useMemo(() => mtssSiblingCounts(typeof localStorage !== "undefined" ? localStorage : { getItem: () => null }), [tab, datasets.length]);
+  const context = React.useMemo(() => mtssSiblingCounts(typeof localStorage !== "undefined" ? localStorage : { getItem: () => null }), [tab, datasets.length, vaultTick]);
   const saveDataset = () => {
     if (mtssVaultBackend().mode === "locked") {
       addToast(tt("mtss.vault_locked", "Unlock the Sensitive Workspace vault before saving screening windows."), "warning");
@@ -859,7 +911,45 @@ function MtssTriagePanel(props) {
           speakingRef.current = false;
           if (mtssMountedRef.current) setIsSpeaking(false);
         };
-        window.speechSynthesis.speak(u);
+        (function(_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {
+                }
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function(k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {
+                    }
+                    return;
+                  }
+                }
+              } catch (_) {
+              }
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {
+          }
+          window.speechSynthesis.speak(_u);
+        })(u);
         return;
       }
     } catch (_) {
@@ -916,7 +1006,22 @@ function MtssTriagePanel(props) {
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, tb.icon),
       " ",
       tb.label
-    )))), /* @__PURE__ */ React.createElement("div", { className: "p-4", role: "tabpanel", id: "mtss-tabpanel", "aria-labelledby": "mtss-tab-" + tab, tabIndex: -1 }, vaultLocked && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-2 mb-3" }, tt("mtss.vault_locked_banner", "Sensitive Workspace is locked. Unlock it before saving or editing MTSS windows and groups.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-3" }, tt("mtss.context_strip", "Building context (from this device’s Leadership Hub data):"), " ", context.walkthroughVisits, " ", tt("mtss.ctx_visits", "walkthrough visits"), " · ", context.disproAnalyses, " ", tt("mtss.ctx_dispro", "equity analyses"), " · ", context.spedOpen, " ", tt("mtss.ctx_sped", "open SpEd timelines"), " · ", context.meetings, " ", tt("mtss.ctx_meetings", "meeting records")), tab === "screen" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-300 rounded-xl p-3 mb-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-700 mb-1" }, tt("mtss.new_dataset", "New screening window")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "mtss-label", className: "block text-xs font-bold text-slate-600 mb-1" }, tt("mtss.measure_label", "Measure (e.g. ORF grade 3)")), /* @__PURE__ */ React.createElement(
+    )))), /* @__PURE__ */ React.createElement("div", { className: "p-4", role: "tabpanel", id: "mtss-tabpanel", "aria-labelledby": "mtss-tab-" + tab, tabIndex: -1 }, vaultLocked && /* @__PURE__ */ React.createElement("div", { role: "status", className: "text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3 mb-3 flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", null, vaultBackend.setupRequired ? tt("mtss.vault_setup_banner", "Set up Protected Workspace before saving or editing MTSS screening windows and groups on this device.") : tt("mtss.vault_locked_banner", "Sensitive Workspace is locked. Unlock it before saving or editing MTSS windows and groups.")), vaultBackend.sw && (typeof vaultBackend.sw.openUnlock === "function" || typeof vaultBackend.sw.ensure === "function") && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          try {
+            if (typeof vaultBackend.sw.openUnlock === "function") vaultBackend.sw.openUnlock("mtss-triage");
+            else if (typeof vaultBackend.sw.ensure === "function") Promise.resolve(vaultBackend.sw.ensure()).then(() => setVaultTick((n) => n + 1)).catch(() => {
+            });
+          } catch (_) {
+          }
+        },
+        className: "min-h-11 px-3 py-1.5 rounded-lg bg-amber-700 text-white font-bold hover:bg-amber-800"
+      },
+      vaultBackend.setupRequired ? tt("mtss.vault_setup_btn", "Set up Protected Workspace") : tt("mtss.vault_unlock_btn", "Unlock Protected Workspace")
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-3" }, tt("mtss.context_strip", "Building context (from this device’s Leadership Hub data):"), " ", context.walkthroughVisits, " ", tt("mtss.ctx_visits", "walkthrough visits"), " · ", context.disproAnalyses, " ", tt("mtss.ctx_dispro", "equity analyses"), " · ", context.spedOpen, " ", tt("mtss.ctx_sped", "open SpEd timelines"), " · ", context.meetings, " ", tt("mtss.ctx_meetings", "meeting records")), tab === "screen" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-300 rounded-xl p-3 mb-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-700 mb-1" }, tt("mtss.new_dataset", "New screening window")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "mtss-label", className: "block text-xs font-bold text-slate-600 mb-1" }, tt("mtss.measure_label", "Measure (e.g. ORF grade 3)")), /* @__PURE__ */ React.createElement(
       "input",
       {
         id: "mtss-label",
@@ -1012,7 +1117,7 @@ function MtssTriagePanel(props) {
       "button",
       {
         type: "button",
-        onClick: () => mtssDownload("mtss-" + (active.window || "window").replace(/\s+/g, "-") + ".csv", "text/csv;charset=utf-8", "\uFEFF" + mtssCsv(active), addToast, tt("mtss.export_toast", "Export started — check your downloads."), tt("mtss.export_failed", "Export failed: ")),
+        onClick: () => runProtectedExport("csv", () => mtssDownload("mtss-" + (active.window || "window").replace(/\s+/g, "-") + ".csv", "text/csv;charset=utf-8", "\uFEFF" + mtssCsv(active), addToast, tt("mtss.export_toast", "Export started — check your downloads."), tt("mtss.export_failed", "Export failed: "))),
         className: "min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"),
@@ -1023,7 +1128,7 @@ function MtssTriagePanel(props) {
       {
         type: "button",
         "data-mtss-export-html": "true",
-        onClick: () => mtssDownload("mtss-" + (active.window || "window").replace(/\s+/g, "-") + ".html", "text/html;charset=utf-8", mtssHtml(active), addToast, tt("mtss.export_toast", "Export started — check your downloads."), tt("mtss.export_failed", "Export failed: ")),
+        onClick: () => runProtectedExport("html", () => mtssDownload("mtss-" + (active.window || "window").replace(/\s+/g, "-") + ".html", "text/html;charset=utf-8", mtssHtml(active), addToast, tt("mtss.export_toast", "Export started — check your downloads."), tt("mtss.export_failed", "Export failed: "))),
         className: "min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "🖨️"),

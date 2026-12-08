@@ -2116,7 +2116,7 @@
   }
   function _decCrisisKey(profileId) { return 'allo_dec_crisis_v1:' + String(profileId || 'default'); }
   function _decReadCrisisRecords(profileId) {
-    var parsed = _decSafeJsonParse(_decStoreGet('localStorage', _decCrisisKey(profileId)));
+    var parsed = _decSafeJsonParse(_decStoreGet('sessionStorage', _decCrisisKey(profileId)));
     return Array.isArray(parsed) ? parsed.filter(function(r) { return r && typeof r === 'object' && typeof r.h === 'string'; }).slice(-50) : [];
   }
   function _decPersistCrisis(profileId, rawText, screen) {
@@ -2126,7 +2126,7 @@
     var recs = _decReadCrisisRecords(profileId);
     for (var i = 0; i < recs.length; i++) { if (recs[i].h === hVal) return; }
     recs.push({ ts: Date.now(), h: hVal, layer: String((screen && screen.layer) || 'L4'), category: String((screen && screen.category) || 'crisis_decisions') });
-    _decStoreSet('localStorage', _decCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
+    _decStoreSet('sessionStorage', _decCrisisKey(profileId), JSON.stringify(recs.slice(-50)));
   }
   function _decHasPersistedCrisis(profileId, rawText) {
     var norm = _DEC_ENGINE.normalizeCrisisText(rawText);
@@ -4836,7 +4836,7 @@
             'A one-page structured-decision worksheet you can carry. Apply it to anything from "what classes do I sign up for?" to "do I confront this friend?" The structure slows down the choice enough that the wise answer can show up.'
           ),
           h('div', { className: 'no-print', style: { marginBottom: 14, textAlign: 'center' } },
-            h('button', { type: 'button', onClick: function() { try { window.print(); } catch (e) {} }, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _decFg('#fff'), fontWeight: 800, fontSize: 13 } }, '\uD83D\uDDA8 Print / Save as PDF')
+            h('button', { type: 'button', onClick: function() { try { (window.SelHub && typeof window.SelHub.printCurrentPage === "function" ? window.SelHub.printCurrentPage() : window.print()); } catch (e) {} }, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _decFg('#fff'), fontWeight: 800, fontSize: 13 } }, '\uD83D\uDDA8 Print / Save as PDF')
           ),
           h('style', null,
             '@media print { body * { visibility: hidden !important; } ' +
@@ -4953,7 +4953,7 @@
         if (_decIsMuted()) { _decToast(__alloT('sel.decisions.audio_muted_toast', 'Audio is muted in top bar'), 'info'); return; }
         if (ctx && typeof ctx.handleSpeak === 'function') { try { ctx.handleSpeak(clean); return; } catch (_) {} }
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(clean); return; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean)); } } catch (_) {}
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') { window.speechSynthesis.cancel(); (window.SelHub&&typeof window.SelHub.speakFallback==="function"?window.SelHub.speakFallback(clean):(function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(new SpeechSynthesisUtterance(clean))); } } catch (_) {}
       };
       var _decCopy = function() {
         var body = _decBuildSummary();

@@ -433,16 +433,26 @@
   }
 
   function _arAiUsable(kind, fn) {
-    if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
+    if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
     try {
       if (typeof window !== 'undefined' && window && (typeof window === 'object' || typeof window === 'function')) {
-        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true || window._alloQrBlocked === true || window.__alloOfflineOnly === true || window.__alloAiUsable === false) return false;
+        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.__alloOfflineOnly === true || window.hideStudentAiFeatures === true || window.__alloAiUsable === false) return false;
         var qr = window.__alloQrStudentMode;
-        if (qr && typeof qr === 'object' && qr.active === true && qr.allowAi !== true) return false;
+        if (qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return false;
+        var sp = window.StudentPolicy || (window.AlloModules && window.AlloModules.StudentPolicy);
+        if (sp && typeof sp === 'object') {
+          if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return false;
+          if (typeof sp.isAiDisabled === 'function' && sp.isAiDisabled()) return false;
+          if (typeof sp.isAiBlocked === 'function' && sp.isAiBlocked()) return false;
+          if (typeof sp.isAiAllowed === 'function' && sp.isAiAllowed(kind || 'text') === false) return false;
+        }
         var pol = window.ALLOFLOW_MANAGED_AI_POLICY;
-        if (pol && typeof pol === 'object' && (pol.enabled === false || pol.allowAi === false || pol.allowAI === false || pol.aiDisabled === true || pol.studentAiDisabled === true || pol.disabled === true || pol.locked === true)) return false;
+        if (pol != null) {
+          if (typeof pol !== 'object' || pol.enabled === false || pol.allowAi === false || pol.allowAI === false || pol.aiEnabled === false || pol.aiDisabled === true || pol.studentAiDisabled === true || pol.disabled === true || pol.locked === true || pol.mode === 'disabled' || pol.mode === 'off' || pol.aiPolicy === 'off' || pol.version !== 1 || !Array.isArray(pol.connections) || pol.connections.length === 0) return false;
+          if ((kind || 'text') !== 'text') return false;
+        }
         if (typeof window.__alloAiUsable === 'function') {
-          try { return !!window.__alloAiUsable(kind, fn); } catch (_) { return false; }
+          return !!window.__alloAiUsable(kind || 'text', fn);
         }
       }
     } catch (_) {
@@ -471,7 +481,7 @@
       var chunk = chunks[c];
       var numbered = chunk.map(function (claim, idx) {
         var text = _arClaimText(claim)
-          .replace(/<\/?UNTRUSTED_CLAIMS>/gi, '')
+          .replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '')
           .replace(/[\u0000-\u001f\u007f]/g, ' ')
           .trim()
           .slice(0, 500);

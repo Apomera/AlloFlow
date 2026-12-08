@@ -12699,9 +12699,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('img', { className: 'anatomy-clinical-ftu-image', src: selectedClinicalTissueAtlas.imageUrl,
                     alt: selectedClinicalTissueAtlas.imageAlt, loading: 'lazy', decoding: 'async', width: 4031, height: 3037 }),
                   h('figcaption', null, selectedClinicalTissueAtlas.attributionLabel + '. ',
-                    h('a', { href: selectedClinicalTissueAtlas.sourceUrl, target: '_blank', rel: 'noreferrer' }, 'Source'), ' · ',
-                    h('a', { href: selectedClinicalTissueAtlas.licenseUrl, target: '_blank', rel: 'noreferrer' }, selectedClinicalTissueAtlas.licenseName), ' · ',
-                    h('a', { href: selectedClinicalTissueAtlas.crosswalkUrl, target: '_blank', rel: 'noreferrer' }, 'Ontology crosswalk'),
+                    h('a', { href: selectedClinicalTissueAtlas.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Source'), ' · ',
+                    h('a', { href: selectedClinicalTissueAtlas.licenseUrl, target: '_blank', rel: 'noopener noreferrer' }, selectedClinicalTissueAtlas.licenseName), ' · ',
+                    h('a', { href: selectedClinicalTissueAtlas.crosswalkUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Ontology crosswalk'),
                     selectedClinicalTissueAtlas.doiUrl && h(React.Fragment, null, ' · ', h('span', { title: 'Upstream HRA identifier; use the Source link if the DOI landing page is unavailable.' }, 'DOI: ' + selectedClinicalTissueAtlas.doiUrl.replace(/^https?:\/\/doi\.org\//, ''))))
                 ),
                 h('div', { className: 'anatomy-clinical-ftu-cells', role: 'group', 'aria-label': selectedClinicalTissueAtlas.tissueLabel + ' cell concepts' },
@@ -16886,7 +16886,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                           h('option', { value: 'detailed' }, t('stem.anatomy.model_detailed_option', 'Detailed body (included free)')),
                           h('option', { value: 'simple' }, t('stem.anatomy.model_simple_option', 'Simple body (lightweight)')))),
                       bundledSurfaceEnabled && !window.__alloAnatomyModelName && h('p', { className: 'anatomy-surface-credit' }, t('stem.anatomy.model_free_credit', 'Body mesh: MakeHuman Community, CC0. No payment or account required. '),
-                        h('a', { href: __alloAnatomyAssetUrl('assets/anatomy/body-surface/ATTRIBUTION.md', 'stem_lab/assets/anatomy/body-surface/ATTRIBUTION.md'), target: '_blank', rel: 'noreferrer' }, t('stem.anatomy.model_source_license', 'Source and license'))),
+                        h('a', { href: __alloAnatomyAssetUrl('assets/anatomy/body-surface/ATTRIBUTION.md', 'stem_lab/assets/anatomy/body-surface/ATTRIBUTION.md'), target: '_blank', rel: 'noopener noreferrer' }, t('stem.anatomy.model_source_license', 'Source and license'))),
                       h('label', { className: 'rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[0.6875rem] font-black text-indigo-800 cursor-pointer', title: 'Import a local uncompressed GLB that you are licensed to use. The file is not uploaded.' },
                     window.__alloAnatomyModelName ? 'Replace GLB' : 'Import local GLB',
                     h('input', { type: 'file', accept: '.glb,model/gltf-binary', className: 'sr-only', 'aria-label': __alloT('stem.anatomy.a11y_import_a_licensed_local_anatomy_glb_model', 'Import a licensed local anatomy GLB model'), onChange: function(event) {
@@ -16924,17 +16924,17 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                       h('dt', null, 'Reference'), h('dd', null, [selectedClinicalAtlasPack.referenceSex, selectedClinicalAtlasPack.laterality, selectedClinicalAtlasPack.focusLabel].filter(Boolean).join(' \u00b7 ')),
                       h('dt', null, 'Ontology'), h('dd', null, selectedClinicalAtlasPack.primaryOntologyId + (selectedClinicalAtlasPack.modeledStructureCount ? ' \u00b7 ' + selectedClinicalAtlasPack.modeledStructureCount + ' mapped model nodes' : '')),
                       h('dt', null, 'License'), h('dd', null, selectedClinicalAtlasPack.licenseUrl
-                        ? h('a', { href: selectedClinicalAtlasPack.licenseUrl, target: '_blank', rel: 'noreferrer' }, selectedClinicalAtlasPack.licenseName)
+                        ? h('a', { href: selectedClinicalAtlasPack.licenseUrl, target: '_blank', rel: 'noopener noreferrer' }, selectedClinicalAtlasPack.licenseName)
                         : selectedClinicalAtlasPack.licenseName),
                       h('dt', null, 'Source'), h('dd', null,
-                        selectedClinicalAtlasPack.sourceUrl && h('a', { href: selectedClinicalAtlasPack.sourceUrl, target: '_blank', rel: 'noreferrer' }, 'HRA digital object'),
-                        selectedClinicalAtlasPack.doiUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.doiUrl, target: '_blank', rel: 'noreferrer' }, 'DOI'))
+                        selectedClinicalAtlasPack.sourceUrl && h('a', { href: selectedClinicalAtlasPack.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, 'HRA digital object'),
+                        selectedClinicalAtlasPack.doiUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.doiUrl, target: '_blank', rel: 'noopener noreferrer' }, 'DOI'))
                       ),
                       h('dt', null, 'Local data'), h('dd', null,
-                        selectedClinicalAtlasPack.manifestUrl && h('a', { href: selectedClinicalAtlasPack.manifestUrl, target: '_blank', rel: 'noreferrer' }, 'Asset manifest'),
-                        selectedClinicalAtlasPack.crosswalkUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.crosswalkUrl, target: '_blank', rel: 'noreferrer' }, 'Ontology crosswalk')),
-                        selectedClinicalAtlasPack.metadataUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.metadataUrl, target: '_blank', rel: 'noreferrer' }, 'Pinned metadata')),
-                        selectedClinicalAtlasPack.attributionUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.attributionUrl, target: '_blank', rel: 'noreferrer' }, 'Attribution'))
+                        selectedClinicalAtlasPack.manifestUrl && h('a', { href: selectedClinicalAtlasPack.manifestUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Asset manifest'),
+                        selectedClinicalAtlasPack.crosswalkUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.crosswalkUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Ontology crosswalk')),
+                        selectedClinicalAtlasPack.metadataUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.metadataUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Pinned metadata')),
+                        selectedClinicalAtlasPack.attributionUrl && h(React.Fragment, null, ' \u00b7 ', h('a', { href: selectedClinicalAtlasPack.attributionUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Attribution'))
                       ),
                       h('dt', null, 'Credit'), h('dd', null, selectedClinicalAtlasPack.attribution),
                       h('dt', null, 'Changes'), h('dd', null, selectedClinicalAtlasPack.modifications)

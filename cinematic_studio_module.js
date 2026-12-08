@@ -841,7 +841,8 @@ function _alloF2T(key, english, params) {
       + 'Choose scene types ONLY from: ' + TEMPLATE_TYPES.join(', ') + '. '
       + 'Return ONLY JSON: {"title": string, "scenes": [{"type": one allowed type, "heading": short label, "narrationIntent": one sentence, "estDurationSec": number 3-20}]}. '
       + 'Use 5-10 scenes in a clear arc (open, build, close). Content scenes must be grounded in the document.\n\n'
-      + 'BRIEF:\n"""\n' + escapeTripleQuotes(briefSummary(f)) + '\n"""\n\nSOURCE DOCUMENT:\n"""\n' + escapeTripleQuotes(String(doc).slice(0, DOC_LIMIT)) + '\n"""';
+      + 'BRIEF:\n' + csFenceUntrusted('BRIEF', briefSummary(f), 2000)
+      + '\n\nSOURCE DOCUMENT:\n' + csFenceUntrusted('SOURCE_DOCUMENT', String(doc), DOC_LIMIT);
     return callSwarmStage(callGemini, 'Stage 2 (outline)', prompt, f && f.topic);
   }
   function stageScene(callGemini, doc, f, spec, idx, total) {
@@ -852,7 +853,7 @@ function _alloF2T(key, english, params) {
       + 'Scene type "' + safeType + '". Intent data:\n' + intentFenced + '\n'
       + 'EVERY fact in the narration must be supported by the source document. '
       + 'Return ONLY JSON: {"narration": string (1-3 grade-appropriate sentences), "onScreenText": [short lines], "props": ' + propHint(safeType) + ', "sourceAnchors": [VERBATIM quotes copied exactly from the document that support the narration], "durationSec": number 3-20}.\n\n'
-      + 'SOURCE DOCUMENT:\n"""\n' + escapeTripleQuotes(String(doc).slice(0, DOC_LIMIT)) + '\n"""';
+      + 'SOURCE DOCUMENT:\n' + csFenceUntrusted('SOURCE_DOCUMENT', String(doc), DOC_LIMIT);
     return callSwarmStage(callGemini, 'Stage 3 (scene ' + (idx + 1) + ')', prompt, f && f.topic).then(function (obj) {
       obj.type = safeType; obj.id = 's' + (idx + 1); return obj;
     });
@@ -1156,6 +1157,12 @@ function _alloF2T(key, english, params) {
     function translateCaptions() {
       if (!segs.length) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.no_captions_to_translate_yet", "No captions to translate yet"), 'info'); return; }
       if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_translation_is_not_available_here", "AI translation is not available here"), 'info'); return; }
+      var captionJoined = segs.map(function (s) { return s.text || ''; }).join('\n');
+      if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(captionJoined)) {
+        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(captionJoined || '').slice(0, 200) }); } catch (_) {}
+        return;
+      }
       var safeCapLang = CAPTION_LANGS.indexOf(capLang) !== -1 ? capLang : CAPTION_LANGS[0];
       setTrBusy(true); setTrSegs(null); announce((_alloF2T("cinematic_studio.ui.translating_captions_to", "Translating captions to") + " ") + safeCapLang);
       var arr = segs.map(function (s) { return s.text || ''; });
@@ -1184,7 +1191,14 @@ function _alloF2T(key, english, params) {
     function exportCaptions(kind, translated) {
       var source = translated ? trSegs : segs;
       if (!source || !source.length) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.nothing_to_export_yet", "Nothing to export yet"), 'info'); return; }
-      var rawBase = (vfile && vfile.name ? vfile.name.replace(/\.[^.]+$/, '') : 'captions') + (translated ? '.' + capLang.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '');
+      var langSlug = '';
+      if (translated) {
+        var rawLang = String(capLang || '').trim();
+        try { langSlug = rawLang.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''); }
+        catch (_) { langSlug = rawLang.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+        if (!langSlug && rawLang) { var _lh = 2166136261 >>> 0; for (var _li = 0; _li < rawLang.length; _li++) { _lh ^= rawLang.charCodeAt(_li); _lh = Math.imul(_lh, 16777619) >>> 0; } langSlug = 'lang-' + ('00000000' + _lh.toString(16)).slice(-8); }
+      }
+      var rawBase = (vfile && vfile.name ? vfile.name.replace(/\.[^.]+$/, '') : 'captions') + (langSlug ? '.' + langSlug : '');
       var base = csSanitizeFilename(rawBase, 'captions');
       var ok = false;
       if (kind === 'srt') ok = downloadText(base + '.srt', buildSrt(source), 'text/plain;charset=utf-8');
@@ -1235,6 +1249,12 @@ function _alloF2T(key, english, params) {
     function runScenes() {
       if (!cOutline || !cOutline.scenes.length) return;
       if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_is_not_available_here", "AI is not available here"), 'info'); return; }
+      var sceneCheckText = [cDoc || '', cOutline.title || ''].concat(cOutline.scenes.map(function (s) { return (s && (s.heading + ' ' + s.narrationIntent)) || ''; })).join('\n');
+      if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(sceneCheckText)) {
+        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(sceneCheckText || '').slice(0, 200) }); } catch (_) {}
+        return;
+      }
       cancelRef.current = false;
       setCBusy(true); setCErr(''); setCStage('scripting');
       var specs = cOutline.scenes, total = specs.length, raw = [];
@@ -1271,7 +1291,12 @@ function _alloF2T(key, english, params) {
     function stopScenes() { cancelRef.current = true; setCStatus('Stopping...'); }
     function downloadStoryboard() {
       if (!cStoryboard) return;
-      var name = (cStoryboard.sb.title || 'storyboard').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'storyboard';
+      var rawSb = String(cStoryboard.sb.title || '').trim();
+      var name = '';
+      try { name = rawSb.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''); }
+      catch (_) { name = rawSb.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+      if (!name && rawSb) { var _sh = 2166136261 >>> 0; for (var _si = 0; _si < rawSb.length; _si++) { _sh ^= rawSb.charCodeAt(_si); _sh = Math.imul(_sh, 16777619) >>> 0; } name = 'storyboard-' + ('00000000' + _sh.toString(16)).slice(-8); }
+      name = name || 'storyboard';
       var ok = downloadText(name + '.storyboard.json', JSON.stringify(cStoryboard.sb, null, 2), 'application/json;charset=utf-8');
       if (addToast) addToast(ok ? ((_alloF2T("cinematic_studio.ui.downloaded", "Downloaded") + " ") + name + _alloF2T("cinematic_studio.ui.storyboard_json", ".storyboard.json")) : _alloF2T("cinematic_studio.ui.storyboard_download_failed", "Could not download storyboard in this browser."), ok ? 'success' : 'error');
     }

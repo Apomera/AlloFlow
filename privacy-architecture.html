@@ -150,6 +150,7 @@
             <p class="pa-lede">Exact external endpoints, data-flow boundaries, auditable Live Class Share encryption safeguards, and three deployment tiers so districts can adopt AlloFlow on their own terms.</p>
             <div class="pa-actions no-print" role="group" aria-label="Document actions">
                 <button type="button" class="pa-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+                <a class="pa-btn pa-btn--soft" href="privacy.html">Privacy Policy &amp; Terms</a>
                 <a class="pa-btn pa-btn--soft" href="https://deploy.workers.cloudflare.com/?url=https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker" target="_blank" rel="noopener noreferrer">☁️ 1-Click Self-Host Relay</a>
                 <a class="pa-btn pa-btn--soft" href="for-districts.html">← Back to For Districts</a>
             </div>
@@ -167,7 +168,7 @@
                 <li><strong>Zero student accounts &amp; zero AlloFlow backend database:</strong> Core tools run in the browser or AlloFlow Desktop with local device storage (<code>IndexedDB</code> / <code>localStorage</code>) and offline-safe CSP-hardened HTML exports.</li>
                 <li><strong>No analytics, ad trackers, or external font CDNs:</strong> Static JS, CSS, fonts, and icons are self-hosted with <code>Referrer-Policy: no-referrer</code>.</li>
                 <li><strong>Teacher-first AI defaults:</strong> Shared student links keep runtime AI off by default unless a teacher/district explicitly configures an AI provider (Gemini Canvas under district Workspace terms, a district API key, or local Ollama models via Desktop).</li>
-                <li><strong>Peer-to-peer Live Class Share (optional):</strong> Lessons, codenames, PINs, and student responses travel directly between classroom browsers over <strong>DTLS-encrypted WebRTC DataChannels</strong>&mdash;never through an AlloFlow database or TURN media relay.</li>
+                <li><strong>Peer-to-peer Live Class Share (optional):</strong> Lessons, codenames, PINs, and student responses travel directly between classroom browsers over <strong>DTLS-encrypted WebRTC DataChannels with an additional application-layer 258-bit post-quantum <code>HKDF-SHA-256 + AES-256-GCM</code> layer</strong>&mdash;never through an AlloFlow database or TURN media relay.</li>
             </ul>
         </section>
 
@@ -191,9 +192,9 @@
                             <td><strong>No</strong> (static CDN; zero student DB)</td>
                         </tr>
                         <tr>
-                            <td><strong>Live Share Signaling Relay</strong> <em>(optional)</em>:<br><code>wss://signal.alloflow.dev/ws</code><br>or district-owned Worker</td>
+                            <td><strong>Live Share Signaling Relay</strong> <em>(optional)</em>:<br>shared community/test default <code>wss://signal.alloflow.dev/ws</code><br>or district-owned Worker</td>
                             <td>Only when a teacher starts Live Class Share (~2s WebRTC setup)</td>
-                            <td>Source IP + opaque room bucket + <strong>E2EE-sealed SDP/ICE ciphertext</strong> (HKDF-SHA256 + AES-256-GCM keyed by the QR <code>#hash</code> secret)</td>
+                            <td>Source IP + opaque <code>b_&hellip;</code> room bucket + one-way SHA-256 auth hash (used only to admit students) + <strong>E2EE-sealed SDP/ICE ciphertext</strong> (HKDF-SHA256 + AES-256-GCM keyed by the 258-bit QR <code>#hash</code> secret, which the relay never receives)</td>
                             <td><strong>No</strong> (<code>ctx.storage</code> unused; <code>observability: false</code>; expires &le; 6h)</td>
                         </tr>
                         <tr>
@@ -212,7 +213,7 @@
                             <td><strong>Direct WebRTC DataChannel</strong> <em>(classroom Wi-Fi/LAN)</em></td>
                             <td>Active Live Class Share session</td>
                             <td>Lesson packs, student codenames (<code>hello</code>), optional join PIN, responses, and feedback</td>
-                            <td><strong>No</strong> (DTLS-encrypted browser-to-browser)</td>
+                            <td><strong>No</strong> (DTLS + application-layer 258-bit <code>HKDF-SHA-256 + AES-256-GCM</code> browser-to-browser)</td>
                         </tr>
                         <tr>
                             <td><code>gemini.google.com</code> / district AI / <code>script.google.com</code> / district Firebase</td>
@@ -245,11 +246,11 @@
                             <td><a href="https://github.com/Apomera/AlloFlow/blob/main/services/live-share-matchmaker/src/protocol.js" target="_blank" rel="noopener noreferrer">matchmaker/src/protocol.js</a></td>
                         </tr>
                         <tr>
-                            <td><strong>End-to-end encrypted signaling (v2):</strong> Client derives an AES-256-GCM key via HKDF-SHA256 from the QR secret and wraps SDP/ICE in <code>type: &quot;sealed&quot;</code> envelopes.</td>
+                            <td><strong>Mandatory end-to-end encrypted signaling, teacher identity signing, &amp; DataChannel E2EE (v2):</strong> Client derives separate AES-256-GCM keys via HKDF-SHA256 from the 258-bit QR secret and always wraps SDP/ICE handshakes in <code>type: &quot;sealed&quot;</code> and DataChannel frames in <code>kind: &quot;pqc-sealed&quot;</code> with direction-bound AAD. Each teacher session generates an ephemeral <strong>ECDSA P-256</strong> signing keypair whose public key travels in the QR <code>#hash</code> (<code>tk</code>) to sign every teacher offer and ICE candidate inside the sealed envelope, preventing relay or colluding-student impersonation. The relay receives only an opaque <code>b_&hellip;</code> room bucket and a one-way SHA-256 auth hash (never the secret or room code), plaintext/forged handshakes and reflections are refused, and the relay cannot switch sealing off.</td>
                             <td><a href="https://github.com/Apomera/AlloFlow/blob/main/live_share_source.jsx" target="_blank" rel="noopener noreferrer">live_share_source.jsx</a></td>
                         </tr>
                         <tr>
-                            <td><strong>URL <code>#hash</code>-only join secrets &amp; queryless HTTP fallback:</strong> Room code &amp; secret never appear in HTTP request URLs or referrer logs; HTTP fallback uses <code>POST</code> JSON bodies.</td>
+                            <td><strong>URL <code>#hash</code>-only join secrets &amp; queryless HTTP fallback:</strong> The 258-bit join secret and ephemeral ECDSA P-256 teacher public key (<code>tk</code>) never reach web servers or referrer logs; the relay connection carries only the opaque <code>b_&hellip;</code> room bucket and one-way SHA-256 auth hash. HTTP fallback uses <code>POST</code> JSON bodies.</td>
                             <td><a href="https://github.com/Apomera/AlloFlow/blob/main/live_share_source.jsx" target="_blank" rel="noopener noreferrer">live_share_source.jsx</a></td>
                         </tr>
                         <tr>
@@ -280,7 +281,7 @@
         </section>
 
         <div class="pa-foot-meta">
-            <span>Canonical repo: <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">github.com/Apomera/AlloFlow</a> &middot; Markdown mirror: <a href="https://github.com/Apomera/AlloFlow/blob/main/docs/PRIVACY_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">docs/PRIVACY_ARCHITECTURE.md</a></span>
+            <span><a href="privacy.html">Privacy Policy &amp; Terms</a> &middot; Canonical repo: <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">github.com/Apomera/AlloFlow</a> &middot; Markdown mirror: <a href="https://github.com/Apomera/AlloFlow/blob/main/docs/PRIVACY_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">docs/PRIVACY_ARCHITECTURE.md</a></span>
             <span>License: GNU AGPL v3.0 &middot; Maintainer: Aaron Pomeranz, PsyD</span>
         </div>
     </main>

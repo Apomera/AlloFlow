@@ -391,12 +391,27 @@ function LearningHubModal(props) {
   const hubGridRef = React.useRef(null);
   const readHubAiHidden = () => {
     try {
-      if (typeof window === "undefined") return false;
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) return true;
+      if (typeof window === "undefined") return true;
+      if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window._alloQrBlocked === true || window.hideStudentAiFeatures === true) return true;
+      const qr = window.__alloQrStudentMode;
+      if (qr === true || qr && typeof qr === "object" && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === "student-byok")) return true;
+      const sp = window.StudentPolicy || window.AlloModules && window.AlloModules.StudentPolicy;
+      if (sp && typeof sp === "object") {
+        if (sp.disabled === true || sp.allowAi === false || sp.aiEnabled === false || sp.aiDisabled === true) return true;
+        if (typeof sp.isAiDisabled === "function" && sp.isAiDisabled()) return true;
+        if (typeof sp.isAiBlocked === "function" && sp.isAiBlocked()) return true;
+        if (typeof sp.isAiAllowed === "function" && sp.isAiAllowed("text") === false) return true;
+      }
+      const mp = window.ALLOFLOW_MANAGED_AI_POLICY;
+      if (mp != null) {
+        if (typeof mp !== "object" || mp.enabled === false || mp.allowAi === false || mp.aiEnabled === false || mp.disabled === true || mp.aiDisabled === true || mp.locked === true || mp.mode === "disabled" || mp.mode === "off" || mp.aiPolicy === "off" || mp.version !== 1 || !Array.isArray(mp.connections) || mp.connections.length === 0) return true;
+      }
       const fn = window.callGemini;
-      return typeof fn === "function" && fn._alloQrBlocked === true;
-    } catch (_) {
+      if (typeof fn === "function" && fn._alloQrBlocked === true) return true;
+      if (typeof window.__alloAiUsable === "function" && !window.__alloAiUsable("text", fn)) return true;
       return false;
+    } catch (_) {
+      return true;
     }
   };
   const [hubAiHidden, setHubAiHidden] = React.useState(readHubAiHidden);
@@ -415,9 +430,19 @@ function LearningHubModal(props) {
   }, [showLearningHub]);
   const [hubQuery, setHubQuery] = React.useState("");
   const [hubCards, setHubCards] = React.useState([]);
+  const getHubStorage = React.useCallback(() => {
+    try {
+      const isSharedStudent = typeof window !== "undefined" && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true || Boolean(window.__alloQrStudentMode) || window.__alloIndependentMode === true);
+      if (isSharedStudent) return typeof window !== "undefined" && window.sessionStorage ? window.sessionStorage : null;
+      return typeof localStorage !== "undefined" ? localStorage : null;
+    } catch (_) {
+      return null;
+    }
+  }, []);
   const [hubFavoriteIds, setHubFavoriteIds] = React.useState(() => {
     try {
-      const parsed = JSON.parse(localStorage.getItem("alloflow_hub_learning_favorites") || "[]", function(k, v) {
+      const st = getHubStorage();
+      const parsed = JSON.parse((st ? st.getItem("alloflow_hub_learning_favorites") : null) || "[]", function(k, v) {
         return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
       });
       return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
@@ -427,7 +452,8 @@ function LearningHubModal(props) {
   });
   const [hubRecentIds, setHubRecentIds] = React.useState(() => {
     try {
-      const parsed = JSON.parse(localStorage.getItem("alloflow_hub_learning_recent") || "[]", function(k, v) {
+      const st = getHubStorage();
+      const parsed = JSON.parse((st ? st.getItem("alloflow_hub_learning_recent") : null) || "[]", function(k, v) {
         return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
       });
       return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
@@ -441,7 +467,8 @@ function LearningHubModal(props) {
   const [hubVisibleCount, setHubVisibleCount] = React.useState(0);
   const [hubUsageCounts, setHubUsageCounts] = React.useState(() => {
     try {
-      const parsed = JSON.parse(localStorage.getItem("alloflow_hub_learning_usage") || "{}", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
+      const st = getHubStorage();
+      const parsed = JSON.parse((st ? st.getItem("alloflow_hub_learning_usage") : null) || "{}", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
       return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     } catch (_) {
       return {};
@@ -449,7 +476,8 @@ function LearningHubModal(props) {
   });
   const [hubCollapsedSections, setHubCollapsedSections] = React.useState(() => {
     try {
-      const parsed = JSON.parse(localStorage.getItem("alloflow_hub_learning_collapsed") || "[]", function(k, v) {
+      const st = getHubStorage();
+      const parsed = JSON.parse((st ? st.getItem("alloflow_hub_learning_collapsed") : null) || "[]", function(k, v) {
         return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
       });
       return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
@@ -459,7 +487,8 @@ function LearningHubModal(props) {
   });
   const [hubRoleOverride, setHubRoleOverride] = React.useState(() => {
     try {
-      const value = localStorage.getItem("alloflow_hub_learning_role");
+      const st = getHubStorage();
+      const value = st ? st.getItem("alloflow_hub_learning_role") : "";
       return typeof value === "string" ? value : "";
     } catch (_) {
       return "";
@@ -476,34 +505,39 @@ function LearningHubModal(props) {
   };
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_learning_favorites", JSON.stringify(hubFavoriteIds));
+      const st = getHubStorage();
+      if (st) st.setItem("alloflow_hub_learning_favorites", JSON.stringify(hubFavoriteIds));
     } catch (_) {
     }
-  }, [hubFavoriteIds]);
+  }, [hubFavoriteIds, getHubStorage]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_learning_recent", JSON.stringify(hubRecentIds));
+      const st = getHubStorage();
+      if (st) st.setItem("alloflow_hub_learning_recent", JSON.stringify(hubRecentIds));
     } catch (_) {
     }
-  }, [hubRecentIds]);
+  }, [hubRecentIds, getHubStorage]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_learning_usage", JSON.stringify(hubUsageCounts));
+      const st = getHubStorage();
+      if (st) st.setItem("alloflow_hub_learning_usage", JSON.stringify(hubUsageCounts));
     } catch (_) {
     }
-  }, [hubUsageCounts]);
+  }, [hubUsageCounts, getHubStorage]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_learning_collapsed", JSON.stringify(hubCollapsedSections));
+      const st = getHubStorage();
+      if (st) st.setItem("alloflow_hub_learning_collapsed", JSON.stringify(hubCollapsedSections));
     } catch (_) {
     }
-  }, [hubCollapsedSections]);
+  }, [hubCollapsedSections, getHubStorage]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_learning_role", hubRoleOverride);
+      const st = getHubStorage();
+      if (st) st.setItem("alloflow_hub_learning_role", hubRoleOverride);
     } catch (_) {
     }
-  }, [hubRoleOverride]);
+  }, [hubRoleOverride, getHubStorage]);
   React.useEffect(() => {
     const grid = hubGridRef.current;
     if (!grid) return void 0;
@@ -520,20 +554,21 @@ function LearningHubModal(props) {
       if (!shell || event.target.closest("[data-hub-favorite]")) return;
       const id = shell.dataset.hubId;
       if (!id || id === "__proto__" || id === "constructor" || id === "prototype") return;
+      const st = getHubStorage();
       try {
-        const curRecentRaw = JSON.parse(localStorage.getItem("alloflow_hub_learning_recent") || "[]", function(k, v) {
+        const curRecentRaw = JSON.parse((st ? st.getItem("alloflow_hub_learning_recent") : null) || "[]", function(k, v) {
           return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
         });
         const curRecent = Array.isArray(curRecentRaw) ? curRecentRaw.filter((v) => typeof v === "string") : [];
         const nextRecent = [id, ...curRecent.filter((value) => value !== id)].slice(0, 5);
-        localStorage.setItem("alloflow_hub_learning_recent", JSON.stringify(nextRecent));
+        if (st) st.setItem("alloflow_hub_learning_recent", JSON.stringify(nextRecent));
       } catch (_) {
       }
       try {
-        const curUsageRaw = JSON.parse(localStorage.getItem("alloflow_hub_learning_usage") || "{}", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
+        const curUsageRaw = JSON.parse((st ? st.getItem("alloflow_hub_learning_usage") : null) || "{}", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
         const curUsage = curUsageRaw && typeof curUsageRaw === "object" && !Array.isArray(curUsageRaw) ? curUsageRaw : {};
         const nextUsage = { ...curUsage, [id]: (Number(curUsage[id]) || 0) + 1 };
-        localStorage.setItem("alloflow_hub_learning_usage", JSON.stringify(nextUsage));
+        if (st) st.setItem("alloflow_hub_learning_usage", JSON.stringify(nextUsage));
       } catch (_) {
       }
       setHubRecentIds((current) => [id, ...current.filter((value) => value !== id)].slice(0, 5));
@@ -640,7 +675,45 @@ function LearningHubModal(props) {
           speakingHubRef.current = false;
           setIsSpeakingHub(false);
         };
-        window.speechSynthesis.speak(utter);
+        (function(_u) {
+          try {
+            if (typeof window !== "undefined") {
+              if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
+                try {
+                  if (_u && typeof _u.onend === "function") _u.onend();
+                } catch (_) {
+                }
+                return;
+              }
+              try {
+                var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
+                if (_rc) {
+                  var _pc = JSON.parse(_rc, function(k, v) {
+                    return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+                  });
+                  if (_pc && _pc.ttsProvider === "off") {
+                    try {
+                      if (_u && typeof _u.onend === "function") _u.onend();
+                    } catch (_) {
+                    }
+                    return;
+                  }
+                }
+              } catch (_) {
+              }
+              if (_u) {
+                if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
+                  var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
+                  _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
+                }
+                if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+                if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+              }
+            }
+          } catch (_) {
+          }
+          window.speechSynthesis.speak(_u);
+        })(utter);
       }
     } catch (_) {
       spokeHubSynthRef.current = false;

@@ -154,7 +154,9 @@
   }
 
   function clone(v) {
-    return JSON.parse(JSON.stringify(v));
+    return JSON.parse(JSON.stringify(v), function (k, val) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : val;
+    });
   }
 
   function fnv1a(text) {
@@ -168,8 +170,15 @@
   }
 
   function slug(text, max) {
-    var s = str(text, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return (s || 'math-manipulatives').slice(0, max || 44);
+    var raw = str(text, 80);
+    var s = '';
+    try {
+      s = raw.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+    } catch (_) {
+      s = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    if (!s && raw) s = 'math-manipulatives-' + fnv1a(raw);
+    return (s || 'math-manipulatives').slice(0, max || 44).replace(/-+$/, '') || 'math-manipulatives';
   }
 
   function codeName(raw) {

@@ -1993,7 +1993,7 @@
             text(record.atlasEvidence, 'No atlas evidence detail recorded.')),
           recordProvenance && recordProvenance.datasetVersion && h('div', { className: 'cal-provenance-wrap' },
             h('code', { className: 'cal-provenance-code' }, 'Atlas provenance: dataset version ' + text(recordProvenance.datasetVersion, 'not recorded') + ' | SHA-256 ' + text(recordProvenance.assetSha256, 'not recorded') + ' | ' + text(recordProvenance.citation || recordProvenance.sourceTitle, 'source not recorded')),
-            provenanceUrl && h('a', { className: 'cal-provenance-link', href: provenanceUrl, target: '_blank', rel: 'noreferrer' }, 'Open pinned atlas source ↗')),
+            provenanceUrl && h('a', { className: 'cal-provenance-link', href: provenanceUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Open pinned atlas source ↗')),
           record.captureMethod === 'alphafold-companion-explicit-send' && record.structureRecord && h('div', { className: 'cal-callout' },
             h('strong', null, 'Companion verification: '),
             'The public AlphaFold DB record ' + text(record.structureRecord.accession, record.accession) + ' was successfully loaded before this explicit handoff. Confidence summary: ' + text(record.structureRecord.confidenceSummary, 'not reported') + '.',

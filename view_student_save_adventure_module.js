@@ -396,11 +396,17 @@ function StudentSaveAdventurePanel({
   };
   const isPanelTtsProviderOff = () => {
     try {
-      if (typeof window !== "undefined" && window.localStorage) {
-        const rawCfg = window.localStorage.getItem("alloflow_ai_config");
-        if (rawCfg) {
-          const parsedCfg = JSON.parse(rawCfg);
-          if (parsedCfg && parsedCfg.ttsProvider === "off") return true;
+      if (typeof window !== "undefined") {
+        if (typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff()) return true;
+        if (typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) return true;
+        if (window.localStorage) {
+          const rawCfg = window.localStorage.getItem("alloflow_ai_config");
+          if (rawCfg) {
+            const parsedCfg = JSON.parse(rawCfg, function(k, v) {
+              return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+            });
+            if (parsedCfg && parsedCfg.ttsProvider === "off") return true;
+          }
         }
       }
     } catch (_) {
@@ -448,7 +454,8 @@ function StudentSaveAdventurePanel({
       if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
         window.speechSynthesis.cancel();
         const utter = new window.SpeechSynthesisUtterance(spoken);
-        utter.lang = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en-US";
+        const rawPanelLang = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en-US").trim();
+        utter.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawPanelLang) ? rawPanelLang : "en-US";
         utter.rate = effectiveRate;
         if (typeof window.__alloVoiceVolume === "number" && Number.isFinite(window.__alloVoiceVolume)) {
           utter.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
@@ -517,7 +524,7 @@ function StudentSaveAdventurePanel({
       className: cx(styles.savePanel, "rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg"),
       "aria-labelledby": saveTitleId
     },
-    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.saveIcon, "p-2 rounded-full"), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Save, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: saveTitleId, className: cx("font-bold text-sm", styles.saveTitle) }, tr("student.save_banner_title", "Save your work")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.saveText) }, bt(tr("student.save_banner_desc", "Save a copy to your device or submit when ready."))), hasSaveableWork === false && /* @__PURE__ */ React.createElement("p", { "data-student-save-empty-hint": "true", className: cx("text-xs mt-1 font-medium", styles.muted) }, bt(tr("student.save_empty_hint", "Start or finish an activity first so you can save."))))),
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.saveIcon, "p-2 rounded-full"), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Save, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: saveTitleId, "aria-level": 2, className: cx("font-bold text-sm", styles.saveTitle) }, tr("student.save_banner_title", "Save your work")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.saveText) }, bt(tr("student.save_banner_desc", "Save a copy to your device or submit when ready."))), hasSaveableWork === false && /* @__PURE__ */ React.createElement("p", { "data-student-save-empty-hint": "true", className: cx("text-xs mt-1 font-medium", styles.muted) }, bt(tr("student.save_empty_hint", "Start or finish an activity first so you can save."))))),
     /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, rsReady && /* @__PURE__ */ React.createElement(
       "button",
       {

@@ -201,7 +201,7 @@
     });
   }
 
-  function defaults() { return { words: '', starterId: '', types: ['meaning', 'word'], mode: 'practice', title: '', readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, mix: true, mixSeed: null, codeName: '' }; }
+  function defaults() { return { words: '', starterId: '', types: ['meaning', 'word'], mode: 'practice', title: '', readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, teachMissed: true, mix: true, mixSeed: null, codeName: '' }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -379,7 +379,7 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, words: state.words, starterId: String(state.starterId || '').slice(0, 60), types: state.types, mode: state.mode, title: state.title, readAloud: state.readAloud, allowReadAloudInCheck: !!state.allowReadAloudInCheck, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), voices: state.voices, diagrams: !!state.diagrams, repeatMissed: !!state.repeatMissed, mix: state.mix !== false, mixSeed: typeof state.mixSeed === 'number' && isFinite(state.mixSeed) ? Math.floor(state.mixSeed) : null }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, words: state.words, starterId: String(state.starterId || '').slice(0, 60), types: state.types, mode: state.mode, title: state.title, readAloud: state.readAloud, allowReadAloudInCheck: !!state.allowReadAloudInCheck, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), voices: state.voices, diagrams: !!state.diagrams, repeatMissed: !!state.repeatMissed, teachMissed: state.teachMissed !== false, mix: state.mix !== false, mixSeed: typeof state.mixSeed === 'number' && isFinite(state.mixSeed) ? Math.floor(state.mixSeed) : null }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -423,6 +423,7 @@
     if (typeof saved.voices === 'boolean') fresh.voices = saved.voices;
     if (typeof saved.diagrams === 'boolean') fresh.diagrams = saved.diagrams;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
+    if (saved.teachMissed === false) fresh.teachMissed = false;
     if (typeof saved.mix === 'boolean') fresh.mix = saved.mix;
     if (typeof saved.mixSeed === 'number' && isFinite(saved.mixSeed)) fresh.mixSeed = Math.floor(saved.mixSeed);
     return fresh;
@@ -2111,6 +2112,7 @@
     } else if (!readOn) parts.push('Read aloud: off');
     else parts.push(state.voices ? 'Read aloud + recordings' : 'Read aloud: device voice only');
     if (state.mode !== 'check' && state.repeatMissed) parts.push('repeat missed');
+    if (state.mode !== 'check' && state.teachMissed === false) parts.push('no teaching after a miss');
     setText('more-now', parts.join(' \u00b7 '));
   }
   function syncSymbolRunnerLink() {
@@ -2144,6 +2146,9 @@
       radio.parentNode.classList.toggle('is-on', radio.checked);
     });
     show('code-panel', state.mode === 'check');
+    // 2026-12-07: a check has no second pass and no teaching, so both switches lock the moment the kind changes.
+    if ($('f-repeat-missed')) $('f-repeat-missed').disabled = state.mode === 'check';
+    if ($('f-teach-missed')) { $('f-teach-missed').checked = state.mode !== 'check' && state.teachMissed !== false; $('f-teach-missed').disabled = state.mode === 'check'; }
     if ($('f-check-read-aloud')) {
       $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
       if ($('f-check-read-aloud').parentNode) $('f-check-read-aloud').parentNode.classList.toggle('is-on', !!state.allowReadAloudInCheck);
@@ -2167,6 +2172,7 @@
     if ($('f-title').value !== state.title) $('f-title').value = state.title;
     $('f-read').checked = state.readAloud;
     if ($('f-repeat-missed')) { $('f-repeat-missed').checked = !!state.repeatMissed; $('f-repeat-missed').disabled = state.mode === 'check'; }
+    if ($('f-teach-missed')) { $('f-teach-missed').checked = state.mode !== 'check' && state.teachMissed !== false; $('f-teach-missed').disabled = state.mode === 'check'; }
     if ($('f-voices')) { $('f-voices').checked = state.voices; $('f-voices').disabled = !effectiveReadAloud(); }
     syncStationBilingualUi();
     drawMoreSummary();
@@ -2218,7 +2224,7 @@
     if (Object.keys(previewOmit).length) vocabOpts.omitItems = previewOmit;
     var lesson = builder.lessonFromVocab(vocabOpts);
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-    var packetOpts = { lesson: lesson, loader: activeLoader, rows: rows, bank: bankState === 'ready' ? bank : null, teacherCode: state.mode === 'check' ? codeNow() : '', learner: learner || '', voices: state.voices, diagrams: !!state.diagrams, repeatMissed: state.mode !== 'check' && !!state.repeatMissed };
+    var packetOpts = { lesson: lesson, loader: activeLoader, rows: rows, bank: bankState === 'ready' ? bank : null, teacherCode: state.mode === 'check' ? codeNow() : '', learner: learner || '', voices: state.voices, diagrams: !!state.diagrams, repeatMissed: state.mode !== 'check' && !!state.repeatMissed, teachMissed: state.mode !== 'check' && state.teachMissed !== false };
     if (state.mode === 'check') packetOpts.allowReadAloudInCheck = !!state.allowReadAloudInCheck;
     // 2026-11-30: a check gets "Hear the directions" when packets_check_directions.js holds its Get ready lines.
     if (state.mode === 'check' && window.AlloPacketCheckDirections) packetOpts.directions = window.AlloPacketCheckDirections;
@@ -2863,6 +2869,7 @@
     state.voices = back.voices !== false;
     state.diagrams = !!back.diagrams;
     state.repeatMissed = back.mode !== 'check' && !!back.repeatMissed;
+    state.teachMissed = back.teachMissed !== false;
     if (back.mode !== 'check' && back.types.length >= 2) {
       state.mix = back.order === 'mix';
       state.mixSeed = typeof back.orderSeed === 'number' && isFinite(back.orderSeed) ? Math.floor(back.orderSeed) : null;
@@ -3241,6 +3248,7 @@
       });
     }
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
+    if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
     if ($('f-check-read-aloud')) $('f-check-read-aloud').addEventListener('change', function () {
       state.allowReadAloudInCheck = this.checked;
       if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);

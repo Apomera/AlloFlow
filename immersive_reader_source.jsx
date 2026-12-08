@@ -1066,6 +1066,24 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
             </button>
           )}
 
+          {picturesOnTap && typeof onTogglePicturesOnTap === 'function' && openMenu !== 'aids' && (
+            <button
+              type="button"
+              data-immersive-active-pictures-pill="true"
+              onClick={onTogglePicturesOnTap}
+              title={safeT(t, 'immersive.pictures_on_tap_badge_reset', 'Turn off Picture on tap')}
+              aria-label={`${safeT(t, 'immersive.pictures_on_tap', 'Picture on tap')} — ${safeT(t, 'immersive.pictures_on_tap_badge_reset', 'Turn off Picture on tap')}`}
+              className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 ${
+                isHighContrastToolbar
+                  ? 'bg-yellow-400 text-black border border-yellow-400 hover:bg-yellow-300'
+                  : 'bg-sky-700 text-white hover:bg-sky-800'
+              }`}
+            >
+              <span>{safeT(t, 'immersive.pictures_on_tap', 'Picture on tap')}</span>
+              <span aria-hidden="true" className="ms-0.5 font-black">×</span>
+            </button>
+          )}
+
           <button
             ref={modeBtnRef}
             type="button"
@@ -1480,10 +1498,16 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
               aria-label={safeT(t, 'header.reading_theme_aria', 'Reading theme')}
               value={activeFallbackTheme}
               onChange={(e) => {
-                const chosen = themePalettes[e.target.value];
+                const nextKey = e.target.value;
+                const chosen = themePalettes[nextKey];
                 if (chosen && typeof setSettings === 'function') {
-                  setSettings(prev => ({ ...prev, bgColor: chosen.bgColor, fontColor: chosen.fontColor }));
+                  setSettings(prev => ({ ...prev, themeKey: nextKey, bgColor: chosen.bgColor, fontColor: chosen.fontColor }));
                 }
+                try {
+                  if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.set === 'function') {
+                    window.__alloReadingSettings.set({ readingTheme: nextKey });
+                  }
+                } catch (_) {}
               }}
               className={`min-h-11 text-xs border rounded-full px-3 py-1 cursor-pointer transition-all motion-reduce:transition-none font-medium ${selectControlClass}`}
             >
@@ -1499,8 +1523,13 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
             onClick={() => {
               try { localStorage.removeItem('allo_immersive_font_family'); localStorage.removeItem('allo_immersive_wide_text'); } catch (_) {}
               if (typeof setSettings === 'function') {
-                setSettings(prev => ({ ...prev, textSize: 18, wideText: false, lineFocus: false, fontFamily: '', bgColor: '#ffffff', fontColor: '#1e293b' }));
+                setSettings(prev => ({ ...prev, themeKey: 'default', textSize: 18, wideText: false, lineFocus: false, fontFamily: '', bgColor: '#ffffff', fontColor: '#1e293b' }));
               }
+              try {
+                if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.set === 'function') {
+                  window.__alloReadingSettings.set({ readingTheme: 'default' });
+                }
+              } catch (_) {}
             }}
             title={safeT(t, 'immersive.reset_style_title', 'Reset text size, spacing, font, and colors to defaults')}
             className={`min-h-11 px-3 py-1 text-xs font-bold rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${neutralBtnClass}`}
@@ -1768,7 +1797,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
     const nudgeCrawl = useCallback((deltaPx) => {
         const vh = viewportRef.current ? viewportRef.current.clientHeight : 600;
         const th = textRef.current ? textRef.current.clientHeight : 0;
-        const limit = th > 0 ? (th + vh) : 100000;
+        const limit = th > 0 ? (th + Math.round(vh * 0.72)) : 100000;
         const nextY = Math.max(-limit, Math.min(0, translateYRef.current + deltaPx));
         translateYRef.current = nextY;
         setTranslateY(nextY);
@@ -1779,7 +1808,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
         const clamped = Math.max(0, Math.min(1, ratio));
         const vh = viewportRef.current ? viewportRef.current.clientHeight : 600;
         const th = textRef.current ? textRef.current.clientHeight : 400;
-        const limit = Math.max(1, th + vh);
+        const limit = Math.max(1, th + Math.round(vh * 0.72));
         const nextY = -clamped * limit;
         translateYRef.current = nextY;
         setTranslateY(nextY);
@@ -1801,7 +1830,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
         const back = isRtl ? 'ArrowRight' : 'ArrowLeft';
         const vh = viewportRef.current ? viewportRef.current.clientHeight : 600;
         const th = textRef.current ? textRef.current.clientHeight : 400;
-        const limit = Math.max(1, th + vh);
+        const limit = Math.max(1, th + Math.round(vh * 0.72));
         const curRatio = Math.max(0, Math.min(1, -translateYRef.current / limit));
         let next = null;
         if (e.key === fwd || e.key === 'ArrowDown') next = curRatio + 0.05;
@@ -1854,7 +1883,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
             const vh = viewportRef.current ? viewportRef.current.clientHeight : 600;
             const th = textRef.current ? textRef.current.clientHeight : 0;
             if (th > 0) {
-                const total = th + vh;
+                const total = th + Math.round(vh * 0.72);
                 setProgressPct(Math.min(100, (-nextY / total) * 100));
                 if (nextY < -total) {
                     setIsPlaying(false);
@@ -1970,11 +1999,11 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
             else if (e.code === 'ArrowDown') { e.preventDefault(); nudgeCrawl(-90); }
             else if (e.code === 'PageUp') {
                 e.preventDefault();
-                const limit = Math.max(1, (textRef.current ? textRef.current.clientHeight : 400) + (viewportRef.current ? viewportRef.current.clientHeight : 600));
+                const limit = Math.max(1, (textRef.current ? textRef.current.clientHeight : 400) + Math.round((viewportRef.current ? viewportRef.current.clientHeight : 600) * 0.72));
                 seekCrawlRatio((-translateYRef.current / limit) - 0.15);
             } else if (e.code === 'PageDown') {
                 e.preventDefault();
-                const limit = Math.max(1, (textRef.current ? textRef.current.clientHeight : 400) + (viewportRef.current ? viewportRef.current.clientHeight : 600));
+                const limit = Math.max(1, (textRef.current ? textRef.current.clientHeight : 400) + Math.round((viewportRef.current ? viewportRef.current.clientHeight : 600) * 0.72));
                 seekCrawlRatio((-translateYRef.current / limit) + 0.15);
             } else if (e.code === 'Home') { e.preventDefault(); seekCrawlRatio(0); }
             else if (e.code === 'End') { e.preventDefault(); seekCrawlRatio(1); }
@@ -1996,7 +2025,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
         const vh = viewportRef.current ? viewportRef.current.clientHeight : 0;
         const th = textRef.current ? textRef.current.clientHeight : 0;
         if (th > 0 && vh > 0) {
-            const remPx = Math.max(0, (th + vh) - Math.max(0, -translateY));
+            const remPx = Math.max(0, (th + Math.round(vh * 0.72)) - Math.max(0, -translateY));
             const secs = Math.max(1, Math.round(remPx / Math.max(10, speedPxPerSec)));
             return secs < 60 ? `~${secs}s left` : `~${Math.floor(secs / 60)}m${secs % 60 ? ` ${secs % 60}s` : ''} left`;
         }
@@ -2074,7 +2103,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                 onTouchMove={(e) => { const st = crawlTouchRef.current; const pt = e.touches && e.touches[0]; if (!st || !pt || staticPreview) return; const dy = pt.clientY - st.y; st.y = pt.clientY; st.total += Math.abs(dy); if (st.total > 10) crawlDraggedRef.current = true; nudgeCrawl(dy); }}
                 onTouchEnd={() => { crawlTouchRef.current = null; if (crawlDraggedRef.current) setTimeout(() => { crawlDraggedRef.current = false; }, 350); }}
                 className={"flex-1 min-h-0 relative cursor-pointer " + (staticPreview ? "overflow-auto" : "overflow-hidden select-none")}
-                style={{ perspective: flatMode ? 'none' : '960px', perspectiveOrigin: '50% 100%' }}
+                style={{ perspective: flatMode ? 'none' : '820px', perspectiveOrigin: '50% 100%' }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => { if (e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); } }}
@@ -2093,6 +2122,20 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                 <div className="absolute inset-0 pointer-events-none" style={{
                     background: `radial-gradient(ellipse at 50% 100%, ${p.accent}14 0%, transparent 60%)`
                 }} />
+                {/* Viewport-sized 3D tilt plane: tilting the viewport plane instead of the
+                    multi-thousand-pixel slab keeps every visible line safely in front of the
+                    camera regardless of passage length (fixing blank 3D view on long texts). */}
+                <div
+                    data-crawl-plane=""
+                    style={{
+                        position: staticPreview ? 'relative' : 'absolute',
+                        inset: staticPreview ? undefined : 0,
+                        overflow: staticPreview ? 'visible' : 'hidden',
+                        transform: (staticPreview || flatMode) ? 'none' : 'rotateX(16deg)',
+                        transformOrigin: '50% 100%',
+                        WebkitTransformOrigin: '50% 100%'
+                    }}
+                >
                 {/* The scrolling slab */}
                 <div
                     ref={textRef}
@@ -2103,7 +2146,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                         position: staticPreview ? 'relative' : 'absolute',
                         left: 0,
                         right: 0,
-                        top: staticPreview ? 'auto' : '100%',
+                        top: staticPreview ? 'auto' : '68%',
                         maxWidth: '58rem',
                         marginInline: 'auto',
                         padding: staticPreview ? '2rem 8%' : '0 8%',
@@ -2115,8 +2158,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                         letterSpacing: activeCrawlWideText ? '0.08em' : undefined,
                         wordSpacing: activeCrawlWideText ? '0.18em' : undefined,
                         textAlign: 'start',
-                        transform: staticPreview ? "none" : (flatMode ? `translateY(${translateY}px)` : `translateY(${translateY}px) rotateX(12deg)`),
-                        transformOrigin: '50% 100%',
+                        transform: staticPreview ? 'none' : `translateY(${translateY}px)`,
                         willChange: isPlaying ? 'transform' : 'auto',
                         textShadow: '0 0 12px ' + p.accent + '44'
                     }}
@@ -2124,6 +2166,7 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
                     {paragraphs.map((para, i) => (
                         <p key={i} style={{ marginBottom: '1.5em' }}>{para}</p>
                     ))}
+                </div>
                 </div>
                 {/* Fade at top so text gracefully vanishes as it recedes */}
                 <div className="absolute inset-x-0 top-0 pointer-events-none" style={{ display: staticPreview ? 'none' : undefined, height: '24%', background: `linear-gradient(to bottom, ${p.bg} 0%, ${p.bg}bb 35%, transparent 100%)` }} />
@@ -2183,7 +2226,7 @@ const karaokeTrace = (event, detail) => {
 // falls back to the device voice and the next Play starts FRESH. 20s: real
 // generation lands in 2–8s; nobody in a classroom waits 45.
 const KARAOKE_RESOLVE_WATCHDOG_MS = 20000;
-const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice, language, sentenceLanguages, fontFamily, wideText, readingTheme, onClose, isOpen, getAudioUrl, isTeacher, playbackOnly = false, captureOn: captureOnProp, onCaptureChange, initialSentence = 0, onListeningPosition }) => {
+const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks, requestedVoice, language, sentenceLanguages, fontFamily, wideText, readingTheme, onClose, isOpen, getAudioUrl, isTeacher, playbackOnly = false, captureOn: captureOnProp, onCaptureChange, initialSentence = 0, onListeningPosition }) => {
     const { t } = useContext(LanguageContext);
     const dialogRef = useOverlayDialogFocus(isOpen);
     const [sentences, setSentences] = useState([]);
@@ -3204,6 +3247,26 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
             setIsPlaying(false);
             return;
         }
+        const _irTtsOff = (() => {
+            try {
+                if (typeof window !== 'undefined') {
+                    if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
+                    if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
+                    const rawCfg = window.localStorage && window.localStorage.getItem('alloflow_ai_config');
+                    if (rawCfg) {
+                        const parsed = JSON.parse(rawCfg, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+                        if (parsed && parsed.ttsProvider === 'off') return true;
+                    }
+                }
+            } catch (_) {}
+            return false;
+        })();
+        if (_irTtsOff) {
+            finishAudioLoad(audioLoadOwner);
+            setPlaybackFallbackNotice('Read-aloud speech is turned off in speech settings.');
+            setIsPlaying(false);
+            return;
+        }
         // Browser TTS fallback with estimated duration
         if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
             if (audioLoadOwner == null) audioLoadOwner = beginAudioLoad('starting-device');
@@ -3216,7 +3279,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
             try {
                 const u = new SpeechSynthesisUtterance(sentenceText);
                 const speechLanguage = sentenceLanguages?.[idx] || language;
-                if (speechLanguage) u.lang = speechLanguage;
+                const resolvedBcp47 = (speechLanguage && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(speechLanguage).trim()))
+                    ? String(speechLanguage).trim()
+                    : ((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(document.documentElement.lang)) ? document.documentElement.lang : 'en');
+                u.lang = resolvedBcp47;
                 // Native word-boundary events give the device voice TRUE word
                 // timing for free (charIndex = the word about to be spoken).
                 // Sentence-only boundary events do not count: several Windows
@@ -3300,7 +3366,8 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                 // playback speed. speechSynthesis rate is clamped by the browser
                 // to roughly [0.1, 10], so 0.95 * 0.75 = 0.7125 and 0.95 * 1.5 =
                 // 1.425 both land comfortably in range.
-                u.rate = 0.95 * (playbackSpeedRef.current || 1);
+                const hostRate = (typeof window !== 'undefined' && typeof window.__alloPlaybackRate === 'number' && Number.isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) ? window.__alloPlaybackRate : 1;
+                u.rate = Math.max(0.5, Math.min(2, 0.95 * (playbackSpeedRef.current || hostRate || 1)));
                 u.pitch = 1.0;
                 const deviceMuted = isGloballyMutedNow();
                 const voiceVol = Number(typeof window !== 'undefined' ? window.__alloVoiceVolume : NaN);
@@ -4104,9 +4171,69 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                 {(() => { const kw = typeof wideText === 'boolean' ? wideText : _readSavedWideText(); return (
                 <div data-karaoke-stage="" dir={isRtlPassage ? 'rtl' : 'auto'} data-wide-text={kw ? '1' : '0'} className="max-w-3xl mx-auto" style={{ '--allo-karaoke-scale': String(karaokeSize / 100), fontSize: `clamp(${(1.5 * karaokeSize / 100).toFixed(2)}rem, ${(2.4 * karaokeSize / 100).toFixed(2)}vw, ${(2.25 * karaokeSize / 100).toFixed(2)}rem)`, lineHeight: kw ? 2.0 : 1.7, letterSpacing: kw ? '0.08em' : undefined, wordSpacing: kw ? '0.18em' : undefined, fontFamily: _resolveReaderFont(fontFamily) }}>
                     {!sentences.length && <p role="status">{safeT(t, "immersive.no_text", "No text to read. Close the reader and choose a passage.")}</p>}
-                    {sentences.map((s, i) => (
-                        <React.Fragment key={i}>{renderSentence(s, i)}{' '}</React.Fragment>
-                    ))}
+                    {(() => {
+                        const hasBlocks = Array.isArray(sentenceBlocks) && sentenceBlocks.length === sentences.length && sentenceBlocks.some(b => b && typeof b === 'object');
+                        if (!hasBlocks) {
+                            return sentences.map((s, i) => (
+                                <React.Fragment key={i}>{renderSentence(s, i)}{' '}</React.Fragment>
+                            ));
+                        }
+                        const groups = [];
+                        sentences.forEach((s, i) => {
+                            const meta = (sentenceBlocks[i] && typeof sentenceBlocks[i] === 'object') ? sentenceBlocks[i] : { id: 'p-' + i, type: 'p', level: 0, ordered: false };
+                            const prev = groups[groups.length - 1];
+                            if (prev && prev.id === meta.id && prev.type === meta.type) {
+                                prev.items.push({ s, i });
+                            } else {
+                                groups.push({ id: meta.id, type: meta.type || 'p', level: meta.level || 0, ordered: !!meta.ordered, items: [{ s, i }] });
+                            }
+                        });
+                        const out = [];
+                        for (let gi = 0; gi < groups.length; gi++) {
+                            const g = groups[gi];
+                            if (g.type === 'li') {
+                                const listOrdered = g.ordered;
+                                const listItems = [g];
+                                while (gi + 1 < groups.length && groups[gi + 1].type === 'li' && groups[gi + 1].ordered === listOrdered) {
+                                    gi += 1;
+                                    listItems.push(groups[gi]);
+                                }
+                                const ListTag = listOrdered ? 'ol' : 'ul';
+                                out.push(
+                                    <ListTag key={'list-' + listItems[0].id} data-karaoke-block="list" className={listOrdered ? 'list-decimal ps-7 my-4 space-y-2' : 'list-disc ps-7 my-4 space-y-2'}>
+                                        {listItems.map((li) => (
+                                            <li key={'li-' + li.id}>{li.items.map(({ s, i }) => <React.Fragment key={i}>{renderSentence(s, i)}{' '}</React.Fragment>)}</li>
+                                        ))}
+                                    </ListTag>
+                                );
+                                continue;
+                            }
+                            if (g.type === 'heading') {
+                                const HeadingTag = g.level <= 1 ? 'h2' : (g.level === 2 ? 'h3' : 'h4');
+                                const hSize = g.level <= 1 ? '1.35em' : (g.level === 2 ? '1.2em' : '1.08em');
+                                out.push(
+                                    <HeadingTag key={'h-' + g.id} data-karaoke-block="heading" data-karaoke-heading-level={g.level || 2} style={{ fontSize: hSize, fontWeight: 800, lineHeight: 1.3, marginTop: out.length === 0 ? 0 : '1.15em', marginBottom: '0.45em' }}>
+                                        {g.items.map(({ s, i }) => <React.Fragment key={i}>{renderSentence(s, i)}{' '}</React.Fragment>)}
+                                    </HeadingTag>
+                                );
+                                continue;
+                            }
+                            if (g.type === 'quote') {
+                                out.push(
+                                    <blockquote key={'q-' + g.id} data-karaoke-block="quote" className="my-5 ps-5 italic" style={{ borderInlineStart: '4px solid ' + c.sweep }}>
+                                        {g.items.map(({ s, i }) => <React.Fragment key={i}>{renderSentence(s, i)}{' '}</React.Fragment>)}
+                                    </blockquote>
+                                );
+                                continue;
+                            }
+                            out.push(
+                                <p key={'p-' + g.id} data-karaoke-block="p" style={{ marginBottom: '0.9em' }}>
+                                    {g.items.map(({ s, i }) => <React.Fragment key={i}>{renderSentence(s, i)}{' '}</React.Fragment>)}
+                                </p>
+                            );
+                        }
+                        return out;
+                    })()}
                 </div>
                 ); })()}
             </div>
@@ -4355,6 +4482,7 @@ const ImmersiveWord = React.memo(({ wordData, settings, onClick, isActive }) => 
         : `${settings.textSize}px`;
     return (
         <span
+            data-immersive-word="true"
             onClick={isWordInteractive ? onClick : undefined}
             onKeyDown={isWordInteractive ? handleKeyDown : undefined}
             role={isWordInteractive ? "button" : undefined}

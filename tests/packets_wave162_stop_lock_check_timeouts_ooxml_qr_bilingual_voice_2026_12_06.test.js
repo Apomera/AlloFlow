@@ -738,7 +738,7 @@ describe('Wave 162 Packaging & Mirror Parity Invariants', () => {
         expect(sha256(`${m}/${f}`), `${m}/${f} SHA-256 parity`).toBe(expected);
       }
     }
-    expect(PACKS.PACKS.length).toBe(64);
-    expect(PACKS.PACKS.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length).toBe(44);
+    expect(PACKS.PACKS.length).toBe(65);
+    expect(PACKS.PACKS.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length).toBe(45);
   });
 });

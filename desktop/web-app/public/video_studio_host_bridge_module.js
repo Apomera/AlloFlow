@@ -24,7 +24,9 @@ const _safeVideoHostedUrl = raw => {
 const _videoStudioReducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const _videoStudioAiTextUsable = callGemini => {
   if (typeof window !== 'undefined') {
-    if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloQrStudentMode === true || window._alloQrBlocked === true || window.__alloOfflineOnly === true || window.hideStudentAiFeatures === true || window.ALLOFLOW_MANAGED_AI_POLICY != null && (window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false || window.ALLOFLOW_MANAGED_AI_POLICY.version !== 1 || !Array.isArray(window.ALLOFLOW_MANAGED_AI_POLICY.connections) || window.ALLOFLOW_MANAGED_AI_POLICY.connections.length === 0)) return false;
+    const _qrMode = window.__alloQrStudentMode;
+    const _qrBlocked = _qrMode === true || _qrMode && typeof _qrMode === 'object' && (_qrMode.active === true || _qrMode.aiEnabled === false || _qrMode.allowAi === false || _qrMode.aiDisabled === true || _qrMode.aiPolicy === 'off');
+    if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || _qrBlocked || window._alloQrBlocked === true || window.__alloOfflineOnly === true || window.hideStudentAiFeatures === true || window.ALLOFLOW_MANAGED_AI_POLICY != null && (window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false || window.ALLOFLOW_MANAGED_AI_POLICY.version !== 1 || !Array.isArray(window.ALLOFLOW_MANAGED_AI_POLICY.connections) || window.ALLOFLOW_MANAGED_AI_POLICY.connections.length === 0)) return false;
     try {
       const sp = window.AlloModules && window.AlloModules.StudentPolicy;
       if (sp && typeof sp.isAiHidden === 'function' && sp.isAiHidden()) return false;

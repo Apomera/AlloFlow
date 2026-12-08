@@ -121,7 +121,7 @@ describe('the About page', () => {
     const guide = squash(parse(GUIDE).body.textContent);
     for (const piece of ['no sign-in, no cookies, no analytics', 'Find a picture', 'Look up a word online', 'class mailbox']) expect(guide, piece).toContain(piece);
     const time = doc.querySelector('time');
-    expect([time.getAttribute('datetime'), squash(time.parentNode.textContent)]).toEqual(['2026-11-22', 'Last updated: 2026-11-22.']);
+    expect([time.getAttribute('datetime'), squash(time.parentNode.textContent)]).toEqual(['2026-12-07', 'Last updated: 2026-12-07.']);
   });
 
   it('has the header and footer of the other Packets pages, the product name once, and plain American words', () => {

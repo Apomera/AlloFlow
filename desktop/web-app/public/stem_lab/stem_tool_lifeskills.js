@@ -10038,19 +10038,26 @@ window.StemLab = window.StemLab || {
         return origin === 'https://alloflow-cdn.pages.dev';
       }
       if (!window.__alloflowLifeSkills3dBridge) {
-        window.__alloflowLifeSkills3dBridge = { seen: {}, handle: null };
+        window.__alloflowLifeSkills3dBridge = { seen: {}, handle: null, windows: [], inlineFrame: null };
         window.addEventListener('message', function(event) {
           var bridge = window.__alloflowLifeSkills3dBridge;
           var data = event && event.data;
           if (!bridge || !data || !/^alloflow-life-(safety|repair|kitchen|laundry|transit|capstone)-3d$/.test(String(data.source || ''))) return;
-          // The handler awards badges, XP and passport progress, so the message is
-          // a trust boundary. Filtering on data.source alone is not a check: ANY
-          // page - another tab, an embedded ad frame - can post a matching object
-          // and forge a student's completed work. Verify the ORIGIN, which is set
-          // by the browser and cannot be spoofed.
-          if (!lifeSkills3dOriginAllowed(event.origin)) return;
+          // Verify BOTH the browser-enforced origin AND that event.source is an
+          // actual companion popup or inline iframe owned by Life Skills Lab.
+          var isTrackedInline = !!(bridge.inlineFrame && bridge.inlineFrame.contentWindow && event.source === bridge.inlineFrame.contentWindow);
+          var isTrackedPopup = Array.isArray(bridge.windows) && bridge.windows.some(function(w) { return w && !w.closed && w === event.source; });
+          if (!isTrackedInline && !isTrackedPopup) return;
+          if (!lifeSkills3dOriginAllowed(event.origin) && !(isTrackedInline && event.origin === 'null')) return;
           if (typeof bridge.handle === 'function') bridge.handle(data);
         }, false);
+      }
+      function _trackLifeSkills3dPopup(w) {
+        if (!w || !window.__alloflowLifeSkills3dBridge) return;
+        var list = Array.isArray(window.__alloflowLifeSkills3dBridge.windows) ? window.__alloflowLifeSkills3dBridge.windows : [];
+        list = list.filter(function(win) { try { return win && !win.closed; } catch (_) { return false; } });
+        if (list.indexOf(w) === -1) list.push(w);
+        window.__alloflowLifeSkills3dBridge.windows = list;
       }
       window.__alloflowLifeSkills3dBridge.handle = function(data) {
         var bridge = window.__alloflowLifeSkills3dBridge;
@@ -10261,6 +10268,7 @@ window.StemLab = window.StemLab || {
         var query = '?v=1&source=lifeskills&mode=guided&theme=' + encodeURIComponent(ctx.theme || 'dark') + buildLifeSkills3dExtraQuery();
         var w = null;
         try { w = window.open(safetyBase + query, 'alloflow-life-safety-3d', 'width=1280,height=860'); } catch (_) { w = null; }
+        if (w) _trackLifeSkills3dPopup(w);
         if (!w) {
           announceToSR(__alloT('stem.lifeskills.sr_the_3d_home_safety_walkthrough_was_blocked_allow', 'The 3D home safety walkthrough was blocked. Allow pop-ups for this page, then try again.'));
           upd('safety3dMsg', 'Pop-up blocked — allow pop-ups for this page, then try again.');
@@ -10282,6 +10290,7 @@ window.StemLab = window.StemLab || {
         var query = '?v=1&source=lifeskills&mode=guided&theme=' + encodeURIComponent(ctx.theme || 'dark') + buildLifeSkills3dExtraQuery();
         var w = null;
         try { w = window.open(repairBase + query, 'alloflow-life-repair-3d', 'width=1280,height=860'); } catch (_) { w = null; }
+        if (w) _trackLifeSkills3dPopup(w);
         if (!w) {
           announceToSR(__alloT('stem.lifeskills.sr_the_3d_home_repair_lab_was_blocked_allow_pop_ups', 'The 3D home repair lab was blocked. Allow pop-ups for this page, then try again.'));
           upd('repair3dMsg', 'Pop-up blocked — allow pop-ups for this page, then try again.');
@@ -10303,6 +10312,7 @@ window.StemLab = window.StemLab || {
         var query = '?v=1&source=lifeskills&mode=guided&theme=' + encodeURIComponent(ctx.theme || 'dark') + buildLifeSkills3dExtraQuery();
         var w = null;
         try { w = window.open(kitchenBase + query, 'alloflow-life-kitchen-3d', 'width=1280,height=860'); } catch (_) { w = null; }
+        if (w) _trackLifeSkills3dPopup(w);
         if (!w) {
           announceToSR(__alloT('stem.lifeskills.sr_the_3d_kitchen_lab_was_blocked_allow_pop_ups_for', 'The 3D kitchen lab was blocked. Allow pop-ups for this page, then try again.'));
           upd('kitchen3dMsg', 'Pop-up blocked — allow pop-ups for this page, then try again.');
@@ -10324,6 +10334,7 @@ window.StemLab = window.StemLab || {
         var query = '?v=1&source=lifeskills&mode=guided&theme=' + encodeURIComponent(ctx.theme || 'dark') + buildLifeSkills3dExtraQuery();
         var w = null;
         try { w = window.open(laundryBase + query, 'alloflow-life-laundry-3d', 'width=1280,height=860'); } catch (_) { w = null; }
+        if (w) _trackLifeSkills3dPopup(w);
         if (!w) {
           announceToSR(__alloT('stem.lifeskills.sr_the_3d_laundry_lab_was_blocked_allow_pop_ups_for', 'The 3D laundry lab was blocked. Allow pop-ups for this page, then try again.'));
           upd('laundry3dMsg', 'Pop-up blocked — allow pop-ups for this page, then try again.');
@@ -10345,6 +10356,7 @@ window.StemLab = window.StemLab || {
         var query = '?v=1&source=lifeskills&mode=guided&theme=' + encodeURIComponent(ctx.theme || 'dark') + buildLifeSkills3dExtraQuery();
         var w = null;
         try { w = window.open(transitBase + query, 'alloflow-life-transit-3d', 'width=1280,height=860'); } catch (_) { w = null; }
+        if (w) _trackLifeSkills3dPopup(w);
         if (!w) {
           announceToSR(__alloT('stem.lifeskills.sr_the_3d_transit_lab_was_blocked_allow_pop_ups_for', 'The 3D transit lab was blocked. Allow pop-ups for this page, then try again.'));
           upd('transit3dMsg', 'Pop-up blocked — allow pop-ups for this page, then try again.');
@@ -10389,6 +10401,7 @@ window.StemLab = window.StemLab || {
         var query = '?v=3&source=lifeskills&mode=guided&theme=' + encodeURIComponent(ctx.theme || 'dark') + '&focus=' + encodeURIComponent(capstoneFocusLab.id) + '&support=' + encodeURIComponent(capstoneSupport) + buildLifeSkills3dExtraQuery();
         var w = null;
         try { w = window.open(capstoneBase + query, 'alloflow-life-capstone-3d', 'width=1280,height=860'); } catch (_) { w = null; }
+        if (w) _trackLifeSkills3dPopup(w);
         if (!w) { announceToSR(__alloT('stem.lifeskills.sr_the_3d_day_in_the_life_capstone_was_blocked_allow', 'The 3D day-in-the-life capstone was blocked. Allow pop-ups for this page, then try again.')); upd('capstone3dMsg', 'Pop-up blocked — allow pop-ups for this page, then try again.'); return; }
         upd('capstone3dMsg', 'Adaptive 3D capstone opened with ' + capstoneSupport + ' support.');
         announceToSR('Opened an adaptive 3D capstone focused on ' + capstoneFocusLab.title + '.');
@@ -13721,11 +13734,12 @@ window.StemLab = window.StemLab || {
               })
             ),
             h('iframe', {
+              ref: function(el) { if (window.__alloflowLifeSkills3dBridge) window.__alloflowLifeSkills3dBridge.inlineFrame = el || null; },
               title: __alloAriaFill(__alloT('stem.lifeskills.a11y_inline_workspace', '{title} inline workspace'), { title: labMeta.title }),
               src: buildLifeSkills3dUrl(lsInlineLab),
               className: 'w-full rounded-xl border border-slate-300 bg-slate-950',
               style: { height: 420 },
-              sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups'
+              sandbox: 'allow-scripts allow-forms'
             })
           );
         })(),
@@ -16307,7 +16321,7 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'text-[12px] uppercase font-bold text-slate-600' }, 'Literature review cards'),
                 h('h5', { className: 'text-sm font-black text-slate-800' }, resumeResearchCard.title)
               ),
-              h('a', { href: resumeResearchCard.url, target: '_blank', rel: 'noreferrer', className: 'px-2 py-1 rounded-full bg-teal-50 text-teal-800 text-[12px] font-bold border border-teal-200 hover:bg-teal-100' + (ctx.isContrast ? ' text-white' : '') }, resumeResearchCard.source)
+              h('a', { href: resumeResearchCard.url, target: '_blank', rel: 'noopener noreferrer', className: 'px-2 py-1 rounded-full bg-teal-50 text-teal-800 text-[12px] font-bold border border-teal-200 hover:bg-teal-100' + (ctx.isContrast ? ' text-white' : '') }, resumeResearchCard.source)
             ),
             h('div', { className: 'flex flex-wrap gap-2' },
               RESUME_RESEARCH_CARDS.map(function(card, i) {

@@ -10238,7 +10238,7 @@
             var link = document.createElement('a'); link.href = url; link.download = 'magnetism-induction-motion.csv'; link.click();
             announceToSR('The complete timed motion was exported as CSV.');
           } catch (error) { announceToSR('The CSV could not be downloaded. The motion data table is still available.'); }
-          if (url) window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+          if (url) window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
         }
         var controlsChanged = motion && (motion.controls.turns !== d.induceTurns || motion.controls.start !== d.induceMotionStart || motion.controls.finish !== d.induceMotionFinish || motion.controls.duration !== d.induceMotionDuration);
         function chart() {
@@ -13422,13 +13422,14 @@
             return;
           }
           try {
-            var blob = new BlobCtor([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            var blob = new BlobCtor([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' });
             var url = urlApi.createObjectURL(blob);
             var link = doc.createElement('a');
             link.href = url;
             link.download = 'magnetism-' + report.missionId + '-report.json';
-            link.click();
-            if (typeof urlApi.revokeObjectURL === 'function') window.setTimeout(function () { urlApi.revokeObjectURL(url); }, 0);
+            if (doc.body && typeof doc.body.appendChild === 'function') doc.body.appendChild(link);
+            try { link.click(); } finally { if (typeof link.remove === 'function') link.remove(); else if (link.parentNode) link.parentNode.removeChild(link); }
+            if (typeof urlApi.revokeObjectURL === 'function') window.setTimeout(function () { urlApi.revokeObjectURL(url); }, 1500);
             announceToSR(__alloT('stem.magnetism.sr_structured_lab_report_downloaded', 'Structured lab report downloaded.'));
           } catch (e) {
             announceToSR(__alloT('stem.magnetism.sr_the_structured_report_could_not_be_downloaded', 'The structured report could not be downloaded.'));
@@ -13455,13 +13456,14 @@
             return;
           }
           try {
-            var blob = new BlobCtor([csv], { type: 'text/csv;charset=utf-8' });
+            var blob = new BlobCtor(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
             var url = urlApi.createObjectURL(blob);
             var link = doc.createElement('a');
             link.href = url;
             link.download = 'magnetism-' + report.missionId + '-measurements.csv';
-            link.click();
-            if (typeof urlApi.revokeObjectURL === 'function') window.setTimeout(function () { urlApi.revokeObjectURL(url); }, 0);
+            if (doc.body && typeof doc.body.appendChild === 'function') doc.body.appendChild(link);
+            try { link.click(); } finally { if (typeof link.remove === 'function') link.remove(); else if (link.parentNode) link.parentNode.removeChild(link); }
+            if (typeof urlApi.revokeObjectURL === 'function') window.setTimeout(function () { urlApi.revokeObjectURL(url); }, 1500);
             announceToSR(__alloT('stem.magnetism.sr_csv_measurement_data_downloaded', 'CSV measurement data downloaded.'));
           } catch (e) {
             announceToSR(__alloT('stem.magnetism.sr_the_csv_export_could_not_be_downloaded', 'The CSV export could not be downloaded.'));
