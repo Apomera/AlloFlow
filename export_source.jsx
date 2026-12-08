@@ -2267,7 +2267,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 if (!src) return [];
                 if (typeof src === 'string') {
                     const trimmed = src.trim();
-                    if (/^\s*[\[{]/.test(trimmed)) { try { return collectTerms(JSON.parse(trimmed)); } catch (_) {} }
+                    if (/^\s*[\[{]/.test(trimmed)) { try { return collectTerms(JSON.parse(trimmed, function(k,v){return (k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;})); } catch (_) {} }
                     return [plain(src)];
                 }
                 if (Array.isArray(src)) return src.flatMap(collectTerms);
@@ -3019,7 +3019,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
+                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';">
                     <meta name="referrer" content="no-referrer">
                     <title>${titleXml}</title>
                     <script type="application/json" id="alloflow-interactive-object-profile">${_jsonForHtmlScript(resourceProfile)}</script>
@@ -3513,7 +3513,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const rawTextData = _slideFilterReading(_rawSlideStr, false);
                     const textData = rawTextData.replace(/\[\[CHART:\s*(\{[\s\S]*?\})\s*\]\]/gi, (_, jsonBody) => {
                         try {
-                            const spec = JSON.parse(jsonBody);
+                            const spec = JSON.parse(jsonBody, function(k,v){return (k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
                             const unit = spec.unit ? String(spec.unit) : '';
                             let summary = '';
                             if (Array.isArray(spec.labels) && Array.isArray(spec.series) && spec.series.length) {
@@ -5374,7 +5374,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
               <head>
                   <meta charset="UTF-8">
                   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
+                  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';">
                   <meta name="referrer" content="no-referrer">
                   <title>${safePageTitle}</title>
                   <style>
@@ -6228,7 +6228,7 @@ function flashcardExportImageAlt(item) {
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: https:; media-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';">
                 <meta name="referrer" content="no-referrer">
                 ${titleText ? `<title ${titleAttrs}>${titleText}</title>` : `<title${titleLabel.attrs}>${_escapeExportText(titleLabel.text)} - ${_escapeExportText(new Date().toLocaleDateString())}</title>`}
                 <style>
@@ -6394,7 +6394,7 @@ function flashcardExportImageAlt(item) {
             <body${startBlackAndWhite ? ' class="fc-bw"' : ''}>
                 ${(readerSettings && (readerSettings.bionic || readerSettings.syllables) && typeof window !== 'undefined' && typeof window.__alloBionicHtml === 'function') ? window.__alloBionicHtml(htmlBody, { bionic: !!readerSettings.bionic, syllables: !!readerSettings.syllables }) : htmlBody}
                 ${htmlBody.includes('data-ci-src=') ? `<script>(function(){var c=document.querySelectorAll('img[data-ci-src]');for(var i=0;i<c.length;i++){var s=document.querySelector('img[data-ci="'+c[i].getAttribute('data-ci-src')+'"]');if(s)c[i].setAttribute('src',s.getAttribute('src'));}})();</script>` : ''}${audioIds.size ? `
-                <script type="application/json" id="card-audio-data">${_jsonForHtmlScript(audioData)}</script><script>(function(){var d=JSON.parse(document.getElementById('card-audio-data').textContent||'{}'),p=null,activeBtn=null;function clearActive(){if(activeBtn){activeBtn.removeAttribute('data-audio-playing');activeBtn.setAttribute('aria-pressed','false');activeBtn=null;}}document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-card-audio]'):null,s=b&&d[b.getAttribute('data-card-audio')];if(!s)return;if(activeBtn===b&&p&&!p.paused){p.pause();clearActive();return;}if(p)p.pause();clearActive();p=new Audio(s);activeBtn=b;b.setAttribute('data-audio-playing','true');b.setAttribute('aria-pressed','true');if(typeof p.addEventListener==='function'){p.addEventListener('ended',clearActive);p.addEventListener('error',clearActive);}var r=p.play();if(r&&r.catch)r.catch(function(){clearActive();});});})();</script>` : ''}
+                <script type="application/json" id="card-audio-data">${_jsonForHtmlScript(audioData)}</script><script>(function(){var d=JSON.parse(document.getElementById('card-audio-data').textContent||'{}',function(k,v){return (k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}),p=null,activeBtn=null;function clearActive(){if(activeBtn){activeBtn.removeAttribute('data-audio-playing');activeBtn.setAttribute('aria-pressed','false');activeBtn=null;}}document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-card-audio]'):null,s=b&&d[b.getAttribute('data-card-audio')];if(!s)return;if(activeBtn===b&&p&&!p.paused){p.pause();clearActive();return;}if(p)p.pause();clearActive();p=new Audio(s);activeBtn=b;b.setAttribute('data-audio-playing','true');b.setAttribute('aria-pressed','true');if(typeof p.addEventListener==='function'){p.addEventListener('ended',clearActive);p.addEventListener('error',clearActive);}var r=p.play();if(r&&r.catch)r.catch(function(){clearActive();});});})();</script>` : ''}
                 <script data-flashcard-study>(function(){
                   var filter = 'all';
                   var flippedAll = false;
