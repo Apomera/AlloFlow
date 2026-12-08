@@ -1657,7 +1657,7 @@
         var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
         var html = '<!doctype html><html lang="' + esc((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en') + '"'
           + ((typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') ? ' dir="rtl"' : '')
-          + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';"><title>' + esc(title)
+          + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\';"><title>' + esc(title)
           + '</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.55}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:0}}</style></head><body><h1>'
           + esc(title) + '</h1><pre>' + esc(bodyText || '(Open in browser and choose File -> Print)') + '</pre></body></html>';
         var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
