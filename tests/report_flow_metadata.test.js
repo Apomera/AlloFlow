@@ -45,7 +45,15 @@ function originalAction(options = {}) {
   const ruleStart = host.indexOf('  const _alloReadingSourceChoice = () =>');
   if (ruleStart < 0) throw new Error('Based on rule boundaries changed');
   const rule = host.slice(ruleStart, host.indexOf('\n', ruleStart) + 1);
-  const run = new Function('deps', 'const {window, history, supportDraftSessionRef, requestReadingSupportTransition, selectedReadingSourceId, activeUnitId, inputText, leveledTextLanguage, gradeLevel, sourceTopic, addToast, handleGenerate, openReadingArtifact, setHistory} = deps;\n' + rule + host.slice(start, end) + '\nreturn handleReadOriginal;')(deps);
+  // The moved handler words its messages through host_handlers_source.jsx's translator shim
+  // (_alloW2T, top of that file): the real shim, cut from the module.
+  const handlersModule = readFileSync(resolve('host_handlers_source.jsx'), 'utf8').replace(/\r\n/g, '\n');
+  const shimVar = handlersModule.indexOf('var _alloW2PropT = null;');
+  const shimFn = handlersModule.indexOf('function _alloW2T(key, fallback, params) {');
+  const shimEnd = handlersModule.indexOf('\n}\n', shimFn);
+  if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('host_handlers_source.jsx: _alloW2T shim not found');
+  const w2t = handlersModule.slice(shimVar, handlersModule.indexOf('\n', shimVar) + 1) + handlersModule.slice(shimFn, shimEnd + 3);
+  const run = new Function('deps', 'const {window, history, supportDraftSessionRef, requestReadingSupportTransition, selectedReadingSourceId, activeUnitId, inputText, leveledTextLanguage, gradeLevel, sourceTopic, addToast, handleGenerate, openReadingArtifact, setHistory} = deps;\n' + w2t + rule + host.slice(start, end) + '\nreturn handleReadOriginal;')(deps);
   return { run, deps, api, history };
 }
 

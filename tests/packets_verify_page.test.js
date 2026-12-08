@@ -1073,6 +1073,9 @@ describe('the guide for school IT', () => {
       // 2026-12-07: what the help modes of Word Sounds add to a results file (docs/packets-file-formats.md, 2.2).
       + 'In a Word Sounds file made with Guided practice, Dynamic practice, Check or Choose myself, each item also records the help mode, how much help the answer needed (0 to 5) and which help steps were shown. '
       + 'When the file taught a sound after a miss, it records the sound taught, the sound picked instead, the teaching supports shown, whether the teaching was full or short or left for an adult, and how the follow-up items went. '
+      // 2026-12-08: the language of the sound bridge, a setting of the file (packet.soundBridge in the JSON result only).
+      + 'When the teacher turned on a home-language sound bridge for that file, the JSON results file, and the copy of it that a class mailbox file sends, also names the language of that sound bridge (for example Portuguese). '
+      + 'It is a setting the teacher chose for the file, and anyone who is given the JSON results file can read it. The CSV results file and the QR result do not hold it. '
       + 'On UDL Choice Boards, the pathway the student chose is noted for instructional planning. '
       + 'On non-scored Focus and UDL Toolkits, private reflection notes and mood ratings stay off local storage and off saved files unless the student turns on the opt-in share box; on AAC boards, optional carryover logs record only non-scored button tap counts. '
       + 'Literacy CBM paper and live examiner scoring stays on the device and exports signed JSON only when the educator clicks export. '

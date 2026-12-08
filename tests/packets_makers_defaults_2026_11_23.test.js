@@ -265,6 +265,8 @@ describe('2. the fold of rare choices is called "More options" on every maker th
       // 2026-12-07: added 2026-12-02 with the home-language sound focus.
       { id: 'l1-sound-lens', name: 'Home language sound focus (optional)', now: '' },
       { id: 'ws-item-editor', name: 'Review & customize items', now: 'ws-item-editor-now' },
+      // 2026-12-07 round 4: step 3 lists the follow-up words of the file (shown only after a file with teaching is made).
+      { id: 'follow-ups-fold', name: 'Words for the check after teaching', now: 'follow-ups-now' },
       { id: 'more-3', name: 'More options', now: 'more-3-now' },
     ]);
   });

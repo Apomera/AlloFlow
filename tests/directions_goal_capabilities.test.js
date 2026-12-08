@@ -26,8 +26,14 @@ const quizView = read('view_quiz_source.jsx');
 const start = anti.indexOf('function _alloNormalizeDirectionsData(');
 const end = anti.indexOf('let globalAudioCtx');
 if (start < 0 || end < 0 || end <= start) throw new Error('helper slice anchors missed');
+// The helpers word their default labels through the host's module-level t() shim, declared
+// earlier in the file: it defers to window.__alloT once the app has rendered and otherwise
+// returns the string fallback (or undefined, so the caller's `|| 'English'` applies).
+const shimStart = anti.indexOf('function t(key, paramsOrFallback, maybeParams) {');
+const shimEnd = anti.indexOf('\nfunction _upgradeAIBackend() {', shimStart);
+if (shimStart < 0 || shimEnd < 0 || shimStart > start) throw new Error('module-level t() shim anchors missed');
 const { normalize, evaluate, optionsFor, responseProgress, OUTLINE_GAMES, CAPABILITIES } = new Function(
-  anti.slice(start, end) + `
+  anti.slice(shimStart, shimEnd) + '\n' + anti.slice(start, end) + `
   return {
     normalize: _alloNormalizeDirectionsData,
     evaluate: _alloEvaluateObjectives,

@@ -49,11 +49,20 @@ describe('Studio counting words selection', () => {
 
   it('keeps manual word identities through dictionary/count updates and preview reordering without a render loop', async () => {
     const code = between('const previewWordsKey =', 'const normalizePackKey =');
+    // The slice maps over addedReadyLists while rendering: run the real ready-made-list declarations it comes from
+    // (readyLists state -> readyListGroups -> readyListById -> addedReadyLists). A new setup has no lists added.
+    const readyListStart = "const [readyLists, setReadyLists] = useSetupState('readyLists'", readyListEnd = '// Only a saved lesson without a plan';
+    if (source.indexOf(readyListStart) < 0 || source.indexOf(readyListEnd, source.indexOf(readyListStart)) < 0) throw new Error('ready-made list declarations not found in word_sounds_setup_source.jsx');
+    const readyListCode = between(readyListStart, readyListEnd);
+    if (!readyListCode.includes('const addedReadyLists =')) throw new Error('addedReadyLists is not declared in the ready-made list block');
     const Host = new Function('React', 'WS_CORE', `return function Host({words,ready}) {
+      const setupDraft={},useSetupState=(_field,initial)=>React.useState(initial),WORD_FAMILY_PRESETS={},SIGHT_WORD_PRESETS={},wordSoundsLanguage='en';
+      const tf=(_key,fallback)=>fallback;
+      ${readyListCode}
       const [selectedWords,setSelectedWords]=React.useState(new Set());
       const selectionControl=React.useRef({manual:false,inputsKey:null}),goalSelectionRef=React.useRef(null);
       const previewList=words,selectionInputsKey='same-source',syllableCountingSelected=true,syllableRange={min:1,max:4};
-      const customText='',includeCustom=false,withinSyllableRange=()=>true,tf=(_key,fallback)=>fallback;
+      const customText='',includeCustom=false,withinSyllableRange=()=>true;
       const collectPreviewSources=()=>[{id:'longer',first:4,words:ready?words:words.filter(word=>word.startsWith('sun'))}];
       const selectedIndices=new Set(words.map((word,index)=>selectedWords.has(word)?index:-1).filter(index=>index>=0));
       const syllableCountFor=word=>({supported:ready||word.startsWith('sun'),count:word==='elephant'?3:word==='alligator'?4:2});

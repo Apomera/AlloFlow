@@ -14,6 +14,15 @@ function region(text, start, end) {
 const SCENE_START = '      function WeldBeadLab3D(props) {';
 const SCENE_END = '\n      // ─────────────────────────────────────────────────────';
 const sceneSource = region(source, SCENE_START, SCENE_END);
+// The scene and the header read two flags the tool derives outside them: isReducedMotion
+// (OS preference, host ctx.reduceMotion, or a .reduce-motion class) and isEmbedded
+// (ctx.embedded). Run the tool's own probe and declarations against a plain host ctx.
+// The scene's strings go through the tool's own __t (ctx.t with the English fallback) and
+// __alloFill; with no ctx.t the real __t returns the fallback, as the __alloT fake does.
+const hostFlags = region(source, '  var _prefersReducedMotion = false;', '\n\n') + '\n'
+  + region(source, '      var __t = function (k, fb) {', '      // The hub screen paints no ground')
+  + region(source, '      var isEmbedded = !!ctx.embedded;', '      var onHostInk');
+if (!hostFlags.includes('      var isReducedMotion = ')) throw new Error('Missing scene test boundary: isReducedMotion declaration');
 const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity).filter(Boolean) });
 const t = (_key, fallback) => fallback;
 function nodes(tree) { return [tree, ...(tree.children || []).flatMap(child => typeof child === 'object' ? nodes(child) : [])]; }
@@ -26,8 +35,8 @@ function cameraTree(status = 'ready', camera = { az: 0.35, el: 0.66, r: 3.05 }) 
   let refIndex = 0, stateIndex = 0;
   const useRef = value => ({ current: refIndex++ === 2 ? scene : value });
   const useState = value => [stateIndex++ === 0 ? status : value, () => {}];
-  const render = new Function('h', 'useRef', 'useState', 'useEffect', '__alloT', 'DEFECT_3D_COLOR', 'return (' + sceneSource + ');')(
-    h, useRef, useState, () => {}, t, {}
+  const render = new Function('h', 'useRef', 'useState', 'useEffect', '__alloT', 'DEFECT_3D_COLOR', 'ctx', hostFlags + '\nreturn (' + sceneSource + ');')(
+    h, useRef, useState, () => {}, t, {}, {}
   );
   return { tree: render({ liveRef: { current: {} }, ariaLabel: 'Current weld geometry.' }), camera, syncCamera };
 }
@@ -38,7 +47,10 @@ function button(tree, hook, value) {
 }
 function keyboard(camera) {
   const code = region(sceneSource, '            function onKey(e) {', "            canvas.addEventListener('keydown', onKey);");
-  return new Function('camAngle', 'syncCamera', code + '\nreturn onKey;')(camera, () => {});
+  // onKey asks the scene for an on-demand frame through the component's sceneRef; give it
+  // the same scene shape cameraTree() uses (no renderer here, so no renderOnce).
+  const syncCamera = () => {};
+  return new Function('camAngle', 'syncCamera', 'sceneRef', code + '\nreturn onKey;')(camera, syncCamera, { current: { camAngle: camera, syncCamera } });
 }
 function press(key, handler) { handler({ key, preventDefault() {} }); }
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -119,7 +131,7 @@ describe('WeldLab camera actions without dragging', () => {
 
 describe('WeldLab header menu readability', () => {
   it('keeps Menu text above 4.5:1 on its opaque normal and hover backgrounds', () => {
-    const render = new Function('h', '__alloT', 'setView', 'upd', 'return (' + region(source, '      function BackBar(props) {', '      function StatCard(props) {') + ');')(h, t, () => {}, () => {});
+    const render = new Function('h', '__alloT', 'setView', 'upd', 'ctx', hostFlags + '\nreturn (' + region(source, '      function BackBar(props) {', '      function StatCard(props) {') + ');')(h, t, () => {}, () => {}, {});
     const menu = button(render({ icon: '🔥', title: 'Weld Lab' }), 'data-weld-menu-button');
     const tokens = menu.props.className.split(/\s+/);
     expect(tokens).toContain('bg-white');

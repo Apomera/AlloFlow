@@ -129,7 +129,7 @@ describe('Phase 1 — NWF Sanitization & Cross-Cutting Parity Fixes', () => {
 
     // Starter packs count (60 as of 2026-12-02 Wave 84) and CAT pack subject normalized to Literacy
     // 2026-12-07: 65 packs (this pin was left at 60 when the catalog grew to 64; brought up to date with the Dynamic practice pack).
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const catPack = SP.PACKS.find((p) => p.id === 'oer_word_reading_cat_p02_upper');
     expect(catPack && catPack.subject).toBe('Literacy');
   });

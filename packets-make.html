@@ -191,6 +191,11 @@
             <label class="radio"><input type="radio" name="dynamic-format" value="graduated" checked> <span>Help as they go <span class="radio-sub">On any miss: help one step at a time and a short teaching moment, then a few follow-up items with new words.</span></span></label>
             <label class="radio"><input type="radio" name="dynamic-format" value="sandwich"> <span>Test, teach, retest <span class="radio-sub">A short test with no help, then a short teaching moment on the 1 or 2 sounds missed most, then a second test with new words.</span></span></label>
           </div>
+          <!-- 2026-12-07: only with Test, teach, retest (packets-make.js syncExtraOptionsUi). -->
+          <div class="block" id="matched-retest-box" hidden>
+            <label class="radio"><input type="checkbox" id="f-matched-retest" aria-describedby="matched-retest-hint"> <span>Matched retest: check each taught sound with as many new words as before</span></label>
+            <span class="hint" id="matched-retest-hint">After teaching, each taught sound is checked with as many new words as the first test asked about it: at least 2, at most 3. Each new word has the sound in the same place in the word, and none is a made-up word. The file is a little larger.</span>
+          </div>
         </div>
         <div class="block" id="help-ladder-length-box" hidden>
           <label class="radio"><input type="checkbox" id="f-help-short" aria-describedby="help-short-hint"> <span>Shorter step-by-step help (Again, then Show me)</span></label>
@@ -217,6 +222,18 @@
               <option value="all">All</option>
             </select>
             <span class="hint" id="choice-level-hint">How many answers to choose from: Easy (fewer), Medium (usual), or All. Details are under About these levels in step 2.</span>
+          </div>
+          <!-- 2026-12-07: only when Break it Down is chosen, and never with Check (packets-make.js syncExtraOptionsUi). -->
+          <div class="field seg-chips" id="seg-chips-field" hidden>
+            <label for="f-seg-chips">Break it Down: extra sound chips</label>
+            <select id="f-seg-chips" aria-describedby="seg-chips-hint">
+              <option value="">Usual number, by the Choices level</option>
+              <option value="1">1 extra chip</option>
+              <option value="2">2 extra chips</option>
+              <option value="3">3 extra chips</option>
+              <option value="5">5 extra chips</option>
+            </select>
+            <span class="hint" id="seg-chips-hint">Extra chips are sounds that are not in the word. The file picks sounds close to the word's own sounds first, so a wrong chip shows which sounds the student mixes up. More chips means more to look through.</span>
           </div>
           <div class="field show-letters" id="show-letters-field" hidden>
             <label class="radio"><input type="checkbox" id="f-show-letters" aria-describedby="show-letters-hint"> <span>Show letter hints on sound activities</span></label>
@@ -547,6 +564,24 @@
         <p id="sum-help-mode" class="hint sum-help-mode" hidden></p>
       </div>
 
+      <!-- 2026-12-07: the words the file keeps for the check after teaching, and a warning for a sound with none (packets-make.js drawFollowUps). -->
+      <div class="block follow-ups" id="follow-ups" hidden>
+        <details class="more" id="follow-ups-fold">
+          <summary><span class="more-name">Words for the check after teaching</span><span class="more-now" id="follow-ups-now"></span></summary>
+          <div class="more-body">
+            <p class="hint" id="follow-ups-hint">After the file teaches a sound, it checks that sound with new words from this list. A close word has the sound in the same place in the word; a different word has it in another place.</p>
+            <p class="hint" id="follow-ups-matched" hidden></p>
+            <!-- 2026-12-08: shown when a word has a "Use another word" button (packets-make.js drawFollowUps). -->
+            <p class="hint" id="follow-ups-swap-hint" hidden>If a word does not suit your student, press Use another word beside it. Only that word changes. Made-up words cannot be changed.</p>
+            <ul id="follow-ups-list" aria-describedby="follow-ups-hint"></ul>
+            <!-- What was changed, and the way back. Shown only after a word was changed. -->
+            <p class="hint" id="follow-ups-changed" hidden><span id="follow-ups-changed-line"></span> <button type="button" class="btn btn-text btn-small" id="follow-ups-reset">Put back the first words</button></p>
+          </div>
+        </details>
+        <p class="note" id="follow-ups-missing" role="status" hidden></p>
+      </div>
+      <!-- What a press on "Use another word" did, for a screen reader. It stays outside the panel, which is put away while the file is made again. -->
+      <p id="follow-ups-said" class="sr-only" role="status"></p>
 
       <details class="more" id="more-3">
         <summary><span class="more-name">More options</span><span class="more-now" id="more-3-now"></span></summary>
@@ -580,6 +615,12 @@
           <div class="block">
             <label class="radio"><input type="checkbox" id="f-repeat-missed" aria-describedby="repeat-missed-line"> <span>At the end, go over the missed questions once more</span></label>
             <span class="hint" id="repeat-missed-line">Each question the student missed on the first try comes back once, after the others. It is practice: the results still show how the first time went.</span>
+          </div>
+
+          <!-- 2026-12-07: not offered with Check, which shows no score (packets-make.js syncExtraOptionsUi). -->
+          <div class="block" id="hide-score-field">
+            <label class="radio"><input type="checkbox" id="f-hide-score" aria-describedby="hide-score-line"> <span>Do not show the score to the student at the end</span></label>
+            <span class="hint" id="hide-score-line">The student sees only that they finished and the button to save. The saved results still hold everything: read them on Add up results.</span>
           </div>
 
           <div class="field block" id="phase-field">

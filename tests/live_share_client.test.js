@@ -2543,3 +2543,233 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     }
   });
 });
+
+// 2026-12-07: a phone showed "This network blocked direct class connection" and then connected.
+// The first connect deadline called a join "blocked" while its direct link was still forming.
+describe('Live Class Share — a join that is still forming is not called blocked', () => {
+  // Student-side connection whose DataChannel opens late (delayMs) or never (null).
+  function slowLink(Base, delayMs) {
+    return class extends Base {
+      async setRemoteDescription(d) {
+        if (d.type !== 'offer') return super.setRemoteDescription(d);
+        this.remoteDescription = d;
+        this.iceConnectionState = 'checking';
+        if (delayMs === null) return undefined;
+        const finish = () => { this.iceConnectionState = 'connected'; return super.setRemoteDescription(d); };
+        setTimeout(finish, delayMs);
+        return undefined;
+      }
+    };
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ROOM = { code: 'K7P3T', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws' };
+
+  async function startRoom(net) {
+    const hub = LS.createLiveShareTeacherHub({ ...ROOM, WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, registerGlobalAdapter: false, persistSession: false });
+    await hub.start();
+    return hub;
+  }
+  function joinStudent(net, StudentPc, extra = {}) {
+    const seen = [];
+    const student = LS.createLiveShareStudentClient({
+      ...ROOM, codename: 'Quick Deer', WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: StudentPc,
+      registerGlobalAdapter: false, signalReleaseMs: -1, connectTimeoutMs: 40, connectGraceMs: 300,
+      onStateChange: (snap) => { if (seen[seen.length - 1] !== snap.status) seen.push(snap.status); },
+      ...extra
+    });
+    student.connect();
+    return { student, seen };
+  }
+  const studentSocket = (net) => Array.from(net.sockets.values()).find((ws) => ws.role === 'student');
+
+  it('stays "connecting" past the first deadline while the link forms, then connects', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = await startRoom(net);
+    const { student, seen } = joinStudent(net, slowLink(net.FakeRTCPeerConnection, 130));
+    await wait(90); // past the 40 ms first deadline, before the link opens
+    expect(student.getSnapshot().status).toBe('connecting');
+    await wait(140);
+    expect(student.getSnapshot().status).toBe('connected');
+    expect(seen).not.toContain('blocked');
+    student.disconnect();
+    hub.endSession();
+  });
+
+  it('still says blocked at the first deadline when no teacher offer ever arrived', async () => {
+    const net = createSimulatedNetwork('host'); // no teacher in the room
+    const { student, seen } = joinStudent(net, slowLink(net.FakeRTCPeerConnection, 130));
+    await wait(90);
+    expect(student.getSnapshot().status).toBe('blocked');
+    expect(seen).toEqual(['connecting', 'blocked']);
+    student.disconnect();
+  });
+
+  it('says blocked at the longer deadline when the link never opens', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = await startRoom(net);
+    const { student } = joinStudent(net, slowLink(net.FakeRTCPeerConnection, null), { connectGraceMs: 120 });
+    await wait(90);
+    expect(student.getSnapshot().status).toBe('connecting');
+    await wait(130); // 40 + 120 ms have passed
+    expect(student.getSnapshot().status).toBe('blocked');
+    student.disconnect();
+    hub.endSession();
+  });
+
+  it('says blocked at once when the link fails during the extra wait', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = await startRoom(net);
+    let studentPc = null;
+    const Slow = slowLink(net.FakeRTCPeerConnection, null);
+    class Tracked extends Slow { constructor(cfg) { super(cfg); studentPc = this; } }
+    const { student } = joinStudent(net, Tracked);
+    await wait(90);
+    expect(student.getSnapshot().status).toBe('connecting');
+    studentPc.iceConnectionState = 'failed';
+    await studentPc.oniceconnectionstatechange();
+    expect(student.getSnapshot().status).toBe('blocked');
+    student.disconnect();
+    hub.endSession();
+  });
+
+  it('a relay socket error after the offer is applied does not call the join blocked', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = await startRoom(net);
+    const { student, seen } = joinStudent(net, slowLink(net.FakeRTCPeerConnection, 110), { fetchImpl: null });
+    await wait(25); // offer applied, link still forming
+    studentSocket(net).onerror();
+    expect(student.getSnapshot().status).toBe('connecting');
+    await wait(160);
+    expect(student.getSnapshot().status).toBe('connected');
+    expect(seen).not.toContain('blocked');
+    student.disconnect();
+    hub.endSession();
+  });
+
+  it('a relay socket error before any offer still calls the join blocked', async () => {
+    const net = createSimulatedNetwork('host'); // no teacher, so no offer
+    const { student } = joinStudent(net, slowLink(net.FakeRTCPeerConnection, 110), { fetchImpl: null });
+    await wait(15);
+    studentSocket(net).onerror();
+    expect(student.getSnapshot().status).toBe('blocked');
+    student.disconnect();
+  });
+
+  it('keeps the old single deadline when the extra wait is turned off', async () => {
+    const net = createSimulatedNetwork('host');
+    const hub = await startRoom(net);
+    const { student } = joinStudent(net, slowLink(net.FakeRTCPeerConnection, 130), { connectGraceMs: 0 });
+    await wait(90);
+    expect(student.getSnapshot().status).toBe('blocked');
+    student.disconnect();
+    hub.endSession();
+  });
+
+  it('defaults: 12 s first deadline and an 18 s extra wait', () => {
+    const src = readFileSync(resolve(process.cwd(), 'live_share_source.jsx'), 'utf8');
+    expect(src).toContain('connectTimeoutMs = 12000,');
+    expect(src).toContain('connectGraceMs = Math.round(connectTimeoutMs * 1.5),');
+  });
+});
+
+// 2026-12-08: a join that the relay refuses ("no such class": ended, old code, or the two devices
+// run different app versions) used to show the blocked-network message. It has its own status.
+describe('Live Class Share — a class the relay cannot find is not called a blocked network', () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ROOM = { code: 'K7P3T', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws' };
+  // A relay socket that never opens: the browser reports only "error" for a refused upgrade.
+  class RefusedSocket {
+    constructor() { this.readyState = 0; queueMicrotask(() => { this.readyState = 3; this.onerror?.(); }); }
+    send() {}
+    close() { this.readyState = 3; }
+  }
+  const relayAnswers = (status) => {
+    const calls = [];
+    const fetchImpl = async (url) => { calls.push(String(url)); return { ok: false, status, json: async () => ({ error: 'room_not_found' }) }; };
+    return { fetchImpl, calls };
+  };
+  function join(net, extra) {
+    const seen = [];
+    const student = LS.createLiveShareStudentClient({
+      ...ROOM, codename: 'Quick Deer', WebSocketImpl: RefusedSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      registerGlobalAdapter: false, signalReleaseMs: -1, connectTimeoutMs: 400, connectGraceMs: 0,
+      onStateChange: (snap) => { if (seen[seen.length - 1] !== snap.status) seen.push(snap.status); },
+      ...extra
+    });
+    student.connect();
+    return { student, seen };
+  }
+
+  it('says "not_found" when the relay answers 404 for the class', async () => {
+    const net = createSimulatedNetwork('host');
+    const relay = relayAnswers(404);
+    const { student, seen } = join(net, { fetchImpl: relay.fetchImpl });
+    await wait(40);
+    expect(relay.calls.some((u) => u.endsWith('/signal/open'))).toBe(true);
+    expect(student.getSnapshot().status).toBe('not_found');
+    expect(seen).toEqual(['connecting', 'not_found']);
+    await wait(420); // the connect deadline must not turn it into "blocked" afterwards
+    expect(student.getSnapshot().status).toBe('not_found');
+    student.disconnect();
+  });
+
+  it('treats a refused key (403) and a closed room (410) the same way', async () => {
+    for (const code of [403, 410]) {
+      const net = createSimulatedNetwork('host');
+      const { student } = join(net, { fetchImpl: relayAnswers(code).fetchImpl });
+      await wait(40);
+      expect(student.getSnapshot().status).toBe('not_found');
+      student.disconnect();
+    }
+  });
+
+  it('still says "blocked" when the relay cannot be reached at all', async () => {
+    const net = createSimulatedNetwork('host');
+    const { student } = join(net, { fetchImpl: async () => { throw new TypeError('Failed to fetch'); } });
+    await wait(40);
+    expect(student.getSnapshot().status).toBe('blocked');
+    student.disconnect();
+  });
+
+  it('still says "blocked" for a relay fault (503) and when there is no HTTPS fallback', async () => {
+    const net = createSimulatedNetwork('host');
+    const a = join(net, { fetchImpl: relayAnswers(503).fetchImpl });
+    const b = join(net, { fetchImpl: null });
+    await wait(40);
+    expect(a.student.getSnapshot().status).toBe('blocked');
+    expect(b.student.getSnapshot().status).toBe('blocked');
+    a.student.disconnect();
+    b.student.disconnect();
+  });
+
+  it('the join screen shows the class-not-found message with Try again, not the blocked-network one', async () => {
+    const net = createSimulatedNetwork('host');
+    const relay = relayAnswers(404);
+    await act(async () => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { ...ROOM, pinRequired: false },
+        onOpenLessonFileFallback: () => {},
+        createClient: (opts) => LS.createLiveShareStudentClient({ ...opts, WebSocketImpl: RefusedSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, fetchImpl: relay.fetchImpl, registerGlobalAdapter: false })
+      }));
+    });
+    await act(async () => { host.querySelector('[data-live-share-join-btn]').click(); });
+    await act(async () => { await wait(40); });
+    const box = host.querySelector('[data-live-share-not-found]');
+    expect(box).toBeTruthy();
+    expect(box.getAttribute('role')).toBe('alert');
+    expect(box.textContent).toContain('We could not find this class');
+    expect(host.querySelector('[data-live-share-blocked]')).toBeNull();
+    expect(host.querySelector('[data-live-share-get-file]')).toBeNull();
+    const before = relay.calls.length;
+    await act(async () => { box.querySelector('[data-live-share-retry-not-found]').click(); });
+    await act(async () => { await wait(40); });
+    expect(relay.calls.length).toBeGreaterThan(before);
+    expect(host.querySelector('[data-live-share-not-found]')).toBeTruthy();
+  });
+
+  it('registers both new strings', () => {
+    const strings = readFileSync(resolve(process.cwd(), 'ui_strings.js'), 'utf8');
+    expect(strings.includes('"not_found_title": "We could not find this class"')).toBe(true);
+    expect(strings.includes('"not_found_body": "The class may have ended')).toBe(true);
+  });
+});

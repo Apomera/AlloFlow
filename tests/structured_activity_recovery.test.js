@@ -24,8 +24,14 @@ function recoveryHarness(replies, signal = { aborted: false }) {
     if (signal.aborted) throw Object.assign(new Error('Generation cancelled'), { name: 'AbortError' });
   };
   const closure = source.slice(source.indexOf('    const parseJsonLenient ='), source.indexOf('    const unwrapArray ='));
+  // The closure words its status lines through the module's own translator shim (_alloW2T, top of the file): the real one.
+  const shimVar = source.indexOf('var _alloW2PropT = null;');
+  const shimFn = source.indexOf('function _alloW2T(key, fallback, params) {');
+  const shimEnd = source.indexOf('\n}\n', shimFn);
+  if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('generate_dispatcher_source.jsx: _alloW2T shim not found');
+  const w2t = source.slice(shimVar, source.indexOf('\n', shimVar) + 1) + source.slice(shimFn, shimEnd + 3);
   const generate = new Function('callGemini', 'cleanJson', 'generationSignal', 'throwIfGenerationAborted', 'setGenerationStatus', 'setTimeout', 'parseStructuredActivityResponse',
-    closure + '\nreturn generateStructuredActivityWithRecovery;')(
+    w2t + closure + '\nreturn generateStructuredActivityWithRecovery;')(
     callGemini, cleaner, signal, throwIfGenerationAborted, setGenerationStatus, resolve => resolve(), dispatcher.parseStructuredActivityResponse
   );
   return { generate, callGemini, cleaner, setGenerationStatus };

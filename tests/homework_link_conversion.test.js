@@ -10,6 +10,13 @@ const from = source.indexOf('  const hostPackOnMailboxRef = useRef(null);');
 const to = source.indexOf('  const reportMailboxImageProgress =',from);
 if (from < 0 || to < 0) throw Error('Missing actual host callback boundaries');
 const region = source.slice(from,to);
+// The callbacks word their toasts as `t(key) || 'English'`. Use the component's own translator,
+// cut from the host and run with no language pack and no registered strings: a key is then
+// undefined, so each toast carries the English text the assertions below name.
+const tFrom = source.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {');
+const tTo = source.indexOf('  return { t, isTranslating,',tFrom);
+if (tFrom < 0 || tTo < 0) throw Error('Missing host translator boundaries');
+const hostT = new Function('languagePack','UI_STRINGS','WORD_SOUNDS_STRINGS','const useCallback = fn => fn; '+source.slice(tFrom,tTo)+'\nreturn t;')(null,{},{});
 let shared;
 beforeAll(() => { window.React = require('../desktop/web-app/node_modules/react'); loadAlloModule('shared_activity_module.js'); shared = window.AlloModules.SharedActivity; });
 function harness({ connected = true, oversize = false, currentPolicy = 'student-byok', activity = true, deferConnections = false } = {}) {
@@ -25,7 +32,7 @@ function harness({ connected = true, oversize = false, currentPolicy = 'student-
   };
   const build = vi.fn(options => shared.buildAssignmentPackEncoded(options,deps));
   const env = {
-    useRef:current=>({current}),useCallback:fn=>fn,useEffect:fn=>effects.push(fn),
+    useRef:current=>({current}),useCallback:fn=>fn,useEffect:fn=>effects.push(fn),t:hostT,
     useState:initial=>{const cell={current:typeof initial==='function'?initial():initial};states.push(cell);return[cell.current,value=>{cell.current=typeof value==='function'?value(cell.current):value;}];},
     connectMailbox:vi.fn(()=>new Promise(resolve=>{
       const connection={resolve(config=connectedConfig()){if(config)env.mbConfig=config;effects.forEach(fn=>fn());resolve(config);}};

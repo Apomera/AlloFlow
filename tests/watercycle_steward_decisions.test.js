@@ -3,13 +3,20 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { extractWatershed } = require('../dev-tools/campaign-adventure-pilot/build.cjs');
+const { extractWatershed, root } = require('../dev-tools/campaign-adventure-pilot/build.cjs');
 const moduleSource = extractWatershed().module.replace(/export /g, '').replace(
   '  apply: (state, tech, target) =>',
   '  preview: (state, tech, target) => { steward = copy(state); return copy(applyStewardTech(tech, target, true)); },\n  apply: (state, tech, target) =>'
 );
+// The bridge's wcWatershedCopy / wcStewardCopy read `t` through the tool's _wcTBox helper, which the
+// bridge does not select: lift the real definition from the same source the bridge is cut from.
+const toolSource = require('node:fs').readFileSync(require('node:path').join(root, 'stem_lab/stem_tool_watercycle.js'), 'utf8').replace(/\r\n/g, '\n');
+const boxStart = toolSource.indexOf('function _wcTBox(tFn) {');
+const boxEnd = toolSource.indexOf('\n  }', boxStart);
+if (boxStart < 0 || boxEnd < 0) throw new Error('stem_tool_watercycle.js: _wcTBox helper not found');
+const tBoxSource = moduleSource.includes('function _wcTBox(') ? '' : toolSource.slice(boxStart, boxEnd + 4) + '\n';
 function runtime() {
-  return vm.runInNewContext(moduleSource + '\ncreateWatershedRuntime();');
+  return vm.runInNewContext(tBoxSource + moduleSource + '\ncreateWatershedRuntime();');
 }
 const clone = value => JSON.parse(JSON.stringify(value));
 const component = (state, id) => state.components.find(c => c.id === id);

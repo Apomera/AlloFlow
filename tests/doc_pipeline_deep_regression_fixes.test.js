@@ -11,12 +11,17 @@ const canonicalHelpers = source.slice(canonicalStart, canonicalEnd);
 const validatorStart = source.indexOf('  const _AUDIT_RULE_ID_RE');
 const validatorEnd = source.indexOf('\n  const runPdfAccessibilityAudit', validatorStart);
 if (validatorStart < 0 || validatorEnd < 0) throw new Error('audit schema validator markers missing');
+// The validators parse with the module's own JSON reviver (declared at the top of the file): the real line.
+const reviverStart = source.indexOf('const _dpSafeJsonReviver = (k, v) =>');
+if (reviverStart < 0) throw new Error('JSON reviver marker missing');
+const reviverSource = source.slice(reviverStart, source.indexOf('\n', reviverStart) + 1);
 
 const validators = new Function(
   'var SEVERITY_WEIGHTS = { critical: 15, serious: 10, moderate: 5, minor: 2 };'
     + 'var _alloIssueWeight = (count) => Math.min(3, 1 + Math.log2(Math.max(1, Math.floor(Number(count) || 1))));'
     + 'var _alloWeightedDeductions = (issues) => (issues || []).reduce((sum, issue) => sum + (Number(SEVERITY_WEIGHTS[String(issue && issue.severity || "").toLowerCase()]) || 0) * _alloIssueWeight(issue && issue.count), 0);\n'
     + canonicalHelpers + '\n'
+    + reviverSource
     + 'const _stripCodeFence = (raw) => String(raw || "").trim().replace(/^```(?:json)?\\s*/i, "").replace(/\\s*```$/, "");\n'
     + source.slice(validatorStart, validatorEnd)
     + '\nreturn { initial: _parseStrictInitialAudit, output: _requireStrictOutputAudit };'

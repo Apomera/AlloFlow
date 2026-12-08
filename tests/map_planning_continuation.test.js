@@ -222,14 +222,24 @@ function dispatcherHarness(options={}){
  const r=planningRuntime(),source=fs.readFileSync('generate_dispatcher_source.jsx','utf8');
  const a=source.indexOf("      } else if (type === 'lesson-plan') {"),b=source.indexOf("      } else if (type === 'adventure')",a);
  const body=source.slice(source.indexOf('\n',a)+1,b);
- const localStart=source.indexOf('    const localExcerpt ='),localEnd=source.indexOf('    const parseJsonLenient =',localStart);
- const localExcerpt=new Function(source.slice(localStart,localEnd)+';return localExcerpt;')();
+ // localExcerpt sizes itself with localCharBudget (defined just above it), which reads usesLocalTextBackend and window.
+ const localStart=source.indexOf('    const localCharBudget ='),localEnd=source.indexOf('    const parseJsonLenient =',localStart);
+ if(localStart<0||localEnd<0||source.indexOf('    const localExcerpt =',localStart)>localEnd||source.indexOf('    const localExcerpt =',localStart)<0) throw new Error('generate_dispatcher_source.jsx: localCharBudget/localExcerpt were not found');
+ const localExcerpt=new Function('usesLocalTextBackend','window',source.slice(localStart,localEnd)+';return localExcerpt;')(options.usesLocalTextBackend===true,r.window);
  const history=options.history || [{id:'terms',type:'glossary',title:'Vocabulary',data:[{term:'Water'}]},{id:'quiz',type:'quiz',title:'Exit ticket',data:{questions:[{}]}}];
  const deps={history,configOverride:{},isIndependentMode:false,isParentMode:false,effectiveLanguage:'English',effectiveGrade:'3',effCustomInstructions:'',usesLocalTextBackend:false,standardsDirective:'',dokDirective:'',interestsDirective:'',setGenerationStep:vi.fn(),setGenerationTaskProgress:vi.fn(),t:k=>k,getLessonContext:(scope,options)=>r.context(scope,{history,targetStandards:[],inputText:'Source input',trace:options.trace}),getAssetManifest:r.utils.getAssetManifest,buildStudyGuidePrompt:c=>c,buildParentGuidePrompt:c=>c,buildLessonPlanPrompt:(c,m)=>c+m,localExcerpt,assertLocalTaskSupported:vi.fn(),localSchemaArg:()=>undefined,callGemini:vi.fn().mockResolvedValue('{"objectives":["Learn"],"extensions":[]}'),safeJsonParse:JSON.parse,parseJsonLenient:JSON.parse,cleanJson:v=>v,warnLog:vi.fn(),...options};
- const resolvedSourceDefaults={_inputArtifactId:null,_sourceUse:{unitId:null},_selectedSource:{text:'Source input'}};
+ // targetStandards / dokLevel are host state and standardsPromptString its derived prompt text: none chosen here,
+ // matching the empty standardsDirective / dokDirective above.
+ const resolvedSourceDefaults={_inputArtifactId:null,_sourceUse:{unitId:null},_selectedSource:{text:'Source input'},targetStandards:[],standardsPromptString:'',dokLevel:''};
  for(const [key,value] of Object.entries(resolvedSourceDefaults)) if(!(key in deps)) deps[key]=value;
  const names=Object.keys(deps);
- const run=new Function('window','deps','return (async()=>{const {'+names.join(',')+'}=deps;let planningGenerationInputs,content,metaInfo;'+body+';return {planningGenerationInputs,content,metaInfo};})()');
+ // The branch reads handleGenerate's own `_seed` local: run the real statement that derives it,
+ // with the real normalizeGenerationSeed cut from the same source.
+ const seedFnFrom=source.indexOf('function normalizeGenerationSeed(type, raw) {'),seedFnTo=source.indexOf('function isIndependentGenerationSeed(',seedFnFrom);
+ const seedFrom=source.indexOf('let _seed;'),seedTo=source.indexOf("const _blankStart = _seed?.kind === 'blank';",seedFrom);
+ if(seedFnFrom<0||seedFnTo<0||seedFrom<0||seedTo<0) throw new Error('generate_dispatcher_source.jsx: the _seed derivation (normalizeGenerationSeed + let _seed) was not found');
+ const seedPrelude=source.slice(seedFnFrom,seedFnTo)+"const type='lesson-plan';"+source.slice(seedFrom,seedTo);
+ const run=new Function('window','deps','return (async()=>{const {'+names.join(',')+'}=deps;let planningGenerationInputs,content,metaInfo;'+seedPrelude+body+';return {planningGenerationInputs,content,metaInfo};})()');
  return {...r,deps,run:()=>run(r.window,deps)};
 }
 describe('dispatcher guide provenance',()=>{

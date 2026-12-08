@@ -155,6 +155,19 @@ afterEach(() => {
 // ─────────────────────────────────────────────────────────────────────────────
 // Wave 31 · ExportHandlers summarizeResourceText & getSlidesPreviewHTML
 // ─────────────────────────────────────────────────────────────────────────────
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
+// source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
+function builderTextScopeFrom(previewSource) {
+  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
+  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+}
+// Host translator for those callbacks: no string registered, so builderText uses its English fallback.
+const hostT = (key) => key;
+
 describe('Wave 31 · ExportHandlers Summarizer & Slides Preview', () => {
   it('gates answer keys, math steps, FAQ answers in assessment mode, and learner work in summarizeResourceText', () => {
     const customQuiz = {
@@ -581,7 +594,7 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
     exportPreviewSrc.indexOf('function ExportPreviewView')
   );
   const previewHelpers = new Function(
-    builderSlice + '\nreturn { finalize: _builderFinalizeDocumentForExport, studentOnly: _shouldExportStudentOnlyHtml, rmTeacher: _removeStudentPackageTeacherSections, stripBreaks: _builderStripEditorBreakMetadata, cleanMdRoot: _builderCleanMarkdownRoot, mdFromRoot: _builderMarkdownFromRoot, kwlLines: _kwlMarkdownLines };'
+    builderSlice + '\nreturn { finalize: _builderFinalizeDocumentForExport, studentOnly: _shouldExportStudentOnlyHtml, rmTeacher: _removeStudentPackageTeacherSections, stripBreaks: _builderStripEditorBreakMetadata, cleanMdRoot: _builderCleanMarkdownRoot, mdFromRoot: _builderMarkdownFromRoot, kwlLines: _kwlMarkdownLines, safeJsonReviver: _epSafeJsonReviver, readingHistory: _builderReadingHistory };'
   )();
 
   const pdfAuditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
@@ -606,7 +619,10 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
         'exportPreviewRef', 'exportConfig', 'builderViewFilter', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', '_kwlMarkdownLines',
         'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history', 't',
-        'return (' + nlmCb.code + ');'
+        // File-level helpers the callback reads behind a typeof guard / inside a try: without the real ones it
+        // silently skips reading-history pairing and JSON-string glossaries (so cloze terms are never collected).
+        '_epSafeJsonReviver', '_builderReadingHistory',
+        builderTextScopeFrom(exportPreviewSrc) + 'return (' + nlmCb.code + ');'
       )(
         { current: { contentDocument: doc } },
         exportConfig,
@@ -622,7 +638,9 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
         (blob) => { blobs.push(blob); },
         vi.fn(),
         history,
-        (k) => k
+        (k) => k,
+        previewHelpers.safeJsonReviver,
+        previewHelpers.readingHistory
       );
       await fn();
       return String(blobs[0]?.parts?.[0] || '');
@@ -786,8 +804,8 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
     const fn = new Function(
       'runBuilderPreflight', 'exportPreviewRef', 'exportConfig', 'builderViewFilter', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
       '_builderFinalizeDocumentForExport', '_shouldExportStudentOnlyHtml', '_removeStudentPackageTeacherSections', '_builderStripEditorBreakMetadata',
-      '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'window', 'XMLSerializer', 'URL', 'Blob',
-      'return (' + epubCb.code + ');'
+      '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'window', 'XMLSerializer', 'URL', 'Blob', 't',
+      builderTextScopeFrom(exportPreviewSrc) + 'return (' + epubCb.code + ');'
     )(
       () => ({ errors: 0 }),
       { current: { contentDocument: doc } },
@@ -806,7 +824,8 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
       window,
       XMLSerializer,
       URL,
-      Blob
+      Blob,
+      hostT
     );
     await fn();
 
@@ -981,11 +1000,20 @@ describe('Wave 34 · Submission Inbox Feedback/Grading/CSV & Mirror Parity', () 
     window.AlloModules.QuizAIHelpers = { gradeFreeformAnswerWithCalibration: vi.fn(async () => ({ score: 50, status: 'partially-correct', feedback: 'ok' })) };
     window.callGemini = vi.fn(async () => '{}');
 
+    // gradeRow derives a teacher anchor's status through the file-level siScoreToStatus: lift the real one.
+    const scoreStatusStart = inboxSrc.indexOf('function siScoreToStatus(score) {');
+    const scoreStatusEnd = inboxSrc.indexOf('\nfunction ', scoreStatusStart + 10);
+    if (scoreStatusStart < 0 || scoreStatusEnd < 0) throw new Error('view_submission_inbox_source.jsx: siScoreToStatus not found');
+    // ...and words its feedback through the file's own translator shim _alloS2T (English fallback when no pack is loaded).
+    const s2tStart = inboxSrc.indexOf('function _alloS2T(key, fallback, params) {');
+    const s2tEnd = inboxSrc.indexOf('\n}\n', s2tStart);
+    if (s2tStart < 0 || s2tEnd < 0) throw new Error('view_submission_inbox_source.jsx: _alloS2T not found');
+    const siScoreToStatusSrc = inboxSrc.slice(s2tStart, s2tEnd + 2) + '\n' + inboxSrc.slice(scoreStatusStart, scoreStatusEnd);
     const compileGradeRow = new Function(
       'queue', 'rubrics', 'rowRubrics', 'globalRubric', 'anchors', 'history', 'addToast', 'tr',
       'siResponseEntryModels', 'siLookupTrustedHistoryPrompt', 'siCalibrationSamplesForKey',
-      'setReviewedRows', 'setGrades', 'setGradingRow', 'window', 'aiTextAvailable',
-      'return (' + gradeRowCode.trim().replace(/^const gradeRow = /, '').replace(/;\s*$/, '') + ');'
+      'setReviewedRows', 'setGrades', 'setGradingRow', 'window', 'aiTextAvailable', 'grades',
+      siScoreToStatusSrc + '\nreturn (' + gradeRowCode.trim().replace(/^const gradeRow = /, '').replace(/;\s*$/, '') + ');'
     );
     const gradeRow = compileGradeRow(
       queue,
@@ -1003,7 +1031,8 @@ describe('Wave 34 · Submission Inbox Feedback/Grading/CSV & Mirror Parity', () 
       (updater) => { capturedGrades = typeof updater === 'function' ? updater(capturedGrades) : updater; },
       vi.fn(),
       window,
-      true // aiTextAvailable: gradeRow now checks the inbox's AI availability first
+      true, // aiTextAvailable: gradeRow now checks the inbox's AI availability first
+      {} // grades: the inbox's grades state as rendered (useState({})), read to keep teacher-edited rows
     );
 
     const gradeRes = await gradeRow(0, { silent: true });

@@ -1543,18 +1543,7 @@ function FabStack(props) {
         t("student_tools.report_problem") || "Something not working? Report a problem"
       ))
     ),
-    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, !isFabExpanded && !isFabDocked && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        "data-fab-collapse-btn": "true",
-        onClick: () => toggleFabDocked(true),
-        title: toolLabel("student_tools.collapse_tab", "Tuck into edge tab"),
-        "aria-label": toolLabel("student_tools.collapse_tab", "Tuck into edge tab"),
-        className: "inline-flex h-11 w-9 items-center justify-center rounded-xl border border-indigo-200/80 bg-white/95 text-indigo-700 shadow-md backdrop-blur transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 motion-reduce:transition-none"
-      },
-      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-base font-black leading-none" }, "\u203A")
-    ), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         ref: toggleRef,

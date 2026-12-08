@@ -2163,7 +2163,7 @@ function AtlasJourneys({ onChooseHub, t }) {
 
 // The Atlas tab combines a compact visual landscape with the canonical,
 // generated directory. The map never becomes the only way to reach content.
-function AtlasTab({ t, onRequestClose, canLaunchTeacherTools }) {
+function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId }) {
   const firstHub = ATLAS_HUBS[0]?.hub;
   const [openHubs, setOpenHubs] = React.useState(() => new Set(firstHub ? [firstHub] : []));
   const [atlasQuery, setAtlasQuery] = React.useState('');
@@ -2223,6 +2223,12 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools }) {
       });
     });
   };
+
+  // Opened from an About tile: go straight to that hub, once.
+  React.useEffect(() => {
+    const hub = initialHubId && ATLAS_HUBS.find((item) => item.id === initialHubId);
+    if (hub) chooseHub(hub.hub);
+  }, []);
 
   const openDirectory = () => {
     setAtlasView('directory');
@@ -2440,6 +2446,7 @@ function PrivacyTab({ t, onReportProblem }) {
   const Cloud = window.Cloud || noop;
   const Database = window.Database || window.HardDrive || noop;
   const Mic = window.Mic || noop;
+  const Globe = window.Globe || noop;
   const Bug = window.Bug || window.AlertCircle || noop;
 
   const TONES = {
@@ -2447,33 +2454,39 @@ function PrivacyTab({ t, onReportProblem }) {
     blue: ['bg-blue-50/60 border-blue-100', 'text-blue-600'],
     amber: ['bg-amber-50/60 border-amber-100', 'text-amber-600'],
     violet: ['bg-violet-50/60 border-violet-100', 'text-violet-600'],
+    cyan: ['bg-cyan-50/60 border-cyan-100', 'text-cyan-700'],
     slate: ['bg-slate-50 border-slate-200', 'text-slate-600'],
   };
   const dataPaths = [
     {
       id: 'saved', icon: Wifi, tone: 'emerald',
       title: t('about.privacy_saved_title') || 'Saved work',
-      body: t('about.privacy_saved_body') || 'Lessons, settings, and activities are saved in this browser on this device. Turning on cloud sync also saves them there. In Gemini Canvas or a private window, browser storage may not last, so download a project file to keep a copy.',
+      body: t('about.privacy_saved_body_v2') || 'Lessons, settings, and activities are saved in this browser on this device. Cloud sync is off until you turn it on; then it also saves them to your school’s or district’s own Firebase project, or to the storage Google provides inside Gemini Canvas. In Gemini Canvas or a private window, browser storage may not last, so download a project file to keep a copy.',
     },
     {
       id: 'sessions', icon: Database, tone: 'blue',
       title: t('about.privacy_sessions_title') || 'Class sessions and submissions',
-      body: t('about.privacy_sessions_body') || 'Where session data goes depends on the connection you choose. Desktop LAN and local preview keep traffic on this computer or your local network. Bring-your-own Firebase uses your school’s or district’s own Firebase project. Class Mailbox sends packs and submissions through the teacher’s own Apps Script and keeps submissions in the teacher-owned Google Drive until the teacher deletes them. In Gemini Canvas, sessions use the storage Google provides to Canvas apps. A district server applies only if your district has set one up.',
+      body: t('about.privacy_sessions_body_v2') || 'Where session data goes depends on the connection you choose. Desktop LAN and local preview keep traffic on this computer or your local network. Live Class Share sends lessons and answers directly between devices over encrypted connections; a relay only helps the devices find each other. Bring-your-own Firebase uses your school’s or district’s own Firebase project. Class Mailbox sends packs and submissions through the teacher’s own Apps Script and keeps submissions in the teacher-owned Google Drive until the teacher deletes them. In Gemini Canvas, sessions use the storage Google provides to Canvas apps. A district server applies only if your district has set one up.',
     },
     {
       id: 'ai', icon: Cloud, tone: 'amber',
       title: t('about.privacy_ai_title') || 'AI',
-      body: t('about.privacy_ai_body') || 'Local AI engines run on this device once their models are downloaded. Hosted providers (Gemini, OpenAI, Claude, or a custom OpenAI-compatible endpoint) receive the prompt and only the text, images, or audio a feature needs, under that provider’s terms, retention, and age rules. Google’s Gemini API terms require users to be 18 or older, so student mode does not use a Gemini key pasted on this device, and students can use their own keys only after a teacher confirms they are adults.',
+      body: t('about.privacy_ai_body_v2') || 'Local AI engines run on this device, or on a server you point them to, once their models are downloaded. Hosted providers (Gemini, OpenAI, Claude, or a custom OpenAI-compatible endpoint) receive the prompt plus the text, images, or audio you give that feature, under that provider’s terms, retention, and age rules. Google’s Gemini API terms require users to be 18 or older, so student mode does not use a Gemini key pasted on this device, and students can use their own keys only after a teacher confirms they are adults.',
+    },
+    {
+      id: 'search', icon: Globe, tone: 'cyan',
+      title: t('about.privacy_search_title') || 'Web search and outside sources',
+      body: t('about.privacy_search_body') || 'Features that search the web send your search words to a search service (a SearXNG server, DuckDuckGo, or Serper). In Gemini Canvas, searches go through AlloFlow’s search proxy, which caches results for repeated lookups. A search that looks like it contains an email address, phone number, or ID number is refused. Names are not detected, so leave them out. Image, symbol, and book lookups ask Wikimedia Commons, Global Symbols, and Project Gutenberg.',
     },
     {
       id: 'speech', icon: Mic, tone: 'violet',
       title: t('about.privacy_speech_title') || 'Speech and voices',
-      body: t('about.privacy_speech_body') || 'Speech to text: an on-device model, or the desktop app, keeps your voice on this device. The browser’s speech service may send your voice to the browser maker (in Chrome, Google); choose the engine in Speech setup. Read-aloud: on-device voices, such as the Kokoro voice pack, stay on this device, while some browser voices are online services.',
+      body: t('about.privacy_speech_body_v2') || 'Speech to text: an on-device model, or the desktop app, keeps your voice on this device. The browser’s speech service may send your voice to the browser maker (in Chrome, Google), and the Gemini engine sends each spoken turn to Gemini; choose the engine in Speech setup. Read-aloud: on-device voices, such as the Kokoro voice pack, stay on this device. Cloud voices send the text being read to the AI provider you set up, and some browser voices are online services.',
     },
     {
       id: 'reports', icon: Bug, tone: 'slate',
       title: t('about.privacy_reports_title') || 'Problem reports',
-      body: t('about.privacy_reports_body') || 'A problem report is sent only when you choose to send it. The app removes keys and common personal details, such as email addresses and phone numbers, before sending. Reports go to AlloFlow’s private report inbox and are deleted after 30 days.',
+      body: t('about.privacy_reports_body_v2') || 'A problem report is sent only when you choose to send it. It holds only the choices you pick, the app version, the browser and device type, the page, and error codes; it never sends anything you type. Reports go to AlloFlow’s private report inbox and are deleted after 14 days. Community contributions you choose to submit, such as translation fixes, are kept for up to 30 days for review.',
     },
   ];
 
@@ -2547,8 +2560,8 @@ function PrivacyTab({ t, onReportProblem }) {
           {[
             t('about.privacy_commit_1') || 'AlloFlow does not sell data, show ads, or build advertising profiles, and it does not add advertising-analytics or profiling scripts.',
             t('about.privacy_commit_2') || 'No separate AlloFlow username and password is required for core tools; an optional session transport may create temporary technical credentials.',
-            t('about.privacy_commit_3') || 'AlloFlow does not run a cloud service of its own for class sessions. Schools and districts that want one set up their own.',
-            t('about.privacy_commit_4') || 'The app’s files come from AlloFlow’s own site, and some exports load fonts from Google Fonts. As with any website, those servers see your device’s IP address.',
+            t('about.privacy_commit_3_v2') || 'AlloFlow keeps no class session data on servers of its own. To help devices connect, Live Class Share uses a shared relay run by AlloFlow: it passes only encrypted connection messages, stores nothing, and, like any server, sees device IP addresses. Districts can run their own relay and turn the shared one off.',
+            t('about.privacy_commit_4_v2') || 'The app’s files come from AlloFlow’s own sites, with backup copies from GitHub and public code mirrors. Some reading fonts and exports load from Google Fonts, and voice and AI models download from public model hosts such as Hugging Face. As with any website, those servers see your device’s IP address.',
             t('about.privacy_commit_5') || 'Third-party providers may keep operational or abuse-prevention logs under their own policies, so review the current terms for every service you enable.',
           ].map((item, index) => (
             <li key={index} className="flex items-start gap-2"><span aria-hidden="true" className="text-indigo-500 font-bold shrink-0">✓</span><span>{item}</span></li>
@@ -2576,27 +2589,27 @@ function PrivacyTab({ t, onReportProblem }) {
 // mission story). States design intent toward WCAG, not certified conformance.
 function AccessibilityNote({ t, onReportProblem }) {
   return (
-    <div className="bg-teal-50/60 p-4 rounded-xl border border-teal-100 mt-4">
-      <h5 className="font-bold text-slate-800 text-sm mb-1.5 flex items-center gap-2">
+    <section className="bg-teal-50/60 p-4 rounded-xl border border-teal-100" aria-labelledby="about-a11y-heading">
+      <h4 id="about-a11y-heading" className="font-bold text-slate-900 mb-1.5 flex items-center gap-2">
         <span aria-hidden="true">♿</span>
         {t('about.a11y_title') || 'Accessibility'}
-      </h5>
-      <p className="text-xs text-slate-600 leading-relaxed mb-2">
-        {t('about.a11y_intro') || 'Accessibility isn’t a feature here — it’s the whole point. AlloFlow is designed toward WCAG 2.2 AA (a target, not a certification). Automated axe-core and IBM Equal Access checks are available in relevant interface and document workflows. The PDF pipeline can run veraPDF validation against PDF/UA-1 (ISO 14289-1); AlloFlow withholds a conformance claim unless the available checks support it.'}
+      </h4>
+      <p className="text-sm text-slate-700 leading-relaxed mb-3">
+        {t('about.a11y_intro') || 'Accessibility is not an add-on here; it is the whole point. AlloFlow is designed toward WCAG 2.2 AA (a target, not a certification). Automated axe-core and IBM Equal Access checks are available in relevant interface and document workflows. The PDF pipeline can run veraPDF validation against PDF/UA-1 (ISO 14289-1); AlloFlow withholds a conformance claim unless the available checks support it.'}
       </p>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-700 list-none">
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none">
         {[
-          t('about.a11y_point_fonts') || 'Dyslexia-friendly & low-vision font options (OpenDyslexic, Atkinson Hyperlegible, Lexend)',
+          t('about.a11y_point_fonts') || 'Dyslexia-friendly and low-vision font options (OpenDyslexic, Atkinson Hyperlegible, Lexend)',
           t('about.a11y_point_tts') || 'Text-to-speech and read-aloud across core reading and content views',
           t('about.a11y_point_keyboard') || 'Keyboard navigation and screen-reader labels',
-          t('about.a11y_point_braille') || 'Braille (.brf) export — Grade 1, with contracted UEB Grade 2 where available — plus tagged PDF/UA export',
+          t('about.a11y_point_braille') || 'Braille (.brf) export in Grade 1, with contracted UEB Grade 2 where available, plus tagged PDF/UA export',
         ].map((point, index) => (
-          <li key={index} className="flex items-start gap-1.5"><span aria-hidden="true" className="text-teal-600 font-bold shrink-0">✓</span><span>{point}</span></li>
+          <li key={index} className="flex items-start gap-1.5 rounded-lg bg-white/70 px-2.5 py-2"><span aria-hidden="true" className="text-teal-700 font-bold shrink-0">✓</span><span>{point}</span></li>
         ))}
       </ul>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="text-[10px] text-slate-600 leading-relaxed">
-          {t('about.a11y_footer') || 'Found a barrier? Tell us — accessibility bugs jump the queue.'}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="text-xs text-slate-600 leading-relaxed">
+          {t('about.a11y_footer') || 'Found a barrier? Tell us. Accessibility bugs jump the queue.'}
         </p>
         {typeof onReportProblem === 'function' && (
           <button
@@ -2608,7 +2621,7 @@ function AccessibilityNote({ t, onReportProblem }) {
           </button>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -2683,9 +2696,18 @@ function InfoModal({
   const featureReturnFocusRef = React.useRef(null);
   const featureReturnFocusKeyRef = React.useRef('');
   const featureDetailsWereOpenRef = React.useRef(false);
+  // A guide opened from the About tab waits here through the tab switch,
+  // which would otherwise clear it.
+  const pendingFeatureRef = React.useRef(null);
+
+  // Hub an About tile asked the Atlas to open; cleared once the Atlas is left.
+  const [atlasStartHub, setAtlasStartHub] = React.useState(null);
 
   React.useEffect(() => {
-    setSelectedFeature(null);
+    const pending = pendingFeatureRef.current;
+    pendingFeatureRef.current = null;
+    setSelectedFeature(pending && infoModalTab === 'features' ? pending : null);
+    if (infoModalTab !== 'atlas') setAtlasStartHub(null);
   }, [infoModalTab]);
 
   const openFeatureDetails = (feature, categoryName, trigger) => {
@@ -2694,7 +2716,11 @@ function InfoModal({
     setSelectedFeature({ ...feature, categoryName });
   };
 
-  const closeFeatureDetails = () => setSelectedFeature(null);
+  // Back from a guide opened on the About tab returns to About.
+  const closeFeatureDetails = () => {
+    if (selectedFeature?.origin === 'about') handleSetInfoModalTabToAbout();
+    else setSelectedFeature(null);
+  };
 
   const openCommandPaletteFromInfo = (query = '', source = 'about') => {
     const safeQuery = String(query || '').trim().slice(0, 160);
@@ -2733,7 +2759,14 @@ function InfoModal({
     deployed: t('about.surface_web') || 'Web app',
     development: t('about.surface_dev') || 'Development build',
   };
-  const surfaceLabel = Object.prototype.hasOwnProperty.call(surfaceLabels, buildStamp.surface) ? surfaceLabels[buildStamp.surface] : '';
+  // The host's "canvas" also covers Cloud Run, code-server and IDX hosts; only
+  // Canvas's own hosts are named Gemini Canvas here.
+  const pageHost = typeof window !== 'undefined' && window.location ? String(window.location.hostname || '') : '';
+  const pageHref = typeof window !== 'undefined' && window.location ? String(window.location.href || '') : '';
+  const surfaceKey = buildStamp.surface !== 'canvas' ? buildStamp.surface
+    : (/googleusercontent|scf\.usercontent/.test(pageHost) || pageHref.startsWith('blob:')) ? 'canvas'
+      : /code-server|idx\.google/.test(pageHost) ? 'development' : 'deployed';
+  const surfaceLabel = Object.prototype.hasOwnProperty.call(surfaceLabels, surfaceKey) ? surfaceLabels[surfaceKey] : '';
 
   const openVideoLibraryFromInfo = () => {
     handleSetShowInfoModalToFalse();
@@ -2759,7 +2792,9 @@ function InfoModal({
       const trigger = originalTrigger?.isConnected
         ? originalTrigger
         : Array.from(panelRef.current?.querySelectorAll('[data-feature-guide-key]') || [])
-          .find((candidate) => candidate.getAttribute('data-feature-guide-key') === featureReturnFocusKeyRef.current);
+          .find((candidate) => candidate.getAttribute('data-feature-guide-key') === featureReturnFocusKeyRef.current)
+          || Array.from(panelRef.current?.querySelectorAll('[data-about-guide-link]') || [])
+            .find((candidate) => candidate.getAttribute('data-about-guide-link') === featureReturnFocusKeyRef.current);
       if (trigger?.isConnected && typeof trigger.focus === 'function') trigger.focus();
     });
     return () => window.cancelAnimationFrame(frame);
@@ -2969,6 +3004,25 @@ function InfoModal({
     return [feature.title, feature.desc, categoryName, feature.englishTitle, ...(feature.aliases || [])]
       .some((value) => String(value || '').toLocaleLowerCase().includes(normalizedFeatureQuery));
   });
+  const featureById = (id) => featureCatalogItems.find((item) => item.id === id) || null;
+  const openFeatureFromAbout = (id) => {
+    const feature = featureById(id);
+    if (!feature) return;
+    featureReturnFocusRef.current = null;
+    featureReturnFocusKeyRef.current = id;
+    pendingFeatureRef.current = { ...feature, categoryName: featureCategoryNames[feature.category] || '', origin: 'about' };
+    handleSetInfoModalTabToFeatures();
+  };
+  // At-a-glance counts come from the generated Atlas catalog and the guides
+  // this role can see, so they cannot drift from what the other tabs show.
+  // Each tile opens where those items are listed.
+  const openAtlasAtHub = (hubId) => { setAtlasStartHub(hubId); handleSetInfoModalTabToAtlas(); };
+  const glanceAtlasSr = t('about.glance_open_atlas_sr') || 'opens in the Atlas';
+  const aboutGlance = [
+    { id: 'steam', value: stemCatalogCount, label: t('about.glance_steam') || 'STEAM Lab tools', onOpen: () => openAtlasAtHub('steam'), sr: glanceAtlasSr },
+    { id: 'sel', value: selCatalogCount, label: t('about.glance_sel') || 'SEL Hub tools', onOpen: () => openAtlasAtHub('sel'), sr: glanceAtlasSr },
+    { id: 'guides', value: featureCatalogItems.length, label: t('about.glance_guides') || 'Feature guides', onOpen: handleSetInfoModalTabToFeatures, sr: t('about.glance_open_guides_sr') || 'opens the Feature Guide' },
+  ].filter((item) => item.value > 0);
 
   return (
     <div role="presentation" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200" onClick={handleSetShowInfoModalToFalse}>
@@ -3022,27 +3076,47 @@ function InfoModal({
         </div>
         <div ref={panelRef} id="info-modal-panel" role="tabpanel" aria-labelledby={`info-tab-${infoModalTab}`} tabIndex={0} className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain custom-scrollbar focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
           {infoModalTab === 'about' ? (
-            <div className="space-y-4 text-slate-700">
-              {/* What AlloFlow is, its version, licence, and where to get help. */}
-              <section className="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm" aria-labelledby="about-alloflow-heading">
-                <h4 id="about-alloflow-heading" className="font-bold text-indigo-900 mb-1">{t('about.intro_heading') || 'What AlloFlow is'}</h4>
-                <p className="text-sm leading-relaxed">
+            <div className="space-y-6 text-slate-700" data-about-home="true">
+              {/* What AlloFlow is, at a glance, its version and licence, and where to get help. */}
+              <section className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm" aria-labelledby="about-alloflow-heading">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">{t('about.hero_eyebrow') || 'Free, open source, built on Universal Design for Learning'}</p>
+                <h4 id="about-alloflow-heading" className="mt-1 text-xl font-extrabold leading-tight text-indigo-950">{t('about.intro_heading') || 'What AlloFlow is'}</h4>
+                <p className="mt-2 text-sm leading-relaxed">
                   {t('about.intro_body') || 'AlloFlow is a free, open-source toolkit for differentiated teaching. Teachers turn one source into leveled texts, glossaries, activities, and assessments, and students use the same tools with built-in reading and language supports. Many tools work without AI, and some work offline.'}
                 </p>
+                <p className="mt-2 text-sm leading-relaxed">{t('about.intro_more') || 'It also includes the Lesson Map for building a lesson step by step, the STEAM Lab, the SEL Hub, a Reading Library of openly licensed books, practice packets that work offline, and live class sessions.'}</p>
+                {aboutGlance.length > 0 && (
+                  <ul className="mt-4 grid grid-cols-3 gap-2 list-none" aria-label={t('about.glance_label') || 'AlloFlow at a glance'}>
+                    {aboutGlance.map(({ id, value, label, onOpen, sr }) => (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          data-about-glance={id}
+                          onClick={onOpen}
+                          className="group w-full h-full min-h-11 rounded-xl border border-indigo-100 bg-white/80 px-2 py-2 text-center hover:border-indigo-300 hover:bg-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                        >
+                          <span className="block text-xl font-extrabold tabular-nums text-indigo-800">{value}</span>
+                          <span className="block text-[11px] font-semibold leading-tight text-slate-600 group-hover:text-indigo-800">{label}</span>
+                          <span className="sr-only"> ({sr})</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {(buildHash || surfaceLabel) && (
-                    <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+                    <div className="rounded-lg bg-white/80 border border-slate-200 px-3 py-2">
                       <dt className="font-bold text-slate-800">{t('about.version_label') || 'Version'}</dt>
                       <dd className="text-slate-600 mt-0.5" data-about-build={buildHash || undefined}>
                         {[buildHash ? fmtInfo(t('about.version_build') || 'Build {build}', { build: buildHash }) : '', surfaceLabel].filter(Boolean).join(' · ')}
                       </dd>
                     </div>
                   )}
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+                  <div className="rounded-lg bg-white/80 border border-slate-200 px-3 py-2">
                     <dt className="font-bold text-slate-800">{t('about.license_label') || 'License'}</dt>
                     <dd className="text-slate-600 mt-0.5">
-                      {t('about.license_value') || 'Free and open source (AGPL-3.0)'}{' · '}
-                      <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 underline hover:text-indigo-900 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{t('about.source_link') || 'Source code'} <span aria-hidden="true">↗</span></a>
+                      {t('about.license_value') || 'Free and open source (AGPL-3.0-or-later)'}{' · '}
+                      <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 underline hover:text-indigo-900 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{t('about.source_link') || 'Source code'} <span aria-hidden="true">↗</span><span className="sr-only"> ({t('common.opens_new_tab') || 'opens in a new tab'})</span></a>
                     </dd>
                   </div>
                 </dl>
@@ -3050,69 +3124,54 @@ function InfoModal({
                   <button
                     type="button"
                     onClick={openReportFromInfo}
-                    className="min-h-11 mt-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    className="min-h-11 mt-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                   >
                     {t('about.report_problem') || 'Report a problem or suggest a fix'}
                   </button>
                 )}
               </section>
 
-              {/* In-app quick start — live navigation instead of unbundled video walkthroughs. */}
-              <section className="bg-slate-900 rounded-xl p-4 border border-slate-700 text-white" aria-labelledby="about-start-heading">
-                <div className="mb-3">
-                  <h5 id="about-start-heading" className="font-bold text-sm">{t('about.start_heading') || 'Start here'}</h5>
-                  <p className="text-xs text-slate-300 mt-0.5">{t('about.start_hint') || 'Find your way around AlloFlow.'}</p>
-                </div>
+              {/* In-app quick start: live navigation. The tour leads; the rest open a tab here or a tool finder. */}
+              <section aria-labelledby="about-start-heading">
+                <h4 id="about-start-heading" className="text-base font-bold text-slate-900">{t('about.start_heading') || 'Start here'}</h4>
+                <p className="mt-0.5 mb-3 text-sm text-slate-600">{t('about.start_hint') || 'Find your way around AlloFlow.'}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button type="button" onClick={handleSetInfoModalTabToAtlas} className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 p-3 text-left hover:border-indigo-400 hover:bg-slate-800/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                    <span className="flex items-center gap-2 text-sm font-bold"><Layers size={16} className="text-indigo-300" aria-hidden="true" /> {t('about.start_atlas_title') || 'Explore the Atlas'}</span>
-                    <span className="block text-xs text-slate-300 mt-1">{t('about.start_atlas_desc') || 'See every hub and tool, grouped by area.'}</span>
-                  </button>
-                  <button type="button" onClick={handleSetInfoModalTabToFeatures} className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 p-3 text-left hover:border-indigo-400 hover:bg-slate-800/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                    <span className="flex items-center gap-2 text-sm font-bold"><Sparkles size={16} className="text-indigo-300" aria-hidden="true" /> {t('about.start_features_title') || 'Open the Feature Guide'}</span>
-                    <span className="block text-xs text-slate-300 mt-1">{t('about.start_features_desc') || 'What each major tool needs, does, and makes.'}</span>
-                  </button>
-                  <button type="button" onClick={handleSetInfoModalTabToPrivacy} className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 p-3 text-left hover:border-indigo-400 hover:bg-slate-800/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                    <span className="flex items-center gap-2 text-sm font-bold"><ShieldCheck size={16} className="text-indigo-300" aria-hidden="true" /> {t('about.start_privacy_title') || 'Review privacy'}</span>
-                    <span className="block text-xs text-slate-300 mt-1">{t('about.start_privacy_desc') || 'Where data goes for saved work, class sessions, AI, and speech.'}</span>
-                  </button>
-                  <button type="button" onClick={() => openCommandPaletteFromInfo('', 'about')} className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 p-3 text-left hover:border-indigo-400 hover:bg-slate-800/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                    <span className="flex items-center gap-2 text-sm font-bold"><Search size={16} className="text-indigo-300" aria-hidden="true" /> {t('about.start_palette_title') || 'Find any tool'}</span>
-                    <span className="block text-xs text-slate-300 mt-1">{t('about.start_palette_desc') || 'Search the whole app with the command palette (Ctrl+K or ⌘K).'}</span>
-                  </button>
-                  <button type="button" onClick={openVideoLibraryFromInfo} className="sm:col-span-2 min-h-11 rounded-lg border border-slate-700 bg-slate-800 p-3 text-left hover:border-indigo-400 hover:bg-slate-800/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                    <span className="flex items-center gap-2 text-sm font-bold"><MonitorPlay size={16} className="text-indigo-300" aria-hidden="true" /> {t('about.start_video_title') || 'Watch how it works'}</span>
-                    <span className="block text-xs text-slate-300 mt-1">{t('about.start_video_desc') || 'A silent tour of under two minutes, with a transcript. It plays from AlloFlow’s own site, not a video platform.'}</span>
-                  </button>
+                  {[
+                    { id: 'video', Icon: MonitorPlay, onClick: openVideoLibraryFromInfo, wide: true, title: t('about.start_video_title') || 'Watch how it works', desc: t('about.start_video_desc') || 'A silent tour of under two minutes, with a transcript. It plays from AlloFlow’s own site, not a video platform.' },
+                    { id: 'atlas', Icon: Layers, onClick: handleSetInfoModalTabToAtlas, title: t('about.start_atlas_title') || 'Explore the Atlas', desc: t('about.start_atlas_desc') || 'See every hub and tool, grouped by area.' },
+                    { id: 'features', Icon: Sparkles, onClick: handleSetInfoModalTabToFeatures, title: t('about.start_features_title') || 'Open the Feature Guide', desc: t('about.start_features_desc') || 'What each major tool needs, does, and makes.' },
+                    { id: 'palette', Icon: Search, onClick: () => openCommandPaletteFromInfo('', 'about'), title: t('about.start_palette_title') || 'Find any tool', desc: t('about.start_palette_desc') || 'Search the whole app with the command palette (Ctrl+K or ⌘K).' },
+                    { id: 'privacy', Icon: ShieldCheck, onClick: handleSetInfoModalTabToPrivacy, title: t('about.start_privacy_title') || 'Review privacy', desc: t('about.start_privacy_desc') || 'Where data goes for saved work, class sessions, AI, and speech.' },
+                  ].map(({ id, Icon, onClick, wide, title, desc }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      data-about-start={id}
+                      onClick={onClick}
+                      className={(wide ? 'sm:col-span-2 ' : '') + 'group min-h-11 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'}
+                    >
+                      <span className="shrink-0 rounded-lg bg-indigo-100 p-2 text-indigo-700"><Icon size={18} aria-hidden="true" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-slate-900">{title}</span>
+                        <span className="block text-xs leading-snug text-slate-600 mt-0.5">{desc}</span>
+                      </span>
+                      <ArrowRight size={16} className="shrink-0 self-center text-slate-500 group-hover:text-indigo-700" aria-hidden="true" />
+                    </button>
+                  ))}
                 </div>
               </section>
 
-              <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
-                <h4 className="font-bold text-indigo-900 mb-2">{(t('about.approach_header') || 'The AlloFlow Approach')}</h4>
-                <ul className="text-sm space-y-2 ml-2 list-none">
-                  <li className="flex gap-2">
-                    <span className="font-bold text-indigo-700 w-16 shrink-0">{(t('about.allo_acronym_label') || 'ALLO:')}</span>
-                    <span>{(t('about.allo_acronym_def') || 'Adaptive Levels, Layers, & Outputs')}</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-bold text-indigo-700 w-16 shrink-0">{(t('about.flow_acronym_label') || 'FLOW:')}</span>
-                    <span>{(t('about.flow_acronym_def') || 'Flexible Learning Options for Whole-Student Education')}</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-indigo-900 mb-1">{(t('about.what_is_udl') || 'What is UDL?')}</h4>
-                <p className="text-sm leading-relaxed"><strong>{(t('about.udl_definition') || 'Universal Design for Learning (UDL) is a framework to improve and optimize teaching and learning for all people based on scientific insights into how humans learn.')}</strong></p>
-                <p className="text-sm leading-relaxed mt-2">{t('about.udl_goal') || 'In the current UDL Guidelines (version 3.0), CAST describes the goal as learner agency: learners who are purposeful and reflective, resourceful and authentic, and strategic and action-oriented. Learner identity is part of every principle.'}</p>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-indigo-900 mb-1">{(t('about.how_help_header') || 'How does this tool help?')}</h4>
-                <p className="text-sm leading-relaxed mb-2">{t('about.udl_how_desc') || 'AlloFlow gives you options under each of the three UDL principles. Some tools draft materials with AI for you to review; many work without AI.'}</p>
-
-                {/* The three UDL principles, in CAST's order: why, what, how. */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+              {/* UDL: CAST's definition, the goal, then the three principles in CAST's order (why, what, how). */}
+              <section aria-labelledby="about-udl-heading" className="space-y-3">
+                <h4 id="about-udl-heading" className="text-base font-bold text-slate-900">{t('about.what_is_udl') || 'What is UDL?'}</h4>
+                <div className="rounded-r-xl border-l-4 border-indigo-400 bg-indigo-50 px-4 py-3">
+                  <blockquote><p className="text-sm leading-relaxed text-slate-800">{t('about.udl_definition') || 'Universal Design for Learning (UDL) is a framework to improve and optimize teaching and learning for all people based on scientific insights into how humans learn.'}</p></blockquote>
+                  <p className="mt-1 text-xs font-semibold text-slate-600">{t('about.udl_definition_source') || 'CAST, the nonprofit that publishes the UDL Guidelines'}</p>
+                </div>
+                <p className="text-sm leading-relaxed">{t('about.udl_goal') || 'In the current UDL Guidelines (version 3.0), CAST describes the goal as learner agency: learners who are purposeful and reflective, resourceful and authentic, and strategic and action-oriented. Learner identity is part of every principle.'}</p>
+                <h5 className="pt-1 font-bold text-slate-900">{t('about.how_help_header') || 'How does this tool help?'}</h5>
+                <p className="text-sm leading-relaxed">{t('about.udl_how_desc') || 'AlloFlow gives you options under each of the three UDL principles. Some tools draft materials with AI for you to review; many work without AI.'} {t('about.udl_points_hint') || 'Select a tool to read its guide.'}</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {[
                     {
                       id: 'engage', Icon: Heart, tone: ['bg-amber-50/50 border-amber-100', 'bg-amber-100 text-amber-700', 'text-amber-600', 'border-amber-100/50 text-amber-800'],
@@ -3120,10 +3179,10 @@ function InfoModal({
                       tagline: t('about.udl_engage_tagline') || 'The why of learning',
                       desc: t('about.udl_engage_desc') || 'Options that welcome interests and identities, sustain effort, and support emotional capacity.',
                       points: [
-                        [t('about.udl_engage_p1_label') || 'Adventure Mode:', t('about.udl_engage_p1') || 'Choose-your-path stories and role-play'],
-                        [t('about.udl_engage_p2_label') || 'Interview Mode:', t('about.udl_engage_p2') || 'Conversations with historical figures and experts'],
-                        [t('about.udl_engage_p3_label') || 'Interest weaving:', t('about.udl_engage_p3') || 'Connect content to what students care about'],
-                        [t('about.udl_engage_p4_label') || 'SEL Hub:', t('about.udl_engage_p4') || 'Practice social-emotional skills'],
+                        [t('about.udl_engage_p1_label') || 'Adventure Mode:', t('about.udl_engage_p1') || 'Choose-your-path stories and role-play', 'adventure-mode'],
+                        [t('about.udl_engage_p2_label') || 'Interview Mode:', t('about.udl_engage_p2') || 'Conversations with historical figures and experts', 'interview-mode'],
+                        [t('about.udl_engage_interests_label') || 'Student Interests:', t('about.udl_engage_p3') || 'Connect content to what students care about', ''],
+                        [t('about.udl_engage_p4_label') || 'SEL Hub:', t('about.udl_engage_p4') || 'Practice social-emotional skills', 'sel-hub'],
                       ],
                       goal: t('about.udl_engage_goal') || 'Helps learners become purposeful and reflective.',
                     },
@@ -3133,10 +3192,10 @@ function InfoModal({
                       tagline: t('about.udl_rep_tagline') || 'The what of learning',
                       desc: t('about.udl_rep_desc') || 'Options for perceiving information, decoding language and symbols, and building understanding.',
                       points: [
-                        [t('about.udl_rep_p1_label') || 'Text Adaptation:', t('about.udl_rep_p1') || 'Adjust complexity from kindergarten to graduate level'],
-                        [t('about.udl_rep_p2_label') || 'Translation:', t('about.udl_rep_p2') || 'Side-by-side views in many languages'],
-                        [t('about.udl_rep_p3_label') || 'Immersive Reader:', t('about.udl_rep_p3') || 'Focus modes and dyslexia-friendly fonts'],
-                        [t('about.udl_rep_p4_label') || 'Read-aloud:', t('about.udl_rep_p4') || 'Text-to-speech in supported reading views'],
+                        [t('about.udl_rep_p1_label') || 'Text Adaptation:', t('about.udl_rep_p1') || 'Adjust complexity from kindergarten to graduate level', 'text-adaptation'],
+                        [t('about.udl_rep_p2_label') || 'Translation:', t('about.udl_rep_p2') || 'Side-by-side views in many languages', 'translate'],
+                        [t('about.udl_rep_p3_label') || 'Immersive Reader:', t('about.udl_rep_p3') || 'Focus modes and dyslexia-friendly fonts', 'immersive-reader'],
+                        [t('about.udl_rep_p4_label') || 'Read-aloud:', t('about.udl_rep_p4') || 'Text-to-speech in supported reading views', 'read-aloud-voices'],
                       ],
                       goal: t('about.udl_rep_goal') || 'Helps learners become resourceful and authentic.',
                     },
@@ -3146,63 +3205,101 @@ function InfoModal({
                       tagline: t('about.udl_action_tagline') || 'The how of learning',
                       desc: t('about.udl_action_desc') || 'Options for interacting with materials, expressing ideas, and planning and monitoring work.',
                       points: [
-                        [t('about.udl_action_p1_label') || 'Interactive activities:', t('about.udl_action_p1') || 'Sorting, sequencing, matching, and puzzles'],
-                        [t('about.udl_action_p2_label') || 'Writing scaffolds:', t('about.udl_action_p2') || 'Sentence frames and starters'],
-                        [t('about.udl_action_p3_label') || 'Rubrics:', t('about.udl_action_p3') || 'Clear criteria for writing tasks'],
-                        [t('about.udl_action_p4_label') || 'Oral fluency:', t('about.udl_action_p4') || 'Recorded reading with words-correct-per-minute checks'],
+                        [t('about.udl_action_p1_label') || 'Interactive activities:', t('about.udl_action_p1') || 'Sorting, sequencing, matching, and puzzles', 'concept-sort'],
+                        [t('about.udl_action_p2_label') || 'Writing scaffolds:', t('about.udl_action_p2') || 'Sentence frames and starters', 'writing-scaffolds'],
+                        [t('about.udl_action_p3_label') || 'Rubrics:', t('about.udl_action_rubrics') || 'Clear criteria for writing, projects, and other tasks', ''],
+                        [t('about.udl_action_p4_label') || 'Oral fluency:', t('about.udl_action_p4') || 'Recorded reading with words-correct-per-minute checks', 'oral-fluency'],
                       ],
                       goal: t('about.udl_action_goal') || 'Helps learners become strategic and action-oriented.',
                     },
                   ].map(({ id, Icon, tone, title, tagline, desc, points, goal }) => (
-                    <div key={id} data-udl-principle={id} className={'p-4 rounded-xl border flex flex-col justify-between ' + tone[0]}>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <div className={'p-1.5 rounded-lg shrink-0 ' + tone[1]}>
-                            <Icon size={18} aria-hidden="true" />
-                          </div>
-                          <h5 className="font-bold text-slate-800 text-sm">{title}</h5>
+                    <div key={id} data-udl-principle={id} className={'p-4 rounded-xl border flex flex-col ' + tone[0]}>
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className={'p-1.5 rounded-lg shrink-0 ' + tone[1]}>
+                          <Icon size={18} aria-hidden="true" />
                         </div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">{tagline}</p>
-                        <p className="text-xs text-slate-600 mb-3 leading-relaxed">{desc}</p>
-                        <ul className="space-y-1.5 text-xs text-slate-700 pl-1 list-none">
-                          {points.map(([label, text], index) => (
-                            <li key={index} className="flex items-start gap-1.5">
-                              <span aria-hidden="true" className={'font-bold shrink-0 ' + tone[2]}>✓</span>
-                              <span><strong>{label}</strong> {text}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <h5 className="font-bold text-slate-800 text-sm">{title}</h5>
                       </div>
-                      <div className={'mt-3 pt-2 border-t text-xs font-medium ' + tone[3]}>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">{tagline}</p>
+                      <p className="text-xs text-slate-600 mb-2 leading-relaxed">{desc}</p>
+                      <ul className="space-y-0.5 text-xs text-slate-700 list-none -mx-2">
+                        {points.map(([label, text, guide], index) => (
+                          <li key={index}>
+                            {guide && featureById(guide) ? (
+                              <button
+                                type="button"
+                                data-about-guide-link={guide}
+                                onClick={() => openFeatureFromAbout(guide)}
+                                className="group w-full min-h-11 flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-left hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                              >
+                                <span aria-hidden="true" className={'font-bold shrink-0 ' + tone[2]}>✓</span>
+                                <span className="min-w-0 flex-1"><strong className="underline decoration-dotted underline-offset-2 group-hover:decoration-solid">{label}</strong> {text}<span className="sr-only"> ({t('about.udl_point_guide_sr') || 'opens its guide'})</span></span>
+                              </button>
+                            ) : (
+                              <div className="flex items-start gap-1.5 px-2 py-1.5">
+                                <span aria-hidden="true" className={'font-bold shrink-0 ' + tone[2]}>✓</span>
+                                <span><strong>{label}</strong> {text}</span>
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className={'mt-auto pt-2 border-t text-xs font-medium ' + tone[3]}>
                         {goal}
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-              <div className="bg-slate-50 p-3 rounded border border-slate-400 text-xs text-slate-600 italic text-center space-y-2">
-                {isTeacherView && <p>{t('about.allobot_tip') || 'For strategy ideas, ask AlloBot. It can suggest UDL approaches, find a tool, or help you build a lesson.'}</p>}
-                <div className={isTeacherView ? 'border-t border-slate-200 pt-2' : ''}>
-                  <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener noreferrer" className="min-h-11 rounded-lg px-3 py-2 text-indigo-600 hover:text-indigo-800 font-bold flex items-center justify-center gap-1 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
-                    {(t('about.cast_link_text') || 'View Full UDL Guidelines (CAST.org)')} <ArrowRight size={10} aria-hidden="true"/>
-                  </a>
-                </div>
-                {isTeacherView && (
-                  <div className="border-t border-slate-200 pt-2 mt-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        safeRemoveItem('allo_wizard_completed');
-                        setShowWizard(true);
-                        setShowInfoModal(false);
-                      }}
-                      className="min-h-11 rounded-lg px-3 py-2 text-slate-600 hover:text-indigo-600 font-bold transition-colors motion-reduce:transition-none flex items-center justify-center gap-1 mx-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                    >
-                      <RefreshCw size={10} aria-hidden="true" /> {(t('about.reset_wizard') || 'Reset Quick Start Wizard')}
-                    </button>
-                  </div>
-                )}
-              </div>
+              </section>
+
+              {/* The name: two short expansions. */}
+              <section aria-labelledby="about-approach-heading">
+                <h4 id="about-approach-heading" className="text-base font-bold text-slate-900">{(t('about.approach_header') || 'The AlloFlow Approach')}</h4>
+                <dl className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {[
+                    ['allo', t('about.allo_acronym_label') || 'ALLO:', t('about.allo_acronym_def') || 'Adaptive Levels, Layers, & Outputs'],
+                    ['flow', t('about.flow_acronym_label') || 'FLOW:', t('about.flow_acronym_def') || 'Flexible Learning Options for Whole-Student Education'],
+                  ].map(([key, label, def]) => (
+                    <div key={key} className="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
+                      <dt className="text-lg font-black tracking-widest text-indigo-700">{String(label).replace(/\s*[:：]\s*$/, '')}</dt>
+                      <dd className="mt-0.5 text-sm text-slate-700">{def}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+
+              {/* Where to learn more; the AlloBot tip and the wizard reset are for teachers. */}
+              <section aria-labelledby="about-more-heading" className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <h4 id="about-more-heading" className="font-bold text-slate-900">{t('about.more_heading') || 'Keep learning'}</h4>
+                <ul className="mt-2 space-y-2 text-sm list-none">
+                  <li>
+                    <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center gap-1.5 rounded-lg py-2 font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-900 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                      <BookOpen size={16} className="shrink-0" aria-hidden="true" /> {(t('about.cast_link_text') || 'View Full UDL Guidelines (CAST.org)')} <span aria-hidden="true">↗</span><span className="sr-only"> ({t('common.opens_new_tab') || 'opens in a new tab'})</span>
+                    </a>
+                  </li>
+                  {isTeacherView && (
+                    <li className="flex items-start gap-2 text-slate-700">
+                      <MessageCircleQuestion size={16} className="shrink-0 mt-0.5 text-indigo-700" aria-hidden="true" />
+                      <span>{t('about.allobot_tip') || 'For strategy ideas, ask AlloBot. It can suggest UDL approaches, find a tool, or help you build a lesson.'}</span>
+                    </li>
+                  )}
+                  {isTeacherView && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          safeRemoveItem('allo_wizard_completed');
+                          setShowWizard(true);
+                          setShowInfoModal(false);
+                        }}
+                        className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                      >
+                        <RefreshCw size={14} aria-hidden="true" /> {(t('about.reset_wizard') || 'Reset Quick Start Wizard')}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </section>
               <AccessibilityNote t={t} onReportProblem={openReportFromInfo} />
               {/* Dedication: the owner's words. Keep it; cleanup passes must not remove it. */}
               <div data-dedication className="pt-3 border-t border-slate-200 text-center text-xs text-slate-600 italic space-y-1">
@@ -3211,7 +3308,7 @@ function InfoModal({
               </div>
             </div>
           ) : infoModalTab === 'atlas' ? (
-            <AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} />
+            <AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} initialHubId={atlasStartHub} />
           ) : infoModalTab === 'privacy' ? (
             <PrivacyTab t={t} onReportProblem={openReportFromInfo} />
           ) : infoModalTab === 'opensource' ? (
@@ -3225,7 +3322,7 @@ function InfoModal({
                 onClick={closeFeatureDetails}
                 className="min-h-11 flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-bold text-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 rounded px-3 py-2 cursor-pointer"
               >
-                <ArrowLeft size={16} aria-hidden="true" /> {t('about.fg_back') || 'Back to Feature Guide'}
+                <ArrowLeft size={16} aria-hidden="true" /> {selectedFeature.origin === 'about' ? (t('about.fg_back_about') || 'Back to About') : (t('about.fg_back') || 'Back to Feature Guide')}
               </button>
 
               {/* Header Info */}
@@ -3490,6 +3587,41 @@ const FEATURE_GUIDE_CATEGORIES = {
   "platform": "Access & Manage"
 };
 const FEATURE_GUIDE = [
+  {
+    "id": "lesson-map",
+    "category": "creation",
+    "icon": "MapIcon",
+    "color": "indigo",
+    "audience": "all",
+    "title": "Lesson Map",
+    "desc": "The step-by-step starting point: choose a path, bring your material, pick the resources you want, then share, print or translate them.",
+    "find": "Lesson Map",
+    "aliases": [
+      "Open Lesson Map",
+      "Grab and Go",
+      "Connected Lesson",
+      "Simple Flow"
+    ],
+    "inputs": [
+      "A reading, PDF, web link or topic",
+      "For one quick tool, a word list, topic or objective is enough"
+    ],
+    "steps": [
+      "Choose a path: a connected lesson, one quick tool, or take-home packets",
+      "Set the grade level and other quick choices",
+      "Click the boxes you want, then build them one at a time or as a full pack"
+    ],
+    "outputs": [
+      "Linked resources, such as an adapted reading, vocabulary, a quiz and a lesson plan",
+      "Practice packets for home that work offline"
+    ],
+    "options": [
+      "Simple Flow, Family and Self-Study views",
+      "AlloBot can suggest a plan for you to review first",
+      "Math Fluency and packets work without AI"
+    ],
+    "tip": "No AI connected yet? Start with Math Fluency or the offline packets."
+  },
   {
     "id": "text-adaptation",
     "category": "creation",

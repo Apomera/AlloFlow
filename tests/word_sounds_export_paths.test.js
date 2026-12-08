@@ -88,14 +88,22 @@ describe('the probe results CSV', () => {
   const renderSlice = sliceBetween(wsSource, 'const renderProbeResults = () => {', 'React.useEffect(', { label: 'probe results renderer' });
   const countHelpers = sliceBetween(wsSource, '// BEGIN WORD SOUNDS COUNT RESULTS', '// END WORD SOUNDS COUNT RESULTS');
   const Results = new Function('React', countHelpers + '\nreturn WordSoundsCountResults;')(React);
-  const makeRenderer = new Function('React', 'WordSoundsCountResults', 'bindings', `
+  // The renderer mounts the module's own reading-settings button and names the activity through the
+  // module's lookup over the real core table: bring those real definitions into scope.
+  const readingSettings = sliceBetween(wsSource, '// BEGIN WORD SOUNDS READING SETTINGS', '// END WORD SOUNDS READING SETTINGS', { label: 'reading settings button' });
+  const activityNames = sliceBetween(wsSource, 'const wsActivityName = (id) =>', 'const ALL_ACTIVITIES = [', { label: 'activity name lookup' }) +
+    sliceBetween(wsSource, 'const activityDisplayName = wsActivityName;', '\n', { label: 'activity display name' });
+  const WS_CORE = new Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore();')();
+  const makeRenderer = new Function('WS_CORE', 'React', 'WordSoundsCountResults', 'bindings', `
     const { buildProbePayload, probeStartTimeRef, probeEndTimeRef, wordSoundsScore, learnerScopedHistory, effectiveProbeGrade,
       effectiveProbeForm, wordSoundsActivity, probeResultsDialogRef, handleDialogKeyDown, t, ts, probeHiddenMs,
       PROBE_INTERRUPTION_MS, sessionWordResults, isTeacherMode, isParentMode, emitProbeComplete,
       resetRuntimeSession, onClose } = bindings;
+    ${readingSettings}
+    ${activityNames}
     ${renderSlice}
     return renderProbeResults;
-  `);
+  `).bind(null, WS_CORE);
 
   function openResults(startedAt, overrides = {}) {
     const bindings = {

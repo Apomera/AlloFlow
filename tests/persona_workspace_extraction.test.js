@@ -27,7 +27,10 @@ beforeAll(() => {
   vm.runInNewContext(moduleText, { window, localStorage });
   View = window.AlloModules.PersonaWorkspace.PersonaWorkspaceView;
   const ast = parse(shell, { sourceType: 'module', plugins: ['jsx'] });
-  const helpers = ast.program.body.filter(node => node.type === 'FunctionDeclaration' && ['_alloWatchModuleChanges', '_AlloRecoverableLazyView', 'PersonaWorkspaceView'].includes(node.id.name));
+  // 't' is the host's module-level translator shim (window.__alloT once the app has rendered,
+  // else the string fallback or undefined); the lazy-view fallback labels go through it.
+  const helpers = ast.program.body.filter(node => node.type === 'FunctionDeclaration' && ['t', '_alloWatchModuleChanges', '_AlloRecoverableLazyView', 'PersonaWorkspaceView'].includes(node.id.name));
+  if (helpers.length !== 4) throw new Error('Expected 4 host helpers for the lazy Persona view, found ' + helpers.map(node => node.id.name).join(', '));
   const compiled = babel.transformSync(helpers.map(node => shell.slice(node.start, node.end)).join('\n'), { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
   LazyView = new Function('React', compiled + '\nreturn PersonaWorkspaceView;')(React);
 });

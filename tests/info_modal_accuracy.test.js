@@ -36,10 +36,20 @@ describe('Info modal accuracy contracts', () => {
       'custom OpenAI-compatible endpoint',
       'Gemini API terms require users to be 18 or older',
       'The browser’s speech service may send your voice to the browser maker (in Chrome, Google)',
-      'are deleted after 30 days',
+      // Bug inbox TTL is 14 days (catalog/cloudflare-worker BUG_REPORT_RETENTION_SECONDS).
+      'are deleted after 14 days',
+      'it never sends anything you type',
       'provider age/use restrictions',
-      'AlloFlow does not run a cloud service of its own for class sessions',
+      // Live Class Share defaults to the AlloFlow-run relay at signal.alloflow.dev.
+      'AlloFlow keeps no class session data on servers of its own',
+      'Live Class Share uses a shared relay run by AlloFlow',
+      'the Gemini engine sends each spoken turn to Gemini',
+      'Cloud voices send the text being read to the AI provider you set up',
+      'searches go through AlloFlow’s search proxy',
+      'Some reading fonts and exports load from Google Fonts',
     ]) expect(source).toContain(fact);
+    expect(source).not.toContain('are deleted after 30 days');
+    expect(source).not.toContain('AlloFlow does not run a cloud service of its own for class sessions');
     // There is no AlloFlow-run demo cloud (owner decision 2026-11-05; mode removed 2026-11-23).
     expect(source).not.toMatch(/Firebase demo|demo cloud/i);
 

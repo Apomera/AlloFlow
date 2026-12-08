@@ -17,6 +17,10 @@ const factory = text => slice(text, 'function _alloCreateModuleLoadDiagnostics('
 const entry = text => slice(text, '  const blueprintCreationRequestRef = useRef(', '  // Stage 5 — rebuild');
 const ensure = text => slice(text, '    window.__alloEnsureLazyModule = function(', '    // Shared word presentation');
 const waiter = text => slice(text, '  const _alloAwaitModules = ', '  let __alloHostHandlersCache');
+// The entry point runs the executor through the host's Lesson Map guard (_lmKeepMap, a closure over
+// lessonMapNavRef): both real declarations; the ref is built by the harness's useRef.
+const keepMap = text => slice(text, '  const lessonMapNavRef = useRef(', '\n') + '\n'
+  + slice(text, '  const _lmKeepMap = (key, fn, settleMs = 0) => (...args) => {', '\n  };') + '\n  };\n';
 const required = { AgentCoreContracts: 'AgentCoreContracts', AgentCoreBlueprintService: 'AgentCoreBlueprintService', GenerationMatrix: 'GenerationMatrix', AgentCoreUIAdapter: 'AgentCoreUIAdapter', PhaseOHandlersModule: 'PhaseOHandlers' };
 const plain = value => JSON.parse(JSON.stringify(value));
 function harness(options = {}) {
@@ -55,7 +59,7 @@ function harness(options = {}) {
     window.AlloModules[required[name]] = value; window.__alloModuleRegistry[name] = { status: 'loaded' }; queued.delete(name); diagnostics.progress(); fire('alloflow:module-registry-changed');
   }
   for (const name of options.ready || []) deliver(name);
-  vm.runInContext("var __alloLazyEnsurePromises = {};\n" + ensure(source) + waiter(source) + entry(source) + "\nthis.execute = handleExecuteBlueprint;", context);
+  vm.runInContext("var __alloLazyEnsurePromises = {};\n" + ensure(source) + waiter(source) + keepMap(source) + entry(source) + "\nthis.execute = handleExecuteBlueprint;", context);
   function advance(ms) {
     const end = now + ms;
     let safety = 0;

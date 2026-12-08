@@ -331,7 +331,7 @@ describe('Wave 117: Word .docx Check Integrity, Whole-Class UDL in Class Progres
     qInput.value = 'rtl';
     qInput.dispatchEvent(new w.Event('input', { bubbles: true }));
 
-    expect(await until(() => d.getElementById('packs-count').textContent.includes('Showing 45 of 65'))).toBe(true);
+    expect(await until(() => d.getElementById('packs-count').textContent.includes('Showing 45 of 67'))).toBe(true);
 
     const copyListBtn = d.getElementById('btn-copy-filter-list');
     expect(copyListBtn).not.toBeNull();

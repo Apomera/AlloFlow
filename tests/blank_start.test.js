@@ -303,7 +303,9 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
 describe('sidebar: "Other ways to start"', () => {
   let Ways, Notice;
   beforeAll(() => {
-    const code = [sliceBlock(SIDEBAR, 'function useAiTextAvailable('), sliceBlock(SIDEBAR, 'function createPathFork('),
+    // useAiTextAvailable installs the module's own stylesheet on mount: the real constant and installer, which sit just above it.
+    const a11yCss = sliceBetween(SIDEBAR, 'const _SIDEBAR_PANELS_A11Y_CSS = `', 'function useAiTextAvailable(', { file: 'view_sidebar_panels_module.js', label: 'sidebar stylesheet installer' });
+    const code = [a11yCss, sliceBlock(SIDEBAR, 'function useAiTextAvailable('), sliceBlock(SIDEBAR, 'function createPathFork('),
       'const PathFork = createPathFork();', sliceBlock(SIDEBAR, 'function OtherWaysToStart('), sliceBlock(SIDEBAR, 'function SourceNeededNotice(')].join('\n');
     ({ Ways, Notice } = new Function('React', code + '\nreturn { Ways: OtherWaysToStart, Notice: SourceNeededNotice };')(React));
   });

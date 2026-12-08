@@ -263,10 +263,24 @@ describe('Optics inquiry — predictions, samples, missions and the evidence jou
 });
 
 describe('Optics feedback tools — AI grader, offline checklist, sleuth and quiz', () => {
+  // The grader's click handler now screens the draft through the hub's
+  // window.StemLab.screenCrisisText before it asks the AI, so the slice needs
+  // the browser global and the tool's module-level ctx holder. Both are the
+  // real thing: the hub's own screening function (cut by anchors, which throw
+  // if they move) and the initial value of `var __alloOpticsCtx = null;`.
+  const HUB = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_lab_module.js'), 'utf8');
+  const sandboxWindow = {};
+  sandboxWindow.StemLab = {
+    screenCrisisText: vm.runInNewContext(`(function () {
+      ${sliceBetween(HUB, "    var _STEM_CRISIS_MSG = '", '    function _stemStudentStorage() {', { file: 'stem_lab/stem_lab_module.js' })}
+      return _stemScreenCrisisText;
+    })()`, { window: sandboxWindow }),
+  };
+  expect(SRC).toContain('  var __alloOpticsCtx = null;');
   const G = vm.runInNewContext(`(function () {
     ${between('function _localOpticsRubric(', 'function _renderSleuthPanel(')}
     return { rubric: _localOpticsRubric, grader: _renderAiGrader };
-  })()`, { _isNum: (x) => typeof x === 'number' && isFinite(x), __alloT: (k, s) => s, t: (k, s) => s });
+  })()`, { _isNum: (x) => typeof x === 'number' && isFinite(x), __alloT: (k, s) => s, t: (k, s) => s, window: sandboxWindow, __alloOpticsCtx: null });
   const h = (type, props, ...children) => ({ type, props: props || {}, children });
   function findButton(node) {
     if (!node || typeof node !== 'object') return null;

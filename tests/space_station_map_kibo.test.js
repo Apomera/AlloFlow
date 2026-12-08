@@ -160,7 +160,11 @@ describe('Kibo facility renderer and physical clearance', () => {
     Object.assign(context, { arrayFrontMap: null, arrayBackMap: null, issRosaCanvas: () => null });
     const start = source.indexOf('          var wings = []', assemblyEnd), end = source.indexOf('          // Thermal hardware:', start);
     if (start < 0 || end < start) throw new Error('Array assembly missing');
-    runInNewContext(source.slice(start, end), context); context.station.updateMatrixWorld(true);
+    // The array materials are passed through the tool's own shader patch, declared earlier
+    // in the scene setup; run the real one (it only installs hooks, no renderer needed).
+    const patchStart = source.indexOf('          function issPatchSolarIridescence(material, kind) {'), patchEnd = source.indexOf('          // Authored PRE tone-mapping.', patchStart);
+    if (patchStart < 0 || patchEnd < patchStart) throw new Error('Solar iridescence patch missing');
+    runInNewContext(source.slice(patchStart, patchEnd) + '\n' + source.slice(start, end), context); context.station.updateMatrixWorld(true);
     context.station.traverse(object => { if (object.geometry) keep(object.geometry); if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach(keep); });
     const platformMin = new THREE.Box3().setFromObject(context.facility).min.x;
     let nearest = -Infinity;

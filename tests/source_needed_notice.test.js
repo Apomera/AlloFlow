@@ -30,7 +30,11 @@ function sliceBlock(text, start) {
 let SourceNeededNotice;
 beforeAll(() => {
   window.React = React;
-  SourceNeededNotice = new Function('React', sliceBlock(MODULE, 'function useAiTextAvailable(') + '\n'
+  // useAiTextAvailable installs the module's own stylesheet on mount: the real constant and installer, which sit just above it.
+  const cssAt = MODULE.indexOf('const _SIDEBAR_PANELS_A11Y_CSS = `');
+  const cssEnd = MODULE.indexOf('function useAiTextAvailable(', cssAt);
+  if (cssAt < 0 || cssEnd < 0) throw new Error('sidebar stylesheet installer not found above useAiTextAvailable');
+  SourceNeededNotice = new Function('React', MODULE.slice(cssAt, cssEnd) + sliceBlock(MODULE, 'function useAiTextAvailable(') + '\n'
     + sliceBlock(MODULE, 'function createPathFork(') + '\nconst PathFork = createPathFork();\n'
     + sliceBlock(MODULE, 'function OtherWaysToStart(') + '\n'
     + sliceBlock(MODULE, 'function SourceNeededNotice(') + '\nreturn SourceNeededNotice;')(React);

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
-let Matrix, FullPack, PhaseO, Dispatcher, activityBranch;
+let Matrix, FullPack, PhaseO, Dispatcher, activityBranch, seedPrelude;
 const BASE = { sourceText: 'A reliable source text for the pack.', gradeLevel: '5th Grade', language: 'English' };
 beforeAll(() => {
   loadAlloModule('generation_matrix_module.js');
@@ -30,6 +30,11 @@ beforeAll(() => {
     }
   });
   if (!activityBranch) throw new Error('Activity generation branch missing');
+  // The branch reads handleGenerate's own `_seed` local: run the real statement that derives it.
+  const seedFrom = source.indexOf('let _seed;');
+  const seedTo = source.indexOf("const _blankStart = _seed?.kind === 'blank';", seedFrom);
+  if (seedFrom < 0 || seedTo < 0) throw new Error('generate_dispatcher_source.jsx: the _seed derivation statement was not found');
+  seedPrelude = source.slice(seedFrom, seedTo);
 });
 afterEach(() => vi.useRealTimers());
 function artifactFor(row, settings = BASE) {
@@ -203,6 +208,8 @@ async function dispatchActivity(configOverride, response) {
   let capturedPrompt;
   const deps = {
     configOverride, _generationMatrixModule: Matrix, content: null, metaInfo: '',
+    // Inputs of the real `_seed` derivation (seedPrelude): the branch runs only when type === 'brainstorm'.
+    type: 'brainstorm', normalizeGenerationSeed: Dispatcher.normalizeGenerationSeed, addToast: vi.fn(),
     DISCUSSION_PROTOCOLS: ['think-pair-share', 'socratic-seminar', 'fishbowl', 'gallery-walk'],
     t: () => '', setGenerationStatus: vi.fn(), setGenerationStep: vi.fn(), setGenerationTaskProgress: vi.fn(),
     usesLocalTextBackend: false, textToProcess: BASE.sourceText, effectiveGrade: '5th Grade',
@@ -214,7 +221,7 @@ async function dispatchActivity(configOverride, response) {
     }
   };
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-  const result = await new AsyncFunction(...Object.keys(deps), activityBranch + '\nreturn {content,metaInfo};')(...Object.values(deps));
+  const result = await new AsyncFunction(...Object.keys(deps), seedPrelude + activityBranch + '\nreturn {content,metaInfo};')(...Object.values(deps));
   return { ...result, prompt: capturedPrompt };
 }
 describe('dispatcher uses the same normalized activity options as planning', () => {

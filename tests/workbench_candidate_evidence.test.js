@@ -109,6 +109,17 @@ const bodyAt = view.indexOf('onSubmit={async (e) => {', workbenchAt) + 'onSubmit
 const bodyEnd = view.indexOf('\n                        }}>', bodyAt);
 if (workbenchAt < 0 || bodyAt < 24 || bodyEnd < 0) throw new Error('Missing Workbench submit handler');
 const viewBody = view.slice(bodyAt, bodyEnd);
+// The handler words its toasts through the view's own `__t` (a closure over the host `t` and the
+// module's _pdfSafeT): the real pair is cut from the same source and put in scope.
+const viewCut = (from, to, after = 0) => {
+  const a = view.indexOf(from, after), b = a < 0 ? -1 : view.indexOf(to, a + from.length);
+  if (a < 0 || b < 0) throw new Error('view_pdf_audit_source.jsx: anchor not found: ' + (a < 0 ? from : to));
+  return view.slice(a, b);
+};
+const viewAt = view.indexOf('function PdfAuditView(props) {');
+if (viewAt < 0 || viewAt > workbenchAt) throw new Error('PdfAuditView not found before the Workbench');
+const viewT = viewCut('function _pdfSafeT(tFn, key, english, params) {', '\nfunction ') + '\n' +
+  viewCut('const __t = (key, english, params) =>', '\n', viewAt) + '\n';
 function host(run, { stale = false, reAuditThrows = false } = {}) {
   let current = { accessibleHtml: ORIGINAL, candidateRejectionCount: 3, candidateRejections: [{ pass: 1, ...RECORD }] };
   const initial = current, commits = [], attempted = [];
@@ -128,7 +139,7 @@ function host(run, { stale = false, reAuditThrows = false } = {}) {
     window: { AlloModules: { RemediationReview: Review } },
     console: { info() {}, warn() {}, error() {} },
   };
-  const invoke = new Function(...Object.keys(deps), 'return async (e) => {' + viewBody + '\n};')(...Object.values(deps));
+  const invoke = new Function(...Object.keys(deps), viewT + 'return async (e) => {' + viewBody + '\n};')(...Object.values(deps));
   return { run: () => invoke({ preventDefault() {} }), get current() { return current; }, initial, commits, attempted, token };
 }
 function emitTwo(control) { for (let i = 1; i <= 2; i++) control.onPassEvidence({ candidateRejectionCount: 1, candidateRejections: [{ pass: 1, ...RECORD, chunkId: String(i) }] }); }

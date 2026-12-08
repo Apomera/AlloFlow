@@ -308,7 +308,9 @@ function carBuilder(merge) {
   const to = SOURCE.indexOf('              tGroup.add(cg);\n', from);
   expect(from).toBeGreaterThan(0); expect(to).toBeGreaterThan(from);
   const body = SOURCE.slice(from, to) + '\n return cg;';
-  return (t, ti) => new Function('T', 't', 'ti', 'rrBeamConeGeometry', 'rrActorMergeCar', body)(THREE, t, ti || 0, LOOK.rrBeamConeGeometry, merge);
+  // `_rrItem` is the traffic entity: the name the tool's own traffic loop gives it (`trafficRef.current.forEach(function(_rrItem, ti) {`).
+  if (SOURCE.lastIndexOf('trafficRef.current.forEach(function(_rrItem, ti) {', from) < 0) throw new Error('the traffic loop no longer names its entity _rrItem');
+  return (t, ti) => new Function('T', '_rrItem', 'ti', 'rrBeamConeGeometry', 'rrActorMergeCar', body)(THREE, t, ti || 0, LOOK.rrBeamConeGeometry, merge);
 }
 function lampLoop() {
   const from = UPDATE.indexOf('              m.children.forEach(function(child) {\n                // Steering pivot Groups');
@@ -316,7 +318,7 @@ function lampLoop() {
   expect(from).toBeGreaterThan(0);
   let body = UPDATE.slice(from, to);
   body = body.slice(0, body.lastIndexOf('              });') + '              });'.length); // the forEach alone, without the builder's closing braces
-  return new Function('m', 't', 'ti', 'scn', 'timeRef', 'aiSteerYaw', 'tWheelAngle', 'tBlinkOn', 'isBraking', 'aiBrakeFlick', 'nightLights', body);
+  return new Function('m', '_rrItem', 'ti', 'scn', 'timeRef', 'aiSteerYaw', 'tWheelAngle', 'tBlinkOn', 'isBraking', 'aiBrakeFlick', 'nightLights', body); // _rrItem: the traffic entity, as the tool's loop names it
 }
 const CARS = [{ id: 'a', type: 'sedan', color: '#c0392b' }, { id: 'b', type: 'suv', color: '#2563eb' }, { id: 'c', type: 'truck', color: '#f8fafc' }, { id: 'd', type: 'van', color: '#16a34a' }, { id: 'e', type: 'schoolbus', color: '#facc15' }];
 const LAMPS = ['rr_fr', 'rr_fl', 'rr_brR', 'rr_brL', 'rr_brHaloR', 'rr_brHaloL', 'rr_chmsl', 'rr_rrBlinkR', 'rr_rrBlinkL', 'rr_revR', 'rr_revL', 'rr_hlCone'];

@@ -247,9 +247,9 @@ describe('Wave 112: IT Docs 18-Maker & Check Integrity, 10-Language Family Study
   });
 
   it('upgrades 4 more earlier Spanish-only Bilingual Family Kits in place to ES + AR RTL while keeping 64 packs and pinned kits intact', () => {
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const biKits = SP.PACKS.filter((p) => Array.isArray(p.features) && p.features.includes('Bilingual Family Kit'));
-    expect(biKits).toHaveLength(51);
+    expect(biKits).toHaveLength(53);
 
     const upgradedIds = [
       'oer_manip_base_ten_k2',

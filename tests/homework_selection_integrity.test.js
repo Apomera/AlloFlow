@@ -14,6 +14,11 @@ function shellRegion(start, end) {
   if (from < 0 || to < 0) throw new Error('Missing assignment callback');
   return shell.slice(from, to);
 }
+// The component's translator, cut from the host and run with no language pack and no registered
+// strings: t(key) is then undefined, so every `t(key) || 'English'` toast in the callbacks says
+// its English text (the assertions below match on that text).
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; '
+  + shellRegion('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,') + '\nreturn t;')(null, {}, {});
 function resolver(history) {
   return new Function('useCallback', 'history', 'generatedContent', '_alloStudentSafeResources', 'window',
     shellRegion('  const resolveAssignmentResources = useCallback(', '  // Shared packet builder') + '\nreturn resolveAssignmentResources;')(
@@ -42,7 +47,7 @@ function cloudHarness(history, overrides = {}) {
   const upload = vi.fn(async (_app, items) => items);
   const hydrate = vi.fn((...args) => window.AlloModules.ModuleScopeExtras.hydrateSessionAssets(...args));
   const deps = {
-    useCallback: fn => fn, resolveAssignmentResources: resolver(history),
+    useCallback: fn => fn, t: hostT, resolveAssignmentResources: resolver(history),
     _alloSerializeResourceForStudentPack: pack.deps.serializeResourceForStudentPack,
     sharedAssignmentActivity: { enabled: false }, _isCanvasEnv: false, _alloFirebaseIsPlaceholder: false,
     mbConfig: null, appId: 'local-test', sourceTopic: '', generatedContent: null,

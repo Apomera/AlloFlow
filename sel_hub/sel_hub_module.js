@@ -835,7 +835,7 @@
           var root = (typeof document !== 'undefined' && (document.querySelector('[data-sel-tool]') || document.body)) || null;
           var bodyText = root ? String(root.innerText || root.textContent || '').trim() : '';
           var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-          var blob = new Blob(['<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';"><title>' + esc(title) + '</title></head><body><h1>' + esc(title) + '</h1><pre style="white-space:pre-wrap;font-family:system-ui,sans-serif">' + esc(bodyText) + '</pre></body></html>'], { type: 'text/html;charset=utf-8' });
+          var blob = new Blob(['<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\';"><title>' + esc(title) + '</title></head><body><h1>' + esc(title) + '</h1><pre style="white-space:pre-wrap;font-family:system-ui,sans-serif">' + esc(bodyText) + '</pre></body></html>'], { type: 'text/html;charset=utf-8' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url; a.download = 'sel-hub-reflection.html';

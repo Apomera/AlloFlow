@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceTopLevelBlock } from './helpers/host_source.js';
 
 const TOPIC = 'photosynthesis';
 const PRIVATE_MARKER = 'SYNTHETIC_PRIVATE_DOCUMENT_4812';
@@ -189,9 +190,25 @@ describe('source research query transport', () => {
     const end = hostSource.indexOf('function _installLocalTextBridgeFromStorage()', start);
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);
+    // The bridge asks the host whether a Gemini key is in effect (_alloEffectiveGeminiApiKey). The real
+    // helper and the host functions and constants it reads are cut from the same file; a missing anchor throws.
+    const file = 'AlloFlowANTI.txt';
+    const line = (anchor) => { const at = indexOfOrThrow(hostSource, anchor, { file }); return hostSource.slice(at, hostSource.indexOf('\n', at) + 1); };
+    const block = (anchor) => sliceTopLevelBlock(hostSource, anchor, { file });
+    const geminiKeyHelpers = [
+      line('const ALLO_QR_PACK_PARAM = '), line('const ALLO_QR_STUDENT_AI_CONFIG_KEY = '), line('const apiKey = "";'),
+      // The host computes this from window.location at load; this test is not the Canvas host.
+      'const _isCanvasEnv = false;\n',
+      block('function _alloReadAlloPackParam() {'), block('function _alloHasAnyStudentEntry() {'),
+      block('function _alloPastedAiKeyFenceActive() {'),
+      line('const _ALLO_AI_SECRET_FIELD = '), line('const _ALLO_KEYLESS_AI_BACKENDS = '),
+      block('function _alloStripAiSecrets(config) {'), block('function _alloAiCredentialDestination(config) {'),
+      block('function _alloStoredAiConfig() {'), block('function _readAlloAiUserConfig() {'),
+      block('function _alloEffectiveGeminiApiKey() {'),
+    ].join('');
     const install = new Function('_usesLocalTextBackend', '_alloWrapCallGeminiForProvenance',
       '_installQrStudentAiGuard', '_installQrStudentAiCapabilityGuards', 'warnLog',
-      'let callGemini, callGeminiSingleAttempt;\n' + hostSource.slice(start, end) + '\nreturn _installLocalTextBridge;')
+      'let callGemini, callGeminiSingleAttempt;\n' + geminiKeyHelpers + hostSource.slice(start, end) + '\nreturn _installLocalTextBridge;')
       (() => true, fn => fn, () => {}, () => {}, () => {});
     const { ai } = provider('localai');
     const generateText = vi.spyOn(ai, 'generateText');

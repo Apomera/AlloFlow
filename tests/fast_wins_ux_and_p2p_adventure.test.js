@@ -89,12 +89,19 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
         generatedContent: { id: 'r1', type: 'simplified' },
       };
       await act(async () => { root.render(React.createElement(FabStack, props)); });
-      const collapseBtn = host.querySelector('[data-fab-collapse-btn="true"]');
-      expect(collapseBtn).toBeTruthy();
+      // 2026-12-08: no loose "›" beside the launcher; tucking lives in the open panel.
+      expect(host.querySelector('[data-fab-collapse-btn]')).toBeNull();
       expect(host.querySelector('[data-fab-edge-tab="false"]')).toBeTruthy();
+      expect(host.querySelector('.alloflow-student-tools-launcher').parentElement.querySelectorAll('button').length).toBe(1);
 
-      await act(async () => { collapseBtn.click(); });
+      await act(async () => { root.render(React.createElement(FabStack, { ...props, isFabExpanded: true })); });
+      const dockToggle = host.querySelector('[data-fab-dock-toggle="true"]');
+      expect(dockToggle).toBeTruthy();
+      expect(dockToggle.getAttribute('aria-pressed')).toBe('false');
+      await act(async () => { dockToggle.click(); });
       expect(localStorage.getItem('alloflow_tools_tab_collapsed')).toBe('1');
+
+      await act(async () => { root.render(React.createElement(FabStack, props)); });
       expect(host.querySelector('[data-fab-edge-tab="true"]')).toBeTruthy();
       expect(host.querySelector('[data-fab-docked="true"]')).toBeTruthy();
     } finally {
@@ -105,7 +112,11 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
 
     for (const rel of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-      expect(src).toContain('grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]');
+      expect(src.includes('grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]')).toBe(true);
+      // The grid sits on a wrapper inside the nav: the phone rule for tab strips
+      // (nav[aria-label] > button, min-width: max-content) made the titles overlap.
+      expect(src.includes("<nav aria-label={text('resource_nav.label', 'Resource navigation')}><div data-resource-nav-row className=\"grid grid-cols-2 ")).toBe(true);
+      expect(/<nav aria-label=\{text\('resource_nav\.label'[^>]*className="grid/.test(src)).toBe(false);
     }
   });
 

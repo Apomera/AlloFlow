@@ -270,7 +270,18 @@ describe('each guide links its WCAG criteria to the W3C pages the review list al
     const built = readFileSync(process.env.ALLO_VIEW_MODULE || resolve(process.cwd(), 'view_pdf_audit_module.js'), 'utf8');
     const bs = built.indexOf('const _wcagUnderstandingUrl = (wcag) => {');
     const code = built.slice(bs, built.indexOf('const _agreementTooltip', bs));
-    const line = new Function('React', 't', code + '\nreturn _guideWcagLine;')(React, () => null);
+    // The helper reads the view's own `__t` (a closure over `t` and the module's _pdfSafeT): bring the real pair into scope.
+    const cut = (from, to, after = 0) => {
+      const a = built.indexOf(from, after);
+      const b = a < 0 ? -1 : built.indexOf(to, a + from.length);
+      if (a < 0 || b < 0) throw new Error('view_pdf_audit_module.js: anchor not found: ' + (a < 0 ? from : to));
+      return built.slice(a, b);
+    };
+    const viewAt = built.indexOf('function PdfAuditView(props) {');
+    if (viewAt < 0 || viewAt > bs) throw new Error('view_pdf_audit_module.js: PdfAuditView not found before the WCAG helpers');
+    const safeT = cut('function _pdfSafeT(tFn, key, english, params) {', '\nfunction ');
+    const viewT = cut('const __t = (key, english, params) =>', '\n', viewAt);
+    const line = new Function('React', 't', safeT + '\n' + viewT + '\n' + code + '\nreturn _guideWcagLine;')(React, () => null);
     const text = (n) => (n == null || typeof n !== 'object' ? (n == null ? '' : String(n)) : n.children.map(text).join(''));
     const links = (n) => (n && typeof n === 'object' ? (n.type === 'a' ? [n] : []).concat(...n.children.map(links)) : []);
     const p = line(G.guideById('heading-or-emphasis'));

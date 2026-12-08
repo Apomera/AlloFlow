@@ -259,11 +259,11 @@ describe('Wave 120: Milestone Parity & Platform-Wide Integrity Invariants', () =
 
   it('enforces platform-wide invariants: 64 packs (44/50 RTL), 18/18 summary parity, zero-leak Check packs, and 100% SHA-256 mirror coherence', () => {
     // 1. 64 Starter Packs catalog invariants
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const ids = new Set(SP.PACKS.map((p) => p.id));
-    expect(ids.size).toBe(65);
+    expect(ids.size).toBe(67);
     const biKits = SP.PACKS.filter((p) => Array.isArray(p.features) && p.features.includes('Bilingual Family Kit'));
-    expect(biKits).toHaveLength(51);
+    expect(biKits).toHaveLength(53);
     expect(SP.filterPacks({ query: 'rtl' })).toHaveLength(45);
     expect(SP.filterPacks({ query: 'arabic' })).toHaveLength(45);
 

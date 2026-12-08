@@ -1163,7 +1163,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     const box = page.$('f-pictures');
     // (The other checkboxes of step 3 are folded inside #batch "Make one for each student" and Wave 56 #station-bilingual-fold.)
     // 2026-11-15: "Say the directions once per activity" (#f-directions-once) sits right beside #f-pictures in step 3.
-    expect([...page.$('step-3').querySelectorAll('input[type="checkbox"]')].filter((node) => !node.closest('#batch, #station-bilingual-fold'))).toEqual([box, page.$('f-directions-once'), page.$('f-repeat-missed')]); // 2026-11-17: and the once-more choice
+    expect([...page.$('step-3').querySelectorAll('input[type="checkbox"]')].filter((node) => !node.closest('#batch, #station-bilingual-fold'))).toEqual([box, page.$('f-directions-once'), page.$('f-repeat-missed'), page.$('f-hide-score')]); // 2026-11-17: and the once-more choice; 2026-12-07 round 4: and "Do not show the score"
     expect(box.closest('label').textContent.trim()).toBe('Include pictures');
     expect(box.getAttribute('aria-describedby')).toBe('pictures-line');
     expect(box.checked && !box.disabled).toBe(true);
@@ -2502,7 +2502,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     const doc = parse('packets-make.html');
     const inside = (id) => [...doc.querySelectorAll('#' + id + ' input, #' + id + ' select, #' + id + ' textarea')].map((node) => node.id || node.name + '=' + node.value);
     // 2026-11-21 / 2026-11-22 (Wave 9 P0-1): "Mix the activities" (#f-mix) is surfaced directly below the activities in step 1; More options holds trace, choices & show-letters.
-    expect(inside('more-1')).toEqual(['f-trace-cases', 'f-choices', 'f-show-letters']);
+    expect(inside('more-1')).toEqual(['f-trace-cases', 'f-choices', 'f-seg-chips', 'f-show-letters']); // 2026-12-07 round 4: and the extra sound chips for Break it Down
     expect(doc.getElementById('f-mix').closest('details.more')).toBeNull();
     // 2026-11-17 / 2026-11-21: the multi-level toggle sits above the words; More options holds sound, other curricula, version, groups and manual pick.
     // 2026-11-23: and the sound patterns (#shape-field; its checkboxes are drawn by the script, so they are not in this list).
@@ -2514,7 +2514,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     for (const id of ['group-add', 'pick-out-box']) expect(doc.getElementById(id).closest('#more-2'), id).not.toBeNull();
     expect(doc.getElementById('pick-list').closest('#more-2')).toBeNull();
     expect(doc.getElementById('l1-sound-lens').closest('#more-2')).toBeNull();
-    expect(inside('more-3')).toEqual(['length=short', 'length=regular', 'length=long', 'length=custom', 'f-pictures', 'f-directions-once', 'f-repeat-missed', 'f-phase']); // 2026-11-19 Wave 2B: student code names unified into #batch; 2026-11-27 (Help ladder Sec 2): optional phase label (#f-phase) added under More options.
+    expect(inside('more-3')).toEqual(['length=short', 'length=regular', 'length=long', 'length=custom', 'f-pictures', 'f-directions-once', 'f-repeat-missed', 'f-hide-score', 'f-phase']); // 2026-11-19 Wave 2B: student code names unified into #batch; 2026-11-27 (Help ladder Sec 2): optional phase label (#f-phase) added under More options. 2026-12-07 round 4: "Do not show the score" (#f-hide-score).
     for (const id of ['more-1', 'more-2', 'more-3']) {
       const box = doc.getElementById(id);
       expect(box.tagName, id).toBe('DETAILS');

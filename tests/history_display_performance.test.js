@@ -8,7 +8,11 @@ const { act } = require(resolve('desktop/web-app/node_modules/react-dom/test-uti
 const source = readFileSync('view_history_panel_source.jsx', 'utf8');
 const start = source.indexOf('// HISTORY_DISPLAY_FORMAT_START'), end = source.indexOf('// HISTORY_DISPLAY_FORMAT_END', start);
 if (start < 0 || end < 0) throw Error('History display helpers missing');
-const block = source.slice(start, end);
+// The display helpers read saved rows through the component's own getSafeArtifactField, defined just above the
+// marked block: run the real definition with them.
+const fieldStart = source.indexOf('  const getSafeArtifactField = (item, field) => {'), fieldEnd = source.indexOf('  const getSafeArraySnapshot = ', fieldStart);
+if (fieldStart < 0 || fieldEnd < 0) throw Error('History getSafeArtifactField helper missing');
+const block = source.slice(fieldStart, fieldEnd) + source.slice(start, end);
 function display(getDefaultTitle = type => type, intl = Intl) {
   return Function('getDefaultTitle', 'Intl', block + '\nreturn { getSafeRowDate, formatHistoryDate, getResourceTypeLabel, getHistoryDisplayTitle, getHistoryDisplayMeta };')(getDefaultTitle, intl);
 }

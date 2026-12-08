@@ -365,12 +365,13 @@ describe('2. Global Slower Audio (0.75x) toggle in student Aa toolbar', () => {
     expect(t.playCalls.length).toBeGreaterThan(0);
     expect(t.playCalls[t.playCalls.length - 1].playbackRate).toBe(0.75);
 
-    // Spelling Bee "Slow" button (rate 0.5) clamps 0.5 * 0.75 = 0.375 -> 0.5 (never < 0.5)
+    // A "slow" button with Slower already on goes one step slower: 0.65 (it was 0.5 until 2026-12-07, where the
+    // stretching of the sound is at its roughest), and never under 0.5.
     t.playCalls.length = 0;
     const slowWordBtn = t.button('Hear it slowly');
     expect(slowWordBtn).toBeTruthy();
     slowWordBtn.click();
-    expect(t.playCalls[t.playCalls.length - 1].playbackRate).toBe(0.5);
+    expect(t.playCalls[t.playCalls.length - 1].playbackRate).toBe(0.65);
 
     // Records slowAudio in supports
     const updatedState = JSON.parse(t.w.localStorage.getItem(savedKey));

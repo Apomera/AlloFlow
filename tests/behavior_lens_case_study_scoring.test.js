@@ -8,11 +8,26 @@
 // by hand.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { componentHarness } from './helpers/behavior_lens_component_harness.js';
 
 const require = createRequire(import.meta.url);
+// CaseStudyEngine uses two helpers that live only in the learning module's own scope (its AI gate and
+// its prompt fence): not exported, so the component harness cannot look them up. The real functions,
+// cut from the module, are handed to the harness.
+const learningSource = readFileSync('behavior_lens_learning_module.js', 'utf8').replace(/\r\n/g, '\n');
+const learningHelper = (name, head) => {
+  const at = learningSource.indexOf('    const ' + name + ' = ' + head);
+  const end = learningSource.indexOf('\n    };', at);
+  if (at < 0 || end < 0) throw new Error('behavior_lens_learning_module.js: ' + name + ' not found');
+  return new Function(learningSource.slice(at, end + '\n    };'.length) + '\nreturn ' + name + ';')();
+};
+const learningScope = {
+  _bllAiUsable: learningHelper('_bllAiUsable', '(fn) => {'),
+  _bllFenceGlobal: learningHelper('_bllFenceGlobal', '(tag, text, maxLen = 4000) => {'),
+};
 let CS;
 beforeAll(() => {
   const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
@@ -57,7 +72,7 @@ describe('the case study screen', () => {
       if (/end-of-case reflection/.test(prompt)) { debriefPrompt = prompt; return 'Debrief text.'; }
       return phaseReplies[phase++];
     };
-    const q = componentHarness('CaseStudyEngine', { callGemini, t: () => undefined, addToast: () => {} });
+    const q = componentHarness('CaseStudyEngine', { callGemini, t: () => undefined, addToast: () => {} }, learningScope);
     q.all(n => n.type === 'button' && /Guided/.test(q.text(n)))[0].props.onClick(); q.render();
     q.all(n => n.type === 'button' && /Escape-Maintained Behavior/.test(q.text(n)))[0].props.onClick(); q.render();
     await q.all(n => n.props['aria-label'] === 'Generate Case')[0].props.onClick(); q.render();
@@ -72,7 +87,7 @@ describe('the case study screen', () => {
   }
   const reply18 = 'SCORES: 4/5, 4/5, 3/5, 4/5, 3/5\nOVERALL: 18/25\n\nFEEDBACK:\nGood.';
   it('the phase stepper names each phase (all four were "Toggle current phase")', async () => {
-    const q = componentHarness('CaseStudyEngine', { callGemini: async () => CASE, t: () => undefined, addToast: () => {} });
+    const q = componentHarness('CaseStudyEngine', { callGemini: async () => CASE, t: () => undefined, addToast: () => {} }, learningScope);
     q.all(n => n.type === 'button' && /Guided/.test(q.text(n)))[0].props.onClick(); q.render();
     q.all(n => n.type === 'button' && /Escape-Maintained Behavior/.test(q.text(n)))[0].props.onClick(); q.render();
     await q.all(n => n.props['aria-label'] === 'Generate Case')[0].props.onClick(); q.render();

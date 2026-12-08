@@ -269,7 +269,7 @@ describe('Wave 166 — Batch B: Maker UIs Check Integrity, Reopen Safety, Async 
 
     const packsMod = loadCjs('packets_starter_packs.js');
     const allPacks = packsMod.PACKS;
-    expect(allPacks).toHaveLength(65);
+    expect(allPacks).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const rtlCount = allPacks.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length;
     expect(rtlCount).toBe(45);
 

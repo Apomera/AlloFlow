@@ -127,12 +127,17 @@ describe('W4-C1: extractPdfStructTree preserves author figure alts, formulas, ca
 
 // ── W4-C2 & W4-C3: PDF/UA Tagging Rich Semantics ──
 describe('W4-C2 & W4-C3: _buildOutlineStructElems rich semantics & math-source exclusion', () => {
+  // Starts two declarations above _buildOutlineStructElems so the slice carries the real
+  // _embeddedMathMlFiles / _wantMathMlAf (derived from createTaggedPdf's `meta`) it reads.
   const outlineCode = sliceBetween(
     PIPE_SRC,
-    'const _buildOutlineStructElems = () => {',
+    'const _embeddedMathMlFiles = [];',
     '\n    // b0d24ae3 hypothesis-#1 hook',
     '_buildOutlineStructElems'
   );
+  if (!outlineCode.includes('const _wantMathMlAf = ') || !outlineCode.includes('const _buildOutlineStructElems = () => {')) {
+    throw new Error('_wantMathMlAf / _buildOutlineStructElems not found in the outline slice');
+  }
 
   function runOutline(html) {
     const htmlDoc = new DOMParser().parseFromString(html, 'text/html');
@@ -164,12 +169,12 @@ describe('W4-C2 & W4-C3: _buildOutlineStructElems rich semantics & math-source e
     const unifiable = [];
     const fn = new Function(
       'htmlDoc', '_outlineItems', 'TAG_TO_PDF_ROLE', 'HEADING_LEVEL', 'PDFName', 'PDFString', 'PDFHexString', 'PDFNumber',
-      'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', '_alloFigureCrop',
+      'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', '_alloFigureCrop', 'meta',
       outlineCode + '\nreturn _buildOutlineStructElems;'
     )(
       htmlDoc, [], TAG_TO_PDF_ROLE, HEADING_LEVEL,
       { of: mkName }, { of: mkStr }, { fromText: mkHex }, { of: mkNum },
-      context, structRootRef, unifiable, [], () => {}, () => null
+      context, structRootRef, unifiable, [], () => {}, () => null, {} /* meta: default PDF/UA-1 export */
     );
     fn();
     return {

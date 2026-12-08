@@ -34,10 +34,14 @@ function build(id = 'tyrannosaurus', scale = 1, showBody = true, transformed = f
   if (!dn) throw new Error('Missing catalog species ' + id);
   const model = new THREE.Group(), material = new THREE.MeshPhongMaterial();
   material.userData.dinoSkinMapping = true;
+  // The renderer's accent skin material (frills, plates, sails): its own skin-mapped material, as in the tool,
+  // with vertexColors off (only the sail builder turns it on). The finishing pass reads it for every mesh.
+  const accentMaterial = new THREE.MeshPhongMaterial();
+  accentMaterial.userData.dinoSkinMapping = true;
   const records = { anchors: [], operations: [], planted: [], blends: [], baked: [] };
   const record = name => (...args) => { records.operations.push({ name, args: args.map(a => a?.isVector3 ? a.toArray() : a) }); return null; };
   const context = {
-    THREE, vec, ...art, model, bodyMat: material, bodyWireMat: material,
+    THREE, vec, ...art, model, bodyMat: material, bodyWireMat: material, anatomyAccentMat: accentMaterial,
     props: { showBody, showSkeleton: false }, dn, cladeName: dn.clade,
     detailScale: scale, len: 8 * scale, ht: 3 * scale, bodyLen: 2.88 * scale,
     bodyHeight: .58 * scale, bodyDepth: .70 * scale,

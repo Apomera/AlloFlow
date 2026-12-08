@@ -11,7 +11,12 @@ function copyHarness() {
 }
 function printHarness() {
   window.AlloModules ||= {};
-  return new Function('blExportGuard', slice('    const BL_PRINT_CSS =', '    const csvCell =') + '\nreturn window.AlloModules.BehaviorLensPrint;')(() => () => {});
+  // blPrintPanel now asks the real blRequireProtectedSession for the session before the export guard. Run the
+  // module's own definition, bound (as the workspace boundary binds it) to an unlocked, current session with no
+  // confirm step: the same session the passing blExportGuard fake stands for.
+  const sessionHelpers = slice('    let blProtectedSession = null;', '    function blProtectedStorage(kind) {');
+  if (!sessionHelpers.includes('    function blRequireProtectedSession() {')) throw new Error('Export helper boundary missing');
+  return new Function('blExportGuard', 'unlockedSession', sessionHelpers + '\nblProtectedSession = unlockedSession;\n' + slice('    const BL_PRINT_CSS =', '    const csvCell =') + '\nreturn window.AlloModules.BehaviorLensPrint;')(() => () => {}, { assertCurrent() {} });
 }
 afterEach(() => { vi.restoreAllMocks(); document.body.innerHTML = ''; document.head.querySelectorAll('[data-bl-print-style]').forEach(node => node.remove()); });
 

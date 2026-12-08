@@ -114,13 +114,13 @@ describe('Info modal Atlas visualization', () => {
   it('launches hubs through the shared command palette bridge, and only offers learners what they can open', () => {
     expect(source).toContain("launchLabel: 'Find STEAM Lab', launchQuery: 'stem lab'");
     expect(source).toContain("launchLabel: 'Find Educator Hub', launchQuery: 'educator hub', teacherOnly: true");
-    expect(source).toContain('function AtlasTab({ t, onRequestClose, canLaunchTeacherTools })');
+    expect(source).toContain('function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId })');
     expect(source).toContain('(!visual.teacherOnly || canLaunchTeacherTools)');
     expect(source).toContain("window.CustomEvent('alloflow:open-command-palette'");
     expect(source).toContain("detail: { query: safeQuery, source: 'atlas' }");
     expect(source).toContain("if (typeof onRequestClose === 'function') onRequestClose()");
     expect(source).toContain('onLaunch={launchHub}');
-    expect(source).toContain('<AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} />');
+    expect(source).toContain('<AtlasTab t={t} onRequestClose={handleSetShowInfoModalToFalse} canLaunchTeacherTools={isTeacherView} initialHubId={atlasStartHub} />');
     expect(source).toContain("aria-label={fmtInfo(t('about.atlas_launch_aria') || '{label} in the command palette', { label: visual.launchLabel })}");
   });
 

@@ -460,6 +460,16 @@ describe('Wave 28 · QTI/IMS/H5P/Slides, Forms Delivery & Export Preview', () =>
     builderSlice + '\nreturn { preflight: _builderExportPreflight, h5pCompat: _builderH5PCompatibility, cleanMdRoot: _builderCleanMarkdownRoot, mdFromRoot: _builderMarkdownFromRoot };'
   )();
   const previewCallbacks = extractButtonCallbacks(exportPreviewSrc);
+  // The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+  // a one-line closure over `t` that calls the file-level _builderSafeT. Both real definitions, for a callback
+  // evaluated on its own (builderText reads the `t` it is given).
+  const builderTextScope = (() => {
+    const safeTStart = exportPreviewSrc.indexOf('function _builderSafeT(tFn, key, english, params) {');
+    const safeTEnd = exportPreviewSrc.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+    const textStart = exportPreviewSrc.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+    if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+    return exportPreviewSrc.slice(safeTStart, safeTEnd) + '\n' + exportPreviewSrc.slice(textStart, exportPreviewSrc.indexOf('\n', textStart)) + '\n';
+  })();
 
   it('exports answer-evidence with reasoning without index mismatch in QTI & H5P and respects builderResourceIds/resourceOrder/assessmentMode across IMS, H5P & Slides', async () => {
     const quizItem = {
@@ -627,8 +637,8 @@ describe('Wave 28 · QTI/IMS/H5P/Slides, Forms Delivery & Export Preview', () =>
     const downloadedMd = [];
     const runMd = new Function(
       'exportPreviewRef', 'exportConfig', 'builderViewFilter', 'runBuilderPreflight', 'beginAlternativeExport', 'finishAlternativeExport',
-      '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', 'Blob', 'downloadBuilderBlob', 'addToast',
-      'return (' + mdCb.code + ');'
+      '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', 'Blob', 'downloadBuilderBlob', 'addToast', 't',
+      builderTextScope + 'return (' + mdCb.code + ');'
     )(
       { current: { contentDocument: doc } },
       { assessmentMode: true, includeTeacherKey: true },
@@ -640,7 +650,8 @@ describe('Wave 28 · QTI/IMS/H5P/Slides, Forms Delivery & Export Preview', () =>
       previewHelpers.mdFromRoot,
       class MockBlob { constructor(parts) { this.text = parts.join(''); } },
       (blob) => downloadedMd.push(blob.text),
-      () => {}
+      () => {},
+      (key) => key // host translator: no string registered, so builderText uses its English fallback
     );
     await runMd();
     expect(downloadedMd[0]).toContain('ATP');

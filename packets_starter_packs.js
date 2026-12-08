@@ -1,6 +1,6 @@
 // Remixable OER Starter Packet Library for offline student packets.
 // Plain UMD script for browser pages (window.AlloPacketStarterPacks) and Node (module.exports).
-// Curated catalog of 65 open-source, offline-first starter packets spanning every Packets domain.
+// Curated catalog of 67 open-source, offline-first starter packets spanning every Packets domain.
 // Zero network, zero cookies, zero markup strings, deterministic output.
 (function (root) {
   'use strict';
@@ -1083,6 +1083,75 @@
       },
     },
     {
+      // 2026-12-07 (round 4): two Word Sounds packs for a kindergarten-level student who speaks Brazilian Portuguese.
+      // Their sounds are the patterns packets_l1_phonology.js lists for 'pt'; the other words have none of them, so the
+      // teacher can compare. This one: final stops and final l.
+      id: 'oer_word_sounds_pt_final_sounds_k2',
+      title: 'Last Sounds for Portuguese Speakers (Dynamic practice)',
+      subject: 'Literacy',
+      gradeBand: 'K-2',
+      standards: 'CCSS RF.K.2d, RF.1.2b \u00b7 Phonemic Awareness',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Eighteen short words for a kindergarten-level student who speaks Brazilian Portuguese, for Find Sounds and Blend Sounds. Ten end in a sound that is new for many Portuguese speakers in that place: p, t, d or g (cat, map, dog, bed, cup, bag) or l (ball, bell, doll, fall). Eight end in other sounds (sun, man, fan, pen, ten, mom, bus, jam), so you can compare the two groups. Set to Dynamic practice: no help at first; on a miss the file gives step-by-step help, teaches the missed sound, then checks it with new words. Portuguese directions and glossary. Hearing English through the sounds of a first language is an expected part of learning a new language, not a sign of a reading problem.',
+      makerName: 'Word Sounds',
+      makerHref: 'packets-make.html',
+      directDownload: false,
+      handoffReason: 'Opens in Word Sounds with Find Sounds, Blend Sounds, Dynamic practice, Portuguese as the home language and its sound bridge turned on, so you can print the Teacher script and make the student file.',
+      draft: {
+        kind: 'word_sounds',
+        title: 'Last Sounds in Words',
+        lang: 'en',
+        pattern: 'Last sounds: p, t, d, g and l',
+        activities: ['isolation', 'blending'],
+        helpMode: 'dynamic',
+        words: ['sun', 'man', 'fan', 'pen', 'ten', 'mom', 'bus', 'jam', 'cat', 'map', 'dog', 'bed', 'cup', 'bag', 'ball', 'bell', 'doll', 'fall'],
+        homeLanguages: ['pt'],
+        // The home-language sound bridge is on for Portuguese when the maker opens (draft.l1).
+        l1: 'pt',
+        bilingualGlossary: {
+          Sound: { pt: 'Som' },
+          Word: { pt: 'Palavra' },
+          Listen: { pt: 'Escutar' },
+          'Last sound': { pt: 'Som final' },
+          Blend: { pt: 'Juntar os sons' },
+          Together: { pt: 'Juntos' },
+        },
+      },
+    },
+    {
+      // 2026-12-07 (round 4): the second pack: short i beside long e, h beside r, th beside s.
+      id: 'oer_word_sounds_pt_new_sounds_k2',
+      title: 'New Sounds for Portuguese Speakers (Dynamic practice)',
+      subject: 'Literacy',
+      gradeBand: 'K-2',
+      standards: 'CCSS RF.K.2d, RF.1.2b \u00b7 Phonemic Awareness',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Twenty-two short words for a kindergarten-level student who speaks Brazilian Portuguese, for Find Sounds and Blend Sounds. They put sounds that are new for many Portuguese speakers beside close sounds, so you can compare: short i beside long e (bin, pin, win, fish; bean, seen, see, bee), h beside r at the start of a word (ham and ram, hay and ray, hose and rose), and th beside s (thumb and sum, moth and moss). Four more words have none of the new sounds (sun, man, pen, mom). Set to Dynamic practice: no help at first; on a miss the file gives step-by-step help, teaches the missed sound, then checks it with new words. Portuguese directions and glossary. Hearing English through the sounds of a first language is an expected part of learning a new language, not a sign of a reading problem.',
+      makerName: 'Word Sounds',
+      makerHref: 'packets-make.html',
+      directDownload: false,
+      handoffReason: 'Opens in Word Sounds with Find Sounds, Blend Sounds, Dynamic practice, Portuguese as the home language and its sound bridge turned on, so you can print the Teacher script and make the student file.',
+      draft: {
+        kind: 'word_sounds',
+        title: 'Sounds to Listen For',
+        lang: 'en',
+        pattern: 'Short i and long e, h and r, th and s',
+        activities: ['isolation', 'blending'],
+        helpMode: 'dynamic',
+        words: ['sun', 'man', 'pen', 'mom', 'bin', 'pin', 'win', 'fish', 'bean', 'seen', 'see', 'bee', 'ham', 'ram', 'hay', 'ray', 'hose', 'rose', 'thumb', 'sum', 'moth', 'moss'],
+        homeLanguages: ['pt'],
+        l1: 'pt',
+        bilingualGlossary: {
+          Sound: { pt: 'Som' },
+          Word: { pt: 'Palavra' },
+          Listen: { pt: 'Escutar' },
+          'First sound': { pt: 'Som inicial' },
+          Blend: { pt: 'Juntar os sons' },
+          Together: { pt: 'Juntos' },
+        },
+      },
+    },
+    {
       id: 'oer_science_water_cycle_g35',
       title: 'Water Cycle Stages Sequence',
       subject: 'Science',
@@ -1771,7 +1840,7 @@
       label: 'Early Elementary (Typical K-2)',
       focus: 'Foundational phonics (CVC), Adaptive Sound Skills & Word Reading CAT checks, lowercase letter naming, Make-10 addition fluency, base-ten place value, interactive clock time, computation checks, First-Then visual checklists, and AAC communication supports.',
       standards: 'CCSS RF.K-1 · 1.OA.C.6 · 2.NBT.A.1 · 2.MD.C.7 · UDL Access',
-      packIds: ['oer_phonics_cvc_k2', 'oer_word_sounds_syllable_claps_k2', 'oer_word_sounds_compound_blend_k2', 'oer_word_sounds_read_match_cvc_k2', 'oer_word_sounds_sh_ch_dynamic_k2', 'oer_sound_check_k2_a', 'oer_word_reading_cat_p01', 'oer_symbol_runner_letters_k2', 'oer_math_facts_make10_k2', 'oer_manip_base_ten_k2', 'oer_manip_clock_time_k2', 'oer_math_check_g2_a', 'oer_aac_core_16', 'oer_aac_core_first_words', 'oer_aac_classroom_board', 'oer_aac_feelings_sensory', 'oer_aac_home_daily', 'oer_sel_first_then', 'oer_sel_calm_reset', 'oer_sel_ef_toolkit'],
+      packIds: ['oer_phonics_cvc_k2', 'oer_word_sounds_syllable_claps_k2', 'oer_word_sounds_compound_blend_k2', 'oer_word_sounds_read_match_cvc_k2', 'oer_word_sounds_sh_ch_dynamic_k2', 'oer_word_sounds_pt_final_sounds_k2', 'oer_word_sounds_pt_new_sounds_k2', 'oer_sound_check_k2_a', 'oer_word_reading_cat_p01', 'oer_symbol_runner_letters_k2', 'oer_math_facts_make10_k2', 'oer_manip_base_ten_k2', 'oer_manip_clock_time_k2', 'oer_math_check_g2_a', 'oer_aac_core_16', 'oer_aac_core_first_words', 'oer_aac_classroom_board', 'oer_aac_feelings_sensory', 'oer_aac_home_daily', 'oer_sel_first_then', 'oer_sel_calm_reset', 'oer_sel_ef_toolkit'],
       benchmarkLink: { href: 'packets-check.html', label: 'Math Checks (Forms A-C)' },
     },
     {

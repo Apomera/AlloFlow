@@ -33,7 +33,13 @@ globalThis.__nativeLearningApi = {
   Diagram: TestPrepNativeDiagramPlacement,
   Glossary: TestPrepNativeGlossaryLibrary
 };`;
-  const compiled = transformSync(source.slice(start, end) + expose, {
+  // The helpers word their labels through the module's own translator shim (top of the file): bring the real one into scope.
+  const shimStart = source.indexOf('var _alloE2PropT = null;');
+  const shimFn = source.indexOf('function _alloE2T(key, fallback, params) {', shimStart);
+  const shimEnd = source.indexOf('\n}\n', shimFn);
+  if (shimStart < 0 || shimFn < 0 || shimEnd < 0) throw new Error('test_prep_hub_source.jsx: _alloE2T shim not found');
+  const shim = source.slice(shimStart, shimEnd + 3);
+  const compiled = transformSync(shim + source.slice(start, end) + expose, {
     babelrc: false,
     configFile: false,
     plugins: [[transformReactJsx, {

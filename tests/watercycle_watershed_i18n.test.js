@@ -36,6 +36,13 @@ function grabBalanced(text, startIndex, open, close) {
   return text.slice(i, j);
 }
 
+// The real _wcTBox: the translator box wcWatershedCopy / wcQuizBank / wcVocabCopy read `t` through.
+function tBoxSource() {
+  const at = src.indexOf('function _wcTBox(');
+  if (at < 0) throw new Error('missing function _wcTBox');
+  return src.slice(at, src.indexOf('{', at)) + grabBalanced(src, at, '{', '}') + '\n';
+}
+
 beforeAll(() => {
   src = readFileSync(resolve(process.cwd(), PATHS[0]), 'utf8');
 
@@ -50,6 +57,7 @@ beforeAll(() => {
   vm.createContext(sandbox);
   vm.runInContext(
     'var MAINE_WATERSHED_COMPONENTS = ' + grabBalanced(src, arrayAt, '[', ']') + ';\n'
+    + tBoxSource()
     + grabFn('wcWatershedCopy') + '\n'
     + grabFn('localizeWatershedComponents') + '\n',
     sandbox,
@@ -147,7 +155,7 @@ describe('Quiz bank is translatable', () => {
     expect(qStart, 'missing wcQuizQuestion').toBeGreaterThan(-1);
     expect(bankStart, 'missing wcQuizBank').toBeGreaterThan(-1);
     bank = new Function(
-      src.slice(qStart, bankStart) + '\n' + src.slice(bankStart, bankEnd + 4)
+      tBoxSource() + src.slice(qStart, bankStart) + '\n' + src.slice(bankStart, bankEnd + 4)
       + '\nreturn wcQuizBank;',
     )();
   });
@@ -210,7 +218,8 @@ describe('Glossary definitions are translatable', () => {
     const body = grabBalanced(src, at, '{', '}');
     const sandbox = { Object };
     vm.createContext(sandbox);
-    vm.runInContext('function wcVocabCopy(t) ' + body + '; this.__copy = wcVocabCopy;', sandbox);
+    // Real header (its parameter is what the body hands to _wcTBox) plus the real _wcTBox.
+    vm.runInContext(tBoxSource() + src.slice(at, src.indexOf('{', at)) + body + '; this.__copy = wcVocabCopy;', sandbox);
     vocab = sandbox.__copy;
   });
 

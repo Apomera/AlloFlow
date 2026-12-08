@@ -44,8 +44,12 @@ function rendererPlaceholder(shortAlt = '') {
   const escapeTextField = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const _attr = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   // _decorative: an explicit empty block alt (2026-10-26); these placeholders are not decorative.
-  const render = new Function('_imgId', '_dragOver', '_dragLeave', '_dropHandler', '_uploadHandler', '_pickHandler', 'escapeTextField', '_imgDesc', '_captionText', '_shortAlt', '_attr', '_decorative', 'return ' + expr + ';');
-  return render('db-img-1', 'void 0', 'void 0', 'void 0', 'void 0', 'void 0', escapeTextField, 'A Venn diagram of interview structures.', 'Figure 1. Interview structures.', shortAlt, _attr, false);
+  // The template words its labels through the renderer's own `_docT` (a closure over the renderer's
+  // deps): the real function, built here with no translator supplied, as the placeholder is rendered here.
+  const _docT = new Function('deps', sliceBetween(RENDERER, '  const _docT = (key, fallback) => {', '\n  };',
+    { file: 'doc_builder_renderer_source.jsx', label: 'renderer label lookup', includeEnd: true }) + '\nreturn _docT;')({});
+  const render = new Function('_imgId', '_dragOver', '_dragLeave', '_dropHandler', '_uploadHandler', '_pickHandler', 'escapeTextField', '_imgDesc', '_captionText', '_shortAlt', '_attr', '_decorative', '_docT', 'return ' + expr + ';');
+  return render('db-img-1', 'void 0', 'void 0', 'void 0', 'void 0', 'void 0', escapeTextField, 'A Venn diagram of interview structures.', 'Figure 1. Interview structures.', shortAlt, _attr, false, _docT);
 }
 
 const page = (body) => '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Placeholder toolbar check</title></head><body><main id="main-content"><h1>Placeholder toolbar check</h1>' + body + '</main></body></html>';

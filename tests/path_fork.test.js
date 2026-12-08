@@ -31,7 +31,9 @@ beforeAll(() => {
   for (const anchor of ['function createPathFork(', 'const PathFork = createPathFork();', 'function OtherWaysToStart(']) {
     expectAnchorCount(MODULE, anchor, 1, { file: FILE });
   }
-  REGION = sliceBetween(MODULE, 'function useAiTextAvailable(', 'function SourceStartingPointChooser(', { file: FILE });
+  // Starts at the module's stylesheet constant and installer (just above useAiTextAvailable, which installs it on mount).
+  REGION = sliceBetween(MODULE, 'const _SIDEBAR_PANELS_A11Y_CSS = `', 'function SourceStartingPointChooser(', { file: FILE });
+  if (!REGION.includes('\nfunction useAiTextAvailable(')) throw new Error('useAiTextAvailable is no longer inside the sliced region of ' + FILE);
 });
 beforeEach(() => {
   window.localStorage.clear();

@@ -18,6 +18,13 @@ const select = elements.find(n => n.openingElement.attributes.some(a => a.name?.
 const code = babel.transformSync('(' + header.slice(select.start, select.end) + ')', { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
 const flagLine = header.split('\n').find(l => l.includes('const studentDeviceVoiceOnly ='));
 const policyCheck = header.slice(header.indexOf('function _hdrHardAiPolicyBlocked'), header.indexOf('function _aiUsable'));
+// The select's value and its offline Piper group come from the header's own derivations
+// (piperVoiceOptions ... outputVoice). Run them as written, on a device with no Piper engine
+// loaded (no window._piperTTS / __loadPiperTTS), where they yield no Piper voices.
+const voiceChainFrom = header.indexOf('  const piperVoiceOptions = '), voiceChainTo = header.indexOf('  const chooseOutputVoice = ', voiceChainFrom);
+if (voiceChainFrom < 0 || voiceChainTo < 0) throw new Error('view_header_source.jsx: piperVoiceOptions..outputVoice derivations not found');
+const voiceChain = header.slice(voiceChainFrom, voiceChainTo);
+if (!voiceChain.includes('const outputVoice =')) throw new Error('view_header_source.jsx: outputVoice derivation not found');
 const onDeviceLines = header.split('\n').filter(l => /const (studentOnDeviceKokoro|studentVoiceValue) =/.test(l)).map(l => l.trim()).join('\n');
 
 function render(scopeExtra) {
@@ -31,9 +38,12 @@ function render(scopeExtra) {
     renderDeviceVoiceGroup: () => h('optgroup', {}, h('option', { value: 'browser' })),
     renderStudentOnDeviceGroup: () => h('optgroup', {}, h('option', { value: 'af_heart' })),
     studentOnDeviceKokoro: false, studentVoiceValue: 'browser',
+    // Inputs of the derivations above, at the header's defaults: piperPicker is useState(null),
+    // spokenPreviewLanguage falls back to English, the device can run on-device voices.
+    window: {}, kokoroCapability: { ok: true }, piperPicker: null, spokenPreviewLanguage: { code: 'en', label: 'English', locale: 'en-US' },
     ...scopeExtra,
   };
-  const tree = vm.runInNewContext(code, scope);
+  const tree = vm.runInNewContext(voiceChain + '\n' + code, scope);
   const values = [];
   const collect = n => { if (Array.isArray(n)) return n.forEach(collect); if (!n || typeof n !== 'object') return; if (n.type === 'option') values.push(n.props.value); (n.children || []).forEach(collect); };
   collect(tree);

@@ -389,7 +389,7 @@ describe('Wave 108 Task 3: 42/64 In-Place Bilingual Family Kits (Still 64 Packs)
     ]);
     const SP = ctx.AlloPacketStarterPacks;
     const VERIFY = ctx.AlloPacketVerify;
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
 
     const kits = SP.filterPacks({ features: ['Bilingual Family Kit'] });
     expect(kits.length).toBeGreaterThanOrEqual(42);

@@ -325,7 +325,11 @@ describe('the sidebar offers it only where it works', () => {
   let Notice;
   const mounted = [];
   beforeAll(() => {
-    Notice = new Function('React', sliceBlock(SIDEBAR, 'function useAiTextAvailable(') + '\n'
+    // useAiTextAvailable installs the module's own stylesheet on mount: the real constant and installer, which sit just above it.
+    const cssAt = SIDEBAR.indexOf('const _SIDEBAR_PANELS_A11Y_CSS = `');
+    const cssEnd = SIDEBAR.indexOf('function useAiTextAvailable(', cssAt);
+    if (cssAt < 0 || cssEnd < 0) throw new Error('sidebar stylesheet installer not found above useAiTextAvailable');
+    Notice = new Function('React', SIDEBAR.slice(cssAt, cssEnd) + sliceBlock(SIDEBAR, 'function useAiTextAvailable(') + '\n'
       + sliceBlock(SIDEBAR, 'function createPathFork(') + '\nconst PathFork = createPathFork();\n' + sliceBlock(SIDEBAR, 'function OtherWaysToStart(') + '\n'
       + sliceBlock(SIDEBAR, 'function SourceNeededNotice(') + '\nreturn SourceNeededNotice;')(React);
   });

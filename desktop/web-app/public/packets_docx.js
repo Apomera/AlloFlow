@@ -5601,11 +5601,13 @@
     return packageDocx(body.join('\n'), d, filename, o, null, { pageSize: pageSize, fontFamily: fontFamily });
   }
 
-  // 2026-12-07: the "Response to teaching" lines of a report model: plain text, at most 16 lines of 400 characters.
+  // 2026-12-07: the "Response to teaching" lines of a report model: plain text, at most 40 lines of 600 characters.
+  // (Round 4: it was 16 lines of 400. Each taught sound now has a before-and-after line, and the help counts and
+  // their notes follow. The results page sends at most 40 and keeps the disclaimer as the last one.)
   function teachingLineList(value) {
     return (Array.isArray(value) ? value : []).map(function (line) {
-      return (typeof line === 'string' ? line : '').replace(/\s+/g, ' ').trim().slice(0, 400);
-    }).filter(Boolean).slice(0, 16);
+      return (typeof line === 'string' ? line : '').replace(/\s+/g, ' ').trim().slice(0, 600);
+    }).filter(Boolean).slice(0, 40);
   }
 
   var RTI_ALERT_DISPLAY = {

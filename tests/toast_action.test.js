@@ -9,12 +9,25 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 const app = readFileSync(process.env.ANTI_CANDIDATE || 'AlloFlowANTI.txt', 'utf8');
 const addToastSrc = sliceBetween(app, "  const addToast = (message, type = 'info', options = null) => {", '  // BEGIN LEARNING_WEB_HOST_BRIDGE', { file: 'AlloFlowANTI.txt' });
 
+// addToast also offers "Open AI settings" on a toast that talks about the AI connection
+// (teacher, independent and family roles). It reads the role state, the settings-modal
+// setter and the host translator, all declared outside the region. Roles are given at
+// their useState defaults (teacher: true, the other two: false); the translator is the
+// host's own, run with no language pack and no registered strings (a key then resolves
+// to its fallback argument, or undefined).
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; '
+  + sliceBetween(app, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {',
+    '  return { t, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack };', { file: 'AlloFlowANTI.txt' })
+  + '\nreturn t;')(null, {}, {});
+
 function host() {
   let toasts = [];
   const scheduled = [];
   const addToast = new Function('setToasts', 'clearToastTimer', 'setToastHistory', 'scheduleToastDismiss',
+    'isTeacherMode', 'isIndependentMode', 'isParentMode', 'setShowAIBackendModal', 't',
     addToastSrc + '\nreturn addToast;')(
-    (fn) => { toasts = fn(toasts); }, () => {}, () => {}, (id, ms) => scheduled.push(ms));
+    (fn) => { toasts = fn(toasts); }, () => {}, () => {}, (id, ms) => scheduled.push(ms),
+    true, false, false, () => {}, hostT);
   return { addToast, get toasts() { return toasts; }, scheduled };
 }
 

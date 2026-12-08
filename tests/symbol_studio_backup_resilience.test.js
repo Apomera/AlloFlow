@@ -10,7 +10,9 @@ function section(start, end) {
   return source.slice(first, last);
 }
 function helpers(storage = localStorage) {
-  const storageHelpers = section('  function store(key, val)', '  // Additive Symbol Bank contract.');
+  // Starts at _symIsSharedStudent so store/load get the real _symStorage they read through.
+  const storageHelpers = section('  function _symIsSharedStudent() {', '  // Additive Symbol Bank contract.');
+  if (!storageHelpers.includes('  function _symStorage() {') || !storageHelpers.includes('  function store(key, val)')) throw new Error('Missing source markers: _symStorage / store');
   const bankHelpers = section('  function normalizeSymbolLabel(value)', '  function portablePackImage(value)');
   const backupHelpers = section('  // Backups keep profile ownership explicit.', '  // ── Storage helpers');
   const profileHelpers = section('  function loadProfiles()', '  // ── JSON helper');

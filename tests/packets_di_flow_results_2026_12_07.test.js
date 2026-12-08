@@ -499,16 +499,32 @@ describe('2, 3 and 4. the page: the "Response to teaching" card', () => {
     body.querySelector('[data-mod-field="effort"] [data-mod-val="high"]').click();
     const model = JSON.parse(JSON.stringify(w.AlloPacketResultsUi.buildProgressReportModel()));
     const focus = model.studentFocus.find((sf) => sf.learner === 'Owl');
-    expect(focus.teaching.length).toBe(9);
-    expect(focus.teaching[8]).toBe((await report(mixed())).disclaimer);
-    expect(focus.teaching.slice(0, 8)).toEqual([
+    // Round 4 (2026-12-07): each taught sound's line is followed by its before-and-after line, then come the note
+    // that says what the two counts are and the "Which help came before a right answer" lines. The 9 lines that
+    // were here before are all still here, word for word and in the same order (22 lines now).
+    expect(focus.teaching.length).toBe(22);
+    expect(focus.teaching[21]).toBe((await report(mixed())).disclaimer);
+    expect(focus.teaching.slice(0, 21)).toEqual([
       'Help used: Dynamic practice (Help as they go).',
       'Held: /sh/, /k/. Partly: /f/. Not yet: /i/. Teach with an adult: /i/.',
       'Follow-up items right alone: 7 of 11.',
       '/sh/: Taught once. Follow-up items right alone: 3 of 3. shop (a close word) right alone; fish (a different word) right alone; shib (made-up word) right alone.',
+      '/sh/ before and after: Before teaching: 0 of 1 Find Sounds question on /sh/ right alone. After teaching: 3 of 3 new words right alone.',
       '/k/: Taught once. Follow-up items right alone: 3 of 3. cat (a close word) right alone; duck (a different word) right alone; kib (made-up word) right alone. Missed in Blend Sounds, checked with Find Sounds. Blend Sounds was not checked again.',
+      '/k/ before and after: Before teaching: 1 Blend Sounds question missed on /k/. After teaching: 3 of 3 new words right alone.',
       '/i/: Taught 2 times (the second was a short reminder). Follow-up items right alone: 0 of 2. him (a close word) not yet; milk (a different word) not yet. Teach this one with an adult.',
+      '/i/ before and after: Before teaching: 0 of 1 Find Sounds question on /i/ right alone. After teaching: 0 of 2 new words right alone.',
       '/f/: Taught once. Follow-up items right alone: 1 of 3. fog (a close word) needed 2 helps; leaf (a different word) right alone; fub (made-up word) not yet.',
+      '/f/ before and after: Before teaching: 0 of 1 Find Sounds question on /f/ right alone. After teaching: 1 of 3 new words right alone.',
+      'Before teaching counts the packet\'s own questions answered before the sound was first taught in that session. Find Sounds questions ask for one sound, so the count is how many were right alone. A question that asks for a whole word (such as Blend Sounds or Break it Down) is counted only when it was missed and the miss pointed to the sound: a right answer there is not about one sound. After teaching counts the follow-up items. They are different questions and a different number of them, so the two counts are not one score.',
+      'Which help came before a right answer.',
+      'Listen again: shown 8 times, the next try was right 0 times. That is none of the times it was shown.',
+      'Slower: shown 8 times, the next try was right 1 time. That is fewer than half of the times it was shown.',
+      'Here is the first sound: shown 7 times, the next try was right 0 times. That is none of the times it was shown.',
+      'Watch and listen: shown 2 times, the next try was right 0 times.',
+      'Full teaching: given 4 times. The next try on the same question was right 4 of 4 times. Follow-up items after it: 7 of 10 right alone.',
+      'Short reminder: given 1 time. The next try on the same question was right 0 of 1 time. Follow-up items after it: 0 of 1 right alone.',
+      'These counts say what happened. They do not show that a help caused a right answer. The helps come in a fixed order, and a later help is shown only after the earlier ones were not enough. A try that was missed again, or never made, is not counted as right. When the last help on a question was a teaching moment, it is listed under the kind of teaching, not under Watch and listen. A follow-up item is counted under the latest teaching of its sound that came before it.',
       'Adult observation. How much teaching effort did it take? High effort.',
     ]);
     expect(model.rows[0].scoreText).toBe('33% (2/6)');

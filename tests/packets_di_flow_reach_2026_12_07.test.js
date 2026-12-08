@@ -71,7 +71,7 @@ describe('Dynamic practice can be found from the pages a teacher starts on', () 
     expect([...section.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([DEEP_LINK, 'packets-results.html', GUIDE + '#help-title']);
     // "a Direct Instruction script: I do, we do, you do" is said once on the page.
     expect(squash(doc.body.textContent).split('I do, we do, you do').length - 1).toBe(1);
-    expect(squash(doc.body.textContent)).toContain('Sixty-five ready-to-use packs');
+    expect(squash(doc.body.textContent)).toContain('Sixty-seven ready-to-use packs'); // 2026-12-07 round 4: 67 packs
     expect(doc.querySelector('time').getAttribute('datetime')).toBe('2026-12-07');
   });
 
@@ -187,8 +187,8 @@ describe('one starter pack opens Word Sounds with Dynamic practice', { timeout: 
   const pack = SP.packById(PACK_ID);
 
   it('is in the catalog as a Word Sounds draft that carries the help mode', () => {
-    expect(SP.PACKS).toHaveLength(65);
-    expect(new Set(SP.PACKS.map((p) => p.id)).size).toBe(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
+    expect(new Set(SP.PACKS.map((p) => p.id)).size).toBe(67);
     expect(pack).toMatchObject({
       title: 'sh and ch Sounds (Dynamic practice)', subject: 'Literacy', gradeBand: 'K-2', makerName: 'Word Sounds', makerHref: 'packets-make.html', directDownload: false,
       features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
@@ -199,9 +199,9 @@ describe('one starter pack opens Word Sounds with Dynamic practice', { timeout: 
     expect(pack.summary).toContain('Not a standardized test.');
     expect(String(pack.standards).trim()).not.toBe('');
     // Only this pack sets a help mode, and it is in the K-2 pathway and found by search.
-    expect(SP.PACKS.filter((p) => p.draft && p.draft.helpMode).map((p) => p.id)).toEqual([PACK_ID]);
+    expect(SP.PACKS.filter((p) => p.draft && p.draft.helpMode).map((p) => p.id)).toEqual([PACK_ID, 'oer_word_sounds_pt_final_sounds_k2', 'oer_word_sounds_pt_new_sounds_k2']); // 2026-12-07 round 4: and the two packs for Portuguese speakers
     expect(SP.SCOPE_PATHWAYS.find((pw) => pw.id === 'path_k2').packIds).toContain(PACK_ID);
-    expect(SP.filterPacks({ query: 'dynamic practice' }).map((p) => p.id)).toEqual([PACK_ID]);
+    expect(SP.filterPacks({ query: 'dynamic practice' }).map((p) => p.id)).toEqual([PACK_ID, 'oer_word_sounds_pt_final_sounds_k2', 'oer_word_sounds_pt_new_sounds_k2']);
   });
 
   it('the handoff to the maker keeps the help mode, the activities and the words', () => {

@@ -462,11 +462,14 @@ function sliceBetween(startMarker, endMarker) {
 }
 
 const helperSource = sliceBetween('function _alloBase64UrlEncode(value)', 'function _alloValidFirebaseConfig(config)');
+// _alloMailboxCall reads the session-bridge state the host declares above this region (null until a
+// bridge is installed): the real declaration line.
+const bridgeStateDecl = sliceBetween('let _alloMbBridgeState = null;', '\n') + '\n';
 
 function buildClientHelpers({ windowObj, fetchImpl, configuredBase = 'https://alloflow-cdn.pages.dev/app/' } = {}) {
     const factory = new Function(
         'window', 'fetch', '_alloGetConfiguredStudentBaseUrl', '_alloShareHostIsNotStudentReachable',
-        helperSource + `;
+        bridgeStateDecl + helperSource + `;
         return { _alloCleanMailboxUrl, _alloMailboxCall, _alloSplitPackChunks, _alloReadMailboxEntryParam,
                  _buildAlloMailboxEntryUrl, _alloRandomToken, _alloBase64UrlEncode,
                  _alloMailboxCallWithRetry, _alloNextPollDelay, _alloCollectResChunk, _alloFinishResChunk, _alloPruneResChunks, _alloWaitIceComplete };`
@@ -1016,7 +1019,10 @@ describe('student-pack serialization (full-fidelity)', () => {
             _alloMailboxCallWithRetry: async (_, payload) => { mailbox.push(payload.v); const result = call(payload); expect(result.ok).toBe(true); return result; },
             warnLog: () => {},
         };
-        const push = new Function(...Object.keys(deps), sliceBetween('const _mbPushOneResource = useCallback(', 'const pushResourceToMailbox = useCallback(') + '; return _mbPushOneResource;')(...Object.values(deps));
+        // The sender's own definition, up to the next host statement. (The slice used to run on to
+        // pushResourceToMailbox; the host has since put unrelated component hooks in between, which
+        // read a dozen pieces of host state this test never touches.)
+        const push = new Function(...Object.keys(deps), sliceBetween('const _mbPushOneResource = useCallback(', '\n  const mbFollowRequestRef = useRef(null);') + '; return _mbPushOneResource;')(...Object.values(deps));
         expect(await push(resource, { open: false, quiet: true })).toEqual({ rtcCount: rtc ? 1 : 0 });
         expect(mailbox.length).toBeGreaterThan(1);
         expect(mailbox.every(part => part.open === false && part.quiet === true && JSON.stringify(part).length < 90 * 1024)).toBe(true);

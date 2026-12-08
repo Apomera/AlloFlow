@@ -17986,7 +17986,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // UDL Walkthrough (Aug 3 2026) — admin/coach classroom-visit tool,
     // lazy-loaded from the Educator Hub card.
     window.__alloLazyUdlWalkthrough = (function() { var L=false; return function() { if(L)return; L=true; loadModule('UdlWalkthrough', 'https://alloflow-cdn.pages.dev/udl_walkthrough_module.js?v=73e49211'); }; })();
-    window.__alloLazyWalkthroughCopilot = (function() { var L=false; return function() { if(L)return; L=true; loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=20261207_w83'); }; })();
+    window.__alloLazyWalkthroughCopilot = (function() { var L=false; return function() { if(L)return; L=true; loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=0dd148ad'); }; })();
     window.__alloLazyCommunicationsStudio = (function() { var L=false; return function() { if(L)return; L=true; loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=20261207_w86'); }; })();
     // Disproportionality Analyzer (Aug 3 2026) — admin equity metrics,
     // lazy-loaded from the Educator Hub card.
@@ -52615,7 +52615,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const button = 'min-h-11 min-w-0 rounded-lg px-2 py-1 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-indigo-600';
   return <div key={resource?.id} data-resource-clarity-footer className="relative shrink-0 border-t border-slate-300 bg-slate-50 px-2 py-1 pe-2 sm:pe-28 no-print">
     <div data-resource-nav-full hidden={navHidden}>
-    <nav aria-label={text('resource_nav.label', 'Resource navigation')} className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5">
+    <nav aria-label={text('resource_nav.label', 'Resource navigation')}><div data-resource-nav-row className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5">
       <button type="button" disabled={!hasPrev || !!sync} onClick={() => navigate('prev')} className={button + ' order-2 sm:order-1 text-start truncate'} aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden="true">‹ </span>{previous ? <span aria-hidden="true">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>
       <div className="order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0">
         <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: history.length })}</span>
@@ -52632,7 +52632,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         <button type="button" disabled={!hasNext || !!sync} onClick={() => navigate('next')} className={button + ' text-end truncate'} aria-label={next ? text('resource_nav.next_named', 'Next resource: {title}', { title: title(next) }) : text('resource_nav.next', 'Next resource')}>{next ? <span aria-hidden="true">{title(next)}</span> : text('resource_nav.next', 'Next resource')}<span aria-hidden="true"> ›</span></button>
         {!sync && <button type="button" data-resource-nav-hide onClick={e => setNavHidden(e, true)} aria-label={text('resource_nav.hide', 'Hide resource navigation')} title={text('resource_nav.hide', 'Hide resource navigation')} className="min-h-11 min-w-11 shrink-0 rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">⌄</span></button>}
       </div>
-    </nav>
+    </div></nav>
     {sync && <p role="status" className="mt-1 text-center text-xs text-slate-700">{text('resource_nav.following', 'Following your teacher’s resource. Your teacher controls navigation during this live lesson.')}</p>}
     </div>
     {!sync && <div data-resource-nav-mini hidden={!navHidden} className="text-center"><button type="button" data-resource-nav-show onClick={e => setNavHidden(e, false)} className="min-h-6 rounded px-2 text-xs font-semibold text-indigo-800 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600">{text('resource_nav.show', 'Show resource navigation')}{attention ? ' · ' + attention : ''}</button></div>}

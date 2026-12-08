@@ -370,7 +370,7 @@ describe('Wave 164 Workstream C: Verifier fixes, MB copy, a11y gate, site plans,
     expect(allPages.filter((f) => !a11ySrc.includes("'/" + f + "'"))).toEqual([]);
 
     const packs = SP.PACKS;
-    expect(packs).toHaveLength(65);
+    expect(packs).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const rtlCount = packs.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length;
     expect(rtlCount).toBe(45);
 

@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
 import { sliceBetween } from './helpers/anchored_slice.js';
+import { sliceTopLevelBlock } from './helpers/host_source.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -24,7 +25,11 @@ const KEY = 'allo_phoneme_voice_packs_v1';
 beforeAll(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const setup = readFileSync('word_sounds_setup_source.jsx', 'utf8');
-  const slice = sliceBetween(setup, 'const PHONEME_PACK_STORAGE_KEY =', 'const PACK_COMMON_WORDS', { label: 'voice pack editor' });
+  // The editor words its labels through the module's own translator shim (top of the file) and installs
+  // the module's setup stylesheet on mount: the real definitions of both.
+  const shim = sliceBetween(setup, 'let _alloW2DTFn = null;', '// BEGIN GENERATED WORD SOUNDS CORE', { label: 'translator shim' }) +
+    sliceTopLevelBlock(setup, 'function _ensureWordSoundsSetupA11yCss() {', { label: 'setup stylesheet installer' });
+  const slice = shim + sliceBetween(setup, 'const PHONEME_PACK_STORAGE_KEY =', 'const PACK_COMMON_WORDS', { label: 'voice pack editor' });
   const code = transformSync(slice, { plugins: [require.resolve('@babel/plugin-transform-react-jsx')], configFile: false, babelrc: false }).code;
   Editor = new Function('React', code + '\nreturn PhonemeVoicePackEditor;')(React);
 });

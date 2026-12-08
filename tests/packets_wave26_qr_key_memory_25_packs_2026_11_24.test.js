@@ -182,7 +182,7 @@ describe('Wave 26: optional device-local class QR public key & 25-pack Grades 6-
     }
     // 2026-12-03 Wave 92+: 64 packs across packets-about.html and packets-packs.html.
     // 2026-12-07: 65 packs (one Word Sounds pack that opens with Dynamic practice).
-    expect(read('packets-about.html')).toContain('Sixty-five ready-to-use packs');
-    expect(read('packets-packs.html')).toContain('Browse 65 free');
+    expect(read('packets-about.html')).toContain('Sixty-seven ready-to-use packs');
+    expect(read('packets-packs.html')).toContain('Browse 67 free'); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
   });
 });

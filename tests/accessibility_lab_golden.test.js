@@ -336,10 +336,14 @@ describe('authentic workspace host contract', () => {
     const calls = [];
     const pendingClears = [];
     const deps = {};
+    // Lesson Map state the wrapper reads since 2026-12-07, at the host's initial values:
+    // lessonMapMode is useState(false), lessonMapNavRef is useRef({ own: 0, quiet: 0 }).
     const restore = new Function('window', 'supportDraftSessionRef', 'requestReadingSupportTransition', '_alloMiscHandlersDeps', 'pendingQrAssignmentOpenGenerationRef', 'setPendingQrAssignmentResource',
+      'lessonMapMode', 'lessonMapNavRef', 'setLessonMapSurface',
       hostSource.slice(wrapperStart, wrapperEnd) + '; return handleRestoreView;')(
       { AlloModules: { MiscHandlers: { handleRestoreView: (...args) => { calls.push(args); return true; } } } },
       { current: { blocked: () => false } }, callback => callback(), () => deps, { current: 0 }, value => pendingClears.push(value),
+      false, { current: { own: 0, quiet: 0 } }, () => {},
     );
     const item = { id: 'authentic-review' };
     expect(restore(item, { suppressLiveFollow: true, preservePendingAssignment: true })).toBe(true);

@@ -19100,7 +19100,7 @@ test('no a11y violations', async () => {
       }
 
       var PREVIEW_ERR_TOKEN = 'applab-preview-error';
-      var PREVIEW_CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\';">';
+      var PREVIEW_CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
       function withErrorReporter(doc) {
         if (!doc) return doc;
         var shim = PREVIEW_CSP_META + '<script>(function(){'

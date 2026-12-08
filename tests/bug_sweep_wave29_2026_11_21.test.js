@@ -281,8 +281,11 @@ describe('Wave 29 bug sweep (18 flagship hand-authored deliverables)', () => {
       const mCheck = src.match(/function runCuriousSafetyCheck\([^)]*\)\s*\{[\s\S]*?\n  \}/);
       const mAi = src.match(/function _havenAiUsable\([^)]*\)\s*\{[\s\S]*?\n  \}/);
       expect(mRe && mNotice && mCheck && mAi).toBeTruthy();
+      // The check normalizes the text first with the module's own helper: the real function, cut the same way.
+      const mNorm = src.match(/function _havenNormalizeCrisisText\([^)]*\)\s*\{[\s\S]*?\n  \}/);
+      if (!mNorm) throw new Error('allohaven_module.js: _havenNormalizeCrisisText not found');
 
-      const checkFn = vm.runInNewContext(`${mRe[0]}\n${mNotice[0]}\n(${mCheck[0]})`, { window: {} });
+      const checkFn = vm.runInNewContext(`${mNorm[0]}\n${mRe[0]}\n${mNotice[0]}\n(${mCheck[0]})`, { window: {} });
       let flagged = null;
       const blocked = checkFn('I want to hurt myself tonight', 'test', (f) => { flagged = f; });
       expect(blocked.action).toBe('block');

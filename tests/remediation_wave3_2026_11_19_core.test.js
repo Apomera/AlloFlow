@@ -85,11 +85,16 @@ describe('W3-C1: createTaggedPdf Stage 5a/5b H43 id+headers & direct-owned rows'
 
 // ── W3-C2: createTaggedPdf _buildOutlineStructElems ──
 describe('W3-C2: createTaggedPdf _buildOutlineStructElems PDF/UA-1 list, leaf & decorative fixes', () => {
+  // Starts two declarations above _buildOutlineStructElems so the slice carries the real
+  // _embeddedMathMlFiles / _wantMathMlAf (derived from createTaggedPdf's `meta`) it reads.
   const outlineCode = sliceBetween(
     DP_SRC,
-    'const _buildOutlineStructElems = () => {',
+    'const _embeddedMathMlFiles = [];',
     '\n    };\n    // b0d24ae3 hypothesis-#1 hook'
   );
+  if (!outlineCode.includes('const _wantMathMlAf = ') || !outlineCode.includes('const _buildOutlineStructElems = () => {')) {
+    throw new Error('_wantMathMlAf / _buildOutlineStructElems not found in the outline slice');
+  }
   const buildTree = (html) => {
     const htmlDoc = new DOMParser().parseFromString(html, 'text/html');
     const assigned = new Map();
@@ -115,10 +120,10 @@ describe('W3-C2: createTaggedPdf _buildOutlineStructElems PDF/UA-1 list, leaf & 
     };
     const fn = new Function(
       'htmlDoc', '_outlineItems', 'TAG_TO_PDF_ROLE', 'PDFName', 'PDFString', 'PDFHexString', 'PDFNumber',
-      'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', 'HEADING_LEVEL', '_alloFigureCrop',
+      'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', 'HEADING_LEVEL', '_alloFigureCrop', 'meta',
       outlineCode + '\n    };\n; return _buildOutlineStructElems;'
     )(htmlDoc, [], TAG_TO_PDF_ROLE, mkName, mkStr, mkHex, mkNum, context, structRootRef, unifiable, [], () => {},
-      { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 }, () => null);
+      { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 }, () => null, {} /* meta: default PDF/UA-1 export */);
     fn();
     return { assigned, unifiable };
   };

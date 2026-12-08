@@ -168,7 +168,7 @@ describe('Wave 94 Task 3: Read-Along Editable Glossary, Seasons Bilingual Upgrad
     const SP = ctx.AlloPacketStarterPacks;
     const HO = ctx.AlloPacketHandoff;
 
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const biPacks = SP.filterPacks({ features: ['Bilingual Family Kit'] });
     expect(biPacks.length).toBeGreaterThanOrEqual(15);
     const seasons = SP.packById('oer_read_along_seasons_g23');

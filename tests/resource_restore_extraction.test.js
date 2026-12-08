@@ -102,11 +102,15 @@ describe('resource restore handler extraction', () => {
     const supportDraftSessionRef = { current: null };
     const requestReadingSupportTransition = vi.fn(run => run());
     const setPending = vi.fn(value => { pending = typeof value === 'function' ? value(pending) : value; });
+    // Lesson Map state the wrapper reads since 2026-12-07, at the host's initial values:
+    // lessonMapMode is useState(false), lessonMapNavRef is useRef({ own: 0, quiet: 0 }).
     const open = new Function('window', '_alloMiscHandlersDeps', 'useRef', 'setPendingQrAssignmentResource',
       'supportDraftSessionRef', 'requestReadingSupportTransition',
+      'lessonMapMode', 'lessonMapNavRef', 'setLessonMapSurface',
       wrapper + '\nreturn handleRestoreView;')(
       window, () => deps, () => generationRef, setPending,
       supportDraftSessionRef, requestReadingSupportTransition,
+      false, { current: { own: 0, quiet: 0 } }, vi.fn(),
     );
 
     expect(open(invalid)).toBe(false);

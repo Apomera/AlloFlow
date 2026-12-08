@@ -139,12 +139,17 @@ describe('actual assignment-center refresh target routing', () => {
   });
 });
 
+// The import callback words its notices as `t(key) || 'English'`. Use the component's own
+// translator, cut from the host and run with no language pack and no registered strings: a key
+// is then undefined, so addToast receives the English text the assertions match on.
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; '
+  + section('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,') + '\nreturn t;')(null, {}, {});
 function surveyHarness(mbConfig) {
   const api = helpers();
   const summary = { participantCount: 2, responses: [] };
   const call = vi.fn(async () => summary), importSummary = vi.fn(() => ({ imported: 2, skipped: 0 }));
   const deps = {
-    useCallback: fn => fn, mbConfig,
+    useCallback: fn => fn, mbConfig, t: hostT,
     _alloResolveHostedShareMailbox: api.resolve, _alloCleanMailboxUrl: api.clean,
     _alloMailboxCallWithRetry: call, addToast: vi.fn(), setMbUrlInput: vi.fn(), setMbPanelOpen: vi.fn(),
     window: { AlloModules: { StudentAnalyticsInternals: { importMailboxSurveySummary: importSummary } } },

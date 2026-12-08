@@ -89,8 +89,10 @@ describe('real clinical request controls', () => {
   it.each(['text', 'vision'])('BehaviorLens forwards controls and denies revoked %s before the injected transmission', async kind => {
     const { service, policy } = await fixture(), session = service.getSession('behavior-lens');
     const source = readFileSync('behavior_lens_module.js', 'utf8');
-    const start = source.indexOf('    function useProtectedBehaviorLensTransport(');
+    // Starts at blAiUsable so the transport gets the real AI gate and PII scrub it calls.
+    const start = source.indexOf('    function blAiUsable(kind, provider) {');
     const end = source.indexOf('    function getBehaviorLensWorkspaceRuntime()', start);
+    if (start < 0 || end < 0 || !source.slice(start, end).includes('    function useProtectedBehaviorLensTransport(')) throw new Error('behavior_lens_module.js: blAiUsable / useProtectedBehaviorLensTransport anchors not found');
     const useTransport = new Function('React', source.slice(start, end) + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: fn => fn() });
     const gate = barrier(), sent = [];
     const options = { preserved: true };

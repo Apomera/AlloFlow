@@ -196,6 +196,19 @@ afterEach(() => {
 // ─────────────────────────────────────────────────────────────────────────────
 // Wave 23 · Assessment Integrity & Teacher-Key Parity
 // ─────────────────────────────────────────────────────────────────────────────
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
+// source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
+function builderTextScopeFrom(previewSource) {
+  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
+  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+}
+// Host translator for those callbacks: no string registered, so builderText uses its English fallback.
+const hostT = (key) => key;
+
 describe('Wave 23 · Assessment Integrity & Teacher-Key Parity', () => {
   const exportPreviewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
   const callbacks = extractButtonCallbacks(exportPreviewSrc);
@@ -213,8 +226,8 @@ describe('Wave 23 · Assessment Integrity & Teacher-Key Parity', () => {
     const fn = new Function(
       'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
       '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', '_kwlMarkdownLines',
-      'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history',
-      'return (' + nlmCb.code + ');'
+      'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history', 't',
+      builderTextScopeFrom(exportPreviewSrc) + 'return (' + nlmCb.code + ');'
     )(
       { current: { contentDocument: null } },
       exportConfig,
@@ -228,7 +241,8 @@ describe('Wave 23 · Assessment Integrity & Teacher-Key Parity', () => {
       class MockBlob { constructor(parts) { this.text = parts.join(''); } },
       (blob) => { downloaded.push(blob.text); },
       () => {},
-      historyItems
+      historyItems,
+      hostT
     );
     await fn();
     return downloaded[0];
@@ -499,8 +513,8 @@ describe('Wave 24 · Resource Toggles, Scoping & Ordering Parity', () => {
       const fn = new Function(
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', '_kwlMarkdownLines',
-        'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history', 'builderResourceIds',
-        'return (' + nlmCb.code + ');'
+        'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history', 'builderResourceIds', 't',
+        builderTextScopeFrom(exportPreviewSrc) + 'return (' + nlmCb.code + ');'
       )(
         { current: { contentDocument: null } },
         cfg,
@@ -515,7 +529,8 @@ describe('Wave 24 · Resource Toggles, Scoping & Ordering Parity', () => {
         (blob) => { downloaded.push(blob.text); },
         () => {},
         history,
-        extraScope
+        extraScope,
+        hostT
       );
       await fn();
       return downloaded[0];
@@ -656,8 +671,8 @@ describe('Wave 25 · Organizers, QTI/H5P/Slides Key Parity & Scoped Unicode Cloz
     const runNlm = new Function(
       'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
       '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', '_kwlMarkdownLines',
-      'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history',
-      'return (' + nlmCb.code + ');'
+      'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history', 't',
+      builderTextScopeFrom(exportPreviewSrc) + 'return (' + nlmCb.code + ');'
     )(
       { current: { contentDocument: null } },
       { includeStudentResponses: true },
@@ -671,7 +686,8 @@ describe('Wave 25 · Organizers, QTI/H5P/Slides Key Parity & Scoped Unicode Cloz
       class MockBlob { constructor(parts) { this.text = parts.join(''); } },
       (blob) => { downloaded.push(blob.text); },
       () => {},
-      [items[2]]
+      [items[2]],
+      hostT
     );
     await runNlm();
     expect(downloaded[0]).toContain('### Entry Hall');
@@ -871,8 +887,8 @@ describe('Wave 26 · Secondary Exporters, Submission Inbox & Audio Escaping', ()
       const fn = new Function(
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         'runBuilderPreflight', '_builderFinalizeDocumentForExport', '_builderStripEditorBreakMetadata',
-        '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer',
-        'return (' + cb.code + ');'
+        '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer', 't',
+        builderTextScopeFrom(exportPreviewSrc) + 'return (' + cb.code + ');'
       )(
         { current: { contentDocument: doc } },
         { includeTeacherKey: false },
@@ -888,7 +904,8 @@ describe('Wave 26 · Secondary Exporters, Submission Inbox & Audio Escaping', ()
         class MockBlob { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; this.textContent = parts.join(''); } },
         window,
         doc,
-        window.XMLSerializer
+        window.XMLSerializer,
+        hostT
       );
       await fn();
       return { downloads, zipFiles };

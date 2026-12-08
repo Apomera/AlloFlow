@@ -12,14 +12,23 @@ const read = path => readFileSync(resolve(path), 'utf8');
 const inlineSource = read('phase_n_misc_helpers_source.jsx');
 const simplifiedSource = read('view_simplified_source.jsx');
 
-function compileSlice(source, startMarker, endMarker, returnName) {
+// helperMarker: a helper the slice calls that is defined above it in the same file; its real
+// definition (through its closing line) is cut from that file and compiled ahead of the slice.
+function compileSlice(source, startMarker, endMarker, returnName, helperMarker = null) {
   const start = source.indexOf(startMarker);
   const end = source.indexOf(endMarker, start);
   if (start < 0 || end < 0) throw new Error('Renderer helper seam missing');
+  let helper = '';
+  if (helperMarker) {
+    const helperStart = source.indexOf(helperMarker);
+    const helperEnd = source.indexOf('\n};', helperStart);
+    if (helperStart < 0 || helperEnd < 0) throw new Error('Renderer helper missing: ' + helperMarker);
+    helper = source.slice(helperStart, helperEnd + 3) + '\n';
+  }
   // Vitest's jsdom Uint8Array realm differs from esbuild's Node TextEncoder.
   // Compile in Node, as production builders do, then evaluate in this DOM.
   const code = execFileSync(process.execPath, ['-e', "process.stdout.write(require('esbuild').transformSync(require('fs').readFileSync(0,'utf8'),{loader:'jsx',jsxFactory:'React.createElement',jsxFragment:'React.Fragment'}).code)"], {
-    input: source.slice(start, end), encoding: 'utf8', windowsHide: true,
+    input: helper + source.slice(start, end), encoding: 'utf8', windowsHide: true,
   });
   return new Function('React', 'simplifiedText', `${code}\nreturn ${returnName};`)(React, (_key, fallback, params) => {
     return params ? fallback.replace(/\{(\w+)\}/g, (_, name) => params[name] ?? '') : fallback;
@@ -32,8 +41,8 @@ const transformedInline = inlineSource.includes(String.raw`const parts = text.sp
   ? inlineSource : transforms.inline(inlineSource);
 const transformedSimplified = simplifiedSource.includes(String.raw`return String(text || '').split(/(\\[\x21-\x2f`)
   ? simplifiedSource : transforms.simplified(simplifiedSource);
-const format = compileSlice(transformedInline, 'const _SUPERSCRIPT_DIGITS', 'const handleCheckLevel', 'formatInteractiveText');
-const originalFormat = compileSlice(inlineSource, 'const _SUPERSCRIPT_DIGITS', 'const handleCheckLevel', 'formatInteractiveText');
+const format = compileSlice(transformedInline, 'const _SUPERSCRIPT_DIGITS', 'const handleCheckLevel', 'formatInteractiveText', 'const _phaseNSafeLinkUrl = (raw) => {');
+const originalFormat = compileSlice(inlineSource, 'const _SUPERSCRIPT_DIGITS', 'const handleCheckLevel', 'formatInteractiveText', 'const _phaseNSafeLinkUrl = (raw) => {');
 const simplified = compileSlice(transformedSimplified, 'function simplifiedLinkLabel(', 'function simplifiedExactBlocks(', 'simplifiedInline');
 const originalSimplified = compileSlice(simplifiedSource, 'function simplifiedLinkLabel(', 'function simplifiedExactBlocks(', 'simplifiedInline');
 

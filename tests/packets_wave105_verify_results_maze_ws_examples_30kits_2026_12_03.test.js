@@ -279,7 +279,7 @@ describe('Wave 105 Task 3: 30/64 Bilingual Family Kits (Still 64 Packs) & Symbol
   it('reaches 30/64 Bilingual Family Kits in place without growing past 64 packs and bridges starter glossary into Symbol Runner', () => {
     const spCtx = loadModules(['packets_starter_packs.js']);
     const SP = spCtx.AlloPacketStarterPacks;
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const kits = SP.PACKS.filter((p) => Array.isArray(p.features) && p.features.includes('Bilingual Family Kit'));
     expect(kits.length).toBeGreaterThanOrEqual(30);
 

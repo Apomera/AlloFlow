@@ -251,7 +251,12 @@ describe('5 include toggles and presets', () => {
   for (const file of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt']) {
     it(`${file}: every built-in preset names every include key, and Quiz Only exports only the quiz`, () => {
       const anti = readFileSync(join(DIR, file), 'utf8');
-      const grab = (name) => { const start = anti.indexOf(`const ${name} = {`); const end = anti.indexOf('\n  };', start); return new Function('return ' + anti.slice(anti.indexOf('{', start), end + 4))(); };
+      // Preset names go through the component's translator (`t(key) || 'English'`). Use the host's
+      // own t, run with no language pack and no registered strings, where a key is undefined.
+      const tStart = anti.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {'), tEnd = anti.indexOf('  return { t, isTranslating,', tStart);
+      if (tStart < 0 || tEnd < 0) throw new Error(file + ': host translator not found');
+      const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + anti.slice(tStart, tEnd) + '\nreturn t;')(null, {}, {});
+      const grab = (name) => { const start = anti.indexOf(`const ${name} = {`); const end = anti.indexOf('\n  };', start); return new Function('t', 'return ' + anti.slice(anti.indexOf('{', start), end + 4))(hostT); };
       const defaults = grab('DEFAULT_EXPORT_CONFIG');
       const presets = grab('BUILT_IN_PRESETS');
       const includeKeys = Object.keys(defaults).filter(k => /^include/.test(k));

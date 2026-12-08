@@ -22,7 +22,13 @@ function mountClock(source){
 }
 describe('preview host boundary (candidate until integrated)',()=>{
  it('contains capture-phase Help shortcuts and preserves host shortcuts',()=>{
-   const node=modal(),toggle=vi.fn();const deps={isHelpMode:false,isSpotlightMode:false,setIsSpotlightMode:vi.fn(),handleToggleIsHelpMode:toggle};
+   // The "?" branch also waits for the tour (runTour is useState(false)) and, the first time,
+   // announces the shortcut through addToast + the host translator. The translator is the
+   // host's own, run with no language pack or registered strings (a key resolves to undefined).
+   const tFrom=after.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {'),tTo=after.indexOf('  return { t, isTranslating,',tFrom);
+   if(tFrom<0||tTo<0)throw new Error('host translator not found');
+   const hostT=new Function('languagePack','UI_STRINGS','WORD_SOUNDS_STRINGS','const useCallback = fn => fn; '+after.slice(tFrom,tTo)+'\nreturn t;')(null,{},{});
+   const node=modal(),toggle=vi.fn();const deps={isHelpMode:false,isSpotlightMode:false,setIsSpotlightMode:vi.fn(),handleToggleIsHelpMode:toggle,runTour:false,addToast:vi.fn(),t:hostT,setIsHelpMode:vi.fn()};
    effect(after,'const onHelpKeyDown =',deps);node.firstChild.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true,cancelable:true}));expect(toggle).not.toHaveBeenCalled();
    node.remove();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true,cancelable:true}));expect(toggle).toHaveBeenCalledOnce();
  });

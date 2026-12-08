@@ -147,6 +147,14 @@
     ['Two letters, one sound', [['sh', 'ship'], ['ch', 'chin'], ['th', 'thin'], ['dh', 'this'], ['ng', 'ring'], ['zh', 'vision']]],
   ];
   var SOUND_NAMES = { oo_short: 'short oo', dh: 'th (voiced)', schwa: 'schwa (uh)' };
+  // 2026-12-07: how many extra sound chips a teacher can ask for in Break it Down. No number: by level, as before.
+  var SEG_CHIP_COUNTS = [1, 2, 3, 5];
+  // The kinds of follow-up word the builder reports (result.followUps), in the words a teacher reads.
+  var FOLLOW_UP_KINDS = [['near', 'close word'], ['farther', 'different word'], ['made-up', 'made-up word']];
+  // 2026-12-08 (round 6): "Use another word" beside a real follow-up word (step 3). The words the teacher did not want
+  // are kept in state.followUpSkip and handed to the builder as options.skipFollowUpWords: at most this many.
+  var MAX_SKIP_WORDS = 60;
+  var USE_ANOTHER_SAID = 'Use another word';
   var POSITION_NAMES = { first: 'first sound', middle: 'in the middle', last: 'last sound' };
   // Shape by sounds, then words of that shape (checked against the word list by the test).
   var SHAPES = [['CVC', 'cat, ship'], ['CCVC', 'frog, stop'], ['CVCC', 'lamp, fast'], ['CCVCC', 'stamp'], ['CV', 'go, she'], ['VC', 'at, in']];
@@ -218,7 +226,12 @@
       helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, l1Bridge: false, phase: '',
       stationMode: false, includeAttribution: true, homeLanguages: [], bilingualGlossary: {},
       // The home language the spoken directions are in ('pt'), or '' for English (DIRECTION_BANKS).
-      spokenDirections: '' };
+      spokenDirections: '',
+      // 2026-12-07: hideEndScore: no score on the end screen. segExtraChips: extra sound chips in Break it Down (1, 2,
+      // 3 or 5; '' = by level). matchedRetest: Test, teach, retest checks a taught sound with as many new words as before.
+      hideEndScore: false, segExtraChips: '', matchedRetest: false,
+      // 2026-12-08 (round 6): the follow-up words the teacher did not want ("Use another word", step 3), lower case.
+      followUpSkip: [] };
   }
   function currentHelpPlan() {
     if (!state || !state.helpMode || state.helpMode === 'standard') return null;
@@ -232,6 +245,119 @@
     if (state.helpMode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, ladder: 'none' };
     if (state.helpMode === 'custom') return { mode: 'custom', before: !!state.helpBefore, afterMiss: !!state.helpAfterMiss, afterItem: !!state.helpAfterItem, ladder: state.helpAfterMiss ? ladder : 'none' };
     return null;
+  }
+  // ---------------------------------------------------------------------------
+  // 2026-12-07 (round 4): three choices about the student file. hideEndScore: the end screen shows no score (every
+  // help mode but Check). segExtraChips: how many extra sound chips Break it Down shows. matchedRetest: with Dynamic
+  // practice as Test, teach, retest, a taught sound is checked with as many new words as before. A choice that is
+  // not offered now is kept, but it is not shown and not handed to the builder.
+  // ---------------------------------------------------------------------------
+  function segChipCount(value) {
+    var n = typeof value === 'number' || (typeof value === 'string' && /^\d$/.test(value.trim())) ? Number(value) : 0;
+    return SEG_CHIP_COUNTS.indexOf(n) >= 0 ? n : 0;
+  }
+  // 2026-12-08 (round 6): the words the teacher did not want as follow-up words, cleaned the way the builder cleans
+  // them: lower case, letters only, no repeats, at most MAX_SKIP_WORDS.
+  function cleanSkipWords(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (w) {
+      var word = typeof w === 'string' ? w.trim().toLowerCase() : '';
+      if (/^[a-z]{1,24}$/.test(word) && out.indexOf(word) < 0 && out.length < MAX_SKIP_WORDS) out.push(word);
+    });
+    return out;
+  }
+  // Which of them are offered now. activities: the file's own (a batch plan), else the ones chosen in step 1.
+  // skipFollowUpWords (round 6): only a file that teaches after a miss has follow-up words (never Check, and not
+  // the usual help, which has no teaching).
+  function extraOptionsOffered(activities) {
+    var mode = (state && state.helpMode) || 'standard';
+    var acts = Array.isArray(activities) ? activities : (state && Array.isArray(state.activities) ? state.activities : []);
+    var plan = state ? currentHelpPlan() : null;
+    return {
+      hideEndScore: mode !== 'check',
+      segExtraChips: mode !== 'check' && acts.indexOf('segmentation') >= 0,
+      matchedRetest: mode === 'dynamic' && !!state && state.dynamicFormat === 'sandwich',
+      skipFollowUpWords: !!plan && plan.mode !== 'check' && plan.afterMiss !== false
+    };
+  }
+  // What the builder is handed: a key is set only for a choice that is on and offered.
+  function addExtraOptions(options, activities) {
+    var offered = extraOptionsOffered(activities), chips = segChipCount(state.segExtraChips), skip = cleanSkipWords(state.followUpSkip);
+    if (offered.hideEndScore && state.hideEndScore) options.hideEndScore = true;
+    if (offered.segExtraChips && chips) options.segExtraChips = chips;
+    if (offered.matchedRetest && state.matchedRetest) options.matchedRetest = true;
+    if (offered.skipFollowUpWords && skip.length) options.skipFollowUpWords = skip;
+    return options;
+  }
+  // Kept with the other choices, each only when it is on.
+  function keepExtraOptions(payload) {
+    if (state.hideEndScore) payload.hideEndScore = true;
+    if (segChipCount(state.segExtraChips)) payload.segExtraChips = segChipCount(state.segExtraChips);
+    if (state.matchedRetest) payload.matchedRetest = true;
+    if (cleanSkipWords(state.followUpSkip).length) payload.followUpSkip = cleanSkipWords(state.followUpSkip);
+    return payload;
+  }
+  // Read back from the kept choices, or from a file opened again (packets_reopen.js uses the same three names, and
+  // skipFollowUpWords, the builder's name, for the words kept here as followUpSkip).
+  function recallExtraOptions(fresh, saved) {
+    if (!saved || typeof saved !== 'object') return fresh;
+    if (saved.hideEndScore === true) fresh.hideEndScore = true;
+    if (segChipCount(saved.segExtraChips)) fresh.segExtraChips = segChipCount(saved.segExtraChips);
+    if (saved.matchedRetest === true) fresh.matchedRetest = true;
+    var skip = cleanSkipWords(Array.isArray(saved.followUpSkip) ? saved.followUpSkip : saved.skipFollowUpWords);
+    if (skip.length) fresh.followUpSkip = skip;
+    return fresh;
+  }
+  // The choices in force, in words: for step 3's summary and the note of a file opened again.
+  function extraOptionParts() {
+    var offered = extraOptionsOffered(), chips = segChipCount(state.segExtraChips), parts = [];
+    if (offered.hideEndScore && state.hideEndScore) parts.push('No score shown at the end');
+    if (offered.segExtraChips && chips) parts.push('Break it Down: ' + count(chips, 'extra sound chip'));
+    if (offered.matchedRetest && state.matchedRetest) parts.push('Matched retest');
+    return parts;
+  }
+  // What a link turned on (applyOptionsHash), for the note the teacher reads when the page opens.
+  function optionLinkItems(res) {
+    var offered = extraOptionsOffered(), items = [];
+    if (res.hideEndScore) items.push(offered.hideEndScore ? 'The score is not shown to the student at the end. Change this in step 3, More options.' : 'Check never shows the score at the end.');
+    if (res.segExtraChips) {
+      items.push('Break it Down: ' + count(res.segExtraChips, 'extra sound chip')
+        + (offered.segExtraChips ? '. Change this in step 1, More options.' : ', used when Break it Down is one of the activities and the help is not Check.'));
+    }
+    if (res.matchedRetest) items.push(offered.matchedRetest ? 'Matched retest: on. Change this in step 1.' : 'Matched retest is used with Dynamic practice in the Test, teach, retest format.');
+    return items;
+  }
+  // "More options" of step 1: shown when one of its choices applies; its top line says what they are now.
+  function drawMore1() {
+    if (!state || !$('more-1')) return;
+    var tracing = state.activities.indexOf('letter_tracing') >= 0;
+    var leveled = state.activities.some(function (id) { return CHOICE_ACTIVITIES.indexOf(id) >= 0; });
+    var letterHints = state.activities.some(function (id) { return LETTER_HINT_ACTIVITIES.indexOf(id) >= 0; });
+    var chips = extraOptionsOffered().segExtraChips ? segChipCount(state.segExtraChips) : 0;
+    var now = [];
+    if (leveled) now.push('Choices: ' + CHOICE_NAMES[state.choices]);
+    if (tracing) now.push('Letter Trace: ' + TRACE_NAMES[state.tracing]);
+    if (chips) now.push('Break it Down: ' + count(chips, 'extra chip'));
+    if (letterHints && state.showLetters) now.push('Letter hints: on');
+    else if (letterHints && !now.length) now.push('Letter hints: off');
+    show('more-1', now.length > 0 || letterHints);
+    setText('more-1-now', now.join(', '));
+    openMore('more-1', (leveled && state.choices !== 'medium') || (tracing && state.tracing !== 'both') || (letterHints && !!state.showLetters));
+    openMore('more-1', chips > 0);
+  }
+  // Each of the three controls: shown only where it is offered, and showing the choice as it is kept.
+  function syncExtraOptionsUi() {
+    if (!state) return;
+    var offered = extraOptionsOffered();
+    show('hide-score-field', offered.hideEndScore);
+    var hideBox = $('f-hide-score');
+    if (hideBox) { hideBox.checked = !!state.hideEndScore; hideBox.parentNode.classList.toggle('is-on', hideBox.checked); }
+    show('seg-chips-field', offered.segExtraChips);
+    if ($('f-seg-chips')) $('f-seg-chips').value = segChipCount(state.segExtraChips) ? String(segChipCount(state.segExtraChips)) : '';
+    show('matched-retest-box', offered.matchedRetest);
+    var matchBox = $('f-matched-retest');
+    if (matchBox) { matchBox.checked = !!state.matchedRetest; matchBox.parentNode.classList.toggle('is-on', matchBox.checked); }
+    drawMore1();
   }
   function syncHelpUi() {
     if (!state) return;
@@ -256,6 +382,7 @@
     if ($('print-di-script')) $('print-di-script').hidden = mode === 'check';
     // The line that says what the Teacher script is shows only while its button does.
     if ($('di-script-hint')) $('di-script-hint').hidden = !$('print-di-script') || $('print-di-script').hidden;
+    if (typeof syncExtraOptionsUi === 'function') syncExtraOptionsUi();
     syncHelpApplies();
     syncStationBilingualUi();
   }
@@ -592,6 +719,7 @@
       if (state.helpAfterItem === false) payload.helpAfterItem = false;
       if (state.helpShort) payload.helpShort = true;
       if (state.l1Bridge) payload.l1Bridge = true;
+      keepExtraOptions(payload);
       if (state.phase && String(state.phase).trim()) payload.phase = String(state.phase).trim().slice(0, 60);
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) payload.homeLanguages = homeLangs;
@@ -664,6 +792,7 @@
     if (saved.showLetters === true) fresh.showLetters = true;
     if (saved.directionsOnce === true) fresh.directionsOnce = true;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
+    recallExtraOptions(fresh, saved);
     if (saved.stationMode === true) fresh.stationMode = true;
     if (['standard', 'practice', 'dynamic', 'check', 'custom'].indexOf(saved.helpMode) >= 0) fresh.helpMode = saved.helpMode;
     if (saved.dynamicFormat === 'sandwich') fresh.dynamicFormat = 'sandwich';
@@ -770,15 +899,8 @@
     show('mix-field', mixable);
     var mixBox = $('f-mix');
     if (mixBox) { mixBox.checked = state.mix !== false; mixBox.parentNode.classList.toggle('is-on', mixBox.checked); }
-    // "More options" of step 1: shown when one of its choices applies; its top line says what they are now.
-    var now = [];
-    if (leveled) now.push('Choices: ' + CHOICE_NAMES[state.choices]);
-    if (tracing) now.push('Letter Trace: ' + TRACE_NAMES[state.tracing]);
-    if (letterHints && state.showLetters) now.push('Letter hints: on');
-    else if (letterHints && !now.length) now.push('Letter hints: off');
-    show('more-1', now.length > 0 || letterHints);
-    setText('more-1-now', now.join(', '));
-    openMore('more-1', (leveled && state.choices !== 'medium') || (tracing && state.tracing !== 'both') || (letterHints && !!state.showLetters));
+    // "More options" of step 1 (drawMore1), with the extra chips of Break it Down among its choices.
+    syncExtraOptionsUi();
     var n = state.activities.length;
     setText('activity-count', n ? count(n, 'activity', 'activities') + ' chosen.' : 'No activity is chosen yet.');
     if (n) setText('step-1-problem', '');
@@ -4182,6 +4304,7 @@
     if (dirBox) { dirBox.checked = !!state.directionsOnce; dirBox.parentNode.classList.toggle('is-on', dirBox.checked); }
     var againBox = $('f-repeat-missed');
     if (againBox) { againBox.checked = !!state.repeatMissed; againBox.parentNode.classList.toggle('is-on', againBox.checked); }
+    if (typeof syncExtraOptionsUi === 'function') syncExtraOptionsUi();
   }
   // "More options" of step 3: the length, pictures, directions once and a code name. Its top line says what they are
   // now; it opens by itself when one of them is not the usual.
@@ -4191,9 +4314,13 @@
     now.push($('f-pictures') && $('f-pictures').checked ? 'pictures' : 'no pictures');
     if (state.directionsOnce) now.push('directions once');
     if (state.repeatMissed) now.push('missed questions once more');
+    // 2026-12-07: "Do not show the score" (not offered with Check, which shows none).
+    var noScore = !!state.hideEndScore && state.helpMode !== 'check';
+    if (noScore) now.push('no score at the end');
     if (state.questionOrder && state.activities.length >= 2) now.push('your own question order');
     setText('more-3-now', now.join(', '));
     openMore('more-3', (!hand && state.length !== 'regular') || !!state.directionsOnce || !!state.repeatMissed || (!!state.questionOrder && state.activities.length >= 2));
+    openMore('more-3', noScore);
   }
   // Step 3's unified code-name field: 1 name personalizes the single file above via builder.withCodeName synchronously;
   // 2 to 40 lines prepare a 1-click .zip download.
@@ -4256,6 +4383,8 @@
     if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (_) {} fileUrl = ''; }
     show('summary', false);
     show('summary-more', false);
+    show('follow-ups', false);
+    followUpMade = null;
     show('size-warn', false);
     show('try', false);
     show('save', false);
@@ -4289,6 +4418,8 @@
     show('fix-activities', fixes === 'change');
     show('build-problem', true);
     setText('making-said', text);
+    // Round 6: a press on "Use another word" put its panel away; the keyboard goes to the message's first button.
+    if (typeof followUpLostFocus === 'function') followUpLostFocus();
   }
   // The clips of a file's own words go in beside the word bank, in the shape the builder already reads.
   function banksWith(banks, clips, teachClips, nonwordClips, directionClips) {
@@ -4377,6 +4508,8 @@
     options.showLetters = helpPlan && helpPlan.mode === 'check' ? false : !!state.showLetters;
     if (state.directionsOnce) options.directionsOnce = true;
     if (state.repeatMissed && !(helpPlan && helpPlan.mode === 'check')) options.repeatMissed = true;
+    // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched retest: each only where offered.
+    addExtraOptions(options, plan.activities);
     // The questions' order: the teacher's own, else a mix (another one after "Mix again"), else one activity at a time.
     if (state.questionOrder) options.order = state.questionOrder.slice();
     else if (state.mix !== false) options.order = 'mixed';
@@ -4503,6 +4636,256 @@
     var list = el('ul');
     lines.forEach(function (line) { list.appendChild(el('li', '', line)); });
     host.appendChild(list);
+  }
+  // ---------------------------------------------------------------------------
+  // 2026-12-07 (round 4): the words a file keeps for the check after teaching, as the builder reports them:
+  // result.followUps = { matched, sounds: [{ sound, words: [{ word, kind, activity }] }], missing: [sound] }, null for
+  // a file that teaches nothing, and not there at all from an older builder. Step 3 lists the words by sound and
+  // warns about a sound that has none. Everything is written as text.
+  // ---------------------------------------------------------------------------
+  function soundSlash(sound) {
+    return '/' + soundName(String(sound)) + '/';
+  }
+  // The lines of the panel, or null when there is nothing to show (always null with Check).
+  function followUpLines(followUps) {
+    if (!followUps || typeof followUps !== 'object' || Array.isArray(followUps) || !state || state.helpMode === 'check') return null;
+    var isSound = function (s) { return typeof s === 'string' && /^[a-z_]{1,12}$/i.test(s); };
+    var rank = function (kind) {
+      for (var i = 0; i < FOLLOW_UP_KINDS.length; i++) { if (FOLLOW_UP_KINDS[i][0] === kind) return i; }
+      return FOLLOW_UP_KINDS.length;
+    };
+    // lines: each sound's line as text. rows: the same lines in parts, for drawFollowUps to put a button in (round 6).
+    var lines = [], rows = [];
+    // 2026-12-07 (round 5): followUps.thin names a sound whose check is thin: 'made-up-only' (no real word; said
+    // in the warning) or 'one-word' (one real word; said on the sound's own line).
+    var thinOf = function (reason) {
+      return (Array.isArray(followUps.thin) ? followUps.thin : []).filter(function (t) { return t && t.reason === reason && isSound(t.sound); })
+        .map(function (t) { return t.sound; }).filter(function (s, i, all) { return all.indexOf(s) === i; });
+    };
+    var madeUpOnly = thinOf('made-up-only'), oneWord = thinOf('one-word');
+    (Array.isArray(followUps.sounds) ? followUps.sounds : []).forEach(function (row) {
+      if (!row || !isSound(row.sound) || !Array.isArray(row.words)) return;
+      // A word listed for more than one activity is shown once.
+      var byWord = Object.create(null), entries = [];
+      row.words.forEach(function (w) {
+        var word = w && typeof w.word === 'string' ? w.word.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+        if (!word) return;
+        var key = word.toLowerCase(), at = rank(w.kind);
+        if (!byWord[key]) { byWord[key] = { word: word, kinds: [], order: entries.length, left: null }; entries.push(byWord[key]); }
+        if (byWord[key].kinds.indexOf(at) < 0) byWord[key].kinds.push(at);
+        // Round 6: left = how many other words could take this word's place (a real word, from a builder that says so).
+        if (byWord[key].left == null && w.kind !== 'made-up' && typeof w.left === 'number' && isFinite(w.left) && w.left >= 0) byWord[key].left = Math.floor(w.left);
+      });
+      // Close words first, then different words, then made-up words.
+      entries.forEach(function (entry) { entry.kinds.sort(function (a, b) { return a - b; }); });
+      entries.sort(function (a, b) { return (a.kinds[0] - b.kinds[0]) || (a.order - b.order); });
+      var said = entries.map(function (entry) {
+        var names = entry.kinds.filter(function (k) { return k < FOLLOW_UP_KINDS.length; }).map(function (k) { return FOLLOW_UP_KINDS[k][1]; });
+        // Round 6: a real word with another word to take its place gets "Use another word" (swap: the word to set
+        // aside); one with none left says so. A made-up word gets neither.
+        var real = entry.kinds.indexOf(rank('made-up')) < 0 && entry.left != null;
+        if (real && entry.left === 0) names.push('no other word is left');
+        entry.label = entry.word + (names.length ? ' (' + names.join(', ') + ')' : '');
+        entry.swap = real && entry.left > 0 && /^[a-z]{1,24}$/.test(entry.word.toLowerCase()) ? entry.word.toLowerCase() : '';
+        return entry.label;
+      });
+      if (!said.length) return;
+      var tail = oneWord.indexOf(row.sound) >= 0 ? '. Only one real word.' : '';
+      lines.push(soundSlash(row.sound) + ': ' + said.join(', ') + tail);
+      rows.push({ sound: row.sound, name: soundSlash(row.sound), text: lines[lines.length - 1], tail: tail,
+        words: entries.map(function (entry) { return { label: entry.label, swap: entry.swap }; }) });
+    });
+    var missing = (Array.isArray(followUps.missing) ? followUps.missing : []).filter(function (s, i, all) { return isSound(s) && all.indexOf(s) === i; });
+    // The follow-up words come from the site's own word list, never from the teacher's list, so adding a word to
+    // the list does not help: the advice is to check the sound in person.
+    var warnings = [];
+    if (missing.length) warnings.push('No follow-up words for ' + listed(missing.map(soundSlash)) + '. '
+      + (missing.length === 1 ? 'If this sound is taught, this file cannot check it again: check it yourself with the student.'
+        : 'If one of these sounds is taught, this file cannot check it again: check it yourself with the student.'));
+    if (madeUpOnly.length) warnings.push('The only check for ' + listed(madeUpOnly.map(soundSlash)) + ' is a made-up word'
+      + (madeUpOnly.length === 1 ? '. You may want to check this sound yourself with a real word.' : ' each. You may want to check these sounds yourself with real words.'));
+    var warning = warnings.join(' ');
+    if (!lines.length && !warning) return null;
+    return { lines: lines, rows: rows, warning: warning, matched: followUps.matched === true };
+  }
+  // ---------------------------------------------------------------------------
+  // 2026-12-08 (round 6): "Use another word". The builder says, for each real follow-up word, how many other words
+  // could take its place (left), and which places hold another word than their first choice:
+  // followUps.swapped = [{ sound, from, to, passed }] (from: the first choice; passed: every word set aside for the
+  // place, first choice first; to: the word used now, '' when none was left). A builder from before round 6 says
+  // neither, and then the panel is the list alone.
+  // followUpAsk: the press the next drawing of the panel answers. followUpMade: the last file's followUps.
+  // ---------------------------------------------------------------------------
+  var followUpAsk = null, followUpMade = null;
+  // The places that hold another word than their first choice. null: the builder does not say.
+  function followUpSwaps(followUps) {
+    if (!followUps || typeof followUps !== 'object' || !Array.isArray(followUps.swapped)) return null;
+    var isWord = function (w) { return typeof w === 'string' && /^[a-z]{1,24}$/.test(w); };
+    return followUps.swapped.filter(function (r) { return r && typeof r.sound === 'string' && /^[a-z_]{1,12}$/i.test(r.sound) && isWord(r.from) && (r.to === '' || isWord(r.to)); })
+      .map(function (r) { var passed = Array.isArray(r.passed) ? r.passed.filter(isWord) : []; return { sound: r.sound, from: r.from, to: r.to, passed: passed.length ? passed : [r.from] }; });
+  }
+  // The line beside "Put back the first words": how many words were changed, and which. '' = no line.
+  function followUpChangeSaid(followUps) {
+    var swaps = followUpSwaps(followUps), skip = cleanSkipWords(state && state.followUpSkip);
+    if (!swaps || (!swaps.length && !skip.length)) return '';
+    var some = function (names) { return names.length > 6 ? names.slice(0, 6).join(', ') + ' and ' + (names.length - 6) + ' more' : listed(names); };
+    var changed = swaps.filter(function (r) { return r.to; }), out = swaps.filter(function (r) { return !r.to; }), parts = [];
+    if (changed.length) parts.push(count(changed.length, 'word') + (changed.length === 1 ? ' was' : ' were') + ' changed: ' + some(changed.map(function (r) { return r.from + ' to ' + r.to; })) + '.');
+    if (out.length) parts.push(count(out.length, 'word') + (out.length === 1 ? ' was taken out and nothing replaced it: ' : ' were taken out and nothing replaced them: ')
+      + some(out.map(function (r) { return r.from + ' for ' + soundSlash(r.sound); })) + '.');
+    // Words set aside for an earlier file that this file would not use.
+    if (!parts.length) parts.push('You asked for another word in place of ' + some(skip) + '. This file would not use ' + (skip.length === 1 ? 'it' : 'them') + ' anyway.');
+    return parts.join(' ');
+  }
+  // For step 3's summary: said only when a word of this file was changed.
+  function followUpChangeParts(followUps) {
+    var swaps = state && state.helpMode !== 'check' ? followUpSwaps(followUps) : null;
+    return swaps && swaps.length ? [count(swaps.length, 'follow-up word') + ' changed'] : [];
+  }
+  // For the note of a file opened again: the words that file was made without.
+  function followUpSkipNote() {
+    var skip = state && extraOptionsOffered().skipFollowUpWords ? cleanSkipWords(state.followUpSkip) : [];
+    if (!skip.length) return '';
+    var named = skip.length > 6 ? count(skip.length, 'word') + ' (' + skip.slice(0, 6).join(', ') + ' and ' + (skip.length - 6) + ' more)'
+      : skip.length > 1 ? skip.slice(0, -1).join(', ') + ' or ' + skip[skip.length - 1] : skip[0];
+    return 'The check after teaching does not use ' + named + ', as in the file. To undo this, open Words for the check after teaching in step 3 and press Put back the first words.';
+  }
+  // What a press did, for the screen reader (#follow-ups-said, role="status").
+  function followUpPressSaid(ask, followUps) {
+    if (!ask) return '';
+    var swaps = followUpSwaps(followUps) || [];
+    if (ask.kind === 'back') return swaps.length ? '' : 'The first words are back.';
+    var row = swaps.filter(function (r) { return r.passed.indexOf(ask.word) >= 0; })[0];
+    if (!row) return 'The word ' + ask.word + ' was not changed.';
+    return row.to ? 'Changed: ' + ask.word + ' to ' + row.to + '.'
+      : 'No other word was left for ' + soundSlash(row.sound) + ', so ' + ask.word + ' was taken out and nothing replaced it.';
+  }
+  // After a press the panel is drawn again: the keyboard goes to the button of the new word, else to that sound's
+  // line, else to the top line of the panel. Not when the teacher has gone on to something else meanwhile.
+  function followUpFocus(ask, had, followUps) {
+    var box = $('follow-ups'), list = $('follow-ups-list'), fold = $('follow-ups-fold'), reset = $('follow-ups-reset');
+    if (!box || !list) return;
+    var page = box.ownerDocument;
+    if (had && had !== page.body && had !== page.documentElement && !box.contains(had)) return;
+    var target = null;
+    if (ask.kind === 'swap') {
+      var row = (followUpSwaps(followUps) || []).filter(function (r) { return r.passed.indexOf(ask.word) >= 0; })[0];
+      var sound = row ? row.sound : ask.sound;
+      var line = Array.prototype.filter.call(list.children, function (li) { return li.getAttribute('data-sound') === sound; })[0];
+      if (line) {
+        target = row && row.to ? Array.prototype.filter.call(line.getElementsByTagName('button'), function (b) { return b.getAttribute('data-swap-word') === row.to; })[0] : null;
+        if (!target) { line.setAttribute('tabindex', '-1'); target = line; }
+      } else if (reset && !reset.closest('[hidden]')) target = reset;
+    }
+    if (!target && fold && !fold.hidden) target = fold.getElementsByTagName('summary')[0];
+    if (target && typeof target.focus === 'function') { try { target.focus(); } catch (_) { /* nothing to do */ } }
+  }
+  // "Use another word": the word is set aside, the choice is kept, and the file is made again.
+  function useAnotherWord(word, sound) {
+    var want = cleanSkipWords([word])[0], kept = cleanSkipWords(state && state.followUpSkip);
+    if (!want || !state || !extraOptionsOffered().skipFollowUpWords || kept.indexOf(want) >= 0) return;
+    if (kept.length >= MAX_SKIP_WORDS) {
+      var full = 'This page keeps at most ' + MAX_SKIP_WORDS + ' changed words. Press Put back the first words to start over.';
+      setText('follow-ups-changed-line', full);
+      show('follow-ups-changed', true);
+      setText('follow-ups-said', full);
+      return;
+    }
+    state.followUpSkip = kept.concat([want]);
+    followUpAsk = { kind: 'swap', word: want, sound: String(sound || ''), focus: true, at: Date.now() };
+    setText('follow-ups-said', '');
+    remember();
+    makeSoon(0);
+  }
+  // "Put back the first words": nothing is set aside any more, and the file is made again.
+  function putBackFollowUps() {
+    if (!state) return;
+    state.followUpSkip = [];
+    followUpAsk = { kind: 'back', focus: true, at: Date.now() };
+    setText('follow-ups-said', '');
+    remember();
+    makeSoon(0);
+  }
+  // One listener for the panel's buttons (wire).
+  function followUpPressed(event) {
+    var at = event && event.target && typeof event.target.closest === 'function' ? event.target.closest('button') : null;
+    if (!at) return;
+    if (at.id === 'follow-ups-reset') putBackFollowUps();
+    else if (at.hasAttribute('data-swap-word')) useAnotherWord(at.getAttribute('data-swap-word'), at.getAttribute('data-swap-sound'));
+  }
+  // After a press the keyboard is on the new word's button. An Enter key still held down must not press that one too.
+  function followUpKeyHeld(event) {
+    var at = event && event.repeat && event.key === 'Enter' && event.target && typeof event.target.closest === 'function' ? event.target.closest('button') : null;
+    if (at) event.preventDefault();
+  }
+  // The file could not be made after a press in the panel (problem): the panel is put away, so the keyboard goes to
+  // the first button of the message, unless the teacher has gone on to something else.
+  function followUpLostFocus() {
+    var box = $('build-problem'), panel = $('follow-ups');
+    if (!followUpAsk || !followUpAsk.focus || !box) return;
+    var page = box.ownerDocument, at = page.activeElement;
+    if (at && at !== page.body && at !== page.documentElement && !(panel && panel.contains(at))) return;
+    var first = Array.prototype.filter.call(box.getElementsByTagName('button'), function (b) { return !b.hidden; })[0];
+    if (first && typeof first.focus === 'function') { try { first.focus(); } catch (_) { /* nothing to do */ } }
+  }
+  function drawFollowUps(followUps) {
+    var box = $('follow-ups'), list = $('follow-ups-list'), warn = $('follow-ups-missing');
+    if (!box || !list || !warn) return;
+    // A press older than two minutes is not answered: the teacher has gone on to other things.
+    var ask = followUpAsk && Date.now() - followUpAsk.at < 120000 ? followUpAsk : null, had = box.ownerDocument.activeElement;
+    followUpAsk = null;
+    var said = followUpLines(followUps);
+    list.textContent = '';
+    box.hidden = !said;
+    if (!said) { warn.textContent = ''; warn.hidden = true; setText('follow-ups-said', ''); return; }
+    var buttons = 0;
+    said.rows.forEach(function (row) {
+      var swaps = row.words.some(function (w) { return !!w.swap; });
+      var li = el('li', '', swaps ? null : row.text);
+      li.setAttribute('data-sound', row.sound);
+      if (swaps) {
+        li.appendChild(el('span', '', row.name + ': '));
+        // Each word and its button are kept together (one block each), so a phone never puts the button on the
+        // next line away from its word; the blocks are spaced apart, and the comma between them is there for a
+        // screen reader only (it would start a line on a phone).
+        row.words.forEach(function (w, i) {
+          if (i) li.appendChild(el('span', 'sr-only', ', '));
+          var item = el('span', 'follow-up-word');
+          li.appendChild(item);
+          item.appendChild(el('span', '', w.label + (w.swap ? ' ' : '')));
+          if (!w.swap) return;
+          // The name says which word and which sound: "Use another word instead of hit, for the sound /h/".
+          var btn = el('button', 'btn btn-text btn-small', USE_ANOTHER_SAID);
+          btn.type = 'button';
+          btn.setAttribute('aria-label', USE_ANOTHER_SAID + ' instead of ' + w.swap + ', for the sound ' + row.name);
+          btn.setAttribute('data-swap-word', w.swap);
+          btn.setAttribute('data-swap-sound', row.sound);
+          item.appendChild(btn);
+          buttons++;
+        });
+        if (row.tail) li.appendChild(el('span', '', row.tail));
+      }
+      list.appendChild(li);
+    });
+    list.hidden = !said.lines.length;
+    // Round 6: what was changed, with "Put back the first words"; the fold's top line says how many.
+    var changeSaid = followUpChangeSaid(followUps), changes = (followUpSwaps(followUps) || []).length;
+    setText('follow-ups-changed-line', changeSaid);
+    show('follow-ups-changed', !!changeSaid);
+    show('follow-ups-swap-hint', buttons > 0);
+    show('follow-ups-fold', said.lines.length > 0 || !!changeSaid);
+    var now = said.lines.length ? [count(said.lines.length, 'sound')] : [];
+    if (said.lines.length && said.matched) now.push('matched retest');
+    if (changes) now.push(count(changes, 'word') + ' changed');
+    setText('follow-ups-now', now.join(', '));
+    setText('follow-ups-matched', said.matched ? 'Matched retest is on: each taught sound is checked with new words that have the sound in the same place, and no made-up word.' : '');
+    show('follow-ups-matched', said.matched);
+    // role="status": a screen reader says the warning when it comes.
+    if (warn.textContent !== said.warning) warn.textContent = said.warning;
+    warn.hidden = !said.warning;
+    // What the press did is said (#follow-ups-said, role="status"), and the keyboard is put back in the panel.
+    setText('follow-ups-said', followUpPressSaid(ask, followUps));
+    if (ask && ask.focus) followUpFocus(ask, had, followUps);
   }
   // ---------------------------------------------------------------------------
   // Question order (2026-11-18, owner): a mix by default, one activity at a time, or the teacher's own order (step 3,
@@ -5310,6 +5693,10 @@
         }
       }
       if (phNow) helpParts.push('Phase: ' + phNow);
+      // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched retest, when in force.
+      helpParts = helpParts.concat(extraOptionParts());
+      // 2026-12-08 (round 6): follow-up words changed with "Use another word", only when this file has some.
+      helpParts = helpParts.concat(followUpChangeParts(followUpMade));
       helpSumEl.textContent = helpParts.length ? (helpParts.join(' \u00b7 ') + '.') : '';
       helpSumEl.hidden = !helpParts.length;
     }
@@ -5990,7 +6377,10 @@
       packetExtra: packetExtra,
     };
     itemEdits = freshItemEdits(baseLesson);
+    // Round 6: kept for the summary, which says how many follow-up words were changed (followUpChangeParts).
+    followUpMade = result.followUps || null;
     renderStep3Output(result.lesson || null, manifest || null, baseHtml, result.html, out);
+    drawFollowUps(result.followUps);
     drawItemEditor();
   }
   function saveFile() {
@@ -6350,6 +6740,7 @@
     previewOwnPic = {};
     clearBuilt();
     closePanels();
+    followUpAsk = null;
     var fresh = defaults();
     teachFocus = { sound: '', confused: '', script: false };
     fresh.activities = result.activities.slice();
@@ -6363,6 +6754,7 @@
     if (result.showLetters === true) fresh.showLetters = true;
     if (result.directionsOnce === true) fresh.directionsOnce = true;
     if (result.repeatMissed === true) fresh.repeatMissed = true;
+    recallExtraOptions(fresh, result);
     if (result.helpPlan && typeof result.helpPlan === 'object' && ['practice', 'dynamic', 'check', 'custom'].indexOf(result.helpPlan.mode) >= 0) {
       fresh.helpMode = result.helpPlan.mode;
       fresh.dynamicFormat = (result.helpPlan.mode === 'dynamic' && result.helpPlan.format === 'sandwich') ? 'sandwich' : 'graduated';
@@ -6415,6 +6807,9 @@
       items.push('Help: ' + (hmNames[state.helpMode] || state.helpMode) + hmDetail + '.');
     }
     if (state.phase) items.push('Phase: ' + state.phase + '.');
+    extraOptionParts().forEach(function (part) { items.push(part + '.'); });
+    // 2026-12-08 (round 6): the follow-up words the file was made without ("Use another word").
+    if (followUpSkipNote()) items.push(followUpSkipNote());
     if (result.activities.length >= 2) items.push(state.questionOrder ? 'Question order: your own, as in the file.' : state.mix ? 'Question order: the activities mixed.' : 'Question order: one activity at a time.');
     if (state.titleEdited) items.push('Title: ' + state.title + (/[.!?]$/.test(state.title) ? '' : '.'));
     if (state.learner) items.push('Student\'s code name: ' + state.learner + '. It is in step 3. Clear it there to make a file anyone can use.');
@@ -6649,6 +7044,9 @@
     if (typeof syncStationBilingualUi === 'function') syncStationBilingualUi();
     syncHelpUi();
     remember();
+    // 2026-12-07 (round 5): a draft that names a home language for the sound bridge (draft.l1, a starter pack's)
+    // turns the bridge on, as a Results link's l1 part does. Never in a check, which has no teaching.
+    var bridgeName = state.helpMode !== 'check' && typeof draft.l1 === 'string' ? applyHomeLanguage(draft.l1) : '';
     if (myWords) readMine();
     var wsCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
       ? window.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
@@ -6663,6 +7061,7 @@
     if (state.titleEdited) items.push('Title: ' + state.title + (/[.!?]$/.test(state.title) ? '' : '.'));
     if (state.activities.length) items.push(count(state.activities.length, 'activity', 'activities') + ': ' + listed(state.activities.map(core.activityLabel)) + '.');
     items = items.concat(draftHelpItems(keptHelp));
+    if (bridgeName) items.push('Home-language sound bridge: ' + bridgeName + '. Change this in step 2, Home language sound focus.');
     if (carriedPics) items.push('Included ' + count(carriedPics, 'picture') + ' from AlloFlow.');
     show('reopen', true);
     showReopen('Loaded ' + count(words.length, 'word') + ' from AlloFlow.', items, null);
@@ -7034,6 +7433,13 @@
     wireItemEditor();
     $('f-pictures').addEventListener('change', function () { picturesChoice = this.checked ? 'on' : 'off'; picturesNote = ''; makeSoon(0); drawLengths(); });
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
+    // 2026-12-07 (round 4): no score at the end (step 3); extra chips in Break it Down and matched retest (step 1).
+    if ($('f-hide-score')) $('f-hide-score').addEventListener('change', function () { state.hideEndScore = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
+    if ($('f-seg-chips')) $('f-seg-chips').addEventListener('change', function () { state.segExtraChips = segChipCount(this.value) || ''; syncExtraOptionsUi(); remember(); if (step === 3) makeSoon(0); });
+    if ($('f-matched-retest')) $('f-matched-retest').addEventListener('change', function () { state.matchedRetest = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); if (step === 3) makeSoon(0); });
+    // 2026-12-08 (round 6): "Use another word" and "Put back the first words" in Words for the check after teaching.
+    if ($('follow-ups')) $('follow-ups').addEventListener('click', followUpPressed);
+    if ($('follow-ups')) $('follow-ups').addEventListener('keydown', followUpKeyHeld);
     // 2026-11-18: the questions' order. The switch is in step 1 (step 3 makes the file again when it opens); "Question
     // order" is in step 3's More options.
     if ($('f-mix')) $('f-mix').addEventListener('change', function () { state.mix = this.checked; state.questionOrder = null; state.mixSeed = null; syncActivities(); remember(); });
@@ -7578,8 +7984,28 @@
       // 2026-12-07: confused, activity and script are the newer parts of a link from Results. Any other part is ignored.
       if (key === 'rehearse' || key === 'activities' || key === 'sound' || key === 'help' || key === 'format'
         || key === 'confused' || key === 'activity' || key === 'script' || key === 'l1') out[key] = val;
+      // 2026-12-07 (round 4): three choices about the file (applyOptionsHash).
+      if (key === 'hidescore' || key === 'chips' || key === 'matched') out[key] = val;
     });
     return out;
+  }
+
+  // 2026-12-07 (round 4): hidescore=1, chips=<n> (1, 2, 3 or 5) and matched=1 in a link turn those choices on. Any
+  // other value changes nothing. The help mode is set by help= and format=, as before.
+  function applyOptionsHash(rawHash) {
+    var segs = parseHashSegments(rawHash);
+    var res = { hideEndScore: false, segExtraChips: 0, matchedRetest: false, any: false };
+    var part = function (key) {
+      var raw = String(segs[key] == null ? '' : segs[key]);
+      try { return decodeURIComponent(raw).trim(); } catch (_) { return raw.trim(); }
+    };
+    if (part('hidescore') === '1') { state.hideEndScore = true; res.hideEndScore = true; }
+    var chips = segChipCount(part('chips'));
+    if (chips) { state.segExtraChips = chips; res.segExtraChips = chips; }
+    if (part('matched') === '1') { state.matchedRetest = true; res.matchedRetest = true; }
+    res.any = res.hideEndScore || res.segExtraChips > 0 || res.matchedRetest;
+    if (res.any) remember();
+    return res;
   }
 
   function applyRehearseHash(rawHash, keepHash) {
@@ -7778,6 +8204,8 @@
     var rehearseWords = applyRehearseHash(initialHash, true);
     var preselectedActivities = applyActivitiesHash(initialHash, true);
     var soundHelp = applySoundHelpHash(initialHash, true);
+    var optionLink = applyOptionsHash(initialHash);
+    if (optionLink.any) { try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {} }
     if (rehearseWords.length || preselectedActivities.length || soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1Wanted) {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
@@ -7841,10 +8269,14 @@
       // Only a link with a target sound, the script or a home language comes from Results. The hub and About links
       // carry the help alone.
       var shFrom = soundHelp.sound || soundHelp.script || soundHelp.l1 ? 'Pre-selected from Results' : 'Pre-selected';
+      shItems = shItems.concat(optionLinkItems(optionLink));
       showReopen(shParts.length ? shFrom + ': ' + shParts.join(' with ') + '.' : shFrom + '.', shItems, null);
     } else if (preselectedActivities.length) {
       var actNames = preselectedActivities.map(function (id) { return core.activityLabel(id); });
       showReopen((preselectedSource === 'cat' ? 'Pre-selected from Adaptive Word Reading Check: ' : 'Pre-selected from Sound Skills Check: ') + actNames.join(', ') + '.', [], null);
+    } else if (optionLink.any) {
+      // 2026-12-07 (round 4): a link that sets only hidescore, chips or matched.
+      showReopen('Pre-selected.', optionLinkItems(optionLink), null);
     }
     takeHandedDraft();
     checkSavedSounds();

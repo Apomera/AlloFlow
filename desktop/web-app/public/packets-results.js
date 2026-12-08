@@ -3727,6 +3727,14 @@
       lines.push('');
       lines.push('Check notes / flags: ' + flagLines.slice(0, 5).join('; '));
     }
+    // 2026-12-07 (round 5): the "Response to teaching" lines, as the Word report has them (the before-and-after
+    // counts for each taught sound among them), cut to NOTE_TEACHING_LINES so the note stays a note.
+    var teachLines = teachingLinesFor(learner, NOTE_TEACHING_LINES);
+    if (teachLines.length) {
+      lines.push('');
+      lines.push('Response to teaching:');
+      teachLines.forEach(function (l) { lines.push('- ' + l); });
+    }
     var noteLang = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
     var noteFam = noteLang && Object.prototype.hasOwnProperty.call(REPORT_FAMILY_PREVIEW, noteLang) ? REPORT_FAMILY_PREVIEW[noteLang] : null;
     if (noteFam) {
@@ -3744,6 +3752,22 @@
     lines.push('');
     lines.push('Code name only. Informal classroom progress data generated offline in this browser.');
     return lines.join('\n');
+  }
+  var NOTE_TEACHING_LINES = 14;
+  // The sounds a student was taught in the files read, for the family message: the sounds only, in the order they
+  // were taught, with no count and no verdict (a family message is not a score report). [] when there are none.
+  function taughtSoundsFor(learner) {
+    if (!learner || typeof reader.dynamicResponsivenessReport !== 'function') return [];
+    var rep = reader.dynamicResponsivenessReport(learner.sessions);
+    var seen = Object.create(null), out = [];
+    ((rep && rep.taughtRows) || []).forEach(function (tr) {
+      var sound = String((tr && tr.sound) || '').trim();
+      if (!/^[a-z_]{1,12}$/i.test(sound) || seen[sound]) return;
+      seen[sound] = true;
+      // The three sounds whose file name is not how they are read aloud (as the Teacher script prints them).
+      out.push(sound === 'oo_short' ? '/oo/ (as in book)' : sound === 'dh' ? '/th/ (as in this)' : sound === 'schwa' ? '/uh/' : '/' + sound + '/');
+    });
+    return out;
   }
   var FAMILY_LANG_SHORT = {
     es: 'Spanish', fr: 'French', zh: 'Chinese', ar: 'Arabic', vi: 'Vietnamese',
@@ -3800,6 +3824,14 @@
         if (supports.length) enBits.push(supports.slice(0, 6).join(', '));
         lines.push('Study supports used during practice: ' + enBits.join(' \u00b7 '));
       }
+    }
+    // 2026-12-07 (round 5): the sounds that got a short teaching moment. English message only: the other
+    // languages' messages are reviewed texts, and this line has no reviewed translation.
+    var taughtSounds = pack ? [] : taughtSoundsFor(learner);
+    if (taughtSounds.length) {
+      lines.push('');
+      lines.push((taughtSounds.length === 1 ? 'A sound we practiced with a short teaching moment: ' : 'Sounds we practiced with a short teaching moment: ')
+        + taughtSounds.slice(0, 6).join(', ') + '. You can listen for ' + (taughtSounds.length === 1 ? 'this sound' : 'these sounds') + ' in words together at home.');
     }
     lines.push('');
     lines.push(pack ? pack.celebrateText : 'Celebrate effort, patience, and every steady step forward at home.');
@@ -3920,7 +3952,12 @@
   // The "Response to teaching" lines for one student, as plain text for the Word export and the copies: the headline,
   // the counts, one line per taught sound (per session when there is more than one), the sounds missed but not taught,
   // and the saved adult observation. [] when the student has no file that gives help.
-  function teachingLinesFor(learner) {
+  // 2026-12-07 (round 4): under each taught sound's line, its before-and-after line (one for each session that taught
+  // it), then the note that says what the two counts are, and the "Which help came before a right answer" lines, in
+  // the words of the card. max: the most lines to give back. When there are more, the last two are a pointer to the
+  // page and the disclaimer, so the disclaimer is never the line that is cut.
+  var TEACHING_LINES_MAX = 40;
+  function teachingLinesFor(learner, max) {
     var out = [];
     if (!learner || typeof reader.dynamicResponsivenessReport !== 'function') return out;
     var rep = reader.dynamicResponsivenessReport(learner.sessions);
@@ -3933,14 +3970,31 @@
     if (rep.summaryLine) out.push(rep.summaryLine);
     (rep.taughtRows || []).forEach(function (tr) {
       var entries = Array.isArray(tr.sessions) ? tr.sessions : [];
-      if (entries.length <= 1) { out.push(tr.lineText || ('/' + tr.sound + '/')); return; }
-      entries.forEach(function (entry) { out.push('/' + tr.sound + '/, ' + (entry.date ? showDate(entry.date, true) : (entry.whenText || 'date not saved')) + ': ' + (entry.lineText || '')); });
+      if (entries.length <= 1) {
+        out.push(tr.lineText || ('/' + tr.sound + '/'));
+        if (tr.beforeAfterText) out.push('/' + tr.sound + '/ before and after: ' + tr.beforeAfterText);
+        return;
+      }
+      entries.forEach(function (entry) {
+        var when = entry.date ? showDate(entry.date, true) : (entry.whenText || 'date not saved');
+        out.push('/' + tr.sound + '/, ' + when + ': ' + (entry.lineText || ''));
+        if (entry.beforeAfterText) out.push('/' + tr.sound + '/ before and after, ' + when + ': ' + entry.beforeAfterText);
+      });
     });
+    if (rep.beforeAfterNote) out.push(rep.beforeAfterNote);
     if (rep.historyNote) out.push(rep.historyNote);
     if (rep.wordsNote) out.push(rep.wordsNote);
     if (rep.alsoMissedLine) out.push(rep.alsoMissedLine);
+    (Array.isArray(rep.helpBlockLines) ? rep.helpBlockLines : []).forEach(function (line) { out.push(line); });
     ratingLines.forEach(function (r) { out.push('Adult observation. ' + r.question + ' ' + r.answer + '.'); });
-    if (out.length && rep.disclaimer) out.push(rep.disclaimer);
+    if (out.length && rep.disclaimer) {
+      var most = Number(max) > 2 ? Math.floor(Number(max)) : 0;
+      if (most && out.length + 1 > most) {
+        out = out.slice(0, most - 2);
+        out.push('More lines are on the results page, on this student\'s Response to teaching card.');
+      }
+      out.push(rep.disclaimer);
+    }
     return out;
   }
   function drawLearner() {
@@ -4038,14 +4092,23 @@
           add(li, mainLine);
           if (entries.length === 1) {
             add(li, el('p', 'dynamic-transfer-line', entries[0].detailText || entries[0].lineText || ''));
+            // Round 4: the two counts for this sound, side by side: before its first teaching moment, and after.
+            if (entries[0].beforeAfterText) {
+              var beforeAfterEl = el('p', 'dynamic-transfer-line dynamic-before-after', entries[0].beforeAfterText);
+              beforeAfterEl.setAttribute('data-before-after', '1');
+              add(li, beforeAfterEl);
+            }
           } else if (entries.length > 1) {
             // Over time (round 3): one table row for each session, dated sessions in date order and then the ones
             // with no saved date. The date is the one the result saved; a missing one is said, never filled in.
+            // Round 4: a session that taught the sound says its own two counts under its result. Sessions are
+            // never added up into one pair.
             var historyRows = entries.map(function (entry) {
               var whenCell = entry.date ? showDate(entry.date, !multiYear) : (entry.whenText || 'date not saved');
               var detail = [entry.wordsText ? entry.wordsText + '.' : '', entry.fromText || ''].filter(Boolean).join(' ');
+              var under = [detail, entry.beforeAfterText || ''].filter(Boolean);
               return [whenCell, entry.taughtHow || entry.taughtText || '', entry.rightText || (entry.total ? entry.right + ' of ' + entry.total : ''),
-                detail ? [entry.resultLabel || '', detail] : (entry.resultLabel || '')];
+                under.length ? [entry.resultLabel || ''].concat(under) : (entry.resultLabel || '')];
             });
             var historyTable = plainTable('/' + tr.sound + '/ over time, one row for each session', ['Date', 'How it was taught', 'Right alone', 'Result'], historyRows, 'measure');
             historyTable.className += ' dynamic-history';
@@ -4066,6 +4129,12 @@
           add(trUl, li);
         });
         add(trBox, trUl);
+        // Round 4: what "Before teaching" and "After teaching" count, said once under the list.
+        if (dynRep.beforeAfterNote) {
+          var beforeAfterNoteEl = el('p', 'hint dynamic-history-note', dynRep.beforeAfterNote);
+          beforeAfterNoteEl.setAttribute('data-before-after-note', '1');
+          add(trBox, beforeAfterNoteEl);
+        }
         if (dynRep.historyNote) {
           var historyNoteEl = el('p', 'hint dynamic-history-note', dynRep.historyNote);
           historyNoteEl.setAttribute('data-history-note', '1');
@@ -4101,9 +4170,12 @@
           // The next step for this sound, carried into the maker: the sound, Dynamic practice, the session's format when
           // known, the sound picked instead, the activity where it was missed, and for the second link the Teacher script.
           // The reader builds and encodes the link; an older reader gives the sound and the help mode only.
+          // Round 6: when this student's results name exactly one sound-bridge language, the link carries it (l1=<code>),
+          // so the maker turns that sound bridge on. No language, or two different ones: the link is as it was.
           var canLink = typeof reader.dynamicMakerLink === 'function';
-          var makeHref = canLink ? reader.dynamicMakerLink(sw) : 'packets-make.html#sound=' + encodeURIComponent(sw.sound) + '&help=dynamic';
-          var scriptHref = canLink ? reader.dynamicMakerLink(sw, { script: true }) : '';
+          var bridgeL1 = canLink && typeof reader.soundBridgeOf === 'function' ? reader.soundBridgeOf(learner.sessions) : '';
+          var makeHref = canLink ? reader.dynamicMakerLink(sw, bridgeL1 ? { l1: bridgeL1 } : undefined) : 'packets-make.html#sound=' + encodeURIComponent(sw.sound) + '&help=dynamic';
+          var scriptHref = canLink ? reader.dynamicMakerLink(sw, bridgeL1 ? { script: true, l1: bridgeL1 } : { script: true }) : '';
           var linkRow = el('span', 'dynamic-workon-links no-print');
           if (makeHref) {
             var goLink = navButton('Practice /' + sw.sound + '/ (Dynamic practice)', makeHref);
@@ -4122,6 +4194,41 @@
         });
         add(workBox, workUl);
         add(dynSec, workBox);
+      }
+      // Round 4: which help came before a right answer. A heading, a list with one line for each help that was
+      // shown (how many times, and how many times the very next try was right), a list for the kinds of teaching,
+      // and a note that says what the counts cannot show. Words and numbers only: nothing is said by color.
+      if (dynRep.helpBlock) {
+        var helpBlock = dynRep.helpBlock;
+        var helpBox = el('div', 'dynamic-workon-box dynamic-help-box');
+        helpBox.setAttribute('data-help-block', '1');
+        helpBox.setAttribute('role', 'group');
+        var helpTitle = el('h5', 'dynamic-sub', helpBlock.title);
+        helpTitle.id = 'dynamic-help-title';
+        helpBox.setAttribute('aria-labelledby', 'dynamic-help-title');
+        add(helpBox, helpTitle);
+        if (helpBlock.lead) add(helpBox, el('p', 'hint dynamic-workon-hint', helpBlock.lead));
+        if (helpBlock.steps && helpBlock.steps.length) {
+          var helpStepsUl = el('ul', 'dynamic-workon-list');
+          helpStepsUl.setAttribute('data-help-steps', '1');
+          helpBlock.steps.forEach(function (line) { add(helpStepsUl, el('li', '', line)); });
+          add(helpBox, helpStepsUl);
+        }
+        if (helpBlock.teaching && helpBlock.teaching.length) {
+          var teachKindsLead = el('p', 'dynamic-transfer-line', helpBlock.teachingLead || '');
+          teachKindsLead.id = 'dynamic-help-teaching-lead';
+          var teachKindsUl = el('ul', 'dynamic-workon-list');
+          teachKindsUl.setAttribute('data-teaching-kinds', '1');
+          teachKindsUl.setAttribute('aria-labelledby', 'dynamic-help-teaching-lead');
+          helpBlock.teaching.forEach(function (line) { add(teachKindsUl, el('li', '', line)); });
+          add(helpBox, teachKindsLead, teachKindsUl);
+        }
+        if (helpBlock.note) {
+          var helpNoteEl = el('p', 'hint dynamic-history-note', helpBlock.note);
+          helpNoteEl.setAttribute('data-help-note', '1');
+          add(helpBox, helpNoteEl);
+        }
+        add(dynSec, helpBox);
       }
       // Information only, apart from the headline: where in the list the help steps fell.
       if (dynRep.helpsLine) {
@@ -4582,7 +4689,12 @@
     }
     add(body, buildProgressSummaryNode(learner));
     if (followupKit && typeof followupKit.renderL1TransferCard === 'function') {
+      // Round 6: with no pick by the teacher yet, the lens starts on the file's sound-bridge language when the
+      // student's results name exactly one (the lens reads session.soundBridge). The teacher's pick wins from then on.
+      var l1PickKey = 'k:' + String(learner.key == null ? '' : learner.key);
       var l1Card = followupKit.renderL1TransferCard(doc, learner.sessions, {
+        chosen: typeof l1LensPicks[l1PickKey] === 'string' ? l1LensPicks[l1PickKey] : undefined,
+        onChoose: function (code) { l1LensPicks[l1PickKey] = String(code || ''); },
         onLaunchFollowup: function (spec) {
           launchFollowupSpec(spec).catch(function () {
             say('Could not open the follow-up maker in this browser.');
@@ -5117,6 +5229,10 @@
       });
     });
   }
+  // 2026-12-08 (round 6): the language the teacher picked in a student's "Home language sound lens", by the student's
+  // key ('' is "None selected"). In memory for this tab only: it is not part of state, so it is never kept in the
+  // browser, never in "Save all of this as one file" and never in an export. A reload forgets it.
+  var l1LensPicks = Object.create(null);
   var cachedL1PhonemeLookup = null;
   function ensureL1PhonemeTools() {
     if (cachedL1PhonemeLookup) return Promise.resolve(cachedL1PhonemeLookup);
@@ -5685,8 +5801,9 @@
         : null;
 
       // 2026-12-07: the "Response to teaching" lines (one per taught sound, as on the card) and the saved adult
-      // observation go into the Word report. At most 16 lines for one student.
-      var teachingLines = teachingLinesFor(learner).slice(0, 16);
+      // observation go into the Word report. Round 4: with each sound's before-and-after line and the help counts,
+      // at most 40 lines for one student (it was 16), the disclaimer always the last of them.
+      var teachingLines = teachingLinesFor(learner, TEACHING_LINES_MAX).slice(0, TEACHING_LINES_MAX);
       if (singleMode || missedItems.length || goals.length || learnerPaper.length || learnerSupports.length || learnerStrengths.length || focusNotes.length || tierLabel || learnerAimlineRules.length || hasLearnerMath || learnerMazeCeilings.length || windowMovement || teachingLines.length) {
         studentFocus.push({
           learner: learner.label,
@@ -6541,6 +6658,7 @@
     state = fresh();
     model = null;
     modFoldOpenKey = '';
+    l1LensPicks = Object.create(null);
     unsavedEdits = false;
     lastRemoved = null;
     endNudge();

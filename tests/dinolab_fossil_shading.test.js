@@ -44,10 +44,13 @@ function srgbChannel(value) {
 function linearSwatch(hex) {
   return [srgbChannel((hex >> 16) & 255), srgbChannel((hex >> 8) & 255), srgbChannel(hex & 255)];
 }
-function executeTraversal(model, showBody, mappingCalls) {
+// anatomyAccentMat: the accent skin material built by the real construction block (materials()); the
+// traversal compares every mesh's material against it.
+function executeTraversal(model, showBody, mappingCalls, anatomyAccentMat) {
   const dn=art.DINOS.find(d=>d.id==='ceratosaurus');
   if(!dn)throw Error('Missing native unreviewed shading control');
-  const context={...art,THREE:T,model,dn,props:{showBody},len:6,ht:2,
+  if(!anatomyAccentMat||!anatomyAccentMat.isMaterial)throw Error('Missing native accent material for the traversal');
+  const context={...art,THREE:T,model,dn,props:{showBody},len:6,ht:2,anatomyAccentMat,
     vec:(x,y,z)=>new T.Vector3(x,y,z),dinoSkinCoordinates:(...args)=>mappingCalls.push(args)};
   new Function('context','with(context){'+traversal+'}')(context);
 }
@@ -164,7 +167,7 @@ for (const phong of [false, true]) describe('Fossil shading with ' + (phong ? 'P
       mesh.geometry.computeBoundingBox();
       expectedBounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
     }
-    for (let pass = 0; pass < 3; pass++) executeTraversal(model, showBody, mappingCalls);
+    for (let pass = 0; pass < 3; pass++) executeTraversal(model, showBody, mappingCalls, palette.anatomyAccentMat);
     bones.forEach(mesh => expect(mesh.receiveShadow).toBe(!showBody));
     expect(frill.receiveShadow).toBe(true);
     expect(skin.receiveShadow).toBe(true);

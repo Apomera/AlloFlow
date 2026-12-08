@@ -8,8 +8,12 @@ const ReactDOMServer=require(resolve('desktop/web-app/node_modules/react-dom/ser
 const analytics=readFileSync('student_analytics_module.js','utf8');
 const phase=readFileSync('phase_k_helpers_source.jsx','utf8');
 const section=(source,start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a+start.length);if(a<0||b<0)throw Error(start);return source.slice(a,b);};
+// The insight engine and the research export read per-student lists with the module's own-key reader,
+// and the learner report escapes text with the module's report helpers: the real definitions, cut from the module.
+const ownArr=section(analytics,'  function _saOwnArr(obj, key) {','  function _saIsPlainObj(val) {')+';';
+const reportHelpers=section(analytics,'  function saEscapeReportText(value) {','  function _saOpenOrDownloadReport(html, fallbackFilename, opts) {')+';';
 function insightEngine(snapshots) {
-  return new Function('rosterKey','probeHistory','interventionLogs',section(analytics,'const computeCorrelation =','const generateClassInsights =')+';return {get:generateStudentInsights,DOMAIN_LABELS};')(
+  return new Function('rosterKey','probeHistory','interventionLogs',ownArr+section(analytics,'const computeCorrelation =','const generateClassInsights =')+';return {get:generateStudentInsights,DOMAIN_LABELS};')(
     {progressHistory:{Learner:snapshots}},{},{});
 }
 function insightMarkup(snapshots) {
@@ -50,7 +54,7 @@ describe('Word Sounds missing evidence propagates through longitudinal outputs',
     const memory=downloadHarness(),snapshots=[snap('2026-10-20',null,0),snap('2026-10-21',null,0)];
     const engine=insightEngine(snapshots);
     const run=new Function('askStudentAnalyticsConfirmation','importedStudents','generateStudentInsights','probeHistory','interventionLogs','rosterKey','externalCBMScores','Blob','URL','document','addToast','t',
-      section(analytics,'const exportResearchCSV =','// ── Session-level CSV export')+';return exportResearchCSV;')(
+      ownArr+section(analytics,'const exportResearchCSV =','// ── Session-level CSV export')+';return exportResearchCSV;')(
       async()=>true,[{name:'Learner',stats:{}}],engine.get,{},{},{progressHistory:{Learner:snapshots}},{},memory.Blob,memory.URL,memory.document,null,key=>key);
     await run();
     const columns=memory.files[0].split('\n')[1].split(',');
@@ -65,7 +69,7 @@ describe('learner HTML and live progress use the graded evidence denominator',()
   const friendlyReport=data=>{
     const memory=downloadHarness();
     const report=new Function('t','_acWsSoundMastered','Blob','URL','document','setTimeout','addToast',
-      section(analytics,'  function _acWsRowFirstTry(row) {','  // Per sound: when it was last practised')+';'+section(analytics,'  function _acWsText(t, key, fallback, params) {','  // RFC 4180 quoting')+';'+section(analytics,'  function _acLocalDate(value) {','  // Rows saved before Word Sounds keyed')+';'+section(analytics,'  // BEGIN WORD SOUNDS SESSIONS AND SKILLS','  // END WORD SOUNDS SESSIONS AND SKILLS')+';'+section(analytics,'const generateStudentFriendlyReport =','// WCAG 2.1.2 / 4.1.2: focus save+restore')+';return generateStudentFriendlyReport;')(
+      reportHelpers+section(analytics,'  function _acWsRowFirstTry(row) {','  // Per sound: when it was last practised')+';'+section(analytics,'  function _acWsText(t, key, fallback, params) {','  // RFC 4180 quoting')+';'+section(analytics,'  function _acLocalDate(value) {','  // Rows saved before Word Sounds keyed')+';'+section(analytics,'  // BEGIN WORD SOUNDS SESSIONS AND SKILLS','  // END WORD SOUNDS SESSIONS AND SKILLS')+';'+section(analytics,'const generateStudentFriendlyReport =','// WCAG 2.1.2 / 4.1.2: focus save+restore')+';return generateStudentFriendlyReport;')(
       key=>key,()=>false,memory.Blob,memory.URL,memory.document,()=>{},null);
     report(data);return memory.files[0];
   };

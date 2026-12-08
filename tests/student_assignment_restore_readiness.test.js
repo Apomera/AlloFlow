@@ -104,9 +104,13 @@ function harness({ ready = false, missingHelpers = [], throwing = false, rejecti
       const tStub = (k, fb) => (typeof fb === 'string' && fb ? fb : (_toasts[k] || k));
       restore = new Function('window', '_alloMiscHandlersDeps', 'useRef', 'useEffect', 'pendingQrAssignmentResource', 'isTeacherMode', 'setPendingQrAssignmentResource', 'addToast', 'warnLog', 't',
         'supportDraftSessionRef', 'requestReadingSupportTransition', 'historyOpenContextRef', 'bootHistoryHydrationRef', 'receivedDeliveryResources', 'pendingQrAssignmentOpenRequest', 'pendingQrAssignmentOpenRequestRef',
+        // Lesson Map state the open wrapper reads since 2026-12-07, at the host's initial values
+        // (lessonMapMode is useState(false), lessonMapNavRef is useRef({ own: 0, quiet: 0 })).
+        'lessonMapMode', 'lessonMapNavRef', 'setLessonMapSurface',
         wrapper + '\n' + effect + '\nreturn handleRestoreView;')(
         window, () => deps, () => generationRef, fn => { callback = fn; }, item, teacher, setPending, addToast, warnLog, tStub,
         supportDraftSessionRef, requestReadingSupportTransition, historyOpenContextRef, bootHistoryHydrationRef, item ? [item] : [], pendingRequestRef.current, pendingRequestRef,
+        false, { current: { own: 0, quiet: 0 } }, () => {},
       );
       cleanup = callback();
     },

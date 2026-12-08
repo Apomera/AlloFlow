@@ -428,7 +428,7 @@ describe('Wave 160 — Dark-mode, high-contrast, & forced-colors CSS + mirrors, 
     const sp = g.AlloPacketStarterPacks;
     const allPacks = sp.PACKS || [];
     const rtlKits = allPacks.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p)));
-    expect(allPacks.length).toBe(65);
+    expect(allPacks.length).toBe(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     expect(rtlKits.length).toBe(45);
   });
 });

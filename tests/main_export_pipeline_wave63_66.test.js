@@ -203,7 +203,9 @@ describe('Wave 63 — Student Analytics direct CSV formula neutralization & RFC 
     const resEnv = makeCsvCaptureEnv();
     const exportResearchCSV = new Function(
       'askStudentAnalyticsConfirmation', 'importedStudents', 'generateStudentInsights', 'probeHistory', 'interventionLogs', 'rosterKey', 'externalCBMScores', 'Blob', 'URL', 'document', 'addToast', 't',
-      sliceBetween(src, '    const exportResearchCSV = async () => {', '    // ── Session-level CSV export') + '\nreturn exportResearchCSV;'
+      // The export reads each per-student list with the module's own-key reader: the real helper.
+      sliceBetween(src, '  function _saOwnArr(obj, key) {', '  function _saIsPlainObj(val) {') + '\n'
+        + sliceBetween(src, '    const exportResearchCSV = async () => {', '    // ── Session-level CSV export') + '\nreturn exportResearchCSV;'
     )(
       async () => true,
       [{ name: '@EvilStudent, "Jr"', stats: { totalActivities: 2 } }],

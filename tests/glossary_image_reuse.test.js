@@ -87,15 +87,29 @@ describe('glossary illustration reuse', () => {
 });
 
 const branch = source.slice(source.indexOf("      if (type === 'glossary') {"), source.indexOf(" else if (type === 'simplified') {", source.indexOf("      if (type === 'glossary') {")));
-const runBranch = new Function('deps', 'glossaryImageReuseCache', 'return (async () => { with (deps) { let content, metaInfo, glossaryLanguagePlan; ' + branch + '; return content; } })();');
+// Module-level reviver the branch passes to JSON.parse (a missing name there is swallowed by the branch's own parse catch).
+const reviverFrom = source.indexOf('const _GD_SAFE_JSON_REVIVER = ');
+if (reviverFrom < 0) throw new Error('generate_dispatcher_source.jsx: _GD_SAFE_JSON_REVIVER definition was not found');
+const reviverLine = source.slice(reviverFrom, source.indexOf('\n', reviverFrom));
+const runBranch = new Function('deps', 'glossaryImageReuseCache', 'return (async () => { ' + reviverLine + '\nwith (deps) { let content, metaInfo, glossaryLanguagePlan; ' + branch + '; return content; } })();');
 // The branch now shares the module-level glossary normalizer with the local path.
 const normalizerStart = source.indexOf('const _unwrapGeneratedList =');
 const normalizeGlossaryTerms = normalizerStart < 0 ? undefined
   : new Function(source.slice(normalizerStart, source.indexOf('const normalizeFaqItems =', normalizerStart)) + '; return normalizeGlossaryTerms;')();
-const languageHelpers = new Function(source.slice(source.indexOf('const _generationLanguageName ='), source.indexOf('// A resource with nothing to use;')) + '; return { resolveGlossaryLanguagePlan, stampNativeGlossaryTerms, buildNativeGlossaryPrompt, GLOSSARY_IN_TEXT_RULES };')();
+const languageHelpers = new Function(source.slice(source.indexOf('const _generationLanguageName ='), source.indexOf('// A resource with nothing to use;')) + '; return { resolveGlossaryLanguagePlan, stampNativeGlossaryTerms, buildNativeGlossaryPrompt, GLOSSARY_IN_TEXT_RULES, _generationLanguageName, _isEnglishLanguageName };')();
+// The branch's last step (quote language) reads handleGenerate's source-resolution locals. Resolve the typed source
+// with the real module-level resolveGenerationSource and derive the locals the way handleGenerate does.
+const resolverStart = source.indexOf('function _realUnitId(value) {'), resolverEnd = source.indexOf('function _aiDocumentNoticeStart(text) {', resolverStart);
+if (resolverStart < 0 || resolverEnd < 0) throw new Error('generate_dispatcher_source.jsx: resolveGenerationSource definition was not found');
+const resolveGenerationSource = new Function(source.slice(resolverStart, resolverEnd) + '; return resolveGenerationSource;')();
+function sourceLocals(text) {
+  const _selectedSource = resolveGenerationSource({ type: 'glossary', textOverride: text, inputText: '', history: [], config: {} });
+  return { _selectedSource, _sourceSnapshot: _selectedSource.sourceSnapshot || null,
+    _selectedReadingArtifact: _selectedSource.artifact || _selectedSource.item, usedSourceCompanion: false };
+}
 function deps(overrides = {}) {
   return {
-    ...languageHelpers, _nativeLanguageDefaultsVersion: 0, _nativeAppLanguage: 'English', _effectiveLanguageList: ['Spanish', 'French'],
+    ...languageHelpers, ...sourceLocals(context.sourceText), _nativeLanguageDefaultsVersion: 0, _nativeAppLanguage: 'English', _effectiveLanguageList: ['Spanish', 'French'],
     // 2026-11-11: word-list seeds (7d9bda5674) read handleGenerate's _seed/_wordListStart; no seed here.
     _seed: null, _wordListStart: false,
     // 2026-11-23: the built-in dictionary glossary (no AI) reads these; off here.
@@ -106,6 +120,8 @@ function deps(overrides = {}) {
     _generationProviderProfile: { imageProvider: 'test', imageModel: 'v1' },
     leveledTextLanguage: 'All Selected Languages', selectedLanguages: ['Spanish', 'French'],
     _xlate: { enabled: false }, usesLocalTextBackend: false, effectiveLanguage: 'Spanish',
+    // 2026-12-08: the "example sentence" glossary setting, host state read beside includeEtymology; off here.
+    includeExampleSentence: false,
     includeEtymology: false, useEmojis: false, effCustomInstructions: '', standardsDirective: '',
     dokDirective: '', interestsDirective: '', differentiationContext: '', autoRemoveWords: true,
     generationSignal: null, setGenerationStatus: vi.fn(), setIsProcessing: vi.fn(),

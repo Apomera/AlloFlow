@@ -285,6 +285,16 @@ describe('Wave 7 · Interactive Cloze & Activity Exports', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link Sanitizer', () => {
   const previewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
+  // The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+  // a one-line closure over `t` that calls the file-level _builderSafeT. Both real definitions, for a callback
+  // evaluated on its own (builderText reads the `t` it is given).
+  const builderTextScope = (() => {
+    const safeTStart = previewSrc.indexOf('function _builderSafeT(tFn, key, english, params) {');
+    const safeTEnd = previewSrc.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+    const textStart = previewSrc.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+    if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+    return previewSrc.slice(safeTStart, safeTEnd) + '\n' + previewSrc.slice(textStart, previewSrc.indexOf('\n', textStart)) + '\n';
+  })();
   const slice = previewSrc.slice(
     previewSrc.indexOf('const _BUILDER_STYLE_GALLERY'),
     previewSrc.indexOf('function ExportPreviewView')
@@ -386,11 +396,18 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
     const beginAlternativeExport = vi.fn(() => true);
     const finishAlternativeExport = vi.fn();
     const downloadBuilderBlob = vi.fn();
+    // The ePub callback finalizes its clone with file-level helpers (a missing one is swallowed by the callback's
+    // own fail-closed catch and nothing is zipped): hand it the real ones from the same source.
+    const fileHelpersStart = previewSrc.indexOf('function _builderGlobalT(key, english, params) {');
+    if (fileHelpersStart < 0) throw new Error('view_export_preview_source.jsx: _builderGlobalT not found');
+    const epubFileHelpers = new Function(previewSrc.slice(fileHelpersStart, previewSrc.indexOf('function ExportPreviewView')) +
+      '\nreturn { _builderSyncLiveFormState, _builderFinalizeDocumentForExport, _builderSanitizeAssessmentRoot, _shouldExportStudentOnlyHtml, _removeStudentPackageTeacherSections };')();
     const fnEpub = new Function(
       'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
       'runBuilderPreflight', '_builderFetchExportImage', '_builderStripEditorBreakMetadata', 'downloadBuilderBlob',
-      'addToast', 'Blob', 'window', 'document', 'XMLSerializer',
-      'return (' + epubCb.code + ');'
+      'addToast', 'Blob', 'window', 'document', 'XMLSerializer', 't',
+      ...Object.keys(epubFileHelpers), 'exportTheme',
+      builderTextScope + 'return (' + epubCb.code + ');'
     )(
       { current: { contentDocument: epubDoc } },
       {},
@@ -405,7 +422,10 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
       class MockBlob { constructor(parts) { this.parts = parts; } },
       window,
       document,
-      window.XMLSerializer
+      window.XMLSerializer,
+      (key) => key, // host translator: no string registered, so builderText uses its English fallback
+      ...Object.values(epubFileHelpers),
+      'professional' // exportTheme: the host's default theme state
     );
     await fnEpub();
     expect(zipFiles.get('OEBPS/content.opf')).toContain('properties="svg"');
@@ -424,15 +444,20 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
       lastValidator = opts?.validate;
       return 'javascript:alert(1)';
     });
+    // The link callback validates through the file-level _isSafeBuilderLinkUrl: lift the real one.
+    const safeUrlStart = previewSrc.indexOf('function _isSafeBuilderLinkUrl(raw) {');
+    const safeUrlEnd = previewSrc.indexOf('\nfunction ', safeUrlStart + 10);
+    if (safeUrlStart < 0 || safeUrlEnd < 0) throw new Error('view_export_preview_source.jsx: _isSafeBuilderLinkUrl not found');
     const fnLink = new Function(
-      'exportPreviewRef', 'saveBuilderSelection', 'promptForBuilderText', 'window', 'document',
-      'return (' + linkCb.code + ');'
+      'exportPreviewRef', 'saveBuilderSelection', 'promptForBuilderText', 'window', 'document', 't',
+      previewSrc.slice(safeUrlStart, safeUrlEnd) + '\n' + builderTextScope + 'return (' + linkCb.code + ');'
     )(
       { current: { contentDocument: linkDoc, contentWindow: { focus() {} } } },
       () => null,
       promptForBuilderText,
       window,
-      document
+      document,
+      (key) => key // host translator: no string registered, so builderText uses its English fallback
     );
     await fnLink();
     expect(execCommand).not.toHaveBeenCalled();

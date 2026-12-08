@@ -258,7 +258,7 @@ describe('Wave 102 Task 3: 22/64 Bilingual Family Kits (Still 64 Packs) & Presen
   it('enriches 4 existing packs in place to 22/64 Bilingual Family Kits and injects RTL-aware glossary in Present & Print worksheets', () => {
     const spCtx = loadModules(['packets_starter_packs.js']);
     const SP = spCtx.AlloPacketStarterPacks;
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const biPacks = SP.filterPacks({ features: ['Bilingual Family Kit'] });
     expect(biPacks.length).toBeGreaterThanOrEqual(22);
 

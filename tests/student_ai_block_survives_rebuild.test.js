@@ -17,6 +17,8 @@ const guards = cut('function _makeQrStudentAiBlockedFn(label, message) {', 'func
 const bridge = cut('function _installLocalTextBridge(aiInstance, aiConfig) {', 'function _installLocalTextBridgeFromStorage() {');
 const upgrade = cut('function _upgradeGeminiAPI() {', "if (typeof window !== 'undefined') window._upgradeGeminiAPI = _upgradeGeminiAPI;");
 const effect = cut('  const [, setStudentAiGuardTick] = useState(0);', '  const [showClassAnalytics, setShowClassAnalytics] = useState(false);');
+// The rebuild wraps the image editor in the host's "image provider off" gate: the real pair.
+const imageGate = cut('function _alloImageProviderOff() {', 'function _alloWrapCallGeminiForProvenance(fn) {');
 
 const build = new Function('React', 'env', `
   const { useState, useEffect } = React;
@@ -34,6 +36,7 @@ const build = new Function('React', 'env', `
   const _upgradeTTS = () => {};
   const callGeminiAudio = async () => 'audio';
   let callGemini = env.boot, callGeminiSingleAttempt = env.boot, callGeminiVision = env.boot, callGeminiImageEdit = env.boot;
+  ${imageGate}
   ${guards}
   ${bridge}
   ${upgrade}

@@ -531,7 +531,7 @@ describe('Wave 167 — Mirror Parity, Starter Cap & Build Checks', () => {
 
   it('preserves Starter Pack Library cap (64 packs / 44 RTL kits), take-home loader freshness, and 33-page site plan', () => {
     const packsMod = loadCjs('packets_starter_packs.js');
-    expect(packsMod.PACKS).toHaveLength(65);
+    expect(packsMod.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const rtlCount = packsMod.PACKS.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length;
     expect(rtlCount).toBe(45);
 

@@ -4,7 +4,12 @@ import {createRequire} from 'node:module';
 const service=createRequire(import.meta.url)('../agent_core_resource_pack_module.js');
 const host=fs.readFileSync('AlloFlowANTI.txt','utf8'),start=host.indexOf('function _alloNormalizeDirectionsData('),end=host.indexOf('let globalAudioCtx');
 if(start<0||end<=start)throw Error('Native goal-helper anchors moved');
-const {optionsFor,normalize,outlineGames,capabilities}=new Function(host.slice(start,end)+'\nreturn {optionsFor:_alloGoalOptionsForResource,normalize:_alloNormalizeDirectionsData,outlineGames:_ALLO_OUTLINE_GAMES,capabilities:_ALLO_GOAL_CAPABILITIES};')();
+// The helpers word their default labels through the host's module-level t() shim, declared
+// earlier in the file: it defers to window.__alloT once the app has rendered and otherwise
+// returns the string fallback (or undefined, so the caller's `|| 'English'` applies).
+const tStart=host.indexOf('function t(key, paramsOrFallback, maybeParams) {'),tEnd=host.indexOf('\nfunction _upgradeAIBackend() {',tStart);
+if(tStart<0||tEnd<=tStart||tStart>start)throw Error('Module-level t() shim anchors moved');
+const {optionsFor,normalize,outlineGames,capabilities}=new Function(host.slice(tStart,tEnd)+'\n'+host.slice(start,end)+'\nreturn {optionsFor:_alloGoalOptionsForResource,normalize:_alloNormalizeDirectionsData,outlineGames:_ALLO_OUTLINE_GAMES,capabilities:_ALLO_GOAL_CAPABILITIES};')();
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 const data={
  directions:{body:'Read the source and explain the main idea.'},

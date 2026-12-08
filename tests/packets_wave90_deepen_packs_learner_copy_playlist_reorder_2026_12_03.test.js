@@ -121,7 +121,7 @@ describe('Wave 90 Task 1: Deepened 64 Existing Starter Packs (Zero Count Inflati
     };
 
     // Catalog stays focused at 64 packs
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     // 100% of packs now carry searchable standards tags
     expect(SP.PACKS.filter((p) => !String(p.standards || '').trim())).toEqual([]);
     // 100% of packs are linked in K-12 scope-and-sequence pathways

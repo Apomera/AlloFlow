@@ -219,11 +219,18 @@ describe('student save and submission semantic voice workflows', () => {
       // check, while a misleading override or an unlabeled icon-only button does.
       const buttonStart = modalSource.indexOf(saveButton);
       const jsx = modalSource.slice(buttonStart, modalSource.indexOf('</button>', buttonStart) + 9);
+      // The button is also disabled while an encryption password is invalid. The host derives that just
+      // above the modal: the real derivation lines, run on the host's own initial state (no password typed).
+      const deriveStart = source.indexOf('const _saveEncryptActive = ');
+      const deriveLast = source.indexOf('const _saveEncryptInvalid = ', deriveStart);
+      if (deriveStart < 0 || deriveLast < 0) throw new Error(label + ': save-encryption validity derivation not found');
+      const derive = source.slice(deriveStart, source.indexOf('\n', deriveLast) + 1);
+      const encryptState = "const saveType = null, saveEncryptPassword = '', saveEncryptPasswordConfirm = '';\n";
       const code = transformSync('const element = (' + jsx + ');', {
         plugins: [[require.resolve('@babel/plugin-transform-react-jsx'), { runtime: 'classic' }]],
         babelrc: false, configFile: false,
       }).code;
-      const render = new Function('React', 't', 'isProjectSaving', 'saveFileName', 'executeSaveFile', 'Loader2', 'Save', code + '; return element;');
+      const render = new Function('React', 't', 'isProjectSaving', 'saveFileName', 'executeSaveFile', 'Loader2', 'Save', encryptState + derive + code + '; return element;');
       const labels = { 'common.save': 'Save', 'common.saving': 'Saving…', 'modals.save_project.save_btn': 'Save' };
       for (const busy of [false, true]) {
         const host = document.createElement('div');

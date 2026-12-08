@@ -239,7 +239,7 @@ describe('Wave 157 — Workstream A: AAC, Words, Maze & Packs', () => {
   it('A5: Starter Pack Library stays strictly at 64 packs / 44 RTL kits, forwards AAC fields, and Packs Check mode suppresses familyNote & guards popup block', () => {
     const g = loadGlobals(['word_sounds_core.js', 'word_sounds_take_home_loader.js', 'packets_starter_packs.js']);
     const api = g.AlloPacketStarterPacks;
-    expect(api.PACKS.length).toBe(65);
+    expect(api.PACKS.length).toBe(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const rtlCount = api.PACKS.filter((p) => /"(?:ar|fa)"/.test(JSON.stringify(p))).length;
     expect(rtlCount).toBe(45);
 

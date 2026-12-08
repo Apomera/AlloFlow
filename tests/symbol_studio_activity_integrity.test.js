@@ -24,11 +24,13 @@ function extractedScope(entries=[]){
   const scope={...api,profiles:[{id:'a',codename:'DEMO'}],activeProfileId:'a',activeGoals:[],profileWishes:[],
     gallery:[],savedBoards:[],savedSchedules:[],boardWords:[],schedItems:[],storyPages:[],cmItems:[],snItems:[],amItems:[],bcItems:[],twItems:[],cbItems:[],
     boardTitle:'',schedTitle:'',ftFirstLabel:'',ftThenLabel:'',usageLog:{a:{sessions:[{entries}]}},familiarity:{},CORE_SET:{},getWordFunction:()=>null,
-    t:x=>x,addToast:()=>{},document:{createElement:()=>({click(){}}),body:{appendChild(){},removeChild(){}}},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},
+    t:x=>x,addToast:()=>{},document:{createElement:()=>({click(){}}),body:{appendChild(){},removeChild(){}}},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout,
     Blob:class{constructor(parts){scope.csv=parts.join('');}}
   };
   scope.getFamiliarityScore=label=>api.symbolPracticeScore(api.symbolFamiliarityEntry(scope.familiarity,label));
   vm.createContext(scope);
+  // exportGardenCSV writes every cell through the module-level csvCell (formula-guard + quoting); run the real one-line definition first.
+  const cellAt=source.indexOf('  var csvCell = function (s) {');expect(cellAt).toBeGreaterThan(-1);vm.runInContext(source.slice(cellAt,source.indexOf(String.fromCharCode(10),cellAt)),scope);
   for(const [start,end] of [['    function computeWordBank() {','    var generateGardenStory ='],['    function gardenSuggestions(word) {','    function renderGrowthCelebrations() {'],['    function exportGardenCSV(bank) {','    // ── Quick Boards tab']]){
     const a=source.indexOf(start),b=source.indexOf(end,a+start.length);expect(a).toBeGreaterThan(-1);expect(b).toBeGreaterThan(a);vm.runInContext(source.slice(a,b),scope);
   }

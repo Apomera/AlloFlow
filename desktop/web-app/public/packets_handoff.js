@@ -450,6 +450,9 @@
       if (typeof draft.dynamicFormat === 'string' && /^(graduated|sandwich)$/i.test(draft.dynamicFormat.trim())) wsOut.dynamicFormat = draft.dynamicFormat.trim().toLowerCase();
       if (typeof draft.sound === 'string' && /^[a-z_]{1,16}$/i.test(draft.sound.trim())) wsOut.sound = draft.sound.trim().toLowerCase();
       if (typeof draft.confused === 'string' && /^[a-z_]{1,16}$/i.test(draft.confused.trim())) wsOut.confused = draft.confused.trim().toLowerCase();
+      // 2026-12-07 (round 5): the home language whose sound bridge the maker turns on (a starter pack's). A plain
+      // language code only; the maker uses it only when it is one of its own home languages.
+      if (typeof draft.l1 === 'string' && /^[a-z]{2,3}$/i.test(draft.l1.trim())) wsOut.l1 = draft.l1.trim().toLowerCase();
       if (draft.helpPlan && typeof draft.helpPlan === 'object' && !Array.isArray(draft.helpPlan)) {
         var hpOut = {};
         if (typeof draft.helpPlan.mode === 'string' && /^(practice|dynamic|check|custom)$/i.test(draft.helpPlan.mode.trim())) hpOut.mode = draft.helpPlan.mode.trim().toLowerCase();

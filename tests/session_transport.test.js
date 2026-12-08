@@ -25,7 +25,12 @@ const TEACHER_ONLY = ['lesson-plan', 'udl-advice', 'persona-session'];
 
 it('coalesces rapid Mailbox follows and sends content only for an unpublished revision', async () => {
   const begin = anti.indexOf('const _mbFollowResource = async (item) =>');
-  const end = anti.indexOf('const pushResourceToMailbox =', begin);
+  // The follow function alone, through its own closing line. The P2P adventure callbacks now
+  // declared between it and pushResourceToMailbox are a different feature (and need React hooks).
+  const close = '\n  };\n';
+  const end = anti.indexOf(close, begin) + close.length;
+  if (begin < 0 || end < close.length) throw new Error('Missing host callback: _mbFollowResource');
+  if (anti.indexOf('const pushResourceToMailbox =', begin) < end) throw new Error('_mbFollowResource is no longer declared before pushResourceToMailbox');
   const queueStart = anti.indexOf('const enqueueLiveSessionResourcePublish =');
   const queueEnd = anti.indexOf('const resolveRosterCodenamesToLiveUids =', queueStart);
   const first = { id: 'first' };

@@ -352,11 +352,19 @@ describe('Wave 84: CSV formula-injection (pipe | & leading whitespace/controls) 
 
     const dlStart = blSrc.indexOf('const handleDownloadToolCsv = () => {');
     const dlEnd = blSrc.indexOf('const graphPanels =', dlStart);
+    // The handler now saves through the module's blSafeDownload (which names the file with
+    // blSanitizeFilename): put both real definitions in scope. blCreateDownloadLink stays the ctx fake.
+    const saveStart = blSrc.indexOf('    function blSanitizeFilename(');
+    const saveEnd = blSrc.indexOf('    function blDownloadHtmlFallback(', saveStart);
+    if (saveStart < 0 || saveEnd < 0 || !blSrc.slice(saveStart, saveEnd).includes('    function blSafeDownload(')) {
+      throw new Error('behavior_lens_module.js: blSanitizeFilename / blSafeDownload anchors not found');
+    }
     const makeDownloader = (ctx) =>
       // eslint-disable-next-line no-new-func
       new Function(
         'ctx',
         `const { selectedStudent, activePanel, abcEntries, sessionHistory, observationSessions, buildAbcCsv, buildSessionCsv, buildObservationCsv, getToolExportData, blCreateDownloadLink, addToast, tt, setShowExportMenu } = ctx;\n` +
+          blSrc.slice(saveStart, saveEnd) + '\n' +
           blSrc.slice(dlStart, dlEnd) +
           '\nreturn handleDownloadToolCsv;'
       )(ctx);

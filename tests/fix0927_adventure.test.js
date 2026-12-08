@@ -48,8 +48,27 @@ describe('AD1: dashboard adventure level uses data.snapshot.level', () => {
     expect(getStudentLevel([{ type: 'quiz' }])).toBe('N/A');
     const rowsAt = src.indexOf('const rows = dashboardData.map(student => {');
     const a = src.indexOf('const adventureItem', rowsAt);
-    const csvLevel = new Function('student', src.slice(a, src.indexOf('let totalQuizScore', a)) + '\nreturn level;');
-    expect(csvLevel({ history: [real(4)] })).toBe(4);
+    // The CSV row reads module-level adventure helpers (_tdGetStudentLatestAdventure, _tdExtractAdventurePortfolio,
+    // the persona/Socratic/DBQ summaries), and has since grown columns between the level and `let totalQuizScore`
+    // (teacher grades, math/scaffold summary, cross-tool triage, integrity flags). All helpers below are real definitions
+    // cut from the same source by anchors; only the React hook and the saved-overrides state are host stand-ins
+    // (no teacher overrides saved).
+    const cut = (from, to) => {
+      const start = src.indexOf(from), end = start < 0 ? -1 : src.indexOf(to, start);
+      if (start < 0 || end < 0) throw new Error('anchor not found in ' + TEACHER_SRC + ': ' + from);
+      return src.slice(start, end);
+    };
+    const helpers = cut('const _tdGetAdventureRubricApi = () => {', 'const _tdAggregateClassAdventureWriting = (dashboardData) => {')
+      + cut('const _tdSummarizeMathAndScaffolds = (student) => {', 'const SentenceFramesReviewCard = React.memo(')
+      + cut('const _tdBuildCrossToolSupportTriage = (students) => {', 'const _tdBuildStudentMasterPortfolioHtml = ')
+      + cut('  const _commentKey = (studentId, resourceId) => ', '  const getCommentsFor = React.useCallback(')
+      + cut('  const getAdventureOverride = React.useCallback((studentId, resourceId) => {', '  const saveAdventureOverride = ');
+    // The row's own student id, declared just above the adventure columns.
+    const sidAt = src.indexOf('const sid = _notesStudentId(student);', rowsAt);
+    if (sidAt < 0 || sidAt > a) throw new Error('CSV row sid line not found before the adventure columns in ' + TEACHER_SRC);
+    const sidLine = src.slice(sidAt, a);
+    const csvLevel = new Function('student', 'React', 'adventureOverrides', helpers + sidLine + src.slice(a, src.indexOf('let totalQuizScore', a)) + '\nreturn level;');
+    expect(csvLevel({ history: [real(4)] }, { useCallback: fn => fn }, new Map())).toBe(4);
   });
 });
 

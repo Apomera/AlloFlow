@@ -5,10 +5,18 @@ import { loadAlloModule } from './setup.js';
 
 const source = readFileSync('view_export_preview_source.jsx', 'utf8');
 const component = parse(source, { sourceType: 'script', plugins: ['jsx'] }).program.body.find(node => node.type === 'FunctionDeclaration' && node.id.name === 'ExportPreviewView');
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. Lift both real definitions so a callback
+// evaluated on its own still has them (builderText reads `t` from the bindings).
+const safeTStart = source.indexOf('function _builderSafeT(tFn, key, english, params) {');
+const safeTEnd = source.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+const builderTextStart = source.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+if (safeTStart < 0 || safeTEnd < 0 || builderTextStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+const builderTextScope = source.slice(safeTStart, safeTEnd) + '\n' + source.slice(builderTextStart, source.indexOf('\n', builderTextStart)) + '\n';
 function callback(name, bindings) {
   const declaration = component.body.body.flatMap(node => node.declarations || []).find(node => node.id.name === name);
   const fn = declaration.init.arguments[0];
-  return new Function(...Object.keys(bindings), 'return (' + source.slice(fn.start, fn.end) + ');')(...Object.values(bindings));
+  return new Function(...Object.keys(bindings), builderTextScope + 'return (' + source.slice(fn.start, fn.end) + ');')(...Object.values(bindings));
 }
 
 // runPackageExport calls this file-level helper; lift the real one so the IMS path runs as shipped.
@@ -101,6 +109,7 @@ describe('Builder recovery and export coordination', () => {
     const run = callback('runPackageExport', {
       ...b, _removeStudentPackageTeacherSections: removeTeacherSections, altExportBusy: '', handleExportIMS, handleExportQTI: null, handleExportH5P: null,
       addToast: vi.fn(), onExportSuccess, getCleanBuilderDocument: () => ({ html: '<p>Latest edit</p>', title: 'Draft' }), exportConfig: {},
+      t: () => '', // host translator read by builderText; no pack loaded, so the English fallback is used
     });
     await run('ims');
     expect(handleExportIMS).toHaveBeenCalledWith({ liveHtml: '<p>Latest edit</p>', liveTitle: 'Draft' });
@@ -114,7 +123,10 @@ describe('Builder preview initialization', () => {
   it('initializes paper styling from the iframe page setup after regeneration', async () => {
     const ast = parse(source, { sourceType: 'script', plugins: ['jsx'] });
     const refreshNode = ast.program.body.find(node => node.type === 'FunctionDeclaration' && node.id.name === 'updateExportPreview');
-    const helpers = source.slice(source.indexOf('const _BUILDER_STYLE_GALLERY'), source.indexOf('function ExportPreviewView'));
+    // Starts at _builderGlobalT (defined just above _BUILDER_STYLE_GALLERY): the file-level helpers word their labels through it.
+    const helpersStart = source.indexOf('function _builderGlobalT(key, english, params) {');
+    if (helpersStart < 0 || helpersStart > source.indexOf('const _BUILDER_STYLE_GALLERY')) throw new Error('view_export_preview_source.jsx: _builderGlobalT was not found above _BUILDER_STYLE_GALLERY');
+    const helpers = source.slice(helpersStart, source.indexOf('function ExportPreviewView'));
     const refresh = new Function(helpers + '\n' + source.slice(refreshNode.start, refreshNode.end) + '\nreturn updateExportPreview;')();
     const iframe = document.createElement('iframe');
     document.body.appendChild(iframe);

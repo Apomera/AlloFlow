@@ -101,7 +101,7 @@ describe('Info modal accessibility', () => {
     expect(source).toContain("tracking-[0.2em] text-slate-600\">{t('about.atlas_journeys_eyebrow') || 'Cross-hub connections'}");
     expect(source.match(/text-\[10px\] text-slate-600 leading-relaxed pt-1 border-t/g)).toHaveLength(3);
     // The accessibility footnote sits beside its "Report a barrier" button.
-    expect(source).toContain('<p className="text-[10px] text-slate-600 leading-relaxed">\n          {t(\'about.a11y_footer\')');
+    expect(source).toContain('<p className="text-xs text-slate-600 leading-relaxed">\n          {t(\'about.a11y_footer\')');
     expect(source.match(/placeholder:text-slate-600/g)).toHaveLength(2);
     expect(source).not.toContain('placeholder:text-slate-400');
   });

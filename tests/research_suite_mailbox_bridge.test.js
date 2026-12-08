@@ -267,8 +267,15 @@ describe('host + Suite wiring pins', () => {
       surveyItems: [{ type: 'likert', text: 'Ready?', steps: 3, lowLabel: 'Not yet', highLabel: 'Ready', labels: ['Not yet', 'Somewhat', 'Ready'] }],
     };
     const uploaded = [], opened = [];
+    // The callback words its toasts as `t(key) || 'English'`. Use the component's own translator,
+    // cut from the host and run with no language pack and no registered strings (key -> undefined).
+    const tStart = anti.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {');
+    const tEnd = anti.indexOf('  return { t, isTranslating,', tStart);
+    expect(tStart).toBeGreaterThan(-1);
+    expect(tEnd).toBeGreaterThan(tStart);
+    const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + anti.slice(tStart, tEnd) + '\nreturn t;')(null, {}, {});
     const env = {
-      useCallback: fn => fn, clearPendingMailboxShare: vi.fn(),
+      useCallback: fn => fn, t: hostT, clearPendingMailboxShare: vi.fn(),
       mbHostRequestGenerationRef: { current: 0 }, mbPendingHostRequestRef: { current: null }, setPendingMailboxShare: vi.fn(),
       mbConfig: { url: 'https://mailbox.example.invalid', admin: 'fixture-admin', v: 24 }, sharedAssignmentActivity: activity,
       buildAssignmentPackEncoded: options => window.AlloModules.SharedActivity.buildAssignmentPackEncoded(options, {

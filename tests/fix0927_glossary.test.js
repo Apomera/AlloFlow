@@ -180,6 +180,12 @@ describe('G3: cloud glossary output is normalized like the local path', () => {
   const cleanJson = s => String(s).replace(/```json|```/g, '').trim();
   async function runBranch(response, overrides = {}) {
     const GLOSSARY_IN_TEXT_RULES = new Function(DISPATCH.match(/const GLOSSARY_IN_TEXT_RULES = [^\n]+/)[0] + '; return GLOSSARY_IN_TEXT_RULES;')();
+    // 2026-12-08: the branch also reads module-level one-liners (the JSON.parse reviver, whose absence the branch's own parse
+    // catch swallows, and the language-name helpers). Run the real definitions, cut from the same source.
+    const moduleLine = name => { const at = DISPATCH.indexOf('const ' + name + ' = '); if (at < 0) throw new Error('generate_dispatcher_source.jsx: ' + name + ' definition was not found'); return DISPATCH.slice(at, DISPATCH.indexOf('\n', at)); };
+    const moduleLines = ['_GD_SAFE_JSON_REVIVER', '_generationLanguageName', '_isEnglishLanguageName'].map(moduleLine).join('\n') + '\n';
+    // Its last step (quote language) reads handleGenerate's source-resolution locals: resolve the typed source with the real resolver.
+    const _selectedSource = Dispatcher.resolveGenerationSource({ type: 'glossary', textOverride: 'Source.', inputText: '', history: [], config: {} });
     const scope = { GLOSSARY_IN_TEXT_RULES,
       glossaryImageReuseCache: { begin: () => ({ references: [], getOrCreate: async () => null }) }, textToProcess: 'Source.',
       glossaryImageStyle: '', universalImageStyle: '', autoRemoveWords: false, _generationProviderProfile: {}, glossaryTier2Count: 1, glossaryTier3Count: 1,
@@ -197,9 +203,12 @@ describe('G3: cloud glossary output is normalized like the local path', () => {
       // 2026-11-11: word-list seeds (7d9bda5674) read handleGenerate's _seed/_wordListStart; no seed here.
       _seed: null, _wordListStart: false,
       // 2026-11-23: the built-in dictionary glossary (no AI) reads these; off here.
-      _builtInDictionaryGlossary: false, dictionaryGlossaryReport: null, ...overrides,
+      _builtInDictionaryGlossary: false, dictionaryGlossaryReport: null,
+      // 2026-12-08: the "example sentence" glossary setting (host state, off here) and the source-resolution locals.
+      includeExampleSentence: false, _selectedSource, _sourceSnapshot: _selectedSource.sourceSnapshot || null,
+      _selectedReadingArtifact: _selectedSource.artifact || _selectedSource.item, usedSourceCompanion: false, ...overrides,
     };
-    return new Function('scope', 'with (scope) { return (async () => { let content, metaInfo, glossaryLanguagePlan;\n' + glossaryBranch + '\nreturn { content, metaInfo }; })(); }')(scope);
+    return new Function('scope', moduleLines + 'with (scope) { return (async () => { let content, metaInfo, glossaryLanguagePlan;\n' + glossaryBranch + '\nreturn { content, metaInfo }; })(); }')(scope);
   }
   it('accepts "definition" and "Tier 3", and unwraps a vocabulary wrapper', async () => {
     const out = await runBranch(JSON.stringify({ Vocabulary: [{ term: 'Erosion', definition: 'Wearing away of land.', tier: 'Tier 3', emoji: 'x' }, { term: 'Infer', def: 'Figure out.', tier: 'Tier 2' }] }));

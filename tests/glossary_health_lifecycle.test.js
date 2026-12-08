@@ -10,7 +10,15 @@ const start = host.indexOf('  const glossaryHealthTaskRef =');
 const middle = host.indexOf('  const fetchReplacementSuggestion =', start);
 const effect = host.indexOf('  useEffect(() => {', middle);
 const end = host.indexOf('  const resilientJsonParse =', effect);
-const useHealth = new Function('React', 'scope', 'with (scope) { ' + host.slice(start, middle) + host.slice(effect, end) + '; return runGlossaryHealthCheck; }');
+// Handlers moved to host_handlers_source.jsx word their messages through that module's translator
+// shim (_alloW2T, top of the file): the real shim, cut from the module.
+const handlersModule = readFileSync('host_handlers_source.jsx', 'utf8').replace(/\r\n/g, '\n');
+const shimVar = handlersModule.indexOf('var _alloW2PropT = null;');
+const shimFn = handlersModule.indexOf('function _alloW2T(key, fallback, params) {');
+const shimEnd = handlersModule.indexOf('\n}\n', shimFn);
+if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('host_handlers_source.jsx: _alloW2T shim not found');
+const w2t = handlersModule.slice(shimVar, handlersModule.indexOf('\n', shimVar) + 1) + handlersModule.slice(shimFn, shimEnd + 3);
+const useHealth = new Function('React', 'scope', w2t + 'with (scope) { ' + host.slice(start, middle) + host.slice(effect, end) + '; return runGlossaryHealthCheck; }');
 const deferred = () => { let resolve; const promise = new Promise(yes => { resolve = yes; }); return { promise, resolve }; };
 let cleanup;
 beforeEach(() => { vi.useFakeTimers(); window.React = React; loadAlloModule('glossary_helpers_module.js'); });

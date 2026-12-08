@@ -78,8 +78,10 @@ function assertContentAndBytes(received, original, base64 = wave()) {
 function projectFile(history) {
   const source = read('export_handlers_module.js');
   const start = source.indexOf('const projectFile = { name: _htmlName');
-  const end = source.indexOf(';', start);
-  if (start < 0 || end < start) throw new Error('Missing actual project backup Blob');
+  // The statement's own end: its Blob type now holds a ';' ("application/json;charset=utf-8"),
+  // so the first ';' after the start is inside that string, not the end of the statement.
+  const end = source.indexOf(';\n', start);
+  if (start < 0 || end < start || source.slice(start, end).includes('\n')) throw new Error('Missing actual project backup Blob');
   return new Function('history', '_htmlName', 'Blob', `${source.slice(start, end + 1)}\nreturn projectFile;`)(history, 'synthetic-practice', NodeBlob);
 }
 function importer(win) {
@@ -106,7 +108,11 @@ function importer(win) {
     if (!setters.has(key)) setters.set(key, vi.fn());
     return setters.get(key);
   } });
-  const api = new Function('window', 'FileReader', 'localStorage', `${between(misc, 'function _createProjectLoadOperationManager(', 'function handleRestoreView(')}\nreturn handleLoadProject;`)(win, FileReaderFixture, { setItem: vi.fn() });
+  // handleLoadProject now mirrors restored SEL state through the module-scope
+  // helper _miscStudentStorage, declared above the sliced region. Its real
+  // definition is cut by anchors; the loader's own catch hid the missing name.
+  const studentStorage = `${between(misc, 'const _miscStudentStorage = () => {', '\n};\n')}\n};\n`;
+  const api = new Function('window', 'FileReader', 'localStorage', `${studentStorage}${between(misc, 'function _createProjectLoadOperationManager(', 'function handleRestoreView(')}\nreturn handleLoadProject;`)(win, FileReaderFixture, { setItem: vi.fn() });
   return { state, dep, async load(file) {
     api({ target: { files: [file] } }, dep);
     await readers.at(-1).pending;
@@ -140,7 +146,11 @@ function sender(box, prepared) {
     _alloMailboxCallWithRetry: vi.fn(async (_url, message) => { packets.push(message.v); return { ok: true }; }),
     warnLog: vi.fn(),
   };
-  const send = new Function(...Object.keys(env), `${between(anti, '  const _mbPushOneResource = useCallback(', '  const pushResourceToMailbox =')}\nreturn _mbPushOneResource;`)(...Object.values(env));
+  // _mbPushOneResource alone, through its own useCallback dependency line. The follow refs and the
+  // P2P adventure callbacks now declared between it and pushResourceToMailbox are other features.
+  const pushStart = anti.indexOf('  const _mbPushOneResource = useCallback('), pushClose = anti.indexOf('\n  }, [', pushStart), pushEnd = anti.indexOf(');\n', pushClose);
+  if (pushStart < 0 || pushClose < 0 || pushEnd < 0 || anti.indexOf('  const pushResourceToMailbox =', pushStart) < pushEnd) throw new Error('Missing production boundary:   const _mbPushOneResource = useCallback(');
+  const send = new Function(...Object.keys(env), `${anti.slice(pushStart, pushEnd + 2)}\nreturn _mbPushOneResource;`)(...Object.values(env));
   return { packets, send };
 }
 function receiver(box) {
@@ -154,6 +164,12 @@ function receiver(box) {
     setHistory: fn => { state.history = fn(state.history); }, hydratedHistoryRef: { current: [] },
     setPendingQrAssignmentResource: value => { state.opened = value; },
     setMbResourceReceiveError: value => { state.error = value; }, addToast: vi.fn(), warnLog: vi.fn(),
+    // The receive path fingerprints each delivered resource with the host's own hash and keeps it
+    // in useRef(new WeakMap()); its "teacher shared" notice goes through the component's translator
+    // (the host's own t, run with no language pack or registered strings: a key is undefined).
+    _alloQuickHash: new Function(`${between(anti, 'function _alloQuickHash(text) {', '\nfunction ')}\nreturn _alloQuickHash;`)(),
+    mbReceivedRevisionRef: { current: new WeakMap() },
+    t: new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', `const useCallback = fn => fn; ${between(anti, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,')}\nreturn t;`)(null, {}, {}),
   };
   const apply = new Function(...Object.keys(env), `${between(anti, '  const applyMbDownPayload = useCallback(', '  const createHomeworkAssignmentLink =')}\nreturn applyMbDownPayload;`)(...Object.values(env));
   return { state, store, apply };

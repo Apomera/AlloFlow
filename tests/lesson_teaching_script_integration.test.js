@@ -17,12 +17,17 @@ const material = { id: 'source', type: 'analysis', data: { originalText: 'Fracti
 const settings = { grade: '4th Grade', subject: 'mathematics', topic: 'Fractions on a number line', scope: 'segment', durationMinutes: 15, goal: 'Represent fractions on a number line', materialIds: ['source'], researchEnabled: false, language: 'English' };
 const response = JSON.stringify({ title: 'Representing fractions', scope: 'segment', durationMinutes: 15, steps: [1,2,3].map(index => ({ id: 's' + index, title: 'Model equal intervals', minutes: 5, teacherSays: 'Here is the whole interval from zero to one. I divide it into four equal lengths. Each length is one fourth of the whole. Explain how you can check that the parts are equal.', studentDoes: 'Draw and label equal intervals, then discuss with a partner.', checkQuestion: 'Why do all four lengths have to be equal?', possibleResponse: 'One possible response is that each part measures the same amount.', ifStruggling: 'Fold a strip into equal parts and compare the lengths.', ifReady: 'Explain where three fourths belongs on the same line.', resourceIds: ['source'], recommendationIds: [] })) });
 
+// The component's translator, cut from the host and run with no language pack and no registered
+// strings: t(key) is then undefined, so each `t(key) || 'English'` refusal says its English text.
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; '
+  + section('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,') + '\nreturn t;')(null, {}, {});
+
 function actualHost(overrides = {}) {
   const effects = [], mutations = [];
   const ai = { generateText: vi.fn(async () => response) };
   const scope = {
     React: { useState: value => [value === 'loading' ? 'ready' : value, vi.fn()], useRef: value => ({ current: value }), useEffect: effect => effects.push(effect) },
-    history: [plan, material], generatedContent: plan, isTeacherMode: true, isParentMode: false, isIndependentMode: false,
+    history: [plan, material], generatedContent: plan, isTeacherMode: true, isParentMode: false, isIndependentMode: false, t: hostT,
     appId: 'app', selectedProfileId: 'teacher', user: { uid: 'user' }, canvasRecoveryCurrentIdRef: { current: 'workspace-1' }, ai,
     _isCanvasEnv: false, _aiConfig: { backend: 'gemini', apiKey: 'test-key' }, activeView: 'lesson-plan',
     leveledTextLanguage: 'English', targetStandards: [], WebSearchProvider: { search: vi.fn() },

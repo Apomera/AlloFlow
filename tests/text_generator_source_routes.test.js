@@ -12,9 +12,16 @@ if (start < 0 || end < 0) throw new Error('Lesson-plan launcher not found');
 const ruleStart = shell.indexOf('  const _alloReadingSourceChoice = () =>');
 if (ruleStart < 0) throw new Error('Based on rule not found');
 const ruleSource = shell.slice(ruleStart, shell.indexOf('\n', ruleStart) + 1);
+// The launcher words its "choose a reading" notices as `t(key) || 'English'`. Use the component's
+// own translator, cut from the host and run with no language pack and no registered strings
+// (a key is then undefined, so the English text is what addToast receives).
+const tStart = shell.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {');
+const tEnd = shell.indexOf('  return { t, isTranslating,', tStart);
+if (tStart < 0 || tEnd < 0) throw new Error('Host translator not found');
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + shell.slice(tStart, tEnd) + '\nreturn t;')(null, {}, {});
 const createLauncher = new Function('deps', `
   const { _alloAwaitModules, history, inputText, activeUnitId, selectedReadingSourceId,
-    requestGenerationSourceChoice, generationSourceChoiceContextRef, addToast,
+    requestGenerationSourceChoice, generationSourceChoiceContextRef, addToast, t,
     setAlloGenerationType, _alloCmapHandlersDeps, getLessonContext } = deps;
   ${ruleSource}
   ${shell.slice(start, end)}
@@ -39,7 +46,7 @@ function fixture(overrides = {}) {
   const ref = { current: {} };
   const deps = { history, inputText: 'Unrelated residual text', activeUnitId: 'lesson', selectedReadingSourceId: '',
     _alloAwaitModules: vi.fn().mockResolvedValue(), requestGenerationSourceChoice, generationSourceChoiceContextRef: ref,
-    getLessonContext, addToast: vi.fn(), setAlloGenerationType: vi.fn(),
+    getLessonContext, addToast: vi.fn(), t: hostT, setAlloGenerationType: vi.fn(),
     _alloCmapHandlersDeps: () => ({ history, gradeLevel: '5', lessonCustomAdditions: 'Use partners', getLessonContext }), ...overrides };
   const launch = createLauncher(deps);
   ref.current.handleGenerateLessonPlan = launch;

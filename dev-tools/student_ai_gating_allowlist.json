@@ -428,6 +428,20 @@
       "reason": "`c` is the STEM ctx (nulls unusable fns); also requires aiHintsEnabled. [2026-11-04 line 1434]"
     },
     {
+      "file": "stem_lab/stem_tool_forge.js",
+      "rule": "typeof-ai-gate",
+      "snippet": "if (typeof callGeminiFn !== 'function') return false;",
+      "class": "fine",
+      "reason": "First step of _forgeIsAiAllowed: callGeminiFn is ctx.callGemini (STEM ctx nulls unusable fns), the next statement rejects callGeminiFn._alloQrBlocked, and the same function asks window.__alloAiUsable('text', callGeminiFn). [2026-12-07 line 744]"
+    },
+    {
+      "file": "stem_lab/stem_tool_watercycle.js",
+      "rule": "typeof-ai-gate",
+      "snippet": "typeof callGemini === 'function' && React.createElement(\"div\", { className: \"wc-focus-secondary rounded-xl p-3 mb-3 border \"",
+      "class": "fine",
+      "reason": "Local callGemini is `_wcAiUsable(ctx, rawCallGemini) ? rawCallGemini : null` (render scope, line 8156), so it is null whenever AI is unusable and the tutor panel is not drawn. [2026-12-07 line 44472]"
+    },
+    {
       "file": "tts_module.js",
       "rule": "raw-gemini-fetch",
       "snippet": "const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${safeDirectModel}:generateContent`;",

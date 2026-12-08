@@ -35,8 +35,13 @@ beforeAll(() => {
   const bankStart = src.indexOf('function wcQuizBank(');
   const bankEnd = src.indexOf('\n  }', src.indexOf('    };', bankStart));
   if (fnStart < 0 || qStart < 0 || bankStart < 0) throw new Error('waterCycle source markers not found');
+  // The bank builder reads its translator through the tool's _wcTBox helper: lift the real one.
+  const boxStart = src.indexOf('function _wcTBox(tFn) {');
+  const boxEnd = src.indexOf('\n  }', boxStart);
+  if (boxStart < 0 || boxEnd < 0) throw new Error('waterCycle _wcTBox helper not found');
   pure = new Function(
-    src.slice(fnStart, fnEnd + 4) + '\n'
+    src.slice(boxStart, boxEnd + 4) + '\n'
+    + src.slice(fnStart, fnEnd + 4) + '\n'
     + src.slice(qStart, bankStart) + '\n'
     + src.slice(bankStart, bankEnd + 4) + '\n'
     + 'var __english = function (key, fallback) { return fallback == null ? key : fallback; };'

@@ -738,7 +738,7 @@ describe('Wave 162 Packaging & Mirror Parity Invariants', () => {
         expect(sha256(`${m}/${f}`), `${m}/${f} SHA-256 parity`).toBe(expected);
       }
     }
-    expect(PACKS.PACKS.length).toBe(65);
+    expect(PACKS.PACKS.length).toBe(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     expect(PACKS.PACKS.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length).toBe(45);
   });
 });

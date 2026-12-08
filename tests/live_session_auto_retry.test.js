@@ -82,7 +82,11 @@ function pushHarness({peer=false}={}) {
  let current=true;
  const mailbox=vi.fn(async()=>{current=false;}),drain=vi.fn(async()=>{current=false;});
  const values={useCallback:fn=>fn,mbLive:{code:'class-a'},mbConfig:{url:'local',admin:'test'},mbPeersRef:{current:peer?{learner:{dc:{readyState:'open'}}}:{}},prepareMailboxResourceImages:async r=>r,_alloEncodeAlloPack:async s=>s,_alloSplitPackChunks:()=>['one','two','three'],_alloDcSendDrained:drain,_alloMailboxCallWithRetry:mailbox,warnLog:vi.fn()};
- const push=new Function(...Object.keys(values),slice('  const _mbPushOneResource = useCallback(', '  const pushResourceToMailbox =')+';return _mbPushOneResource;')(...Object.values(values));
+ // _mbPushOneResource alone, through its own useCallback dependency line. The follow refs and the
+ // P2P adventure callbacks now declared between it and pushResourceToMailbox are other features.
+ const pushStart=host.indexOf('  const _mbPushOneResource = useCallback('),pushClose=host.indexOf('\n  }, [',pushStart),pushEnd=host.indexOf(');\n',pushClose);
+ if(pushStart<0||pushClose<0||pushEnd<0||host.indexOf('  const pushResourceToMailbox =',pushStart)<pushEnd)throw Error('  const _mbPushOneResource = useCallback(');
+ const push=new Function(...Object.keys(values),host.slice(pushStart,pushEnd+2)+';return _mbPushOneResource;')(...Object.values(values));
  return {push,mailbox,drain,isCurrent:()=>current};
 }
 describe('actual host retry and chunk wiring',()=>{

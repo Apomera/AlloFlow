@@ -174,12 +174,28 @@ const _ps2 = view.indexOf('const _BATCH_MAX_FILES = 60;');
 const _maxFilesEnd = view.indexOf('\n', _ps2) + 1;
 const _budgetStart = view.indexOf('const _BATCH_MAX_FILE_BYTES', _maxFilesEnd);
 const _pe2 = view.indexOf('// One file', _budgetStart);
-const _preflightSource = view.slice(_ps2, _maxFilesEnd) + view.slice(_budgetStart, _pe2);
+// The preflight words its toasts through the view's own `__t` (a closure over the host `t` and the
+// module's _pdfSafeT): the real pair is cut from the same source and put in scope.
+const _viewCut = (from, to, after = 0) => {
+  const a = view.indexOf(from, after);
+  const b = a < 0 ? -1 : view.indexOf(to, a + from.length);
+  if (a < 0 || b < 0) throw new Error('view_pdf_audit_source.jsx: anchor not found: ' + (a < 0 ? from : to));
+  return view.slice(a, b);
+};
+const _viewAt = view.indexOf('function PdfAuditView(props) {');
+if (_viewAt < 0 || _viewAt > _ps2) throw new Error('view_pdf_audit_source.jsx: PdfAuditView not found before the batch budgets');
+const _viewTSource = _viewCut('function _pdfSafeT(tFn, key, english, params) {', '\nfunction ') + '\n' +
+  _viewCut('const __t = (key, english, params) =>', '\n', _viewAt) + '\n';
+const _preflightSource = _viewTSource + view.slice(_ps2, _maxFilesEnd) + view.slice(_budgetStart, _pe2);
+// The host `t` when no string is registered for a key (AlloFlowANTI.txt `const t = useCallback(`):
+// the string fallback if one was passed, otherwise undefined.
+const _hostTMiss = (key, paramsOrFallback) => (!key ? '' : typeof paramsOrFallback === 'string' ? paramsOrFallback : undefined);
 function makePreflight() {
   const toasts = [];
-  const fn = new Function('addToast', 'navigator', _preflightSource + '\nreturn _alloBatchPreflight;')(
+  const fn = new Function('addToast', 'navigator', 't', _preflightSource + '\nreturn _alloBatchPreflight;')(
     (m) => toasts.push(String(m)),
     {},
+    _hostTMiss,
   );
   return { fn, toasts };
 }

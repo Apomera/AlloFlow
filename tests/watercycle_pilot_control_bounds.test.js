@@ -17,8 +17,13 @@ const mounted = [];
 function stageComponent(path) {
   const source = readFileSync(path, 'utf8');
   const start = source.indexOf('  function WaterCyclePilotStage(');
-  const end = source.indexOf("  if(typeof window==='undefined'||!window.StemLab", start);
-  if (start < 0 || end < 0) throw new Error('Cannot locate the shipped pilot stage component');
+  // The component alone, through its own closing line. The drawing set, deep-time model and the
+  // pure-engine export now declared between it and the registration guard belong to the rest of
+  // the tool (the export calls wcQuizBank and a dozen other helpers defined above the component).
+  const close = '\n  }\n';
+  const end = source.indexOf(close, start) + close.length;
+  const guard = source.indexOf("  if(typeof window==='undefined'||!window.StemLab", start);
+  if (start < 0 || end < close.length || guard < end) throw new Error('Cannot locate the shipped pilot stage component');
   return new Function(source.slice(start, end) + '\nreturn WaterCyclePilotStage;')();
 }
 

@@ -15,7 +15,8 @@ const SOURCE = readFileSync(resolve(process.cwd(), FILE), 'utf8').replace(/\r\n/
 // Student-facing code only: whole-line comments quote the old claims on purpose.
 const CODE = SOURCE.split('\n').filter((line) => !/^\s*\/\//.test(line)).join('\n');
 
-const FUNCTIONS = ['wcWatershedCopy', 'localizeWatershedComponents', 'wcStewardCopy', 'applyStewardCopy',
+// _wcTBox: the translator box wcWatershedCopy / wcStewardCopy read `t` through.
+const FUNCTIONS = ['_wcTBox', 'wcWatershedCopy', 'localizeWatershedComponents', 'wcStewardCopy', 'applyStewardCopy',
   'defaultStewardState', 'watershedComponents', 'getWatershedComponent', 'stewardRng', 'stewardClamp',
   'startStewardCampaign', 'applyStewardTech', 'endStewardYear', 'advanceFromStewardReview',
   'stewardCoachingTip', 'stewardYearDebrief', 'watershedArtifact'];

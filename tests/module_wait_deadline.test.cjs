@@ -19,6 +19,10 @@ function fragments(text) {
     loader: between(text, '    const __alloLoadModuleNow = (name, url) => {', '    const loadModule = (name, url) => {'),
     ensure: between(text, '    window.__alloEnsureLazyModule = function(', '    // Shared word presentation'),
     waiter: between(text, '  const _alloAwaitModules = ', '  let __alloHostHandlersCache'),
+    // The entry point runs the executor through the host's Lesson Map guard (_lmKeepMap, a closure over
+    // lessonMapNavRef): both real declarations; the ref is built by the harness's useRef.
+    keepMap: between(text, '  const lessonMapNavRef = useRef(', '\n') + '\n'
+      + between(text, '  const _lmKeepMap = (key, fn, settleMs = 0) => (...args) => {', '\n  };') + '\n  };\n',
     entry: between(text, '  const blueprintCreationRequestRef = useRef(', '  // Stage 5 — rebuild'),
   };
 }
@@ -51,7 +55,7 @@ function harness({ hidden = true, approvedScript = true } = {}) {
     activeBlueprint: { id: 'original-plan' }, gradeLevel: '6', leveledTextLanguage: 'English', outputLanguagePreference: { mode: 'app' }, currentUiLanguage: 'English', selectedLanguages: [], translationMode: 'none', standardsInput: '', studentInterests: [],
     useRef: value => ({ current: value }), _alloPhaseOHandlersDeps: () => ({}), addToast() {},
   });
-  vm.runInContext("var __alloDeferredModuleNames={};var __alloLazyEnsurePromises={};var pluginCdnVersion='test';var localizeModuleUrl=u=>u;var __alloModuleRegistered=name=>!!window.AlloModules[name];\n" + actual.factory + actual.watchdog + actual.registry + actual.loader + actual.ensure + actual.waiter + actual.entry + '\nthis.load=__alloLoadModuleNow;this.run=handleExecuteBlueprint;window.__alloModuleLoadDiagnostics=_alloCreateModuleLoadDiagnostics(window);', context);
+  vm.runInContext("var __alloDeferredModuleNames={};var __alloLazyEnsurePromises={};var pluginCdnVersion='test';var localizeModuleUrl=u=>u;var __alloModuleRegistered=name=>!!window.AlloModules[name];\n" + actual.factory + actual.watchdog + actual.registry + actual.loader + actual.ensure + actual.waiter + actual.keepMap + actual.entry + '\nthis.load=__alloLoadModuleNow;this.run=handleExecuteBlueprint;window.__alloModuleLoadDiagnostics=_alloCreateModuleLoadDiagnostics(window);', context);
   for (const name of ['GenerationMatrix','AgentCoreContracts','AgentCoreBlueprintService','AgentCoreUIAdapter','PhaseOHandlersModule']) window.__alloModuleLoadDiagnostics.register(name);
   window.__alloPromoteModule = name => { context.load(name, '/primary.js'); return true; };
   function advance(ms) {

@@ -291,6 +291,22 @@
     out.showLetters = !!(lesson && lesson.showLetters === true) || !!(isObject(m.builder) && m.builder.showLetters === true);
     // 2026-11-17: the missed questions once more at the end.
     out.repeatMissed = !!(lesson && lesson.repeatMissed === true);
+    // 2026-12-07 (round 4): no score on the end screen, the number of extra sound chips in Break it Down (1, 2, 3 or
+    // 5; 0 = by level), and matched retest. Each is read from the lesson, as repeatMissed is, or from the manifest's
+    // builder part.
+    var madeWith = isObject(m.builder) ? m.builder : {};
+    var chipsMade = [lesson.segExtraChips, madeWith.segExtraChips].filter(function (n) { return n === 1 || n === 2 || n === 3 || n === 5; });
+    out.hideEndScore = lesson.hideEndScore === true || madeWith.hideEndScore === true;
+    out.segExtraChips = chipsMade.length ? chipsMade[0] : 0;
+    out.matchedRetest = lesson.matchedRetest === true || madeWith.matchedRetest === true;
+    // 2026-12-08 (round 6): the follow-up words the teacher did not want ("Use another word" in step 3), as the
+    // builder noted them (builder.skipFollowUpWords). Cleaned the way the builder cleans them: lower case, letters
+    // only, no repeats, at most 60. [] for a file made with none.
+    out.skipFollowUpWords = [];
+    list(madeWith.skipFollowUpWords).forEach(function (w) {
+      var word = typeof w === 'string' ? w.trim().toLowerCase() : '';
+      if (/^[a-z]{1,24}$/.test(word) && out.skipFollowUpWords.indexOf(word) < 0 && out.skipFollowUpWords.length < 60) out.skipFollowUpWords.push(word);
+    });
     // 2026-11-18: the questions' order: 'mixed' (with its mix, orderSeed), the teacher's own ('activity|word' keys), or
     // 'blocks', one activity at a time, which is also what a file made before 2026-11-18 did.
     var orderKind = isObject(m.builder) ? m.builder.order : null;

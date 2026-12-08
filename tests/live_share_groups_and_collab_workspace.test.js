@@ -220,7 +220,7 @@ describe('P2P Live Share — Groups, Group-Targeted Delivery & Real-Time Collabo
       persistSession: false,
       registerGlobalAdapter: false,
     });
-    hub.start();
+    await hub.start();
 
     const receivedA = [];
     const receivedB = [];
@@ -346,7 +346,7 @@ describe('P2P Live Share — Groups, Group-Targeted Delivery & Real-Time Collabo
       registerGlobalAdapter: false,
       onSafetyFlag: (alert) => safetyAlerts.push(alert),
     });
-    hub.start();
+    await hub.start();
 
     const s1 = LS.createLiveShareStudentClient({
       code: 'WS002',
@@ -632,5 +632,255 @@ describe('LiveSessionDockView — Prominent Inline Groups Panel & P2P Bridge', (
       host.querySelector('[data-live-dock-open-live-share="true"]').click();
     });
     expect(openedP2p).toBe(1);
+  });
+});
+
+// 2026-12-07: a group workspace is attached to the resource the teacher has selected. The members'
+// devices open that resource, each board names it, and the group's response is filed under it.
+describe('Group workspace attached to a pushed resource', () => {
+  const SECRET = 'GroupSecretKey_1234567890abcdef';
+  const MM = 'wss://signal.alloflow.dev/ws';
+  const GLOSSARY = { id: 'res-gloss', type: 'glossary', title: 'Glossary', body: 'Key terms.' };
+  const EASIER = { id: 'res-easy', type: 'simplified', title: 'Easier Reading', body: 'Short text.' };
+
+  async function room(names, hubExtra = {}) {
+    const net = createSimulatedNetwork();
+    const responses = [];
+    const hub = LS.createLiveShareTeacherHub({
+      code: 'GRP07', secret: SECRET, matchmakerUrl: MM,
+      WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+      persistSession: false, registerGlobalAdapter: false,
+      onResponse: (entry) => responses.push(entry),
+      ...hubExtra,
+    });
+    await hub.start();
+    const students = {};
+    for (const codename of names) {
+      const got = [];
+      let snap = null;
+      const client = LS.createLiveShareStudentClient({
+        code: 'GRP07', secret: SECRET, codename, matchmakerUrl: MM,
+        WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection,
+        signalReleaseMs: -1, registerGlobalAdapter: false,
+        onResource: (item, flags) => got.push({ id: item.id, open: flags ? flags.open : undefined }),
+        onStateChange: (s) => { snap = s; },
+      });
+      client.connect();
+      students[codename] = { client, got, snap: () => snap };
+    }
+    await flushTicks(20);
+    const peerId = (name) => hub.getSnapshot().peers.find((p) => p.codename === name).peerId;
+    const done = () => { Object.values(students).forEach((s) => s.client.disconnect()); hub.endSession(); };
+    return { hub, students, peerId, responses, done };
+  }
+
+  it('sends the resource to groups that do not hold it, opens it there, and names it on each board', async () => {
+    const r = await room(['Brave Heron', 'Calm Otter', 'Swift Falcon']);
+    const g1 = r.hub.createGroup('Group 1');
+    const g2 = r.hub.createGroup('Group 2');
+    r.hub.assignPeerToGroup(r.peerId('Brave Heron'), g1.id);
+    r.hub.assignPeerToGroup(r.peerId('Calm Otter'), g2.id);
+    await flushTicks(12);
+
+    const snap = r.hub.openGroupWorkspace({ prompt: 'Find two key terms', item: GLOSSARY });
+    await flushTicks(25);
+
+    expect(snap.resourceId).toBe('res-gloss');
+    for (const name of ['Brave Heron', 'Calm Otter']) {
+      expect(r.students[name].got).toEqual([{ id: 'res-gloss', open: true }]);
+      expect(r.students[name].snap().groupWorkspace.resourceId).toBe('res-gloss');
+      expect(r.students[name].snap().groupWorkspace.resourceTitle).toBe('Glossary');
+    }
+    // A student in no group is not sent it and has no workspace.
+    expect(r.students['Swift Falcon'].got).toEqual([]);
+    expect(r.students['Swift Falcon'].snap().groupWorkspace).toBeFalsy();
+    const boards = r.hub.getSnapshot().activeGroupWorkspace.groups;
+    expect(boards.map((b) => b.resourceTitle)).toEqual(['Glossary', 'Glossary']);
+    r.done();
+  });
+
+  it('does not send again a resource the class already holds', async () => {
+    const r = await room(['Brave Heron', 'Calm Otter']);
+    const g1 = r.hub.createGroup('Group 1');
+    r.hub.assignPeerToGroup(r.peerId('Brave Heron'), g1.id);
+    r.hub.assignPeerToGroup(r.peerId('Calm Otter'), g1.id);
+    await r.hub.pushResource(GLOSSARY);
+    await flushTicks(15);
+    expect(r.students['Brave Heron'].got.length).toBe(1);
+
+    r.hub.openGroupWorkspace({ prompt: 'Find two key terms', item: GLOSSARY });
+    await flushTicks(25);
+
+    expect(r.students['Brave Heron'].got.length).toBe(1);
+    expect(r.students['Calm Otter'].got.length).toBe(1);
+    expect(r.students['Brave Heron'].snap().groupWorkspace.resourceId).toBe('res-gloss');
+    r.done();
+  });
+
+  it('does not attach, name or send a resource students may not see', async () => {
+    const r = await room(['Brave Heron'], { getStudentSafeResources: (items) => items.filter((i) => i.type !== 'lesson-plan') });
+    const g1 = r.hub.createGroup('Group 1');
+    r.hub.assignPeerToGroup(r.peerId('Brave Heron'), g1.id);
+    await flushTicks(12);
+
+    const snap = r.hub.openGroupWorkspace({ prompt: 'Discuss', item: { id: 'lp-1', type: 'lesson-plan', title: 'Teacher Lesson Plan' }, resourceId: 'lp-1', resourceTitle: 'Teacher Lesson Plan' });
+    await flushTicks(25);
+
+    expect(snap.resourceId).toBe('');
+    expect(snap.resourceTitle).toBe('');
+    expect(r.students['Brave Heron'].got).toEqual([]);
+    expect(r.students['Brave Heron'].snap().groupWorkspace.resourceId).toBe('');
+    expect(JSON.stringify(r.students['Brave Heron'].snap().groupWorkspace)).not.toContain('Teacher Lesson Plan');
+    r.done();
+  });
+
+  it('files the group response under the resource, and under the prompt when there is none', async () => {
+    const r = await room(['Brave Heron']);
+    const g1 = r.hub.createGroup('Group 1');
+    r.hub.assignPeerToGroup(r.peerId('Brave Heron'), g1.id);
+    await flushTicks(12);
+
+    r.hub.openGroupWorkspace({ prompt: 'Find two key terms', item: GLOSSARY });
+    await flushTicks(25);
+    r.students['Brave Heron'].client.updateWorkspaceDraft('Habitat and niche.');
+    await flushTicks(10);
+    r.students['Brave Heron'].client.submitGroupWorkspaceResponse();
+    await flushTicks(12);
+
+    expect(r.responses.length).toBe(1);
+    expect(r.responses[0].resourceId).toBe('res-gloss');
+    expect(r.responses[0].payload.prompt).toBe('Find two key terms');
+    expect(r.responses[0].payload.resourceTitle).toBe('Glossary');
+    expect(r.responses[0].payload.answer).toBe('Habitat and niche.');
+    const csv = LS.formatLiveShareResponsesCsv(r.hub.getResponses());
+    expect(csv).toContain('res-gloss');
+
+    r.hub.closeGroupWorkspace();
+    r.hub.openGroupWorkspace({ prompt: 'Free discussion' });
+    await flushTicks(15);
+    expect(r.students['Brave Heron'].snap().groupWorkspace.resourceId).toBe('');
+    r.students['Brave Heron'].client.updateWorkspaceDraft('We talked.');
+    await flushTicks(10);
+    r.students['Brave Heron'].client.submitGroupWorkspaceResponse();
+    await flushTicks(12);
+    expect(r.responses[r.responses.length - 1].resourceId).toBe('group-workspace:Free discussion');
+    r.done();
+  });
+
+  it('a resource sent to one group while workspaces are open becomes that group\'s resource only', async () => {
+    const r = await room(['Brave Heron', 'Calm Otter']);
+    const g1 = r.hub.createGroup('Group 1');
+    const g2 = r.hub.createGroup('Group 2');
+    r.hub.assignPeerToGroup(r.peerId('Brave Heron'), g1.id);
+    r.hub.assignPeerToGroup(r.peerId('Calm Otter'), g2.id);
+    await flushTicks(12);
+    r.hub.openGroupWorkspace({ prompt: 'Find two key terms', item: GLOSSARY });
+    await flushTicks(25);
+
+    await r.hub.pushResourceToGroup(g2.id, EASIER);
+    await flushTicks(20);
+
+    expect(r.students['Calm Otter'].snap().groupWorkspace.resourceId).toBe('res-easy');
+    expect(r.students['Calm Otter'].snap().groupWorkspace.resourceTitle).toBe('Easier Reading');
+    expect(r.students['Brave Heron'].snap().groupWorkspace.resourceId).toBe('res-gloss');
+    expect(r.students['Brave Heron'].got.map((x) => x.id)).toEqual(['res-gloss']);
+
+    r.students['Calm Otter'].client.updateWorkspaceDraft('Our answer.');
+    await flushTicks(10);
+    r.students['Calm Otter'].client.submitGroupWorkspaceResponse();
+    await flushTicks(12);
+    expect(r.responses[0].resourceId).toBe('res-easy');
+    r.done();
+  });
+
+  it('student screen: opens the attached resource once, names it, and the button swaps the workspace for the resource', async () => {
+    let emitState = () => {};
+    let pushToStudent = () => {};
+    const opened = [];
+    const base = { code: 'Z9K4M', codename: 'Swift Puffin', status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, groupName: 'Group 1' };
+    const workspace = (extra = {}) => ({ id: 'W1', prompt: 'Find two key terms', resourceId: 'res-gloss', resourceTitle: 'Glossary', columns: ['Ideas', 'Evidence'], groupName: 'Group 1', members: ['Swift Puffin'], locked: false, cards: [], draft: '', draftAuthor: '', submittedAt: 0, submittedBy: '', ...extra });
+
+    await act(async () => {
+      root.render(React.createElement(LS.LiveShareStudentJoin, {
+        params: { code: 'Z9K4M', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: false },
+        onResource: (item) => opened.push(item.id),
+        createClient: (opts) => {
+          emitState = opts.onStateChange;
+          pushToStudent = opts.onResource;
+          return { connect: () => emitState({ ...base }), getSnapshot: () => ({ ...base, status: 'connecting' }), disconnect: () => {}, setHandRaised: () => {}, addWorkspaceCard: () => {}, updateWorkspaceDraft: () => {}, submitGroupWorkspaceResponse: () => {} };
+        },
+      }));
+    });
+    await act(async () => { host.querySelector('[data-live-share-join-btn]').click(); await flushTicks(4); });
+    // The device holds two resources and is looking at the other one.
+    await act(async () => {
+      pushToStudent({ id: 'res-gloss', type: 'glossary', title: 'Glossary' }, { open: false, quiet: true });
+      pushToStudent({ id: 'res-quiz', type: 'quiz', title: 'Quick Check' }, { open: true, quiet: false });
+      await flushTicks(4);
+    });
+    opened.length = 0;
+
+    await act(async () => { emitState({ ...base, groupWorkspace: workspace() }); await flushTicks(4); });
+    expect(opened).toEqual(['res-gloss']);
+    expect(host.querySelector('[data-live-share-student-workspace]')).toBeTruthy();
+    const btn = host.querySelector('[data-live-share-student-workspace-resource="res-gloss"]');
+    expect(btn).toBeTruthy();
+    expect(btn.textContent).toContain('Glossary');
+    expect(btn.textContent).toContain('View resource');
+
+    // A teammate's draft arriving does not pull the student back to the resource.
+    await act(async () => { emitState({ ...base, groupWorkspace: workspace({ draft: 'Habitat', draftAuthor: 'Calm Otter' }) }); await flushTicks(4); });
+    expect(opened).toEqual(['res-gloss']);
+
+    await act(async () => { host.querySelector('[data-live-share-student-workspace-resource="res-gloss"]').click(); await flushTicks(4); });
+    expect(host.querySelector('[data-live-share-student-workspace]')).toBeNull();
+    expect(opened).toEqual(['res-gloss', 'res-gloss']);
+    // The way back is the workspace chip in the bar.
+    expect(host.querySelector('[data-live-share-student-workspace-toggle]')).toBeTruthy();
+
+    // A resource this device does not hold is named but is not a button, and nothing is opened.
+    await act(async () => { emitState({ ...base, groupWorkspace: workspace({ id: 'W2', resourceId: 'res-missing', resourceTitle: 'Not Sent Yet' }) }); await flushTicks(4); });
+    expect(opened).toEqual(['res-gloss', 'res-gloss']);
+    expect(host.querySelector('[data-live-share-student-workspace-resource]')).toBeNull();
+    expect(host.querySelector('[data-live-share-student-workspace-resource-pending]').textContent).toContain('Not Sent Yet');
+
+    // The open workspace is capped to the screen so its Submit button stays reachable on a phone.
+    const css = Array.from(host.querySelectorAll('style')).map((el) => el.textContent).join('\n');
+    expect(css).toMatch(/\[data-live-share-student-workspace\] \{[^}]*max-height: calc\(100dvh - 10rem\);[^}]*overflow-y: auto;/);
+  });
+
+  it('teacher panel: shows what the workspaces attach to, and each board names its resource', async () => {
+    const net = createSimulatedNetwork();
+    let createdHub = null;
+    const lesson = { id: 'les-1', type: 'reading', title: 'Solar System Guide', content: 'Planets orbit the sun.' };
+    await act(async () => {
+      root.render(React.createElement(LS.LiveSharePanel, {
+        activeResource: lesson,
+        history: [lesson],
+        onClose: () => {},
+        createHub: (opts) => {
+          createdHub = LS.createLiveShareTeacherHub({ ...opts, matchmakerUrl: MM, WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, persistSession: false, registerGlobalAdapter: false });
+          return createdHub;
+        },
+      }));
+    });
+    await act(async () => { host.querySelector('[data-live-share-start]').click(); await flushTicks(12); });
+    const got = [];
+    const s1 = LS.createLiveShareStudentClient({ code: createdHub.getSnapshot().code, secret: createdHub.getSnapshot().secret, codename: 'Red Panda', matchmakerUrl: MM, WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, signalReleaseMs: -1, registerGlobalAdapter: false, onResource: (item, flags) => got.push({ id: item.id, open: flags ? flags.open : undefined }) });
+    const s2 = LS.createLiveShareStudentClient({ code: createdHub.getSnapshot().code, secret: createdHub.getSnapshot().secret, codename: 'Blue Whale', matchmakerUrl: MM, WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, signalReleaseMs: -1, registerGlobalAdapter: false });
+    await act(async () => { s1.connect(); s2.connect(); await flushTicks(20); });
+    await act(async () => { host.querySelector('[data-live-share-auto-split="2"]').click(); await flushTicks(12); });
+
+    expect(host.querySelector('[data-live-share-workspace-attach]').textContent).toContain('Solar System Guide');
+    await act(async () => { host.querySelector('[data-live-share-workspace-open]').click(); await flushTicks(25); });
+
+    expect(createdHub.getSnapshot().activeGroupWorkspace.resourceId).toBe('les-1');
+    const named = Array.from(host.querySelectorAll('[data-live-share-workspace-board-resource]')).map((el) => el.textContent);
+    expect(named.length).toBe(createdHub.getSnapshot().groups.length);
+    expect(named.every((text) => text.includes('Solar System Guide'))).toBe(true);
+    expect(got).toEqual([{ id: 'les-1', open: true }]);
+    s1.disconnect();
+    s2.disconnect();
+    createdHub.endSession();
   });
 });

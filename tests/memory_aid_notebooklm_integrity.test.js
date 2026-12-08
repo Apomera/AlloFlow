@@ -7,6 +7,16 @@ import { loadAlloModule } from './setup.js';
 const require = createRequire(import.meta.url);
 let H, handler;
 const base = extra => ({ id: 'one', target: 'Water cycle', mode: 'generated', type: 'story-chain', essentialFacts: ['Water evaporates when heated.'], factLocked: true, factVerified: true, aiExample: 'A sunny stair carries water upward.', mapping: 'The sunny stair means water evaporates when heated.', ...extra });
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
+// source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
+function builderTextScopeFrom(previewSource) {
+  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
+  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+}
 beforeAll(() => {
   global.React = window.React = require(resolve('desktop/web-app/node_modules/react'));
   loadAlloModule('memory_aid_module.js'); H = window.AlloModules.MemoryAid._testing;
@@ -15,7 +25,7 @@ beforeAll(() => {
   const start = source.lastIndexOf('if (altExportBusy) return;', marker), end = source.indexOf('}} className=', marker);
   expect(start).toBeGreaterThan(-1); expect(end).toBeGreaterThan(start);
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-  handler = new AsyncFunction('window', 'history', 'exportConfig', 'exportPreviewRef', 'beginAlternativeExport', 'finishAlternativeExport', 'downloadBuilderBlob', 'addToast', 't', 'altExportBusy', 'Blob', source.slice(start, end));
+  handler = new AsyncFunction('window', 'history', 'exportConfig', 'exportPreviewRef', 'beginAlternativeExport', 'finishAlternativeExport', 'downloadBuilderBlob', 'addToast', 't', 'altExportBusy', 'Blob', builderTextScopeFrom(source) + source.slice(start, end));
 });
 afterEach(() => vi.restoreAllMocks());
 async function notebook(card) {

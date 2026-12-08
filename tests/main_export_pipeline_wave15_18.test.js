@@ -484,6 +484,19 @@ describe('Wave 16 · Submission Inbox Timeline Hash, Guided Notes, Quiz Extensio
 // ─────────────────────────────────────────────────────────────────────────────
 // Wave 17 · Alternative Formats, Narration & Builder TXT/ePub/BRF Hygiene
 // ─────────────────────────────────────────────────────────────────────────────
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
+// source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
+function builderTextScopeFrom(previewSource) {
+  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
+  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+}
+// Host translator for those callbacks: no string registered, so builderText uses its English fallback.
+const hostT = (key) => key;
+
 describe('Wave 17 · Venn Dedup, Chrome & Symbolbar Stripping, and Control Preservation', () => {
   const pdfAuditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
   const exportPreviewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
@@ -599,8 +612,8 @@ describe('Wave 17 · Venn Dedup, Chrome & Symbolbar Stripping, and Control Prese
       const fn = new Function(
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         'runBuilderPreflight', '_builderFinalizeDocumentForExport', '_builderStripEditorBreakMetadata',
-        '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer',
-        'return (' + cb.code + ');'
+        '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer', 't',
+        builderTextScopeFrom(exportPreviewSrc) + 'return (' + cb.code + ');'
       )(
         { current: { contentDocument: doc } },
         { includeTeacherKey: false },
@@ -616,7 +629,8 @@ describe('Wave 17 · Venn Dedup, Chrome & Symbolbar Stripping, and Control Prese
         class MockBlob { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; this.textContent = parts.join(''); } },
         window,
         doc,
-        window.XMLSerializer
+        window.XMLSerializer,
+        hostT
       );
       await fn();
       return { downloads, zipFiles };
@@ -758,8 +772,8 @@ describe('Wave 18 · H5P Compatibility, NotebookLM (.md) Parity, Fluency Record 
       const fn = new Function(
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', '_kwlMarkdownLines',
-        'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history',
-        'return (' + nlmCb.code + ');'
+        'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history', 't',
+        builderTextScopeFrom(exportPreviewSrc) + 'return (' + nlmCb.code + ');'
       )(
         { current: { contentDocument: null } },
         exportConfig,
@@ -773,7 +787,8 @@ describe('Wave 18 · H5P Compatibility, NotebookLM (.md) Parity, Fluency Record 
         class MockBlob { constructor(parts) { this.text = parts.join(''); } },
         (blob) => { downloaded.push(blob.text); },
         () => {},
-        richHistory
+        richHistory,
+        hostT
       );
       await fn();
       return downloaded[0];

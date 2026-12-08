@@ -221,7 +221,7 @@ describe('Wave 89 Task 3: 64 Verified Starter Packs Expansion', () => {
     };
 
     // 2026-12-07: 65 packs (one Word Sounds pack that opens with Dynamic practice).
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const newIds = [
       'oer_manip_elapsed_time_g35',
       'oer_manip_compare_add_fracs_g35',
@@ -241,8 +241,8 @@ describe('Wave 89 Task 3: 64 Verified Starter Packs Expansion', () => {
       expect(rep.counts.look, `${id} look`).toBe(0);
     }
 
-    expect(read('packets.html')).toContain('browse 65 open-source practice files');
-    expect(read('packets-packs.html')).toContain('Browse 65 free, open-source, zero-AI starter packets');
-    expect(read('packets-about.html')).toContain('Sixty-five ready-to-use packs');
+    expect(read('packets.html')).toContain('browse 67 open-source practice files');
+    expect(read('packets-packs.html')).toContain('Browse 67 free, open-source, zero-AI starter packets');
+    expect(read('packets-about.html')).toContain('Sixty-seven ready-to-use packs');
   });
 });

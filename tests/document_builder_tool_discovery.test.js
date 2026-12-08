@@ -6,10 +6,23 @@ const source = readFileSync('view_export_preview_source.jsx', 'utf8');
 const tree = parse(source, { sourceType: 'script', plugins: ['jsx'] });
 const component = tree.program.body.find(node => node.type === 'FunctionDeclaration' && node.id.name === 'ExportPreviewView');
 const api = new Function(source.slice(0, component.start) + '\nreturn { _builderCollectToolTargets, _builderFilterTools, _builderSelectedImage, _builderSaveStatusLabel };')();
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
+// source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
+function builderTextScopeFrom(previewSource) {
+  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
+  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+}
+// Host translator for those callbacks: no string registered, so builderText uses its English fallback.
+const hostT = (key) => key;
 function callback(name, bindings) {
   const declaration = component.body.body.flatMap(node => node.declarations || []).find(node => node.id.name === name);
   const fn = declaration.init.arguments[0];
-  return new Function(...Object.keys(bindings), 'return (' + source.slice(fn.start, fn.end) + ');')(...Object.values(bindings));
+  const scope = { t: hostT, ...bindings };
+  return new Function(...Object.keys(scope), builderTextScopeFrom(source) + 'return (' + source.slice(fn.start, fn.end) + ');')(...Object.values(scope));
 }
 function fixture() {
   const root = document.createElement('div');

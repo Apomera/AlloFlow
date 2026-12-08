@@ -22,9 +22,12 @@ const LIMIT_MS = 4000;
 const ENGINE = (() => {
   const src = read('stem_tool_coding.js');
   const a = src.indexOf('var CodingInterp = (function () {');
-  const ret = src.indexOf('return { resolveVal: resolveVal', a);
-  const b = src.indexOf('})();', ret);
   expect(a, 'CodingInterp not found').toBeGreaterThan(-1);
+  // The engine's closing return: `return { resolveVal: ...` or `return _deepFreeze({ resolveVal: ...`.
+  const ret = src.indexOf('{ resolveVal: resolveVal', a);
+  if (ret < 0) throw new Error('CodingInterp return list not found');
+  const b = src.indexOf('})();', ret);
+  if (b < 0) throw new Error('CodingInterp closing line not found');
   return src.slice(a, b + 5);
 })();
 

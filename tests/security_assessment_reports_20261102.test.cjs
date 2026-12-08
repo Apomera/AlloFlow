@@ -26,7 +26,14 @@ function fixture(value) {
     interventionLogs:{[value]:[{program:value,frequency:value,minutes:value,startDate:value}]},
     window:{AlloModules:{DynamicAssessment:{_meta:{getSessionsByStudent:()=>[{domain:value,difficulty:value,modifiabilityIndex:1,modifiabilityTier:tier}]}}},open:()=>({document:{write:s=>{output=s},close(){}},print(){}})}};
   vm.createContext(ctx);
-  for(const name of ['saEscapeReportText','printClinicalProbeReport','printMeetingSummary','printClassScreeningReport'])if(functions.has(name))vm.runInContext(functions.get(name),ctx);
+  // The reports now read the page language/direction, stamp the local date, carry the module's CSP string and
+  // hand the page to its open-or-download step: the real definitions of all four are loaded with them.
+  const reportHelpers=['_saReportLangDir','_acLocalDate','_saOpenOrDownloadReport'];
+  for(const name of reportHelpers)if(!functions.has(name))throw new Error(name+' not found in '+sourcePath);
+  const cspAt=source.indexOf('var SA_REPORT_CSP = ');
+  if(cspAt<0)throw new Error('SA_REPORT_CSP not found in '+sourcePath);
+  vm.runInContext(source.slice(cspAt,source.indexOf('\n',cspAt)),ctx);
+  for(const name of ['saEscapeReportText',...reportHelpers,'printClinicalProbeReport','printMeetingSummary','printClassScreeningReport'])if(functions.has(name))vm.runInContext(functions.get(name),ctx);
   return {ctx,html:()=>output};
 }
 for (const name of ['printClinicalProbeReport','printMeetingSummary','printClassScreeningReport']) {

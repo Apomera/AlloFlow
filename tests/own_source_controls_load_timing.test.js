@@ -32,7 +32,12 @@ function loaderFactorySource() {
   const start = shell.indexOf('function makeEnsureLoader(');
   const end = shell.indexOf('\n      }\n\n      window.__alloEnsureStemPluginsLoaded', start);
   if (start < 0 || end < 0) throw new Error('Could not extract the production plugin loader');
-  return shell.slice(start, end + '\n      }'.length);
+  // The loader versions each plugin URL from the host's content-pin table (large data files
+  // keep one content-hash URL); take the host's own declaration with it.
+  const pinsStart = shell.indexOf('    var pluginContentPins = {');
+  const pinsEnd = shell.indexOf('};\n', pinsStart);
+  if (pinsStart < 0 || pinsEnd < 0 || pinsStart > start) throw new Error('Could not extract the production plugin content pins');
+  return shell.slice(pinsStart, pinsEnd + 2) + '\n' + shell.slice(start, end + '\n      }'.length);
 }
 
 function loaderHarness(manifest) {

@@ -10,10 +10,18 @@ const tree = parse(source, { sourceType: 'script', plugins: ['jsx'] });
 const component = tree.program.body.find(n => n.type === 'FunctionDeclaration' && n.id.name === 'ExportPreviewView');
 const apiNames = ['_builderDraftContext', '_builderDraftIdentity', '_normalizeBuilderLocalDraft', '_builderCreateDraftCapture', '_builderCompareDocumentVersions', '_builderRestoreVersionBlock'];
 const api = new Function('TextEncoder', source.slice(0, component.start) + '\nreturn {' + apiNames.join(',') + '};')(TextEncoder);
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. Lift both real definitions so a callback
+// evaluated on its own still has them (builderText reads `t` from the bindings).
+const safeTStart = source.indexOf('function _builderSafeT(tFn, key, english, params) {');
+const safeTEnd = source.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+const builderTextStart = source.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+if (safeTStart < 0 || safeTEnd < 0 || builderTextStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+const builderTextScope = source.slice(safeTStart, safeTEnd) + '\n' + source.slice(builderTextStart, source.indexOf('\n', builderTextStart)) + '\n';
 function callback(name, bindings) {
   const declaration = component.body.body.flatMap(n => n.declarations || []).find(n => n.id.name === name);
   const fn = declaration.init.arguments[0];
-  return new Function(...Object.keys(bindings), 'return (' + source.slice(fn.start, fn.end) + ');')(...Object.values(bindings));
+  return new Function(...Object.keys(bindings), builderTextScope + 'return (' + source.slice(fn.start, fn.end) + ');')(...Object.values(bindings));
 }
 function hostCapture(bindings) {
   const start = hostSource.indexOf('  const _captureBuilderDraft =');
@@ -71,8 +79,9 @@ describe('source-bound Builder local recovery', () => {
   });
   it('rejects stale restore and comparison buttons before they mutate the current document', () => {
     const write=vi.fn(),toast=vi.fn();
-    callback('restoreVersionSnapshot',{draftStorageKey:'current',addToast:toast,getCleanBuilderDocument:write})({html:html('<p>Other document</p>'),sourceIdentity:'other'});
-    callback('compareVersionSnapshot',{draftStorageKey:'current',exportPreviewRef:{current:{contentDocument:doc('<p>Keep</p>')}},addToast:toast})({html:html('<p>Other document</p>'),sourceIdentity:'other'});
+    const t=key=>key; // host translator read by builderText: no string registered, so the English fallback is used
+    callback('restoreVersionSnapshot',{draftStorageKey:'current',addToast:toast,getCleanBuilderDocument:write,t})({html:html('<p>Other document</p>'),sourceIdentity:'other'});
+    callback('compareVersionSnapshot',{draftStorageKey:'current',exportPreviewRef:{current:{contentDocument:doc('<p>Keep</p>')}},addToast:toast,t})({html:html('<p>Other document</p>'),sourceIdentity:'other'});
     expect(write).not.toHaveBeenCalled();expect(toast).toHaveBeenCalledTimes(2);
   });
 });

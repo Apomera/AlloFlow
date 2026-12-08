@@ -190,6 +190,19 @@ afterEach(() => {
 // ─────────────────────────────────────────────────────────────────────────────
 // Wave 19 · Interactive Directions, FAQ Print/Search Lifecycle & Dark-Mode CSS
 // ─────────────────────────────────────────────────────────────────────────────
+// The Builder's callbacks word their messages through the component's own builderText(key, english, params):
+// a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
+// source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
+function builderTextScopeFrom(previewSource) {
+  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
+  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
+  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
+  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+}
+// Host translator for those callbacks: no string registered, so builderText uses its English fallback.
+const hostT = (key) => key;
+
 describe('Wave 19 · Interactive Directions, FAQ Search/Print Lifecycle & Dark-Mode Contrast CSS', () => {
   const dirItem = {
     id: 'dir19',
@@ -497,8 +510,8 @@ describe('Wave 20 · Unified Chrome Stripping Across DOCX/ODT/DAISY, Read-Along,
       const fn = new Function(
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         'runBuilderPreflight', '_builderFinalizeDocumentForExport', '_builderStripEditorBreakMetadata',
-        '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer',
-        'return (' + cb.code + ');'
+        '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer', 't',
+        builderTextScopeFrom(exportPreviewSrc) + 'return (' + cb.code + ');'
       )(
         { current: { contentDocument: doc } },
         { includeTeacherKey: false },
@@ -514,7 +527,8 @@ describe('Wave 20 · Unified Chrome Stripping Across DOCX/ODT/DAISY, Read-Along,
         class MockBlob { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; this.textContent = parts.join(''); } },
         window,
         doc,
-        window.XMLSerializer
+        window.XMLSerializer,
+        hostT
       );
       await fn();
       return { downloads, zipFiles };
@@ -796,8 +810,8 @@ describe('Wave 22 · NotebookLM (.md) Sections & Slides (.pptx) Directions', () 
       const fn = new Function(
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         '_builderCleanMarkdownRoot', '_builderMarkdownFromRoot', '_kwlMarkdownLines',
-        'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history',
-        'return (' + nlmCb.code + ');'
+        'window', 'Blob', 'downloadBuilderBlob', 'addToast', 'history', 't',
+        builderTextScopeFrom(exportPreviewSrc) + 'return (' + nlmCb.code + ');'
       )(
         { current: { contentDocument: null } },
         exportConfig,
@@ -811,7 +825,8 @@ describe('Wave 22 · NotebookLM (.md) Sections & Slides (.pptx) Directions', () 
         class MockBlob { constructor(parts) { this.text = parts.join(''); } },
         (blob) => { downloaded.push(blob.text); },
         () => {},
-        wave22History
+        wave22History,
+        hostT
       );
       await fn();
       return downloaded[0];

@@ -136,11 +136,18 @@ describe('visual organizer live activity contract', () => {
     const end = host.indexOf('const normalizeLiveOrganizerProgress =', start);
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
+    // The refusal messages go through the host's module-level t() shim (window.__alloT once the
+    // app has rendered, else the string fallback or undefined), declared earlier in the file.
+    const shimStart = host.indexOf('function t(key, paramsOrFallback, maybeParams) {');
+    const shimEnd = host.indexOf('\nfunction _upgradeAIBackend() {', shimStart);
+    expect(shimStart).toBeGreaterThan(0);
+    expect(shimEnd).toBeGreaterThan(shimStart);
+    expect(shimStart).toBeLessThan(start);
     const readiness = new Function(
       'LIVE_ORGANIZER_TYPES',
       'LIVE_ORGANIZER_STRUCTURE_TYPES',
       '_liveOrganizerText',
-      `${host.slice(start, end)}\nreturn getLiveOrganizerReadiness;`,
+      `${host.slice(shimStart, shimEnd)}\n${host.slice(start, end)}\nreturn getLiveOrganizerReadiness;`,
     )(
       new Set(['tchart', 'cesort', 'frayer', 'conceptrecall3d']),
       {

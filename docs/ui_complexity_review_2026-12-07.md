@@ -441,7 +441,7 @@ The owner asked for every clear defect that needs no judgment call. Each candida
 - The A10 rule itself, in Student View (40 stops): 8 stops under the launcher before, 1 after. The one left is a button that is already inside the reading area when it takes focus, so the browser does not scroll. It is half covered and can be scrolled clear, which was not possible before. Two more stops are covered by the glossary's own pop-up; that is a separate, older issue.
 - On the Lesson Map at 320 px, 2 of 23 stops (the request box and Dictate) sit under the launcher. The same rule applies there; it was not measured there.
 - A9 uses two Tailwind classes that are not in the last built stylesheet. Tailwind scans the built modules, so the next web build adds them. Until that build, the strip does not stick at any width.
-- A11 was tested by mounting the real header (16 cases). It was not seen in a browser.
+- A11 was tested by mounting the real header (16 cases). It was seen in a browser only after the release (see the live-build notes below).
 - Tests: `tests/a11y_keyboard_and_structure_2026_12_07.test.js` now has 40 cases. Against the pre-edit copies, the 5 new cases that depend on a fix fail.
 - Neighbouring tests: 100 files for the three modules. 91 cases failed; against the pre-edit copies (`vitest.pre4.config.mjs`) 109 fail. Two failed only with the new files. One was A11's: an existing test forbids the text `role="menu"` in the header source, and the Escape guard's selector contained it. The selector was reworded and that file passes. The other is `export_parity_wave4_unblock_slides_standalones`: the printable Lesson Map page now says `lang="en"` where the test expects `lang="es"`. That comes from another session's print-page change, not from this pass.
 - The Lesson Map and header sources were being edited by another session at the same time. Both sources differ from the pre-edit copies only by the lines above. The Lesson Map module also holds that session's changes.
@@ -462,8 +462,19 @@ Decision 2 recommended "start AlloBot tucked into its edge tab (the control exis
 - Desktop is unchanged. The desktop overlap is D5.
 - Tests: 14 new cases in `tests/allobot_runtime_behavior.test.js`, which mounts the real component (79 of 79 pass). Against the pre-edit file 7 of them fail. Across the 28 test files that read the AlloBot files, 10 cases fail, and the same 10 fail against the pre-edit copies (`vitest.pre5.config.mjs`).
 - An existing test pins the exact text of the arrow-key code; the first version of this edit broke it, and the edit was reshaped to keep that text.
-- Not seen in a browser: the deployed app cannot load the working tree. The resting spot was measured there; the code that moves AlloBot to it was run only in tests.
+- Before the release it was not seen in a browser: the deployed app could not load the working tree. It was seen there afterwards (see the live-build notes below).
 - Pre-edit copies: `C:\tmp\ui_deep_review_1207\fixes\pre5\`.
+
+**A9 to A12 on the live build (released the same day, `main` 66c1a2ce66)**
+
+Four browser runs on the deployed app after the release: 320x640, 390x640 and 700x900 as a phone, and 1280x800 as a desktop. No page errors in any run. Logs and screenshots: `C:\tmp\ui_deep_review_1207\a11y\run10_live*`.
+
+- A9: the resource strip is `static` at 320 and 390 px, and `sticky` at 700 and 1280 px.
+- A10: the reading area has 76 px of bottom padding and scroll padding at 320, 390 and 700 px, and its usual 32 px at 1280 px.
+- A11: with the header expanded and focus on a control inside it, Escape collapsed the header at all four widths and focus moved to the header's toggle. A second Escape did nothing.
+- A12: AlloBot rested 10 px inside the top of the reading area at 320, 390 and 700 px, in the Lesson Map, a teacher resource and Student View. It covered no fixed control. The saved position stayed `{x:24, y:20}`.
+- A12, what it sits on: controls that scroll with the content. At 320 px it covers the right half of the strip's "Next resource" arrow. In the Lesson Map with a lesson loaded it covers part of "View latest" (320, 390 px) or "Chat with AlloBot" (700 px).
+- A12, limits confirmed: with the header expanded AlloBot went back to the corner; at 700 px it then covers "Collapse". At 1280 px it stays in the corner and covers "Settings & more" (D5, still open).
 
 **Still open**
 

@@ -220,7 +220,7 @@ describe('Wave 109 Task 3: 46/64 In-Place Bilingual Family Kits (100% of Word So
     ]);
     const SP = ctx.AlloPacketStarterPacks;
     const VERIFY = ctx.AlloPacketVerify;
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
 
     const kits = SP.filterPacks({ features: ['Bilingual Family Kit'] });
     expect(kits.length).toBeGreaterThanOrEqual(46);
@@ -230,7 +230,7 @@ describe('Wave 109 Task 3: 46/64 In-Place Bilingual Family Kits (100% of Word So
     expect(wsPacks.length).toBeGreaterThanOrEqual(4);
     for (const p of wsPacks) {
       expect(p.features, p.id).toContain('Bilingual Family Kit');
-      expect(p.draft.homeLanguages, p.id).toEqual(['es', 'ar']);
+      expect(p.draft.homeLanguages, p.id).toEqual(/^oer_word_sounds_pt_/.test(p.id) ? ['pt'] : ['es', 'ar']); // 2026-12-07 round 4: the two packs for Portuguese speakers carry a Portuguese glossary
       expect(Object.keys(p.draft.bilingualGlossary || {}), p.id).toHaveLength(6);
     }
 

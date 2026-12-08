@@ -18,9 +18,10 @@ const sliceFile = (file, start, end) => sliceBetween(read(file), start, end, { f
 const handlerBody = sliceFile('AlloFlowANTI.txt', 'const onHelpKeyDown = (e) => {', "document.addEventListener('keydown', onHelpKeyDown, true);");
 let calls, toasts;
 function makeHandler(isHelpMode) {
-  return new Function('handleToggleIsHelpMode', 'isHelpMode', 'isSpotlightMode', 'setIsSpotlightMode', 'addToast', 't', 'setIsHelpMode',
+  // runTour: "?" is left alone while the guided tour runs; the host state is useState(false).
+  return new Function('handleToggleIsHelpMode', 'isHelpMode', 'isSpotlightMode', 'setIsSpotlightMode', 'addToast', 't', 'setIsHelpMode', 'runTour',
     handlerBody + '\nreturn onHelpKeyDown;')(() => calls.push('toggle'), isHelpMode, false, () => calls.push('spotlight'),
-    (message, type, options) => toasts.push({ message, type, options }), (k) => k, (v) => calls.push('helpMode:' + v));
+    (message, type, options) => toasts.push({ message, type, options }), (k) => k, (v) => calls.push('helpMode:' + v), false);
 }
 function press(handler, key, target = document.body, init = {}) {
   const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });

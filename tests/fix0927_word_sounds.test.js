@@ -215,7 +215,11 @@ describe('Medium: delayed transitions and scoring belong to the activity that sc
       startActivity: (...a) => spy.startActivity.push(a), nextActivity: 'blending', firstRevisit: { activityId: 'rhyming', word: 'cat' },
       setRevisitQueue: () => {}, debugLog: () => {}, setShowSessionComplete: (v) => spy.setShowSessionComplete.push(v),
       checkAnswer: (...a) => spy.checkAnswer.push(a), setUserAnswer: () => {}, setUsedScrambleIndices: () => {},
-      setTracingPhase: () => {}, formationScore: 1, ...extra,
+      setTracingPhase: () => {}, formationScore: 1,
+      // The revisit timer hands the rest of the missed words to the "Practice Missed Words"
+      // replay: missedReplayRef is React.useRef(null) in the component, and revisitSnapshot is
+      // what is left of the missed list after firstRevisit was taken (one missed word: nothing).
+      missedReplayRef: { current: null }, revisitSnapshot: [], ...extra,
     };
     const names = Object.keys(env);
     new Function(...names, callText)(...names.map(n => env[n]));

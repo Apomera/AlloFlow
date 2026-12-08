@@ -1533,18 +1533,7 @@ function FabStack(props) {
         )}
 
         <div className="flex items-center gap-1">
-          {!isFabExpanded && !isFabDocked && (
-            <button
-              type="button"
-              data-fab-collapse-btn="true"
-              onClick={() => toggleFabDocked(true)}
-              title={toolLabel('student_tools.collapse_tab', 'Tuck into edge tab')}
-              aria-label={toolLabel('student_tools.collapse_tab', 'Tuck into edge tab')}
-              className="inline-flex h-11 w-9 items-center justify-center rounded-xl border border-indigo-200/80 bg-white/95 text-indigo-700 shadow-md backdrop-blur transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 motion-reduce:transition-none"
-            >
-              <span aria-hidden="true" className="text-base font-black leading-none">›</span>
-            </button>
-          )}
+          {/* Tucking into the edge tab lives in the open panel (data-fab-dock-toggle), not beside the launcher. */}
           <button
             ref={toggleRef}
             type="button"

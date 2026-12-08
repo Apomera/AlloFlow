@@ -119,11 +119,15 @@ function probeHarness() {
     isFixedForm: true, probeItemGoal: 3, computeProbeByBand: vi.fn(() => ({easy: {c: 2, t: 3}, medium: {c: 0, t: 0}, hard: {c: 0, t: 0}})),
     resetRuntimeSession: vi.fn(), onClose: vi.fn(), onProbeComplete: vi.fn(),
   };
-  const definitions = ['probeHiddenMs', 'buildProbePayload', 'freezeProbeResult', 'emitProbeComplete', 'renderProbeResults']
+  // The renderer also mounts the module's reading-settings button and names the activity through the
+  // module's lookup over the real core table, so those real definitions are loaded beside it.
+  const definitions = ['wsReadingLib', 'WsReadingSettingsButton', 'wsActivityName', 'activityDisplayName',
+    'probeHiddenMs', 'buildProbePayload', 'freezeProbeResult', 'emitProbeComplete', 'renderProbeResults']
     .map(name => 'const ' + name + ' = ' + initializer(runtime, name) + ';').join('\n');
-  const methods = Function('React', 'WordSoundsCountResults', 'context', `const {${Object.keys(context).join(',')}} = context;
+  const WS_CORE = Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore();')();
+  const methods = Function('React', 'WordSoundsCountResults', 'context', 'WS_CORE', `const {${Object.keys(context).join(',')}} = context;
     ${definitions}
-    return {buildProbePayload,freezeProbeResult,emitProbeComplete,renderProbeResults};`)(treeReact, () => null, context);
+    return {buildProbePayload,freezeProbeResult,emitProbeComplete,renderProbeResults};`)(treeReact, () => null, context, WS_CORE);
   return {...methods, context};
 }
 describe('completed probe result snapshots', () => {

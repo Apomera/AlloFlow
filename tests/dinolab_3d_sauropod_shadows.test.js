@@ -18,6 +18,13 @@ function block(start, end) {
 }
 const construction = block('            var boneMat =', '            var markerMat =');
 const opacityHandler = block('        function applyBodyOpacityValue(', '        function updateBodyOpacity(');
+// The material block reads the scene's contrast flag (rim-light bypass). Take the real
+// probe and its one-time reading from the tool; the rig has no scene canvas.
+const contrastProbe = block('            function isDinoHighContrast() {', '            if (!studio) {');
+if (!contrastProbe.includes('var initialDinoContrast = isDinoHighContrast();')) throw new Error('Contrast probe fixture no longer declares initialDinoContrast');
+// The body shader tint and rim colour branch on the stage; the rig's props name no stage,
+// which the tool's own declaration reads as the studio.
+const stageFlag = block("            var studio = props.stage !== 'habitat';", '\n');
 const noOp = () => {};
 
 function materialRig(isSauropod, phong, opacity = 100) {
@@ -33,9 +40,9 @@ function materialRig(isSauropod, phong, opacity = 100) {
     surfaceHypothesis: { filamentCoverage: 0.4 },
     dinoSkinMapping: noOp, dinoIrisShading: noOp, dinoGlintShading: noOp, dinoKeratinShading: noOp, dinoCoatShading: noOp,
     visualMaterialsRef, bodyOpacityRef, setBodyOpacity: noOp,
-    requestSceneRender: noOp, statusRef: { current: null }
+    requestSceneRender: noOp, statusRef: { current: null }, canvas: null
   };
-  const run = new Function(...Object.keys(context), 'var activeMaterialSet;\n' + construction + '\n' + opacityHandler + '\nreturn { materials: activeMaterialSet, updateOpacity: applyBodyOpacityValue };');
+  const run = new Function(...Object.keys(context), 'var activeMaterialSet;\n' + stageFlag + '\n' + contrastProbe + '\n' + construction + '\n' + opacityHandler + '\nreturn { materials: activeMaterialSet, updateOpacity: applyBodyOpacityValue };');
   return { ...run(...Object.values(context)), maps, bodyOpacityRef };
 }
 

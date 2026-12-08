@@ -80,6 +80,8 @@
     done_activity: '{first} of {total}',
     done_retry: 'Right after trying again: {retry}.',
     done_last_step: 'Last step: save your work for your teacher.',
+    // 2026-12-07: the end screen of a file made with "do not show the score" (lesson.hideEndScore).
+    done_hidden: 'Your teacher will look at your work.',
     // 2026-11-17: the end screen of a practice file, for a young student: one big button with a picture, and the words
     // for adults in a fold. A check keeps its own end screen and the save_csv words.
     save_work: 'Save my work',
@@ -12268,13 +12270,26 @@
           if (pr.positionName) out.positionName = pr.positionName;
           return { activity: 'isolation', item: out, transfer: true, taughtSound: sound, transferType: tType };
         };
+        // 2026-12-07 (round 4): "Matched retest" (opts.matchedRetest; only Test, teach, retest). spec.matched is the
+        // list of words for a sound, each with the sound in the same place in the word.
+        var matchedOn = opts.matchedRetest === true && !!normHelpPlan && normHelpPlan.mode === 'dynamic' && normHelpPlan.format === 'sandwich';
         Object.keys(opts.transferCandidates).forEach(function (sound) {
           var spec = opts.transferCandidates[sound];
           if (!spec || typeof spec !== 'object') return;
           var list = [];
           if (spec.near) { var nearIt = buildTransferIsolation(spec.near, sound, 'near'); if (nearIt) list.push(nearIt); }
-          if (spec.farther) { var farIt = buildTransferIsolation(spec.farther, sound, 'farther'); if (farIt) list.push(farIt); }
+          // 2026-12-08 (round 6): a sound with no fitting different word carries a second close word in that place
+          // (kind 'near'), and it is named a close word.
+          if (spec.farther) { var farIt = buildTransferIsolation(spec.farther, sound, spec.farther.kind === 'near' ? 'near' : 'farther'); if (farIt) list.push(farIt); }
           if (spec.nonword) { var nwIt = buildTransferIsolation(spec.nonword, sound, 'made-up'); if (nwIt) list.push(nwIt); }
+          // Matched retest: the sound's matched words, each a "near" question. The first is the usual close word;
+          // the others are asked only in a matched retest (matchedOnly).
+          if (matchedOn && Array.isArray(spec.matched)) spec.matched.forEach(function (mc, mi) {
+            if (!mc) return;
+            if (mi === 0 && spec.near && mc.word === spec.near.word) { if (list.length && list[0].transferType === 'near') list[0].matched = true; return; }
+            var mIt = buildTransferIsolation(mc, sound, 'near');
+            if (mIt) { mIt.matched = true; mIt.matchedOnly = true; list.push(mIt); }
+          });
           if (list.length) tp[sound] = list;
         });
         // 2026-12-07 (round 3): follow-up questions in the activity where the sound was missed. A miss in Blend
@@ -12358,9 +12373,18 @@
           Object.keys(tp).forEach(function (sound) {
             var spec = opts.transferCandidates[sound];
             if (!spec || typeof spec !== 'object' || !spec.near || !spec.farther) return;
-            var nearQ = pair[1](spec.near, sound, 'near'), farQ = pair[1](spec.farther, sound, 'farther');
+            var nearQ = pair[1](spec.near, sound, 'near'), farQ = pair[1](spec.farther, sound, spec.farther.kind === 'near' ? 'near' : 'farther');
             // Both or neither: one question is too little to say whether the teaching held.
             if (nearQ && farQ) tp[sound].push(nearQ, farQ);
+            // Matched retest: the matched words in this activity too, when it can ask two or more of them.
+            if (!matchedOn || !Array.isArray(spec.matched)) return;
+            var mQs = spec.matched.map(function (mc, mi) { return mi === 0 && mc && mc.word === spec.near.word && nearQ && farQ ? nearQ : pair[1](mc, sound, 'near'); });
+            if (mQs.filter(Boolean).length < 2) return;
+            mQs.forEach(function (mq) {
+              if (!mq) return;
+              mq.matched = true;
+              if (tp[sound].indexOf(mq) < 0) { mq.matchedOnly = true; tp[sound].push(mq); }
+            });
           });
         });
         if (Object.keys(tp).length) transferPool = tp;
@@ -12457,10 +12481,13 @@
     if (normHelpPlan) lesson.helpPlan = normHelpPlan;
     if (teachData) lesson.teach = teachData;
     if (transferPool) lesson.transferPool = transferPool;
+    if (transferPool && Object.keys(transferPool).some(function (s) { return transferPool[s].some(function (e) { return e && e.matched === true; }); })) lesson.matchedRetest = true;
     if (cleanPhase) lesson.phase = cleanPhase;
     if (opts.instructionsOnce === true) lesson.instructionsOnce = true;
     if (sequence) lesson.sequence = sequence;
     if (opts.repeatMissed === true && !(normHelpPlan && normHelpPlan.mode === 'check')) lesson.repeatMissed = true;
+    // 2026-12-07: the end screen shows no score (the teacher's choice; a check never shows one, so it needs no mark).
+    if (opts.hideEndScore === true && !(normHelpPlan && normHelpPlan.mode === 'check')) lesson.hideEndScore = true;
     // Only a lesson with word pictures says when they show.
     if (Object.keys(pictured).length) lesson.pictures = { rule: pictured };
     var ready = blocks.reduce(function (n, b) { return n + b.items.length; }, 0);
@@ -13993,6 +14020,11 @@
     var storeOk = true;
     var state = null;
     var audioEl = null;
+    // 2026-12-07: slowing a clip keeps its pitch, which the browser does by overlapping short slices of the sound.
+    // On a very short clip (one sound, the start of a word) a slice can be heard twice, like a second voice. So a
+    // clip shorter than SHORT_CLIP_S is never slowed: it plays as recorded and a pause of the time the slowing
+    // would have added follows it, which keeps the slower pace of a sequence. shortClipNow: such a clip is playing.
+    var SHORT_CLIP_S = 0.6, SLOWER_THAN_SLOW = 0.65, shortClipNow = false;
     var screenId = 0;
     var namePrompted = false;
     var sessionCache = Object.create(null);
@@ -14210,24 +14242,40 @@
       var a = audioEl;
       return new Promise(function (resolve) {
         // A clip that neither ends nor fails (a stalled player) counts as not played after 5 s with no progress.
-        var dog = null, tick = null;
+        var dog = null, tick = null, padTimer = null, padMs = 0;
+        shortClipNow = false;
         var report = function () {
           if (mine !== playToken || typeof onProgress !== 'function') return;
           var dur = Number(a.duration), cur = Number(a.currentTime);
           if (dur > 0 && cur >= 0) { try { onProgress(cur, dur); } catch (_) {} }
         };
         var watch = function () { win.clearTimeout(dog); dog = win.setTimeout(function () { settle(false); }, 5000); report(); };
-        var settle = function (ok) { win.clearTimeout(dog); if (tick) { win.clearInterval(tick); tick = null; } if (mine !== playToken) return; setPlaying(false, !ok); a.onended = a.onerror = a.ontimeupdate = a.onloadedmetadata = null; resolve(ok); };
-        a.onended = function () { settle(true); };
+        var settle = function (ok) { win.clearTimeout(dog); win.clearTimeout(padTimer); if (tick) { win.clearInterval(tick); tick = null; } if (mine !== playToken) return; shortClipNow = false; setPlaying(false, !ok); a.onended = a.onerror = a.ontimeupdate = a.onloadedmetadata = null; resolve(ok); };
+        // A short clip that was not slowed is followed by the time the slowing would have added (see SHORT_CLIP_S).
+        a.onended = function () {
+          if (mine === playToken && padMs > 0) { win.clearTimeout(dog); a.ontimeupdate = null; padTimer = win.setTimeout(function () { settle(true); }, padMs); return; }
+          settle(true);
+        };
         a.onerror = function () { settle(false); };
         a.ontimeupdate = watch;
         var slowAudioOn = !!(tools && tools.getExtra && tools.getExtra('audioSpeed'));
         var baseSpeed = tools && tools.speedRate ? tools.speedRate() : (tools && tools.slow && tools.slow() ? 0.75 : 1);
-        var speed = rate > 0 ? (slowAudioOn && rate <= 0.75 ? 0.5 : Math.max(0.5, Math.min(rate, baseSpeed))) : baseSpeed;
+        // A "slow" button pressed while Slower is already on goes one step slower still. That step was 0.5, where the
+        // stretching is at its roughest; it is now SLOWER_THAN_SLOW (a caller that asks for less still gets it).
+        var speed = rate > 0 ? (slowAudioOn && rate <= 0.75 ? Math.min(rate, SLOWER_THAN_SLOW) : Math.max(0.5, Math.min(rate, baseSpeed))) : baseSpeed;
         var seekSec = Number(startAt) > 0 ? Number(startAt) : 0;
+        var fitShort = function () {
+          if (mine !== playToken || !(speed < 1) || padMs > 0) return;
+          var whole = Number(a.duration);
+          if (!(whole > 0) || !isFinite(whole) || whole >= SHORT_CLIP_S) return;
+          padMs = Math.round(whole * (1 / speed - 1) * 1000);
+          shortClipNow = true;
+          try { a.defaultPlaybackRate = 1; a.playbackRate = 1; } catch (_) {}
+        };
         var p;
         try {
           a.src = src;
+          a.onloadedmetadata = fitShort;
           if (seekSec > 0) {
             var applySeek = function () {
               if (mine !== playToken) return;
@@ -14236,7 +14284,7 @@
                 a.currentTime = (dur > 0 && seekSec < dur - 0.1) ? seekSec : seekSec;
               } catch (_) {}
             };
-            a.onloadedmetadata = applySeek;
+            a.onloadedmetadata = function () { applySeek(); fitShort(); };
             applySeek();
           }
           try {
@@ -14245,6 +14293,7 @@
             else if ('webkitPreservesPitch' in a) a.webkitPreservesPitch = true;
           } catch (_) {}
           try { a.defaultPlaybackRate = speed; a.playbackRate = speed; } catch (_) {}
+          fitShort();
           p = a.play();
           setPlaying(true);
           if (typeof onProgress === 'function' && typeof win.setInterval === 'function') tick = win.setInterval(report, 60);
@@ -15406,7 +15455,11 @@
         kind: 'alloflow-take-home-result', schemaVersion: 3, player: lesson.player, sessionId: state.sessionId || '',
         packet: Object.assign({ id: lesson.lessonId, version: lesson.revision, engine: 'alloflow-packet/1', form: '', mode: 'practice' },
           lesson.helpPlan ? { helpMode: lesson.helpPlan.mode } : {},
-          lesson.phase ? { phase: lesson.phase } : {}),
+          lesson.phase ? { phase: lesson.phase } : {},
+          // 2026-12-08 (round 6): the language of the home-language sound bridge the teacher turned on for this
+          // file (a setting of the file, as helpMode is), so the results page need not ask for it again.
+          lesson.teach && lesson.teach.l1Bridge && /^[a-z]{2,3}$/.test(String(lesson.teach.l1Bridge.lang || '')) && !(lesson.helpPlan && lesson.helpPlan.mode === 'check')
+            ? { soundBridge: String(lesson.teach.l1Bridge.lang) } : {}),
         lessonId: lesson.lessonId, revision: lesson.revision, lessonTitle: lesson.title, activityTitles: lesson.activityTitles || {},
         learner: state.name, learnerName: state.name, startedAt: state.startedAt, finishedAt: state.finishedAt,
         startedLocal: state.startedLocal || (state.startedAt ? localIso(new Date(state.startedAt)) : ''),
@@ -15837,8 +15890,12 @@
       var practiceTotal = state.items.filter(function (r, i) { var e = items[i]; return !(e && (e.again || e.ad)) && (r.practice || (e && e.activity === 'letter_tracing')); }).length;
       var againDone = state.items.filter(function (r, i) { return items[i] && items[i].again && r.done; }).length;
       var hlCheckMode = !!(hl && hl.plan && hl.plan.mode === 'check');
+      // 2026-12-07: the teacher chose that the student is not shown how they did (lesson.hideEndScore): no score, no
+      // count by activity, no "Practice the N you missed" (it says how many were missed) and no Show my teacher
+      // summary. The saved results hold everything, as always.
+      var hideScore = lesson.hideEndScore === true && !hlCheckMode;
       // 2026-11-22: Show my teacher — concise 3-second deskside conferencing summary inside a collapsed fold (omitted in Check mode).
-      var conferCard = hlCheckMode ? null : (function () {
+      var conferCard = hlCheckMode || hideScore ? null : (function () {
         var file = resultFile(), secs = Math.max(0, Math.round((Number(file.activeMs) || 0) / 1000));
         var timeTxt = secs < 60 ? secs + ' s' : Math.floor(secs / 60) + ' min' + (secs % 60 ? ' ' + (secs % 60) + ' s' : '');
         var meta = [];
@@ -15941,20 +15998,23 @@
         });
       }
       var noHelpRight = hl && !hlCheckMode ? state.items.filter(function (r, i) { return r && r.done && r.helpLevel === 0 && !(items[i] && (items[i].transfer || items[i].posttest)); }).length : 0;
-      var retryMissedButton = (!hlCheckMode && missedIndices.length) ? el('button', { type: 'button', 'data-retry-missed': '', on: { click: function () { startBonusRetry(missedIndices); } },
+      var retryMissedButton = (!hlCheckMode && !hideScore && missedIndices.length) ? el('button', { type: 'button', 'data-retry-missed': '', on: { click: function () { startBonusRetry(missedIndices); } },
         text: missedIndices.length === 1 ? (L.retry_missed_one || 'Practice the 1 you missed') : fmt(L.retry_missed_many || 'Practice the {n} you missed', { n: missedIndices.length }) }) : null;
       screen(L.done_title, [
         el('div', { class: 'card' }, [
           biEnd,
           hlCheckMode
             ? el('div', { class: 'hero', 'data-help-check-finish': '' }, [el('p', { class: 'letters', text: L.help_check_done || 'All done. Save your results file to hand back to your teacher.' })])
+            : hideScore ? el('div', { class: 'hero', 'data-end-score-hidden': '' }, [el('span', { class: 'done-star', 'aria-hidden': 'true' }),
+                // '' in a translation made before this line existed: the star alone, not English among its words.
+                (L.done_hidden == null ? 'Your teacher will look at your work.' : L.done_hidden) ? el('p', { class: 'letters', text: L.done_hidden == null ? 'Your teacher will look at your work.' : L.done_hidden }) : null])
             : el('div', { class: 'hero' }, [el('span', { class: 'done-star', 'aria-hidden': 'true' }),
                 // A file of practice only (Letter Trace) says how much was done, not "0 of 0".
                 el('p', { class: 'letters', text: s.items || !practiceTotal ? fmt(L.done_summary, { first: s.firstTry, total: s.items }) : fmt(L.done_practice, { done: s.practised, total: practiceTotal }) }),
                 hl && s.items ? el('p', { 'data-help-mastery': '', text: (L.help_right_no_help || 'Right with no help') + ': ' + noHelpRight + ' of ' + s.items + '.' }) : null,
                 s.afterRetry ? el('p', { text: fmt(L.done_retry, { retry: s.afterRetry }) }) : null,
                 againDone ? el('p', { 'data-done-again': '', text: fmt(L.done_again, { n: againDone }) }) : null]),
-          !hlCheckMode && tally.length > 1 ? el('ul', { class: 'tally' }, tally) : null,
+          !hlCheckMode && !hideScore && tally.length > 1 ? el('ul', { class: 'tally' }, tally) : null,
           qrBox,
           // Until it is saved or sent: the one thing left to do, in plain words.
           !(state.sent || state.savedFile) ? el('p', { class: 'letters', 'data-last-step': '', text: L.done_last_step }) : null,
@@ -15991,7 +16051,8 @@
       speed: Object.keys(lesson.audio || {}).length > 0 || lesson.deviceVoice === true || lesson.blocks.some(function (b) { return b.items.some(function (it) { return it.read === true; }); }),
       nativeSwitchScan: lesson.nativeSwitchScan === true,
       onSpeed: function (rate) {
-        if (audioEl && !audioEl.paused) { try { audioEl.defaultPlaybackRate = rate; audioEl.playbackRate = rate; } catch (_) {} }
+        // A short clip is never slowed (SHORT_CLIP_S): a change of speed while one plays leaves it as recorded.
+        if (audioEl && !audioEl.paused && !(shortClipNow && rate < 1)) { try { audioEl.defaultPlaybackRate = rate; audioEl.playbackRate = rate; } catch (_) {} }
       },
       sounds: lesson.mode !== 'probe' && lesson.blocks.some(function (b) { return /^(blending|syllable_blending|segmentation)$/.test(b.activity); }) }) : null;
     stopBtn = el('button', { type: 'button', hidden: true, 'data-player-stop-audio': '', on: { click: function () {
@@ -17065,9 +17126,23 @@
     var poolFor = function (soundKey, missedIn) {
       var all = lesson.transferPool && Object.prototype.hasOwnProperty.call(lesson.transferPool, soundKey) ? lesson.transferPool[soundKey] : null;
       if (!Array.isArray(all) || !all.length) return [];
+      // A question made only for a matched retest is never one of the usual follow-up questions.
+      all = all.filter(function (c) { return c && c.matchedOnly !== true; });
       var act = String(missedIn || '');
       var same = act ? all.filter(function (c) { return c && c.forActivity === act; }) : [];
       return same.length ? same : all.filter(function (c) { return c && !c.forActivity; });
+    };
+    // 2026-12-07 (round 4): the matched retest of a sound: its matched words (the sound in the same place in each),
+    // in the activity where it was missed when that activity has two or more of them, else as Find Sounds
+    // questions. Fewer than two: an empty list, and the sound gets its usual follow-up questions.
+    var matchedFor = function (soundKey, missedIn) {
+      if (lesson.matchedRetest !== true) return [];
+      var all = lesson.transferPool && Object.prototype.hasOwnProperty.call(lesson.transferPool, soundKey) ? lesson.transferPool[soundKey] : null;
+      var matched = Array.isArray(all) ? all.filter(function (c) { return c && c.matched === true; }) : [];
+      var act = String(missedIn || '');
+      var same = act ? matched.filter(function (c) { return c.forActivity === act; }) : [];
+      var use = same.length >= 2 ? same : matched.filter(function (c) { return !c.forActivity; });
+      return use.length >= 2 ? use : [];
     };
     var queueTransfers = function (stateObj, itemsList, taughtIndex, sound, fromActivity, missedIn) {
       if (!plan || plan.mode === 'check' || !lesson.transferPool || !sound) return 0;
@@ -17136,6 +17211,8 @@
       (Array.isArray(taughtList) ? taughtList : []).forEach(function (t) {
         var k = String((t && t.sound) || '').trim().toLowerCase();
         var cands = k ? poolFor(k, t && t.activity) : null;
+        var matchedCands = k ? matchedFor(k, t && t.activity) : [];
+        if (matchedCands.length) cands = matchedCands;
         if (!Array.isArray(cands) || !cands.length) return;
         cands.slice(0, 3).forEach(function (cand) {
           var cw = String((cand && cand.item && cand.item.word) || '').toLowerCase();
@@ -18744,6 +18821,8 @@
     // grown_ups_file). A translation made before them has none: its file keeps the words it does have for the same
     // button, line and fold, rather than showing English among them.
     var given = opts.labels || {};
+    // 2026-12-07: likewise "Your teacher will look at your work." (the end screen with no score): left out.
+    if (given.done_title && given.done_hidden == null) labels.done_hidden = '';
     if (given.save_csv && !given.save_work) labels.save_work = given.save_csv;
     if (given.saving_file && !given.saving_work) labels.saving_work = given.saving_file;
     if (given.more_saves && !given.grown_ups) { labels.grown_ups = given.more_saves; if (!given.grown_ups_file) labels.grown_ups_file = ''; }

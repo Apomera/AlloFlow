@@ -18,6 +18,10 @@ function between(text, start, end) {
   return text.slice(from, to);
 }
 const entrySource = text => between(text, '  const blueprintCreationRequestRef = useRef(', '  // Stage 5 — rebuild');
+// The entry point runs the executor through the host's Lesson Map guard (_lmKeepMap, a closure over
+// lessonMapNavRef). Both real declarations are cut from the host; the ref is built by the harness's useRef.
+const keepMapSource = text => between(text, '  const lessonMapNavRef = useRef(', '\n') + '\n'
+  + between(text, '  const _lmKeepMap = (key, fn, settleMs = 0) => (...args) => {', '\n  };') + '\n  };\n';
 const waiterSource = between(source, '  const _alloAwaitModules = ', '  let __alloHostHandlersCache');
 const ensureSource = between(source, '    window.__alloEnsureLazyModule = function(', '    // Shared word presentation');
 const required = {
@@ -76,7 +80,7 @@ function harness(ready = []) {
     notify();
   }
   for (const name of ready) deliver(name);
-  vm.runInContext('var __alloLazyEnsurePromises = {};\n' + ensureSource + waiterSource + entrySource(source) + '\nthis.execute = handleExecuteBlueprint;', context);
+  vm.runInContext('var __alloLazyEnsurePromises = {};\n' + ensureSource + waiterSource + keepMapSource(source) + entrySource(source) + '\nthis.execute = handleExecuteBlueprint;', context);
   return {
     run: options => context.execute(options), deliver, promoted, toasts, executed, prepared, timers, plan, window,
     pending: () => vm.runInContext('blueprintCreationRequestRef.current.pending', context),

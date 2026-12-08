@@ -6,8 +6,15 @@ const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
 const handlerStart = shell.indexOf('  const requestGenerationSourceChoice = ');
 const handlerEnd = shell.indexOf('  const _alloRunGenerate = ', handlerStart);
 if (handlerStart < 0 || handlerEnd < 0) throw new Error('Glossary source picker host handler not found');
+// The picker's title, prompts and refusals are worded as `t(key) || 'English'`. Use the component's
+// own translator, cut from the host and run with no language pack and no registered strings
+// (a key is then undefined, so the English text the assertions name is what the picker shows).
+const tStart = shell.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {');
+const tEnd = shell.indexOf('  return { t, isTranslating,', tStart);
+if (tStart < 0 || tEnd < 0) throw new Error('Host translator not found');
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + shell.slice(tStart, tEnd) + '\nreturn t;')(null, {}, {});
 const makeHandler = new Function('deps', `
-  const { generationSourceChoiceContextRef, setPromptDialog, setSelectedReadingSourceId, addToast } = deps;
+  const { generationSourceChoiceContextRef, setPromptDialog, setSelectedReadingSourceId, addToast, t } = deps;
   ${shell.slice(handlerStart, handlerEnd)}
   return requestGenerationSourceChoice;
 `);
@@ -64,7 +71,7 @@ function fixture() {
     choices: history.map(item => ({ value: item.id, label: item.title,
       description: item.data.originalText, sourceText: item.data.originalText })),
   };
-  const open = makeHandler({ generationSourceChoiceContextRef: ref, setPromptDialog, setSelectedReadingSourceId, addToast });
+  const open = makeHandler({ generationSourceChoiceContextRef: ref, setPromptDialog, setSelectedReadingSourceId, addToast, t: hostT });
   const refresh = changes => {
     refreshContext({ ...ref.current, ...changes, generationSourceChoiceContextRef: ref, setPromptDialog,
       handleGenerateLessonPlan: vi.fn(), _alloAdventureHandlersDeps: () => ({}), useEffect: callback => callback() });

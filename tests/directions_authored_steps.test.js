@@ -7,7 +7,12 @@ const host = read('AlloFlowANTI.txt');
 const helpers = host.slice(host.indexOf('const TEACHER_ONLY_TYPES = ['), host.indexOf('let globalAudioCtx'));
 const adapterStart = host.indexOf('function _alloBuildDirectionsResultAdapter(');
 const adapterSource = host.slice(adapterStart, host.indexOf('let globalMuteEnabled', adapterStart));
-const adapter = new Function('window', 'sanitizeHtml', helpers + '\n' + adapterSource + '\nreturn _alloBuildDirectionsResultAdapter;')({ AlloModules: {} }, value => String(value));
+// The helpers word their defaults through the host's module-level t() shim, declared earlier in
+// the file: it defers to window.__alloT once the app has rendered and otherwise returns the
+// string fallback (or undefined, so the caller's `|| 'English'` applies).
+const shimStart = host.indexOf('function t(key, paramsOrFallback, maybeParams) {'), shimEnd = host.indexOf('\nfunction _upgradeAIBackend() {', shimStart);
+if (shimStart < 0 || shimEnd < 0 || shimStart > host.indexOf('const TEACHER_ONLY_TYPES = [')) throw new Error('Module-level t() shim not found before the directions helpers');
+const adapter = new Function('window', 'sanitizeHtml', host.slice(shimStart, shimEnd) + '\n' + helpers + '\n' + adapterSource +'\nreturn _alloBuildDirectionsResultAdapter;')({ AlloModules: {} }, value => String(value));
 
 function build(choices) {
   const item = { id: 'start', type: 'directions', title: 'Start here', data: { body: 'Prepare, then practice.', choiceBoard: { enabled: true, choices } } };

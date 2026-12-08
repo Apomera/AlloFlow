@@ -265,6 +265,26 @@
     var k = text(value, 16).toLowerCase();
     return /^[a-z][a-z0-9_]{0,11}$/.test(k) && !(k in {}) ? k : '';
   }
+  // 2026-12-08 (round 6): the language of the home-language sound bridge a Word Sounds file was made with, as the
+  // file's saved result names it (packet.soundBridge): two or three lower-case letters, or ''. Anything else reads
+  // as ''. It is a setting of the file, as the help mode is; it is not a fact about the student.
+  function bridgeCode(value) {
+    var k = typeof value === 'string' ? value.trim().toLowerCase() : '';
+    return /^[a-z]{2,3}$/.test(k) ? k : '';
+  }
+  // The one sound-bridge language a list of results names (session.soundBridge), or '' when the results name none,
+  // or name two different languages. A result that names no language does not count against the others.
+  function soundBridgeOf(sessions) {
+    var found = '';
+    var mixed = false;
+    (Array.isArray(sessions) ? sessions : []).forEach(function (s) {
+      var code = s && typeof s === 'object' ? bridgeCode(s.soundBridge) : '';
+      if (!code) return;
+      if (found && found !== code) mixed = true;
+      found = found || code;
+    });
+    return mixed ? '' : found;
+  }
   // The activities whose misses can lead to a teaching moment.
   var TEACHABLE_ACTIVITIES = { isolation: true, blending: true, segmentation: true, manipulation: true };
   // A number, or null. Text that is not a number, true, false and objects are null.
@@ -943,7 +963,11 @@
       var ms = number(it.recallMs);
       if (ms !== null && ms >= 0) recalls.push(Math.min(86400000, Math.round(ms)));
     });
-    return { ok: true, sessions: [{ source: 'json', sid: text(data.sessionId, 80), learner: text(learner, 60), examiner: examiner, grade: grade, administration: administration, packetId: text(packet.id, 80) || text(data.lessonId, 80),
+    // 2026-12-08 (round 6): packet.soundBridge, the language of the sound bridge the file was made with. Only the JSON
+    // result holds it (the CSV and the QR code do not); it goes on to the session as session.soundBridge (finish).
+    // A result that names none gets no such key, so an older result reads exactly as before.
+    var bridge = bridgeCode(packet.soundBridge);
+    return { ok: true, sessions: [Object.assign(bridge ? { soundBridge: bridge } : {}, { source: 'json', sid: text(data.sessionId, 80), learner: text(learner, 60), examiner: examiner, grade: grade, administration: administration, packetId: text(packet.id, 80) || text(data.lessonId, 80),
       packetVersion: text(packet.version, 40) || text(data.revision, 40), form: text(packet.form, 40), mode: probe ? 'probe' : 'practice',
       title: text(data.lessonTitle, 80) || text(packet.title, 80), activeS: active === null ? null : whole(active / 1000, 864000),
       recall: recalls.length ? { items: recalls.length, medianMs: median(recalls) } : null,
@@ -962,7 +986,7 @@
           part: it.part, teach: it.teach, taughtSound: it.taughtSound, pickedSound: it.pickedSound, supportsUsed: it.supportsUsed,
           transferType: it.transferType, itemsAfterTeaching: it.itemsAfterTeaching,
           teachKind: it.teachKind, taughtFrom: it.taughtFrom, missedSound: it.missedSound });
-      }), lines: lines, linesAll: null, integrity: integrity, score: score, attempt: score ? score.attempt : null }] };
+      }), lines: lines, linesAll: null, integrity: integrity, score: score, attempt: score ? score.attempt : null })] };
   }
 
   // ---------------------------------------------------------------------------
@@ -1235,6 +1259,8 @@
     if (raw.examiner) sessionObj.examiner = text(raw.examiner, 60);
     if (raw.grade) sessionObj.grade = text(raw.grade, 12);
     if (raw.administration) sessionObj.administration = idOf(raw.administration, 24);
+    // Present only when the result names a sound-bridge language: an older result reads exactly as before.
+    if (bridgeCode(raw.soundBridge)) sessionObj.soundBridge = bridgeCode(raw.soundBridge);
     return tally(sessionObj);
   }
   function refuse(reason, name) {
@@ -1310,6 +1336,8 @@
     if (s.examiner) cleanBase.examiner = text(s.examiner, 60);
     if (s.grade) cleanBase.grade = text(s.grade, 12);
     if (s.administration) cleanBase.administration = idOf(s.administration, 24);
+    // 2026-12-08 (round 6): the file's sound-bridge language, when the result named one (checked again on the way in).
+    if (bridgeCode(s.soundBridge)) cleanBase.soundBridge = bridgeCode(s.soundBridge);
     var out = tally(cleanBase);
     return (out.summary.done > 0 || (out.mode === 'probe' && own(LITERACY_CBM_MEASURES, out.measure) && out.value !== null)) ? out : null;
   }
@@ -2180,6 +2208,24 @@
   var OUTCOME_LABELS = { held: 'Held', partly: 'Partly', not_yet: 'Not yet', no_followup: 'Taught, not checked' };
   var OUTCOME_LEGEND = 'Held: every follow-up item right alone. Partly: some. Not yet: none. Right alone means right on the first try with no help.';
   var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // 2026-12-07 (round 4): the step-by-step helps by the names the student file shows, in the order the file gives
+  // them (STEP_STUDENT_LABELS and FULL_STEPS in word_sounds_take_home_loader.js), and the two kinds of teaching.
+  var HELP_STEP_NAMES = { again: 'Listen again', slower: 'Slower', cue: 'Here is the first sound', model: 'Watch and listen' };
+  var HELP_STEP_ORDER = ['again', 'slower', 'cue', 'model'];
+  var TEACH_KIND_NAMES = { full: 'Full teaching', short: 'Short reminder' };
+  var HELP_BLOCK_TITLE = 'Which help came before a right answer';
+  // Under this many showings of a help, its two counts are given with no comment.
+  var HELP_COMMENT_MIN = 3;
+  function timesText(n) { return n + (n === 1 ? ' time' : ' times'); }
+  // A plain statement of the two counts of one help: never a percentage, never that the help "works".
+  function helpComment(shown, nextRight) {
+    if (shown < HELP_COMMENT_MIN) return '';
+    if (nextRight === shown) return 'That is every time it was shown.';
+    if (nextRight === 0) return 'That is none of the times it was shown.';
+    if (nextRight * 2 > shown) return 'That is more than half of the times it was shown.';
+    if (nextRight * 2 === shown) return 'That is half of the times it was shown.';
+    return 'That is fewer than half of the times it was shown.';
+  }
   function followupKindLabel(type) { return own(FOLLOWUP_KIND_LABELS, type) ? FOLLOWUP_KIND_LABELS[type] : FOLLOWUP_KIND_LABELS.posttest; }
   // "Dec 3" from 2026-12-03, as the results page writes a day; '' when the day is not known.
   function shortDay(day, withYear) {
@@ -2230,6 +2276,10 @@
     });
     if (acts.length) bits.push('activity=' + acts.map(encodeURIComponent).join(','));
     if (options && options.script) bits.push('script=1');
+    // 2026-12-08 (round 6): l1=<code> turns on the maker's sound bridge for that language (the maker checks the code
+    // against its own list). The caller passes it only when the student's results name exactly one bridge language.
+    var l1 = options ? bridgeCode(options.l1) : '';
+    if (l1) bits.push('l1=' + l1);
     return 'packets-make.html#' + bits.join('&');
   }
 
@@ -2242,6 +2292,23 @@
   // session, a sound's outcome is the one of its latest session with teaching, and "sessions" on its row holds
   // every session in date order. The helps in the first and last third of the items are still returned, as
   // information only: they follow where the hard items fell, so no verdict is made from them.
+  //
+  // 2026-12-07 (round 4), beside all of the above (no field was renamed or removed):
+  // Before and after, for one taught sound in one session. "Before" reads only the packet's own questions (never a
+  //   follow-up item, a teaching row or an unscored item) answered before the sound's first teaching moment in that
+  //   session: the rows above its first teaching row. In Test, teach, retest every first-pass question was answered
+  //   before any teaching, so all of them count wherever an older file saved the teaching row.
+  //     Find Sounds asks for one sound: its questions for the sound are counted, and how many were right alone.
+  //     Any other activity asks for a whole word, so a right answer is not about one sound: only a question that
+  //     was not right alone and whose miss points to the sound (missedSound, or the teaching moment it led to) is
+  //     counted, as a miss.
+  //   "After" is the sound's follow-up items of the same session, as the verdict counts them. The two counts are
+  //   given side by side and never joined. When nothing is known about the sound before teaching, no line is made.
+  // Which help came before a right answer, for the student (every session added up): each step in stepsSeen is one
+  //   showing; the very next try was right only for the last step shown on an item that ended right (a further
+  //   step means the try after the earlier one was missed). The last step of an item that led to a teaching moment
+  //   was that teaching moment, so it is counted under the kind of teaching and not as "Watch and listen". A
+  //   follow-up item is counted under the latest teaching of its sound that came before it in the session.
   function dynamicResponsivenessReport(sessions) {
     var parts = { pretest: [], teaching: [], posttest: [], transfer: [] };
     var coreItems = [];
@@ -2254,6 +2321,12 @@
     var otherFollowRight = 0, otherFollowTotal = 0, otherTaught = 0;
     var modeLabels = [], adultFlags = 0, sessionLogs = [];
     var missedBySound = Object.create(null), missedOrder = [];
+    // 2026-12-07 (round 4): which help came before a right answer, every session added up.
+    var stepCounts = Object.create(null), stepIds = [], helpSessions = 0;
+    var teachKindCounts = {
+      full: { given: 0, onItemShown: 0, onItemNextRight: 0, followRight: 0, followTotal: 0 },
+      short: { given: 0, onItemShown: 0, onItemNextRight: 0, followRight: 0, followTotal: 0 },
+    };
 
     var helpsCountOf = function (it) {
       if (Array.isArray(it.stepsSeen) && it.stepsSeen.length) return it.stepsSeen.length;
@@ -2365,11 +2438,38 @@
         if (k0) taughtHere[k0] = true;
       });
       var log = { day: entry.day, sessionId: text(s.sessionId || s.sid, 64), format: format, recs: Object.create(null), order: [],
-        asked: Object.create(null), missed: Object.create(null), missedOrder: [] };
+        asked: Object.create(null), missed: Object.create(null), missedOrder: [], before: Object.create(null) };
+      // 2026-12-07 (round 4): where each sound was first taught in this session, as a place in the rows: only what
+      // was answered above it is "before teaching". An "adult" row is a flag, not a teaching moment.
+      var firstTaughtAt = Object.create(null);
+      rows.forEach(function (it, at) {
+        var k1 = '', cut = at;
+        if (it.part === 'teaching') {
+          if (it.teachKind !== 'adult') k1 = text(it.taughtSound || (it.teach && it.teach.sound) || it.target || '', 16).toLowerCase();
+        } else if (!hasExplicitTeachRows && it.teach && it.teach.sound && !it.practice && it.attempted !== false) {
+          // An older file with no teaching rows: the question was answered first, then the sound was taught.
+          k1 = text(it.teach.sound, 16).toLowerCase();
+          cut = at + 1;
+        }
+        if (k1 && firstTaughtAt[k1] == null) firstTaughtAt[k1] = cut;
+      });
+      // The kind of the teaching moment an item led to: its teaching row is saved right under it.
+      var teachKindAfter = function (at, sound) {
+        var want = text(sound, 16).toLowerCase();
+        for (var j = at + 1; j < rows.length && rows[j].part === 'teaching'; j++) {
+          var near = rows[j];
+          if (near.teachKind === 'adult') continue;
+          if (text(near.taughtSound || (near.teach && near.teach.sound) || near.target || '', 16).toLowerCase() === want) return near.teachKind === 'short' ? 'short' : 'full';
+        }
+        return 'full';
+      };
+      // The kind of the latest teaching of each sound so far in this session, as the rows are read.
+      var lastKind = Object.create(null);
+      var sessionHadHelp = false;
       var sawTeachingYet = false;
       var sessionTaught = Object.create(null);
       var followRight = 0, followTotal = 0, firstRight = 0, firstTotal = 0, taughtCount = 0;
-      rows.forEach(function (it) {
+      rows.forEach(function (it, rowAt) {
         if (it.part === 'teaching') {
           sawTeachingYet = true;
           var tSound = it.taughtSound || (it.teach && it.teach.sound) || it.target || '';
@@ -2382,6 +2482,11 @@
           if (kind !== 'adult') {
             parts.teaching.push({ word: it.word || '', activity: it.activity || '', sound: tSound, picked: pSound, supports: supList.slice(), kind: kind });
             taughtCount++;
+            if (tKey) {
+              teachKindCounts[kind].given++;
+              lastKind[tKey] = kind;
+              sessionHadHelp = true;
+            }
           }
           recordTeach(log, tSound, pSound, kind === 'adult' ? [] : supList, kind, it.activity);
           return;
@@ -2391,6 +2496,9 @@
         var helps = helpsCountOf(it);
         var rightAlone = it.correct === true && (it.helpLevel === 0 || (it.helpLevel == null && it.firstTry === true));
         var triggeredTeachHere = !!(it.teach && it.teach.sound);
+        // The teaching this item itself led to comes after its answer: a follow-up item is counted under the
+        // teaching that came before it.
+        var ownTeachKey = '', kindBeforeOwn = '';
         if (!hasExplicitTeachRows && triggeredTeachHere) {
           sawTeachingYet = true;
           var fKey = text(it.teach.sound, 16).toLowerCase();
@@ -2399,7 +2507,36 @@
           parts.teaching.push({ word: it.word || '', activity: it.activity || '', sound: it.teach.sound, picked: it.teach.picked || '', supports: fallbackSup.slice(), kind: 'full' });
           taughtCount++;
           recordTeach(log, it.teach.sound, it.teach.picked, fallbackSup, 'full', it.activity);
+          if (fKey) {
+            ownTeachKey = fKey;
+            kindBeforeOwn = lastKind[fKey] || '';
+            teachKindCounts.full.given++;
+            lastKind[fKey] = 'full';
+            sessionHadHelp = true;
+          }
         }
+        // Which help came before a right answer: each step shown on this item is one showing. Only the last step
+        // shown can be followed by a right try: a further step means the try after the earlier one was missed.
+        var seenSteps = Array.isArray(it.stepsSeen) ? it.stepsSeen : [];
+        seenSteps.forEach(function (rawStep, si) {
+          var stepId = idOf(rawStep, 20);
+          if (!stepId) return;
+          var nextRight = si === seenSteps.length - 1 && it.correct === true;
+          sessionHadHelp = true;
+          if (stepId === 'model' && triggeredTeachHere) {
+            // In a file that teaches, this last step was the teaching moment, not "Watch and listen".
+            var onItem = teachKindCounts[teachKindAfter(rowAt, it.teach.sound)];
+            onItem.onItemShown++;
+            if (nextRight) onItem.onItemNextRight++;
+            return;
+          }
+          if (!stepCounts[stepId]) {
+            stepCounts[stepId] = { shown: 0, nextRight: 0 };
+            stepIds.push(stepId);
+          }
+          stepCounts[stepId].shown++;
+          if (nextRight) stepCounts[stepId].nextRight++;
+        });
         if (it.part === 'transfer' || it.part === 'posttest') {
           var isTransfer = it.part === 'transfer';
           // A follow-up row names its taught sound. Only an older Find Sounds row with none is read from its target:
@@ -2439,6 +2576,12 @@
           if (sEntry) {
             sEntry.transfers.push(fRow);
             sessionRecOf(log, sEntry.sound).follow.push(fRow);
+          }
+          // Round 4: this follow-up item, under the kind of the latest teaching of its sound that came before it.
+          var afterKind = fSound ? (fSound === ownTeachKey ? kindBeforeOwn : (lastKind[fSound] || '')) : '';
+          if (afterKind && own(teachKindCounts, afterKind)) {
+            teachKindCounts[afterKind].followTotal++;
+            if (rightAlone) teachKindCounts[afterKind].followRight++;
           }
           if (!isTransfer) coreItems.push({ word: it.word || '', helps: helps, rightAlone: rightAlone, correct: !!it.correct, helpLevel: it.helpLevel });
           return;
@@ -2482,6 +2625,36 @@
           }
         }
         coreItems.push({ word: it.word || '', helps: helps, rightAlone: rightAlone, correct: !!it.correct, helpLevel: it.helpLevel });
+      });
+      if (sessionHadHelp) helpSessions++;
+      // Round 4: what is known about each taught sound before its first teaching moment here (the rule is in the
+      // note above the function). The words of those questions are kept, to say whether a follow-up word is new.
+      Object.keys(firstTaughtAt).forEach(function (k) {
+        var cut = firstTaughtAt[k];
+        var b = { askedRight: 0, askedTotal: 0, missedBy: Object.create(null), missedActs: [], missedTotal: 0, words: Object.create(null) };
+        rows.forEach(function (it, at) {
+          if (it.part === 'teaching' || it.part === 'transfer' || it.part === 'posttest' || it.practice || it.attempted === false) return;
+          if (!isSandwich && at >= cut) return;
+          var word = text(it.word, 40).toLowerCase();
+          if (word) b.words[word] = true;
+          var alone = it.correct === true && (it.helpLevel === 0 || (it.helpLevel == null && it.firstTry === true));
+          if (it.activity === 'isolation' && soundKey(it.target) === k) {
+            b.askedTotal++;
+            if (alone) b.askedRight++;
+            return;
+          }
+          if (alone) return;
+          var pointsTo = soundKey(it.missedSound) || soundKey((it.teach && it.teach.sound) || it.taughtSound);
+          if (pointsTo !== k) return;
+          var act = idOf(it.activity, 40) || 'unknown';
+          if (!b.missedBy[act]) {
+            b.missedBy[act] = 0;
+            b.missedActs.push(act);
+          }
+          b.missedBy[act]++;
+          b.missedTotal++;
+        });
+        log.before[k] = b;
       });
       if (isSandwich) {
         sandwichSessions++;
@@ -2545,6 +2718,24 @@
     var years = Object.create(null), yearCount = 0;
     sessionLogs.forEach(function (log) { var y = log.day.slice(0, 4); if (y && !years[y]) { years[y] = true; yearCount++; } });
     var dayLabel = function (day) { return shortDay(day, yearCount > 1); };
+    // Round 4: before teaching, for one sound in one session, as counts and as a sentence ('' when nothing is known).
+    var beforeOf = function (k, log) {
+      var b = log.before[k];
+      if (!b) return { askedRight: 0, askedTotal: 0, missed: [], missedTotal: 0 };
+      return { askedRight: b.askedRight, askedTotal: b.askedTotal, missedTotal: b.missedTotal,
+        missed: b.missedActs.map(function (act) { return { activity: act, name: act === 'unknown' ? '' : activityName(act, ''), times: b.missedBy[act] }; }) };
+    };
+    var beforeTextOf = function (k, before) {
+      var bits = [];
+      if (before.askedTotal) {
+        bits.push(before.askedRight + ' of ' + before.askedTotal + ' ' + activityName('isolation', '') + (before.askedTotal === 1 ? ' question' : ' questions') + ' on /' + k + '/ right alone');
+      }
+      before.missed.forEach(function (m) {
+        var what = m.times + (m.name ? ' ' + m.name : '') + (m.times === 1 ? ' question' : ' questions') + (m.name ? '' : ' in an activity that was not saved');
+        bits.push(what + ' missed on /' + k + '/');
+      });
+      return bits.length ? 'Before teaching: ' + bits.join('; ') + '.' : '';
+    };
     // One sound in one session, as the card and the exports say it.
     var entryOf = function (k, log) {
       var rec = log.recs[k];
@@ -2558,8 +2749,23 @@
           taughtText: 'not taught', followupText: 'Find Sounds items for this sound right alone: ' + asked.right + ' of ' + asked.total + '.', wordsText: '', fromText: '', adultText: '',
           detailText: 'Not taught. Find Sounds items for this sound right alone: ' + asked.right + ' of ' + asked.total + '.',
           lineText: 'Not taught. Find Sounds items for this sound right alone: ' + asked.right + ' of ' + asked.total + '.',
-          shortText: (when ? when + ', not taught: ' : 'not taught (' + DATE_NOT_SAVED + '): ') + asked.right + ' of ' + asked.total };
+          shortText: (when ? when + ', not taught: ' : 'not taught (' + DATE_NOT_SAVED + '): ') + asked.right + ' of ' + asked.total,
+          before: null, beforeText: '', afterText: '', afterWordsNew: false, beforeAfterText: '' };
       }
+      // Round 4: the two counts of this session, side by side. Only for a session that taught the sound, and only
+      // when something is known about the sound before teaching.
+      var taughtInSession = rec.full + rec.short > 0;
+      var before = taughtInSession ? beforeOf(k, log) : null;
+      var beforeText = before ? beforeTextOf(k, before) : '';
+      var wordsBefore = log.before[k] ? log.before[k].words : null;
+      // "New words" is said only when every follow-up item has its word and none of them was asked before teaching.
+      var afterWordsNew = rec.total > 0 && rec.follow.every(function (f) {
+        var fw = text(f.word, 40).toLowerCase();
+        return !!fw && !(wordsBefore && wordsBefore[fw]);
+      });
+      var afterText = !taughtInSession ? '' : !rec.total ? 'After teaching: no follow-up item was answered.'
+        : 'After teaching: ' + rec.right + ' of ' + rec.total + ' ' + (afterWordsNew ? (rec.total === 1 ? 'new word' : 'new words') : (rec.total === 1 ? 'follow-up item' : 'follow-up items')) + ' right alone.';
+      var beforeAfterText = beforeText ? beforeText + ' ' + afterText : '';
       var taughtText = teachCountText(rec.full, rec.short);
       var followupText = rec.total ? 'Follow-up items right alone: ' + rec.right + ' of ' + rec.total + '.' : 'No follow-up item was answered.';
       // A word a QR code left out is said by its kind alone ("a close word right alone").
@@ -2580,7 +2786,8 @@
         sessionId: log.sessionId, format: log.format, taught: rec.full + rec.short > 0, fullTimes: rec.full, shortTimes: rec.short, adultFlags: rec.adult,
         right: rec.right, total: rec.total, outcome: rec.outcome, needsAdult: rec.needsAdult, follow: rec.follow, picked: pickedList(rec.pickedBy),
         fromActivities: rec.fromActs.slice(), checkedActivities: rec.checkedActs.slice(),
-        taughtText: taughtText, followupText: followupText, wordsText: wordsText, fromText: fromText, adultText: adultText, detailText: detailText, lineText: lineText, shortText: shortText };
+        taughtText: taughtText, followupText: followupText, wordsText: wordsText, fromText: fromText, adultText: adultText, detailText: detailText, lineText: lineText, shortText: shortText,
+        before: before, beforeText: beforeText, afterText: afterText, afterWordsNew: afterWordsNew, beforeAfterText: beforeAfterText };
     };
 
     var taughtRows = soundOrder.map(function (k) {
@@ -2633,6 +2840,11 @@
         sinceTotal: sinceTotal,
         sinceText: sinceTotal ? 'Since then' + (sinceDate ? ' (' + sinceDate + ')' : '') + ', with no teaching: ' + sinceRight + ' of ' + sinceTotal + ' Find Sounds items for this sound right alone.' : '',
         historyText: '/' + row.sound + '/: ' + history.map(function (e) { return e.shortText; }).join('; '),
+        // Round 4: the two counts of the session that gives the verdict (each session's own are in "sessions").
+        before: latest ? latest.before : null,
+        beforeText: latest ? latest.beforeText : '',
+        afterText: latest ? latest.afterText : '',
+        beforeAfterText: latest ? latest.beforeAfterText : '',
       };
     });
 
@@ -2703,6 +2915,54 @@
       ? 'For information only: ' + firstThirdAvg + ' help steps per item in the first third of the items, ' + lastThirdAvg + ' in the last third. This follows where the hard items fell, so it does not show learning.'
       : '';
 
+    // Round 4: what the two counts of a taught sound are, said once under the list.
+    var anyBeforeAfter = false, anyWholeWordMiss = false;
+    taughtRows.forEach(function (r) {
+      r.sessions.forEach(function (e) {
+        if (!e.beforeAfterText) return;
+        anyBeforeAfter = true;
+        if (e.before && e.before.missedTotal > 0) anyWholeWordMiss = true;
+      });
+    });
+    var beforeAfterNote = anyBeforeAfter
+      ? 'Before teaching counts the packet\'s own questions answered before the sound was first taught in that session. ' + activityName('isolation', '')
+        + ' questions ask for one sound, so the count is how many were right alone.'
+        + (anyWholeWordMiss ? ' A question that asks for a whole word (such as ' + activityName('blending', '') + ' or ' + activityName('segmentation', '')
+          + ') is counted only when it was missed and the miss pointed to the sound: a right answer there is not about one sound.' : '')
+        + ' After teaching counts the follow-up items. They are different questions and a different number of them, so the two counts are not one score.'
+      : '';
+
+    // Round 4: which help came before a right answer. Counts and plain statements only.
+    var helpSteps = HELP_STEP_ORDER.filter(function (id) { return !!stepCounts[id]; })
+      .concat(stepIds.filter(function (id) { return HELP_STEP_ORDER.indexOf(id) < 0; }))
+      .map(function (id) {
+        var c = stepCounts[id];
+        var label = own(HELP_STEP_NAMES, id) ? HELP_STEP_NAMES[id] : 'Help step "' + id.replace(/_/g, ' ') + '"';
+        var comment = helpComment(c.shown, c.nextRight);
+        return { id: id, label: label, shown: c.shown, nextRight: c.nextRight, comment: comment,
+          text: label + ': shown ' + timesText(c.shown) + ', the next try was right ' + timesText(c.nextRight) + '.' + (comment ? ' ' + comment : '') };
+      });
+    var teachingKinds = ['full', 'short'].filter(function (kind) { return teachKindCounts[kind].given > 0 || teachKindCounts[kind].onItemShown > 0; }).map(function (kind) {
+      var c = teachKindCounts[kind];
+      // A teaching moment whose own row is missing from the file is still known from the item it was given on.
+      var given = Math.max(c.given, c.onItemShown);
+      return { kind: kind, label: TEACH_KIND_NAMES[kind], given: given, onItemShown: c.onItemShown, onItemNextRight: c.onItemNextRight, followRight: c.followRight, followTotal: c.followTotal,
+        text: TEACH_KIND_NAMES[kind] + ': given ' + timesText(given) + '.'
+          + (c.onItemShown ? ' The next try on the same question was right ' + c.onItemNextRight + ' of ' + timesText(c.onItemShown) + '.' : '')
+          + (c.followTotal ? ' Follow-up items after it: ' + c.followRight + ' of ' + c.followTotal + ' right alone.' : ' No follow-up item was answered after it.') };
+    });
+    var helpBlock = null, helpBlockLines = [];
+    if (helpSteps.length || teachingKinds.length) {
+      var helpLead = helpSessions > 1 ? 'The ' + helpSessions + ' sessions with help are added up.' : '';
+      var helpNote = 'These counts say what happened. They do not show that a help caused a right answer.'
+        + (helpSteps.length ? ' The helps come in a fixed order, and a later help is shown only after the earlier ones were not enough. A try that was missed again, or never made, is not counted as right.' : '')
+        + (teachingKinds.some(function (t) { return t.onItemShown > 0; }) ? ' When the last help on a question was a teaching moment, it is listed under the kind of teaching, not under ' + HELP_STEP_NAMES.model + '.' : '')
+        + (teachingKinds.length ? ' A follow-up item is counted under the latest teaching of its sound that came before it.' : '');
+      helpBlock = { title: HELP_BLOCK_TITLE, lead: helpLead, steps: helpSteps.map(function (h) { return h.text; }),
+        teachingLead: teachingKinds.length ? 'Each kind of teaching:' : '', teaching: teachingKinds.map(function (t) { return t.text; }), note: helpNote };
+      helpBlockLines = [HELP_BLOCK_TITLE + '.' + (helpLead ? ' ' + helpLead : '')].concat(helpBlock.steps, helpBlock.teaching, [helpNote]);
+    }
+
     return {
       disclaimer: DYNAMIC_DISCLAIMER,
       description: description,
@@ -2746,6 +3006,13 @@
       followupRight: afterRight + otherFollowRight,
       followupTotal: afterTotal + otherFollowTotal,
       testTeachRetest: { sessions: sandwichSessions, beforeRight: beforeRight, beforeTotal: beforeTotal, afterRight: afterRight, afterTotal: afterTotal },
+      // 2026-12-07 (round 4), beside the fields above. Each taught row and each of its sessions also has before,
+      // beforeText, afterText and beforeAfterText.
+      beforeAfterNote: beforeAfterNote,
+      helpSteps: helpSteps,
+      teachingKinds: teachingKinds,
+      helpBlock: helpBlock,
+      helpBlockLines: helpBlockLines,
     };
   }
 
@@ -2776,7 +3043,7 @@
     labelKey: labelKey, looksAlike: looksAlike, pairKey: pairKey, middle: middle, addUp: addUp, learnerSeries: learnerSeries, wrongAnswers: wrongAnswers, checkMissedItems: checkMissedItems,
     sameAnswerOf: sameAnswerOf, mazeCeilingOf: mazeCeilingOf, helpNeededReport: helpNeededReport, helpNeededCsv: helpNeededCsv, HELP_LEVEL_NAMES: HELP_LEVEL_NAMES,
     DYNAMIC_DISCLAIMER: DYNAMIC_DISCLAIMER, dynamicResponsivenessReport: dynamicResponsivenessReport, cleanAdultRatings: cleanAdultRatings,
-    dynamicMakerLink: dynamicMakerLink, followupKindLabel: followupKindLabel, soundKey: soundKey, HELP_MODE_NAMES: HELP_MODE_NAMES, HELP_FORMAT_NAMES: HELP_FORMAT_NAMES,
+    dynamicMakerLink: dynamicMakerLink, soundBridgeOf: soundBridgeOf, followupKindLabel: followupKindLabel, soundKey: soundKey, HELP_MODE_NAMES: HELP_MODE_NAMES, HELP_FORMAT_NAMES: HELP_FORMAT_NAMES,
     dynamicTeachingCsv: dynamicTeachingCsv, adultRatingLines: adultRatingLines, DATE_NOT_SAVED: DATE_NOT_SAVED,
     readAlongComprehensionReport: readAlongComprehensionReport, readAlongComprehensionCsv: readAlongComprehensionCsv, groupHelpNeededReport: groupHelpNeededReport, groupHelpNeededCsv: groupHelpNeededCsv, openMarkKey: openMarkKey, cleanOpenMarks: cleanOpenMarks,
     summaryCsv: summaryCsv, makeBundle: makeBundle, readBundle: readBundle, cleanSession: cleanSession, unpackZip: unpackZip,

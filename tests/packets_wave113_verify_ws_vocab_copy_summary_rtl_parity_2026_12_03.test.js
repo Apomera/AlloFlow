@@ -256,9 +256,9 @@ describe('Wave 113: Verify All-Maker Parity, Copy Student Summary 10-Language Su
   });
 
   it('completes ES + AR RTL parity across all unpinned Bilingual Family Kits while keeping 64 packs and pinned ES-only kits intact', () => {
-    expect(SP.PACKS).toHaveLength(65);
+    expect(SP.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const biKits = SP.PACKS.filter((p) => Array.isArray(p.features) && p.features.includes('Bilingual Family Kit'));
-    expect(biKits).toHaveLength(51);
+    expect(biKits).toHaveLength(53);
 
     const langsOf = (p) => (p.buildConfig && p.buildConfig.homeLanguages) || (p.draft && p.draft.homeLanguages) || [];
     const arKits = biKits.filter((p) => langsOf(p).includes('ar'));

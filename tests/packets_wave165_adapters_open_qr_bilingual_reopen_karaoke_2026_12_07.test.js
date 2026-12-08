@@ -960,7 +960,7 @@ describe('Wave 165 — Workstream C: Life Skills Reopen, Playlist Print & Build/
     const allPacks = Array.isArray(packsMod.PACKS) ? packsMod.PACKS : (typeof packsMod.list === 'function' ? packsMod.list() : []);
     const rtlPacks = allPacks.filter((p) => p && (p.rtl === true || p.familyKit === true || /^(ar|fa|ur|he|ps|ku|yi)$/i.test(String(p.lang || '')) || (Array.isArray(p.homeLanguages) && p.homeLanguages.some((l) => /^(ar|fa|ur|he|ps|ku|yi)$/i.test(l)))));
     // 2026-12-07: one more pack (sh and ch Sounds, Dynamic practice), which is also an RTL kit.
-    expect(allPacks.length).toBeLessThanOrEqual(65);
+    expect(allPacks.length).toBeLessThanOrEqual(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     expect(rtlPacks.length).toBeLessThanOrEqual(45);
 
     const deliverables = [

@@ -75,7 +75,7 @@ const guideExpr = between('  const _alloGuideOnScreen =', ";\n").slice('  const 
 const settledExpr = lineWith('const _alloHelpTipSettled =').split('const _alloHelpTipSettled =')[1].replace(/;\s*$/, '');
 const guideOf = (ctx) => evalExpr(guideExpr, { hasSelectedRole: ctx.hasSelectedRole, runTour: false, isHelpMode: false, showUDLGuide: false, isGateOpen: ctx.isGateOpen, showWizard: ctx.showWizard, isTeacherMode: ctx.isTeacherMode });
 const cues = (ctx, tip) => ({
-  intro: !!evalExpr(introExpr, { canPlayBotIntro: true, isBotVisible: true, hasSelectedRole: ctx.hasSelectedRole, guidedMode: ctx.guidedMode, isGateOpen: ctx.isGateOpen,
+  intro: !!evalExpr(introExpr, { canPlayBotIntro: true, isBotVisible: true, hasSelectedRole: ctx.hasSelectedRole, guidedMode: ctx.guidedMode, lessonMapMode: ctx.lessonMapMode, isGateOpen: ctx.isGateOpen,
     _alloGuideOnScreen: guideOf(ctx), _alloHelpTipSettled: evalExpr(settledExpr, { showHelpOnboarding: tip ? tip.current() : false, safeGetItem: (k) => (tip ? tip.store[k] : undefined) }) }),
   wizard: !!evalExpr(wizardExpr, { showWizard: ctx.showWizard, hasSelectedRole: ctx.hasSelectedRole, isTeacherMode: ctx.isTeacherMode, isGateOpen: ctx.isGateOpen, runTour: false }),
 });

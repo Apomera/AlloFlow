@@ -3828,6 +3828,25 @@
     };
   }
 
+  // 2026-12-08 (round 6): the one sound-bridge language the results name. A Word Sounds file made with a
+  // home-language sound bridge says which language in its saved result; the reader carries it as session.soundBridge
+  // (two or three lower-case letters). '' when the results name none, or name two different languages. It is a
+  // setting of the file, not a fact about the student.
+  function soundBridgeOfSessions(sessions) {
+    var found = '';
+    var mixed = false;
+    (Array.isArray(sessions) ? sessions : []).forEach(function (s) {
+      var code = s && typeof s.soundBridge === 'string' ? s.soundBridge.trim().toLowerCase() : '';
+      if (!/^[a-z]{2,3}$/.test(code)) return;
+      if (found && found !== code) mixed = true;
+      found = found || code;
+    });
+    return mixed ? '' : found;
+  }
+
+  // opts.chosen: the language the teacher picked for these results earlier in this tab ('' is "None selected");
+  // leave it out when the teacher has not picked. opts.onChoose(code) hears each pick. The caller keeps the pick in
+  // memory only: this card never saves it.
   function renderL1TransferCard(doc, sessions, opts) {
     if (!doc) return null;
     var items = collectWordSoundsItems(sessions);
@@ -3864,15 +3883,38 @@
     blank.value = '';
     blank.textContent = 'None selected';
     sel.appendChild(blank);
+    var offered = Object.create(null);
     listL1Languages().forEach(function (lang) {
       var opt = doc.createElement('option');
       opt.value = lang.code;
       opt.textContent = lang.name + ' (' + lang.nativeName + ')';
       sel.appendChild(opt);
+      offered[String(lang.code)] = String(lang.name || '');
     });
     field.appendChild(lbl);
     field.appendChild(sel);
     wrap.appendChild(field);
+
+    // 2026-12-08 (round 6): where the list starts. The teacher's own pick in this tab comes first, "None selected"
+    // included. With no pick yet, results that name exactly one sound-bridge language, one this list offers, start
+    // with that language, and a line under the list says why. Otherwise nothing is selected, as before.
+    var teacherPicked = !!opts && typeof opts.chosen === 'string';
+    var bridgeCode = teacherPicked ? '' : soundBridgeOfSessions(sessions);
+    var why = null;
+    if (teacherPicked) {
+      if (opts.chosen && offered[opts.chosen] !== undefined) sel.value = opts.chosen;
+    } else if (bridgeCode && offered[bridgeCode]) {
+      sel.value = bridgeCode;
+      why = doc.createElement('p');
+      why.className = 'hint';
+      why.id = 'learner-l1-why';
+      why.setAttribute('data-l1-lens-why', '1');
+      why.textContent = ((Array.isArray(sessions) ? sessions.length : 0) > 1
+        ? 'Chosen because these results include a file made with the ' + offered[bridgeCode] + ' sound bridge.'
+        : 'Chosen because this file was made with the ' + offered[bridgeCode] + ' sound bridge.') + ' You can change it.';
+      sel.setAttribute('aria-describedby', why.id);
+      wrap.appendChild(why);
+    }
 
     var out = doc.createElement('div');
     out.setAttribute('data-l1-lens-output', '1');
@@ -3993,9 +4035,22 @@
     }
 
     fold.addEventListener('toggle', function () {
-      if (fold.open) triggerPhonemeLoad(true);
+      if (!fold.open) return;
+      // A language that was selected before the fold was opened (the file's, or the teacher's earlier pick) is drawn now.
+      if (sel.value && !out.firstChild) draw();
+      else triggerPhonemeLoad(true);
     });
-    sel.addEventListener('change', draw);
+    sel.addEventListener('change', function () {
+      // The teacher's own pick: the line that explained the starting language goes, and the caller is told, so a
+      // redraw keeps the pick ("None selected" too).
+      if (why) {
+        if (why.parentNode) why.parentNode.removeChild(why);
+        sel.removeAttribute('aria-describedby');
+        why = null;
+      }
+      if (opts && typeof opts.onChoose === 'function') { try { opts.onChoose(String(sel.value || '')); } catch (_) {} }
+      draw();
+    });
     fold.appendChild(wrap);
     return fold;
   }

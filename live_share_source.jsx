@@ -1879,7 +1879,7 @@ function createLiveShareTeacherHub(options = {}) {
     if (!activeGroupWorkspace || !groupId) return null;
     let board = activeGroupWorkspace.boards.get(groupId);
     if (!board) {
-      board = { cards: [], draft: '', draftAuthor: '', draftAt: 0, submittedAt: 0, submittedBy: '' };
+      board = { cards: [], draft: '', draftAuthor: '', draftAt: 0, submittedAt: 0, submittedBy: '', resourceId: activeGroupWorkspace.resourceId || '', resourceTitle: activeGroupWorkspace.resourceTitle || '' };
       activeGroupWorkspace.boards.set(groupId, board);
     }
     return board;
@@ -1894,8 +1894,8 @@ function createLiveShareTeacherHub(options = {}) {
     return {
       id: activeGroupWorkspace.id,
       prompt: activeGroupWorkspace.prompt,
-      resourceId: activeGroupWorkspace.resourceId || '',
-      resourceTitle: activeGroupWorkspace.resourceTitle || '',
+      resourceId: board.resourceId || '',
+      resourceTitle: board.resourceTitle || '',
       columns: activeGroupWorkspace.columns.slice(),
       groupId: g.id,
       groupName: g.name,
@@ -1933,6 +1933,8 @@ function createLiveShareTeacherHub(options = {}) {
         groupLocked: Boolean(g.workspaceLocked),
         memberCount: members.length,
         members: members.map(m => m.codename),
+        resourceId: board.resourceId || '',
+        resourceTitle: board.resourceTitle || '',
         cards: board.cards.map(c => ({
           id: c.id,
           column: c.column,
@@ -2473,11 +2475,13 @@ function createLiveShareTeacherHub(options = {}) {
           groupId: gid,
           peerId: peer.peerId,
           codename: `${g.name}${memberNames ? ` (${memberNames})` : ''}`,
-          resourceId: `group-workspace:${activeGroupWorkspace.prompt.slice(0, 40)}`,
+          resourceId: board.resourceId || `group-workspace:${activeGroupWorkspace.prompt.slice(0, 40)}`,
           payload: {
             answer: summaryText,
             groupId: gid,
             groupName: g.name,
+            prompt: activeGroupWorkspace.prompt,
+            resourceTitle: board.resourceTitle || '',
             draft: board.draft.trim(),
             cardCount: safeCards.length,
             submittedBy: peer.codename
@@ -3200,6 +3204,14 @@ function createLiveShareTeacherHub(options = {}) {
     g.resourceId = String(item.id);
     g.resourceTitle = String(item.title || item.type || 'Lesson').slice(0, 48);
     g.lastPushedRecord = { item, encoded, parts, rid };
+    if (activeGroupWorkspace) {
+      const board = ensureWorkspaceBoard(groupId);
+      if (board.resourceId !== g.resourceId || board.resourceTitle !== g.resourceTitle) {
+        board.resourceId = g.resourceId;
+        board.resourceTitle = g.resourceTitle;
+        broadcastGroupWorkspaceToGroup(groupId);
+      }
+    }
     const memberIds = getGroupMembers(groupId).map(m => m.peerId);
     if (memberIds.length === 0) {
       notify();
@@ -3210,8 +3222,22 @@ function createLiveShareTeacherHub(options = {}) {
     return res;
   };
 
-  const openGroupWorkspace = ({ prompt = 'Collaborate with your group and submit a shared response', resourceId = '', resourceTitle = '', columns = LIVE_SHARE_DEFAULT_WORKSPACE_COLUMNS } = {}) => {
+  const openGroupWorkspace = ({ prompt = 'Collaborate with your group and submit a shared response', resourceId = '', resourceTitle = '', item = null, columns = LIVE_SHARE_DEFAULT_WORKSPACE_COLUMNS } = {}) => {
     if (groups.size === 0) return null;
+    // Passing the resource itself (item) attaches the workspace to it: it is named on each group's
+    // board, opened on the members' devices, and sent first to any group that does not hold it.
+    // A resource students may not see is not attached, and its title is not sent.
+    let attachItem = null;
+    if (item && item.id) {
+      if (_lsFilterStudentSafeResources([item], getStudentSafeResources).length > 0) {
+        attachItem = item;
+        resourceId = String(item.id);
+        resourceTitle = String(item.title || item.type || resourceTitle || '');
+      } else {
+        resourceId = '';
+        resourceTitle = '';
+      }
+    }
     const cleanPrompt = String(prompt || '').trim().slice(0, 180) || 'Collaborate with your group and submit a shared response';
     const cleanCols = (Array.isArray(columns) ? columns : LIVE_SHARE_DEFAULT_WORKSPACE_COLUMNS)
       .map(c => String(c || '').trim().slice(0, 32))
@@ -3229,6 +3255,15 @@ function createLiveShareTeacherHub(options = {}) {
     for (const gid of groups.keys()) {
       ensureWorkspaceBoard(gid);
       broadcastGroupWorkspaceToGroup(gid);
+    }
+    if (attachItem) {
+      const attachId = String(attachItem.id);
+      const classHasIt = sentResources.some(r => r && r.item && String(r.item.id) === attachId);
+      for (const [gid, g] of groups) {
+        const groupHasIt = Boolean(g.lastPushedRecord && g.lastPushedRecord.item && String(g.lastPushedRecord.item.id) === attachId);
+        if (classHasIt || groupHasIt) continue;
+        Promise.resolve().then(() => pushResourceToGroup(gid, attachItem, { open: true })).catch(() => {});
+      }
     }
     notify();
     return buildGroupWorkspaceTeacherSnapshot();
@@ -3388,6 +3423,7 @@ function createLiveShareStudentClient(options = {}) {
     matchmakerUrl = getStoredLiveShareMatchmakerUrl(),
     rtcConfig = getLiveShareRtcConfig(),
     connectTimeoutMs = 12000,
+    connectGraceMs = Math.round(connectTimeoutMs * 1.5),
     reconnectBaseMs = 1500,
     maxReconnectAttempts = 6,
     WebSocketImpl = (typeof WebSocket !== 'undefined' ? WebSocket : null),
@@ -3405,7 +3441,7 @@ function createLiveShareStudentClient(options = {}) {
   let signalTransport = 'ws';
   let pc = null;
   let dc = null;
-  let status = 'connecting'; // connecting | connected | reconnecting | pin_rejected | blocked | teacher_offline | ended
+  let status = 'connecting'; // connecting | connected | reconnecting | pin_rejected | blocked | not_found | teacher_offline | ended
   let transport = 'unknown';
   let handRaised = false;
   let hasConnectedOnce = false;
@@ -3892,18 +3928,38 @@ function createLiveShareStudentClient(options = {}) {
     status = hasConnectedOnce ? 'reconnecting' : 'connecting';
     notify();
 
-    clearTimer();
-    connectTimer = setTimeout(() => {
-      if (status === 'connecting') {
-        status = 'blocked';
-        notify();
-      } else if (status === 'reconnecting') {
-        scheduleReconnect();
-      }
-    }, connectTimeoutMs);
+    let attemptLink = null;
+    // A first join whose direct link is already forming (teacher's offer applied, link not failed)
+    // is not "blocked" yet. Saying so at the first deadline showed the blocked-network message on
+    // phones that connected a moment later. It keeps "connecting" until the link fails or the
+    // longer deadline passes.
+    const linkStillForming = () => {
+      if (!attemptLink || attemptLink !== pc) return false;
+      const ice = String(attemptLink.iceConnectionState || '');
+      return Boolean(attemptLink.remoteDescription) && ice !== 'failed' && ice !== 'closed';
+    };
+    const armConnectTimer = (ms, last) => {
+      clearTimer();
+      connectTimer = setTimeout(() => {
+        connectTimer = null;
+        if (status === 'connecting') {
+          if (!last && connectGraceMs > 0 && linkStillForming()) {
+            armConnectTimer(connectGraceMs, true);
+            return;
+          }
+          status = 'blocked';
+          notify();
+        } else if (status === 'reconnecting') {
+          scheduleReconnect();
+        }
+      }, ms);
+    };
+    armConnectTimer(connectTimeoutMs, false);
 
     const localPc = new RTCPeerConnectionImpl(rtcConfig);
     pc = localPc;
+    attemptLink = localPc;
+
     localPc.onicecandidate = (ev) => {
       if (localPc !== pc) return;
       if (ev && ev.candidate) {
@@ -4042,7 +4098,7 @@ function createLiveShareStudentClient(options = {}) {
           }
         });
       };
-      localWs.onerror = () => {
+      localWs.onerror = (err) => {
         if (localWs !== ws) return;
         if (!useHttpSignalFallback && typeof fetchImpl === 'function' && (status === 'connecting' || status === 'reconnecting')) {
           useHttpSignalFallback = true;
@@ -4051,8 +4107,12 @@ function createLiveShareStudentClient(options = {}) {
           return;
         }
         if (status === 'connecting') {
+          // The relay has done its job once the offer is applied; the connect timer decides from here.
+          if (linkStillForming()) return;
           clearTimer();
-          status = 'blocked';
+          // The relay answered and said no such class (ended, old code, or the two devices run
+          // different app versions). That is not a blocked network, so it gets its own status.
+          status = /open_failed_(403|404|410)$/.test(String((err && err.message) || '')) ? 'not_found' : 'blocked';
           notify();
         } else if (status === 'reconnecting') {
           scheduleReconnect();
@@ -4235,6 +4295,7 @@ function createLiveShareStudentClient(options = {}) {
 }
 
 const LIVE_SHARE_THEME_CSS = `
+[data-live-share-student-workspace] { max-height: calc(100vh - 10rem); max-height: calc(100dvh - 10rem); overflow-y: auto; overscroll-behavior: contain; }
 .theme-dark .allo-live-share-dialog { background: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; }
 .theme-dark .allo-live-share-dialog :is(h2, h3, strong, .text-slate-900, .text-slate-800, .text-slate-700, .text-indigo-950, .text-indigo-900, .text-indigo-800, .text-emerald-950, .text-emerald-900) { color: #f8fafc !important; }
 .theme-dark .allo-live-share-dialog :is(p, label, summary, .text-slate-600, .text-slate-500) { color: #cbd5e1 !important; }
@@ -4799,7 +4860,8 @@ function LiveSharePanel(props) {
     hubRef.current.openGroupWorkspace({
       prompt: promptText,
       resourceId: targetResource?.id || '',
-      resourceTitle: targetResource?.title || targetResource?.type || ''
+      resourceTitle: targetResource?.title || targetResource?.type || '',
+      item: targetResource || null
     });
   };
 
@@ -5659,7 +5721,7 @@ function LiveSharePanel(props) {
                   <div className="min-w-0 flex-1 text-xs text-slate-700">
                     {safeHistory.length > 1 ? (
                       <label className="block font-bold">
-                        Lesson to push:
+                        Resource to push:
                         <select
                           data-live-share-resource-select
                           value={targetResource?.id || ''}
@@ -6169,6 +6231,12 @@ function LiveSharePanel(props) {
                         aria-label={tx('live_share.workspace_prompt_aria', 'Collaborative group workspace prompt')}
                         className="allo-live-share-input min-h-9 flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
                       />
+                      {targetResource && targetResource.id && (
+                        <span data-live-share-workspace-attach className="inline-flex max-w-[14rem] items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-950">
+                          <span aria-hidden="true">📄</span>
+                          <span className="truncate">{targetResource.title || targetResource.type}</span>
+                        </span>
+                      )}
                       <button
                         type="button"
                         data-live-share-workspace-open
@@ -6190,6 +6258,9 @@ function LiveSharePanel(props) {
                             <div className="flex flex-wrap items-center justify-between gap-1.5">
                               <div className="font-black text-slate-900">
                                 {gb.groupName} <span className="font-semibold text-slate-500">({gb.memberCount})</span>
+                                {gb.resourceTitle && (
+                                  <span data-live-share-workspace-board-resource={gb.groupId} className="ms-1.5 font-semibold text-indigo-900"><span aria-hidden="true">📄</span> {gb.resourceTitle}</span>
+                                )}
                               </div>
                               <div className="flex items-center gap-1">
                                 {gb.submittedAt > 0 && (
@@ -6597,6 +6668,7 @@ function LiveShareStudentJoin(props) {
   const [workspaceCardDraft, setWorkspaceCardDraft] = React.useState('');
   const [workspaceDraftText, setWorkspaceDraftText] = React.useState('');
   const lastWorkspaceIdRef = React.useRef('');
+  const lastWorkspaceResourceRef = React.useRef('');
   const [clientState, setClientState] = React.useState(null);
   const [receivedItems, setReceivedItems] = React.useState([]);
   const [activeItemId, setActiveItemId] = React.useState('');
@@ -6616,8 +6688,16 @@ function LiveShareStudentJoin(props) {
     const ws = clientState?.groupWorkspace;
     if (!ws) {
       lastWorkspaceIdRef.current = '';
+      lastWorkspaceResourceRef.current = '';
       setWorkspaceOpen(false);
       return;
+    }
+    // The workspace is attached to a resource: open that resource underneath, once per attachment.
+    // (A resource this device does not hold yet opens when the teacher's push arrives.)
+    const attachKey = ws.resourceId ? ws.id + '|' + ws.resourceId : '';
+    if (attachKey !== lastWorkspaceResourceRef.current) {
+      lastWorkspaceResourceRef.current = attachKey;
+      if (attachKey) handleFocusResource(String(ws.resourceId), String(ws.resourceTitle || ''));
     }
     if (lastWorkspaceIdRef.current !== ws.id) {
       lastWorkspaceIdRef.current = ws.id;
@@ -6627,7 +6707,7 @@ function LiveShareStudentJoin(props) {
     } else if (typeof ws.draft === 'string' && ws.draftAuthor && ws.draftAuthor !== clientState.codename) {
       setWorkspaceDraftText(ws.draft);
     }
-  }, [clientState?.groupWorkspace?.id, clientState?.groupWorkspace?.draft, clientState?.groupWorkspace?.draftAuthor, clientState?.codename]);
+  }, [clientState?.groupWorkspace?.id, clientState?.groupWorkspace?.resourceId, clientState?.groupWorkspace?.draft, clientState?.groupWorkspace?.draftAuthor, clientState?.codename]);
 
   React.useEffect(() => {
     if (!clientState?.activeTimer?.endsAt) return undefined;
@@ -7067,6 +7147,27 @@ function LiveShareStudentJoin(props) {
                   </button>
                 </div>
 
+                {clientState.groupWorkspace.resourceId && (receivedItems.some(x => x.id === clientState.groupWorkspace.resourceId) ? (
+                  <button
+                    type="button"
+                    data-live-share-student-workspace-resource={clientState.groupWorkspace.resourceId}
+                    onClick={() => {
+                      setWorkspaceOpen(false);
+                      handleFocusResource(String(clientState.groupWorkspace.resourceId), String(clientState.groupWorkspace.resourceTitle || ''));
+                    }}
+                    className="allo-live-share-soft-btn inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-xl border border-indigo-400 bg-white px-3 py-1 text-xs font-black text-indigo-900 hover:bg-indigo-100"
+                  >
+                    <span aria-hidden="true">📄</span>
+                    <span className="truncate">{clientState.groupWorkspace.resourceTitle || tx('live_share.lesson_fallback', 'Lesson')}</span>
+                    <span className="shrink-0 font-bold">· {tx('lesson_map.view_resource', 'View resource →')}</span>
+                  </button>
+                ) : (
+                  <span data-live-share-student-workspace-resource-pending className="allo-live-share-student-chip inline-flex max-w-full items-center gap-1.5 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                    <span aria-hidden="true">📄</span>
+                    <span className="truncate">{clientState.groupWorkspace.resourceTitle}</span>
+                  </span>
+                ))}
+
                 <p className="font-bold text-indigo-950">{clientState.groupWorkspace.prompt}</p>
 
                 {!clientState.groupWorkspace.locked && (
@@ -7356,6 +7457,21 @@ function LiveShareStudentJoin(props) {
                     {tx('live_share.get_as_file', 'Get this as a file')}
                   </button>
                 )}
+              </div>
+            </div>
+          ) : clientState?.status === 'not_found' ? (
+            <div data-live-share-not-found role="alert" className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+              <strong className="block text-sm">{tx('live_share.not_found_title', 'We could not find this class')}</strong>
+              <p className="leading-relaxed">
+                {tx('live_share.not_found_body', 'The class may have ended, or this code may be old. Ask your teacher for a new code, or scan the QR code again. If that does not work, one device may have an older version of AlloFlow: close AlloFlow on both devices, open it again, and accept any update it offers.')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" data-live-share-retry-not-found onClick={joinRoom} className="min-h-10 rounded-xl bg-indigo-700 px-3.5 py-1.5 font-bold text-white hover:bg-indigo-800">
+                  {tx('live_share.try_again', 'Try again')}
+                </button>
+                <button type="button" onClick={onExit} className="allo-live-share-soft-btn min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-700">
+                  {tx('common.cancel', 'Cancel')}
+                </button>
               </div>
             </div>
           ) : clientState?.status === 'room_locked' ? (

@@ -102,11 +102,31 @@ describe('Visual Lab search', () => {
 
 describe('AI grader — fails closed, pays once, never sticks', () => {
   // A fresh copy of the grader per test: its in-flight and paid records are module state.
+  // The grader's click handler now screens the draft through the hub's
+  // window.StemLab.screenCrisisText before it asks the AI, so the slice needs
+  // the browser global and the tool's module-level ctx holder. Both are the
+  // real thing: the hub's own screening function (cut by anchors, which throw
+  // if they move) and the initial value of `var __alloOpticsCtx = null;`.
+  const HUB = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_lab_module.js'), 'utf8');
+  function hubScreening(sandboxWindow) {
+    const a = "    var _STEM_CRISIS_MSG = '";
+    const b = '    function _stemStudentStorage() {';
+    const i = HUB.indexOf(a);
+    const j = HUB.indexOf(b, i + a.length);
+    if (i < 0 || j < 0) throw new Error('hub marker not found: ' + (i < 0 ? a : b));
+    return vm.runInNewContext(`(function () {
+      ${HUB.slice(i, j)}
+      return _stemScreenCrisisText;
+    })()`, { window: sandboxWindow });
+  }
   function makeGrader() {
+    if (!SRC.includes('  var __alloOpticsCtx = null;')) throw new Error('marker not found: var __alloOpticsCtx = null;');
+    const sandboxWindow = {};
+    sandboxWindow.StemLab = { screenCrisisText: hubScreening(sandboxWindow) };
     return vm.runInNewContext(`(function () {
       ${between('function _localOpticsRubric(', 'function _renderSleuthPanel(')}
       return _renderAiGrader;
-    })()`, { _isNum: (x) => typeof x === 'number' && isFinite(x), __alloT: (k, s) => s, t: (k, s) => s, Promise });
+    })()`, { _isNum: (x) => typeof x === 'number' && isFinite(x), __alloT: (k, s) => s, t: (k, s) => s, Promise, window: sandboxWindow, __alloOpticsCtx: null });
   }
   const h = (type, props, ...children) => ({ type, props: props || {}, children });
   function button(node) {

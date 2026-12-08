@@ -347,6 +347,8 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
   }
 }
 
+/* 2026-12-08: "Words for the check after teaching": a word and its "Use another word" button stay together. */
+#follow-ups-list .follow-up-word { display: inline-block; margin-right: 1.25rem; }
 @media (forced-colors: active) {
   .batch, .more, details.strand, .quick, .group, .ws-ie-section, .ws-ie-item, .ws-ie-dist-chip, .math-mode-tab, #lit-cbm-timer-display[data-timer-state] { border-color: CanvasText; }
   .pill.is-on, .math-mode-tab.is-active, .quick-recipes .btn[aria-pressed="true"], .readiness-chip.is-accent { border: 2px solid Highlight; }

@@ -31,7 +31,7 @@ const CONTENT = ['InstructionalContext', 'ViewBrainstormModule', 'ViewQuizModule
 const WINDOW_HELPERS = ['stripUndefined', 'sanitizeHistoryForCloud', 'hydrateHistory', 'estimateJsonBytes', 'prepareSessionResourcesForWrite', 'sanitizeMemoryAidResourceForBoundary', 'sanitizeStudentResearchResource', 'sanitizeSessionValue'];
 const FAILED_LOAD = 'Could not finish loading';
 
-let anti, hostSource, downloads, blobs, toasts, click, ensured, failing;
+let anti, hostSource, hostT, downloads, blobs, toasts, click, ensured, failing;
 
 const slice = (from, to) => {
   const a = anti.indexOf(from), b = anti.indexOf(to, a);
@@ -62,8 +62,13 @@ const saveDeps = (over = {}) => ({
 // The host's own executeSaveFile + _alloAwaitModules, with the component state it closes over.
 const makeContext = (deps, open = true) => ({ values: [open, deps.saveType, deps.saveFileName, deps.saveEncryptPassword || ''], getDeps: () => deps });
 const hostSave = (deps, contextRef = { current: makeContext(deps) }) => {
-  const make = new Function('React', 'addToast', 'warnLog', 'setIsProjectSaving', 'projectSaveBusyRef', 'projectSaveContextRef', 'projectSaveRequestRef', hostSource);
-  return make(React, deps.addToast, () => {}, () => {}, { current: false }, contextRef, { current: 0 })();
+  // The region also holds the save dialog's password checks, which read the dialog state
+  // directly: saveType as the dialog has it, both password fields at useState('') unless set.
+  // _alloAwaitModules words its "getting ready" notice through the host translator (hostT).
+  const make = new Function('React', 'addToast', 'warnLog', 'setIsProjectSaving', 'projectSaveBusyRef', 'projectSaveContextRef', 'projectSaveRequestRef',
+    'saveType', 'saveEncryptPassword', 'saveEncryptPasswordConfirm', 't', hostSource);
+  return make(React, deps.addToast, () => {}, () => {}, { current: false }, contextRef, { current: 0 },
+    deps.saveType, deps.saveEncryptPassword || '', deps.saveEncryptPasswordConfirm || '', hostT)();
 };
 const savedFile = async () => JSON.parse(await downloads.at(-1).blob.text());
 
@@ -72,6 +77,10 @@ beforeAll(() => {
   hostSource = slice('const _alloAwaitModules = (mods', '\n  const generateBilingualText') + '\n'
     + slice('const executeSaveFile = async (interactionOptions)', '\n  const _studentSavePrivateFilenameTokens')
     + '\nreturn executeSaveFile;';
+  // The host's own translator, run with no language pack and no registered strings: a key
+  // resolves to its fallback argument, or to undefined so the caller's `|| 'English'` applies.
+  hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; '
+    + slice('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,') + '\nreturn t;')(null, {}, {});
   globalThis.React = React;
   window.React = React;
   window.AlloIcons = new Proxy({}, { get: () => () => null });

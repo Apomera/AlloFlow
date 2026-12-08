@@ -20,10 +20,19 @@ function callback(start, end, name, deps) {
   if (from < 0 || to <= from) throw new Error('Missing host callback: ' + name);
   return new Function(...Object.keys(deps), host.slice(from, to) + '\nreturn ' + name + ';')(...Object.values(deps));
 }
+// The component's translator, cut from the host and run with no language pack and no
+// registered strings: t(key) is then undefined, so each `t(key) || 'English'` toast in the
+// callbacks below says its English text, and t(key, 'fallback') returns the fallback.
+const hostT = (() => {
+  const from = host.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {'), to = host.indexOf('  return { t, isTranslating,', from);
+  if (from < 0 || to <= from) throw new Error('Missing host translator');
+  return new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + host.slice(from, to) + '\nreturn t;')(null, {}, {});
+})();
 // The real chunk store helpers (2026-10-05 added store.pending, which the receive path reads).
 function chunkHelpers() {
   const fn = name => { const from = host.indexOf('function ' + name + '('); const to = host.indexOf('\nfunction ', from + 1); if (from < 0 || to < 0) throw new Error('Missing host helper: ' + name); return host.slice(from, to); };
-  return new Function(['_alloPruneResChunks', '_alloFinishResChunk', '_alloCollectResChunk'].map(fn).join('\n') + '\nreturn { collect: _alloCollectResChunk, finish: _alloFinishResChunk };')();
+  // quickHash: the receive path fingerprints each delivered resource with the host's own hash.
+  return new Function(['_alloPruneResChunks', '_alloFinishResChunk', '_alloCollectResChunk', '_alloQuickHash'].map(fn).join('\n') + '\nreturn { collect: _alloCollectResChunk, finish: _alloFinishResChunk, quickHash: _alloQuickHash };')();
 }
 const docs = new Map();
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -72,12 +81,14 @@ describe('track 13 isolated host integration', () => {
     let history = [original], receivedBundle = [];
     const chunks = chunkHelpers();
     const deps = {
-      useCallback: fn => fn, addToast: vi.fn(), mbChunkStoreRef: { current: null }, hydratedHistoryRef: { current: history },
+      useCallback: fn => fn, t: hostT, addToast: vi.fn(), mbChunkStoreRef: { current: null }, hydratedHistoryRef: { current: history },
       _alloCollectResChunk: chunks.collect, _alloDecodeAlloPack: async data => data,
       _alloStudentSafeResources: items => transport.studentSafeResources(items, ['analysis']),
       setReceivedDeliveryResources: update => { receivedBundle = update(receivedBundle); },
       setHistory: update => { history = update(history); }, setPendingQrAssignmentResource: vi.fn(),
-      _alloFinishResChunk: vi.fn(chunks.finish), setMbResourceReceiveError: vi.fn(), mbStudentCursorRef: { current: 0 }, warnLog: vi.fn()
+      _alloFinishResChunk: vi.fn(chunks.finish), setMbResourceReceiveError: vi.fn(), mbStudentCursorRef: { current: 0 }, warnLog: vi.fn(),
+      // Received-revision bookkeeping: the host keeps useRef(new WeakMap()) keyed by resource.
+      _alloQuickHash: chunks.quickHash, mbReceivedRevisionRef: { current: new WeakMap() }
     };
     const receive = callback('  const applyMbDownPayload = useCallback(', '  const createHomeworkAssignmentLink = useCallback(', 'applyMbDownPayload', deps);
     await receive({ kind: 'res', rid: 'fixture-message', part: 1, of: 1, data: JSON.stringify(serialize(adapted)) });
@@ -104,7 +115,7 @@ describe('track 13 isolated host integration', () => {
   it('describes and reopens the actual Firestore assignment body without teacher audio caches', async () => {
     const resources = readings();
     const deps = {
-      useCallback: fn => fn, resolveAssignmentResources: () => resources, addToast: vi.fn(), sharedAssignmentActivity: { enabled: false },
+      useCallback: fn => fn, t: hostT, resolveAssignmentResources: () => resources, addToast: vi.fn(), sharedAssignmentActivity: { enabled: false },
       hostPackOnMailbox: vi.fn(), _isCanvasEnv: false, _alloFirebaseIsPlaceholder: false, mbConfig: null,
       createSelfContainedHomeworkLink: vi.fn(), _alloSerializeResourceForStudentPack: serialize,
       prepareSessionResourcesForWrite: window.prepareSessionResourcesForWrite, generateUUID: () => 'fixture', sourceTopic: '', generatedContent: null,

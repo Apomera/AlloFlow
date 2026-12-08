@@ -10,7 +10,13 @@ const generationSource = readFileSync(resolve(process.cwd(), 'generation_helpers
 const privacyStart = host.indexOf('// BEGIN GENERATION_DIAGNOSTIC_PRIVACY');
 const privacyEnd = host.indexOf('// END GENERATION_DIAGNOSTIC_PRIVACY');
 if (privacyStart < 0 || privacyEnd < privacyStart) throw new Error('Production diagnostic privacy section was not found');
-const privacySource = host.slice(privacyStart, privacyEnd);
+// The section words its safe summaries through the host's module-level t() shim, declared
+// earlier in the file (window.__alloT once the app has rendered, else the string fallback or
+// undefined, so each `t(key) || 'English'` yields the English summary). Run the real shim with it.
+const shimStart = host.indexOf('function t(key, paramsOrFallback, maybeParams) {');
+const shimEnd = host.indexOf('\nfunction _upgradeAIBackend() {', shimStart);
+if (shimStart < 0 || shimEnd < 0 || shimStart > privacyStart) throw new Error('Production module-level t() shim was not found');
+const privacySource = host.slice(shimStart, shimEnd) + '\n' + host.slice(privacyStart, privacyEnd);
 
 loadAlloModule('generation_helpers_module.js');
 const GenerationHelpers = window.AlloModules.GenerationHelpers;

@@ -62,9 +62,15 @@ describe('prepared syllable presentation survives phoneme fallback', () => {
 });
 
 describe('syllable prompt uses the correct unit', () => {
-  const promptSource = between('      const renderPrompt =', '      const playSegmentationSequence =');
+  // renderPrompt now wraps its text in the component's bionic-reading helper
+  // wsBt, declared earlier in the component. The helper's real three lines
+  // (hook ref, on/off flag, wsBt) are cut by anchors and run before the prompt;
+  // with no window.__alloUseBionic the real fallback hook reports "off".
+  const bionicSource = between('      const wsBionicHookRef = React.useRef(', '      React.useEffect(() => {\n        loadWordAudioBank();');
+  if (!bionicSource.includes('      const wsBt = (text) =>')) throw new Error('Missing production boundary: const wsBt');
+  const promptSource = bionicSource + between('      const renderPrompt =', '      const playSegmentationSequence =');
   const nodes = node => node && typeof node === 'object' ? [node, ...node.children.flat(Infinity).flatMap(nodes)] : [];
-  const React = { createElement: (type, props, ...children) => ({ type, props: props || {}, children }) };
+  const React = { createElement: (type, props, ...children) => ({ type, props: props || {}, children }), useRef: initial => ({ current: initial }) };
   function render(activity) {
     const env = { React, wordSoundsActivity: activity, currentWordImage: 'cat.png', currentWordSoundsWord: 'cat',
       wordSoundsPhonemes: { word: 'cat', phonemes: ['k', 'a', 't'], phonemeCount: 3 },
