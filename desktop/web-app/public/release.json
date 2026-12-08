@@ -1,6 +1,6 @@
 {
-  "version": "1.33",
-  "canvas_url": "https://share.gemini.google/vBe7TQeiPYek",
-  "released": "2026-12-05T23:34:08.400Z",
-  "notes": "Karaoke TTS Tier 2+3, api.alloflow.dev, Packets waves 137-138, and Note-Taking/STEM/Lesson Map updates"
+  "version": "1.34",
+  "canvas_url": "https://share.gemini.google/yOoMsI2yuOZ9",
+  "released": "2026-12-08T01:58:06.388Z",
+  "notes": "Packets direct instruction flow and Portuguese spoken directions (awaiting human review), Lesson Map fixes, and STEM/SEL, export and remediation updates"
 }
