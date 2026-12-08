@@ -95,7 +95,8 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
     const eh = read('export_handlers_module.js');
     expect(eh).toContain("img-src data: https:; object-src \\'none\\';");
     expect(eh).toContain("base-uri \\'none\\'; form-action \\'none\\'");
-    expect(read('export_source.jsx')).toContain("media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';");
+    // 2026-12-07: the source carries connect-src 'none' too, as its built module already did (wave 83 pins it there).
+    expect(read('export_source.jsx')).toContain("media-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';");
     expect(read('remediation_modules/view/05_pdf_audit_view_core.jsx')).toContain("style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';");
     expect(read('view_lesson_teaching_script_source.jsx')).toMatch(/object-src\s+\\?'none\\?'/);
 
